@@ -1,8 +1,8 @@
 # 移动机器人动态节点 DFS 自主探索
 
-在 ROS 2 Humble 中运行的 C++17 功能包。机器人从单帧整圈雷达建立里程计栅格，从开口生成拓扑边，优先探索当前节点的顺时针分支。走到遮挡后再观察，实际到达父节点后弹栈。DFS 栈回到 N0 后检查全图前沿，最后回到 N0 的位置和朝向。N0 是启动后选定的第一个观察位置，可以与启动服务调用时的位置不同。
+在 ROS 2 Humble 中运行的 C++17 功能包。机器人从单帧整圈雷达建立里程计栅格，从开口生成拓扑边，优先探索当前节点的顺时针分支。走到遮挡后再观察，实际到达父节点后弹栈。局部 DFS 返回根节点后检查全图前沿，补查到达后从新视点继续 DFS。默认返航到启动时记录的位置和朝向。首个观察节点 N0 单独保存，可用 YAML 选择为返航目标。
 
-[算法、状态与参数](docs/algorithm.md) · [原工程接口、部署和故障诊断](docs/interfaces.md) · [实验记录与已知限制](docs/experiments.md) · [本次回溯故障分析](docs/failure-analysis-20261204.md)
+[算法、状态与参数](docs/algorithm.md) · [原工程接口、部署和故障诊断](docs/interfaces.md) · [实验记录与已知限制](docs/experiments.md) · [历史 N5 回溯记录](docs/failure-analysis-20261204.md) · [最新 N16 故障、复测命令与实验对比](docs/dfs-validation.md)
 
 ## 在鲁班猫上编译与测试
 
@@ -56,7 +56,7 @@ ros2 service call /exploration/save   std_srvs/srv/Trigger '{}'
 ros2 service call /exploration/stop   std_srvs/srv/Trigger '{}'
 ```
 
-`save` 在响应中返回绝对目录。默认保存在启动目录的 `exploration_runs/` 下，包含三值地图、原始栅格证据 `map_odds.bin`、拓扑及 DFS 栈、轨迹、规划事件、故障扫描 `scan.csv` 和算法参数。`sensor_diagnostics.yaml` 是保存时最新的里程计与 IMU，时间戳可能与故障扫描不同。ERROR 或 INCOMPLETE 时节点停车并自动保存 `failure-*` 目录；保存完成后目录才可见。下一次调用 `start` 会建立新任务和新地图。
+`save` 在响应中返回绝对目录。默认保存在启动目录的 `exploration_runs/` 下，包含三值地图、原始栅格证据 `map_odds.bin`、拓扑及 DFS 栈、轨迹、规划事件、故障扫描 `scan.csv` 和算法参数。`sensor_diagnostics.yaml` 是保存时最新的里程计与 IMU，时间戳可能与故障扫描不同。COMPLETED、ERROR、INCOMPLETE 都会停车并自动保存。成功目录以 `completed-` 开头，其他终态以 `failure-` 开头，原子提交后可见。每次保存另有 `metrics.csv` 和分模式的 `trajectory_modes.csv`。下一次调用 `start` 会建立新任务和新地图。
 
 如需继续原来的回溯或返航，可在机器人保持故障现场、传感器和保护链均有效时，显式指定完整快照：
 

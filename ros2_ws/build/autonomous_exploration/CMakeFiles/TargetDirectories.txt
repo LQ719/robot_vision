@@ -2,6 +2,9 @@
 /home/cat/robot_vision/ros2_ws/build/autonomous_exploration/CMakeFiles/autonomous_exploration_uninstall.dir
 /home/cat/robot_vision/ros2_ws/build/autonomous_exploration/CMakeFiles/exploration_core.dir
 /home/cat/robot_vision/ros2_ws/build/autonomous_exploration/CMakeFiles/exploration_node.dir
+/home/cat/robot_vision/ros2_ws/build/autonomous_exploration/CMakeFiles/replay_braking.dir
+/home/cat/robot_vision/ros2_ws/build/autonomous_exploration/CMakeFiles/room_replay.dir
+/home/cat/robot_vision/ros2_ws/build/autonomous_exploration/CMakeFiles/test_saved_stack.dir
 /home/cat/robot_vision/ros2_ws/build/autonomous_exploration/CMakeFiles/test_core.dir
 /home/cat/robot_vision/ros2_ws/build/autonomous_exploration/CMakeFiles/test_footprint.dir
 /home/cat/robot_vision/ros2_ws/build/autonomous_exploration/CMakeFiles/test_scenes.dir

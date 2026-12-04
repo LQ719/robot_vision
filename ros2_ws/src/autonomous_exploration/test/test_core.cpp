@@ -96,6 +96,10 @@ TEST(Navigation, RejectsUnsafeContinuousPoseEvenWhenCellCenterIsSafe) {
   std::size_t next = 1;
   EXPECT_FALSE(g.line(pose, goal));
   EXPECT_FALSE(followRoute(g, route, next, {pose, 0}, c).active);
+  PlanReport report;
+  EXPECT_TRUE(planWithinTolerance(g, pose, goal, c.goal_position_tolerance, &report).empty());
+  EXPECT_EQ(report.tested_candidates, 0);
+  EXPECT_EQ(report.final_failure, "起点的实际足迹包含障碍物或未知区域");
 }
 TEST(Navigation, RejectsUnsafeSweptFootprintBetweenSafeEndpoints) {
   auto c = config();
@@ -407,4 +411,50 @@ TEST(Grid, ReportsClippingAtConfiguredExpansionLimit) {
   EXPECT_EQ(grid.size(), c.map_cells);
   EXPECT_TRUE(grid.clipped());
   EXPECT_TRUE(grid.lastScanClipped());
+}
+
+TEST(Control, SlowsACommandOnlyWhenMeasuredBrakingIsSafe) {
+  auto cfg = config();
+  Grid grid(cfg, body(), {0, 0});
+  clearRect(grid, 10, 10, 50, 50);
+  obstacle(grid, {30, 30});
+  Point p = grid.point({28, 30});
+  p.x += .045;
+  const Pose pose{p, 0};
+  Velocity requested{.15, .03};
+  std::string why;
+  ASSERT_FALSE(safelyStoppable(grid, pose, cfg, {}, requested, 0, .13));
+  ASSERT_TRUE(limitBrakingSpeed(grid, pose, cfg, {}, requested, 0, .13, .05, why));
+  EXPECT_GT(requested.linear, 0);
+  EXPECT_LT(requested.linear, .15);
+  EXPECT_TRUE(safelyStoppable(grid, pose, cfg, {}, requested, 0, .13));
+  EXPECT_FALSE(limitBrakingSpeed(grid, pose, cfg, {.15, 0}, requested, .15, .13, .05, why));
+  EXPECT_FALSE(why.empty());
+}
+
+TEST(Topology, WallSeparatesNearbyNodesWithTheSameSignature) {
+  Config c = config();
+  Grid grid(c, body(), {});
+  clearRect(grid, 10, 10, 50, 50);
+  obstacle(grid, {30, 30});
+  Signature feature;
+  feature.ranges.fill(2);
+  Topology graph;
+  const Pose west{grid.point({29, 30}), 0}, east{grid.point({31, 30}), pi};
+  graph.createNode(west, -1, 1, feature);
+  EXPECT_EQ(graph.match(east, feature, c, nullptr, &grid), -1);
+  EXPECT_EQ(graph.match(west, feature, c, nullptr, &grid), 0);
+}
+TEST(Topology, SharesPendingPortalBetweenVisibleObservers) {
+  Config c = config();
+  Grid grid(c, body(), {});
+  clearRect(grid, 10, 10, 50, 50);
+  Signature feature;
+  Topology graph;
+  auto a = graph.createNode({{0, 0}, 0}, -1, 1, feature);
+  auto b = graph.createNode({{.2, .05}, 0}, a, 2, feature);
+  graph.stack = {{a, -1}};
+  auto id = graph.addPath(a, {{.7, 0}, {1, 0}, 0, .6}, c, &grid);
+  EXPECT_EQ(graph.addPath(b, {{.72, .02}, {1, .04}, .03, .62}, c, &grid), id);
+  EXPECT_EQ(graph.paths.size(), 1u);
 }

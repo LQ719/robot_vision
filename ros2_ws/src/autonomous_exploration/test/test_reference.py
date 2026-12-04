@@ -22,7 +22,12 @@ class ReferenceTest(unittest.TestCase):
                 return Raster(path)
             world = write("world", np.full((5, 6), 254), [8., 11., np.pi / 2])
             estimated = write("estimate", [[254, 254, 254], [254, 205, 0]], [0., 0., 0.])
-            stats, _ = evaluate(world, world, estimated, (6.5, 12.5), (8., 11., np.pi / 2), .2, 8.)
+            trajectory = root / "truth.csv"
+            trajectory.write_text("x_m,y_m\n6.5,12.5\n6.5,13.5\n")
+            stats, _ = evaluate(world, world, estimated, (6.5, 12.5), (8., 11., np.pi / 2), .2, 8., trajectory)
+            self.assertEqual(stats["reachable_free_cells"], 30)
+            self.assertEqual(stats["correctly_mapped_reachable_cells"], 4)
+            self.assertAlmostEqual(stats["robot_center_coverage"], 2/30)
             self.assertEqual(stats["observable_free_cells"], 30)
             self.assertEqual(stats["observed_free_cells"], 4)
             self.assertEqual(stats["outside_estimate_cells"], 24)

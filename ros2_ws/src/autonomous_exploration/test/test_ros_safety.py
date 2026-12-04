@@ -21,6 +21,7 @@ from rosgraph_msgs.msg import Clock
 from sensor_msgs.msg import LaserScan
 from std_msgs.msg import String
 from std_srvs.srv import Trigger
+from visualization_msgs.msg import MarkerArray
 from tf2_ros import StaticTransformBroadcaster
 
 BINARY, PARAMS = sys.argv[1:3]
@@ -63,11 +64,15 @@ class RosSafety(unittest.TestCase):
                                         lambda msg: setattr(self, "status", yaml.safe_load(msg.data)), durable)
         self.bridge.create_subscription(OccupancyGrid, "/exploration/map",
                                         lambda msg: setattr(self, "map", msg), durable)
+        self.markers = None
+        self.bridge.create_subscription(MarkerArray, "/exploration/topology",
+                                        lambda msg: setattr(self, "markers", msg), 1)
         self.services = {name: self.bridge.create_client(Trigger, "/exploration/" + name)
                          for name in ("start", "pause", "resume", "recover", "stop", "save")}
         self.epoch = time.monotonic()
         self.sim_offset = 20
         self.frame, self.bad_beams, self.odom_on, self.frozen = "test_laser", False, True, False
+        self.closed_room = False
         self.seq = 0
         self.bridge.create_timer(.025, self.sensors)
         self.log = tempfile.TemporaryFile(mode="w+")
@@ -112,6 +117,9 @@ class RosSafety(unittest.TestCase):
             s.angle_max = s.angle_min + 359 * s.angle_increment
             s.range_min, s.range_max = .12, 2.
             s.ranges = [float("nan") if self.bad_beams else float("inf")] * 360
+            if self.closed_room:
+                s.ranges = [.85 / max(abs(math.cos(i * math.tau / 360)),
+                                      abs(math.sin(i * math.tau / 360))) for i in range(360)]
             self.scan_pub.publish(s)
 
     def wait_for(self, predicate, timeout=8):
@@ -139,6 +147,24 @@ class RosSafety(unittest.TestCase):
         self.commands.clear()
         self.wait_for(lambda: len(self.commands) >= 5)
         self.assertTrue(all(v == (0., 0.) for v in self.commands[-4:]), self.commands[-5:])
+
+    def test_completed_snapshot(self):
+        self.closed_room = True
+        self.wait_for(lambda: self.status.get("input_ready") and self.status.get("state") == "IDLE")
+        self.call("start")
+        self.state("COMPLETED")
+        self.wait_for(lambda: bool(list(Path(self.temp.name).glob("completed-*/metrics.csv"))))
+        snapshot = next(Path(self.temp.name).glob("completed-*"))
+        summary = yaml.safe_load((snapshot / "summary.yaml").read_text())
+        self.assertTrue(summary["returned_home"])
+        self.assertEqual(summary["reachable_frontiers_at_last_check"], 0)
+        self.assertEqual(self.status["dfs_stack"], [0])
+        self.wait_for(lambda: self.markers and any(m.ns == "nodes" for m in self.markers.markers))
+        self.assertIn("Start", {m.text for m in self.markers.markers})
+        self.assertFalse(any(m.ns == "paths" for m in self.markers.markers))
+
+        self.assertTrue((snapshot / "trajectory_modes.csv").is_file())
+        self.assertEqual(self.commands[-1], (0., 0.))
 
     def test_lifecycle_and_faults(self):
         self.state("IDLE")

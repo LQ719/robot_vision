@@ -2,7 +2,7 @@
  - /home/cat/robot_vision/ros2_ws/build/autonomous_exploration/test_core --gtest_output=xml:/home/cat/robot_vision/ros2_ws/build/autonomous_exploration/test_results/autonomous_exploration/test_core.gtest.xml
 
 Running main() from /opt/ros/humble/src/gtest_vendor/src/gtest_main.cc
-[==========] Running 20 tests from 8 test suites.
+[==========] Running 26 tests from 8 test suites.
 [----------] Global test environment set-up.
 [----------] 5 tests from Grid
 [ RUN      ] Grid.RayHitAndNoReturn
@@ -12,44 +12,56 @@ Running main() from /opt/ros/humble/src/gtest_vendor/src/gtest_main.cc
 [ RUN      ] Grid.GrazingHitDoesNotClearWallBehindItsEndpoint
 [       OK ] Grid.GrazingHitDoesNotClearWallBehindItsEndpoint (0 ms)
 [ RUN      ] Grid.ExpandsBeforeIntegratingAndPreservesSafeWorldCells
-[       OK ] Grid.ExpandsBeforeIntegratingAndPreservesSafeWorldCells (1 ms)
+[       OK ] Grid.ExpandsBeforeIntegratingAndPreservesSafeWorldCells (0 ms)
 [ RUN      ] Grid.ReportsClippingAtConfiguredExpansionLimit
 [       OK ] Grid.ReportsClippingAtConfiguredExpansionLimit (0 ms)
-[----------] 5 tests from Grid (1 ms total)
+[----------] 5 tests from Grid (0 ms total)
 
-[----------] 5 tests from Navigation
+[----------] 7 tests from Navigation
 [ RUN      ] Navigation.RejectUnknownAndCornerCut
 [       OK ] Navigation.RejectUnknownAndCornerCut (0 ms)
 [ RUN      ] Navigation.FindsDetourAroundWall
 [       OK ] Navigation.FindsDetourAroundWall (0 ms)
+[ RUN      ] Navigation.RejectsUnsafeContinuousPoseEvenWhenCellCenterIsSafe
+[       OK ] Navigation.RejectsUnsafeContinuousPoseEvenWhenCellCenterIsSafe (1 ms)
+[ RUN      ] Navigation.RejectsUnsafeSweptFootprintBetweenSafeEndpoints
+[       OK ] Navigation.RejectsUnsafeSweptFootprintBetweenSafeEndpoints (0 ms)
 [ RUN      ] Navigation.KnownSubcellExitWithoutRelaxingMargin
-[       OK ] Navigation.KnownSubcellExitWithoutRelaxingMargin (7 ms)
+[       OK ] Navigation.KnownSubcellExitWithoutRelaxingMargin (4 ms)
 [ RUN      ] Navigation.UsesEntireConfiguredToleranceForSafeReachableGoal
-[       OK ] Navigation.UsesEntireConfiguredToleranceForSafeReachableGoal (30 ms)
+[       OK ] Navigation.UsesEntireConfiguredToleranceForSafeReachableGoal (21 ms)
 [ RUN      ] Navigation.UnsafeToleranceAreaNeverGeneratesARoute
-[       OK ] Navigation.UnsafeToleranceAreaNeverGeneratesARoute (19 ms)
-[----------] 5 tests from Navigation (57 ms total)
+[       OK ] Navigation.UnsafeToleranceAreaNeverGeneratesARoute (18 ms)
+[----------] 7 tests from Navigation (44 ms total)
+
+[----------] 3 tests from Control
+[ RUN      ] Control.RequiresSafeBrakingSweepAndFreshMap
+[       OK ] Control.RequiresSafeBrakingSweepAndFreshMap (0 ms)
+[ RUN      ] Control.StopsForObstacleAndInvalidScan
+[       OK ] Control.StopsForObstacleAndInvalidScan (0 ms)
+[ RUN      ] Control.SlowsACommandOnlyWhenMeasuredBrakingIsSafe
+[       OK ] Control.SlowsACommandOnlyWhenMeasuredBrakingIsSafe (1 ms)
+[----------] 3 tests from Control (1 ms total)
 
 [----------] 1 test from Frontier
 [ RUN      ] Frontier.ClustersAndRequiresReachableKnownView
-[       OK ] Frontier.ClustersAndRequiresReachableKnownView (1 ms)
-[----------] 1 test from Frontier (1 ms total)
+[       OK ] Frontier.ClustersAndRequiresReachableKnownView (0 ms)
+[----------] 1 test from Frontier (0 ms total)
 
-[----------] 4 tests from Topology
+[----------] 6 tests from Topology
 [ RUN      ] Topology.MatchingPersistenceAndCycles
-[       OK ] Topology.MatchingPersistenceAndCycles (2 ms)
+[       OK ] Topology.MatchingPersistenceAndCycles (3 ms)
 [ RUN      ] Topology.MergesConfirmedReverseOpeningAndPreservesOtherIDs
 [       OK ] Topology.MergesConfirmedReverseOpeningAndPreservesOtherIDs (0 ms)
 [ RUN      ] Topology.ClosingLoopKeepsAncestorFrameAndNewPendingBranch
 [       OK ] Topology.ClosingLoopKeepsAncestorFrameAndNewPendingBranch (0 ms)
 [ RUN      ] Topology.RetryDoesNotAddAnUntraveledDistance
 [       OK ] Topology.RetryDoesNotAddAnUntraveledDistance (0 ms)
-[----------] 4 tests from Topology (2 ms total)
-
-[----------] 1 test from Control
-[ RUN      ] Control.StopsForObstacleAndInvalidScan
-[       OK ] Control.StopsForObstacleAndInvalidScan (0 ms)
-[----------] 1 test from Control (0 ms total)
+[ RUN      ] Topology.WallSeparatesNearbyNodesWithTheSameSignature
+[       OK ] Topology.WallSeparatesNearbyNodesWithTheSameSignature (1 ms)
+[ RUN      ] Topology.SharesPendingPortalBetweenVisibleObservers
+[       OK ] Topology.SharesPendingPortalBetweenVisibleObservers (0 ms)
+[----------] 6 tests from Topology (4 ms total)
 
 [----------] 1 test from Explorer
 [ RUN      ] Explorer.StartPauseResumeAndStop
@@ -60,17 +72,17 @@ Running main() from /opt/ros/humble/src/gtest_vendor/src/gtest_main.cc
 [ RUN      ] Sensors.DistinguishesClearHitInvalidAndBelowMinimum
 [       OK ] Sensors.DistinguishesClearHitInvalidAndBelowMinimum (0 ms)
 [ RUN      ] Sensors.TimestampInterpolationAcrossHeadingSeam
-[       OK ] Sensors.TimestampInterpolationAcrossHeadingSeam (0 ms)
-[----------] 2 tests from Sensors (0 ms total)
+[       OK ] Sensors.TimestampInterpolationAcrossHeadingSeam (1 ms)
+[----------] 2 tests from Sensors (1 ms total)
 
 [----------] 1 test from Entrance
 [ RUN      ] Entrance.FindsPhysicalOpeningAcrossAngleSeamWithoutFrontiers
-[       OK ] Entrance.FindsPhysicalOpeningAcrossAngleSeamWithoutFrontiers (2 ms)
-[----------] 1 test from Entrance (2 ms total)
+[       OK ] Entrance.FindsPhysicalOpeningAcrossAngleSeamWithoutFrontiers (1 ms)
+[----------] 1 test from Entrance (1 ms total)
 
 [----------] Global test environment tear-down
-[==========] 20 tests from 8 test suites ran. (63 ms total)
-[  PASSED  ] 20 tests.
+[==========] 26 tests from 8 test suites ran. (52 ms total)
+[  PASSED  ] 26 tests.
 
 
 -- run_test.py: return code 0

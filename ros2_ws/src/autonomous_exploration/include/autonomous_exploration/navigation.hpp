@@ -26,6 +26,9 @@ struct ControlResult {
   Velocity velocity;
   bool emergency{};
 };
+// 以同一制动包络验证整速与降速命令。当前实测速度已无法安全制动时直接拒绝。
+bool limitBrakingSpeed(const Grid&, Pose, const Config&, Velocity previous, Velocity& requested,
+                       double measured, double map_age, double dt, std::string& reason);
 // 控制层独立使用最新雷达。规划线程滞后时仍可根据实际制动距离停车。
 ControlResult control(const Guidance&, Pose, const Scan&, Footprint, const Config&, Velocity previous,
                       double dt, double measured_speed = 0.0);

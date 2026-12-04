@@ -155,14 +155,19 @@ void ExplorationNode::onOdom(const nav_msgs::msg::Odometry::SharedPtr msg) {
   if (odom_valid_) {
     if (!odometry_.empty() && stamp <= odometry_.back().stamp)
       return;
-    if (!odometry_.empty() &&
-        distance({p.x, p.y}, odom_pose_.p) >
-            cfg_.node_match_distance +
-                std::max(cfg_.max_linear_velocity, std::abs(odom_speed_)) * (stamp - odom_stamp_) * 2) {
-      odom_valid_ = false;
-      return;
+    const double yaw = tf2::getYaw(q);
+    if (!odometry_.empty()) {
+      const double dt = stamp - odom_stamp_;
+      const double max_travel =
+          cfg_.node_match_distance + 2 * std::max(cfg_.max_linear_velocity, std::abs(odom_speed_)) * dt;
+      const double max_turn = cfg_.odom_jump_angle + 2 * cfg_.max_angular_velocity * dt;
+      if (distance({p.x, p.y}, odom_pose_.p) > max_travel ||
+          std::abs(wrap(yaw - odom_pose_.yaw)) > max_turn) {
+        odom_valid_ = false;
+        return;
+      }
     }
-    odom_pose_ = {{p.x, p.y}, tf2::getYaw(q)};
+    odom_pose_ = {{p.x, p.y}, yaw};
     odom_stamp_ = stamp;
     odom_speed_ = msg->twist.twist.linear.x;
     odom_wall_ = Steady::now();

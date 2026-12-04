@@ -43,10 +43,23 @@ autonomous_exploration:
     gain_weight: 1.0  # 观察位置与前沿的信息增益权重
     distance_weight: 0.7  # 到观察位置的路程代价
     frontier_min_cells: 5  # 前沿簇最少的边界格数
+    frontier_confirmations: 3  # 连续独立扫描上的全图检查次数
+    frontier_cooldown: 8.0  # 同一区域重查的最短间隔，秒
+    frontier_change_area: 0.06  # 重新开放历史视点所需局部未知面积变化，平方米
+    frontier_incidence_weight: 0.6  # 掠射视角惩罚，优先从正面观察边缘
+    frontier_cluster_angle: 1.05  # 匹配历史前沿的法向差，弧度
+    frontier_turn_weight: 0.2  # 前沿转向代价权重，按半圈归一化
+    frontier_failure_weight: 0.8  # 同一前沿失败次数的惩罚权重
+    entrance_width_ratio: 0.6  # 匹配入口窄宽比的下限
     min_gain_area: 0.035  # 最少的有效未知面积，平方米
-    frontier_view_range: 0.85  # 前沿和已知安全观察格的最大距离
+    frontier_view_range: 0.85  # 优先搜索前沿附近视点的半径，米。遮挡时扩大至雷达有效量程
     goal_position_tolerance: 0.1  # 位置到达误差，米
     goal_yaw_tolerance: 0.1  # 返航的航向误差，弧度
+    return_to_initial_node: false  # 默认回原始启动位姿，true 改为 N0
+    require_home_yaw: true  # 返航同时确认朝向
+    shortcut_length: 0.8  # A* 单段简化最大长度，米
+    tracking_turn_angle: 0.65  # 航向误差达到此角度时原地转向，弧度
+    tracking_heading_gain: 2.0  # 航向误差到角速度的比例增益
     lookahead: 0.32  # 跟踪时在可视路径上的前视长度
     max_linear_velocity: 0.15  # 最大前进速度，米每秒
     max_angular_velocity: 0.5  # 最大角速度，弧度每秒
@@ -57,6 +70,7 @@ autonomous_exploration:
     reaction_time: 0.2  # 传输、执行及制动反应延迟，秒
     control_frequency: 20.0  # 安全控制墙钟频率，Hz
     scan_timeout: 0.5  # 雷达的仿真及墙钟新鲜度上限，秒
+    odom_jump_angle: 0.35  # 除实际可转角外允许的单帧偏航变化，弧度
     odom_timeout: 0.3  # 定位的仿真及墙钟新鲜度上限，秒
     max_path_retry: 3  # 单个目标最多尝试次数
     retry_delay: 1.0  # 受阻后下一次尝试的最短间隔，秒

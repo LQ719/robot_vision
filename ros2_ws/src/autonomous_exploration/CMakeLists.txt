@@ -43,6 +43,27 @@ if(BUILD_TESTING)
     COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/test/test_ros_safety.py
       $<TARGET_FILE:exploration_node> ${CMAKE_CURRENT_SOURCE_DIR}/config/exploration.yaml
     GENERATE_RESULT_FOR_RETURN_CODE_ZERO)
+  foreach(replay replay_braking room_replay)
+    add_executable(${replay} test/${replay}.cpp)
+    target_link_libraries(${replay} exploration_core)
+  endforeach()
+  set(room_reference "${CMAKE_CURRENT_SOURCE_DIR}/test/fixtures/fortress_room")
+  set(room_config "${CMAKE_CURRENT_SOURCE_DIR}/config/exploration.yaml")
+  ament_add_test(test_room_west TIMEOUT 120 COMMAND $<TARGET_FILE:room_replay>
+    "${room_reference}" "${room_config}" -3.5 0 0 "${CMAKE_CURRENT_BINARY_DIR}/room-west"
+    GENERATE_RESULT_FOR_RETURN_CODE_ZERO)
+  ament_add_test(test_room_north TIMEOUT 120 COMMAND $<TARGET_FILE:room_replay>
+    "${room_reference}" "${room_config}" 2.5 2.5 1.2 "${CMAKE_CURRENT_BINARY_DIR}/room-north"
+    GENERATE_RESULT_FOR_RETURN_CODE_ZERO)
+  set(braking_snapshot "${CMAKE_CURRENT_SOURCE_DIR}/../../exploration_runs/failure-1796377424679128024-9933")
+  if(EXISTS "${braking_snapshot}/map_odds.bin")
+    ament_add_gtest(test_saved_stack test/test_saved_stack.cpp)
+    target_link_libraries(test_saved_stack exploration_core)
+    target_compile_definitions(test_saved_stack PRIVATE SAVED_SNAPSHOT="${braking_snapshot}")
+    ament_add_test(test_saved_braking TIMEOUT 45 COMMAND $<TARGET_FILE:replay_braking>
+      "${braking_snapshot}" 0.30 "${CMAKE_CURRENT_BINARY_DIR}/braking-replay.csv"
+      GENERATE_RESULT_FOR_RETURN_CODE_ZERO)
+  endif()
   ament_add_gtest(test_core test/test_core.cpp)
   target_link_libraries(test_core exploration_core)
   ament_add_gtest(test_footprint test/test_footprint.cpp src/footprint.cpp)

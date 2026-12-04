@@ -3,6 +3,26 @@
 #include <yaml-cpp/yaml.h>
 
 namespace ae {
+static FailureContext loadFailure(const YAML::Node& failure) {
+  FailureContext context;
+  context.time = failure["scan_stamp"].as<double>();
+  context.robot = {{failure["robot_x"].as<double>(), failure["robot_y"].as<double>()},
+                   failure["robot_yaw"].as<double>()};
+  context.goal = {failure["goal_x"].as<double>(), failure["goal_y"].as<double>()};
+  context.motion = failure["motion"].as<std::string>();
+  context.reason = failure["reason"].as<std::string>();
+  context.active_path = failure["active_path_id"].as<int>();
+  context.plan_attempts = failure["plan_attempts"].as<int>();
+  context.stack_depth = failure["stack_depth"].as<std::size_t>();
+  context.time_detected = failure["time"].as<double>(context.time);
+  context.state = failure["state"].as<std::string>("");
+  context.previous_state = failure["previous_state"].as<std::string>("");
+  context.planning_reason = failure["planning_failure"].as<std::string>("");
+  context.node = failure["current_node"].as<int>(-1);
+  context.parent = failure["parent_node"].as<int>(-1);
+  for (const auto& id : failure["stack"]) context.stack.push_back({id.as<int>(), -1});
+  return context;
+}
 std::unique_ptr<Explorer> Explorer::recover(Config cfg, Footprint body,
                                             const std::filesystem::path& dir, const Scan& current,
                                             double now) {
@@ -23,22 +43,14 @@ std::unique_ptr<Explorer> Explorer::recover(Config cfg, Footprint body,
   const auto failure = saved["last_failure"];
   if (!failure)
     throw std::invalid_argument("快照缺少失败时的运动上下文");
-  FailureContext context;
-  context.time = failure["scan_stamp"].as<double>();
-  context.robot = {{failure["robot_x"].as<double>(), failure["robot_y"].as<double>()},
-                   failure["robot_yaw"].as<double>()};
-  context.goal = {failure["goal_x"].as<double>(), failure["goal_y"].as<double>()};
-  context.motion = failure["motion"].as<std::string>();
-  context.reason = failure["reason"].as<std::string>();
-  context.active_path = failure["active_path_id"].as<int>();
-  context.plan_attempts = failure["plan_attempts"].as<int>();
-  context.stack_depth = failure["stack_depth"].as<std::size_t>();
+  auto context = loadFailure(failure);
   for (double v :
        {context.time, context.robot.p.x, context.robot.p.y, context.robot.yaw, context.goal.x,
         context.goal.y, current.stamp, current.base.p.x, current.base.p.y, current.base.yaw, now})
     if (!std::isfinite(v))
       throw std::invalid_argument("快照或当前位姿不是有限数");
-  if (!current.reliable || current.near_return || current.stamp <= context.time || now < current.stamp)
+  if (!current.reliable || current.near_return || current.stamp <= context.time ||
+      now < current.stamp || now - current.stamp > cfg.scan_timeout)
     throw std::invalid_argument("恢复需要时间连续且有效的当前扫描");
   if (distance(context.robot.p, current.base.p) > cfg.goal_position_tolerance ||
       std::abs(wrap(context.robot.yaw - current.base.yaw)) > cfg.goal_yaw_tolerance)
@@ -49,6 +61,17 @@ std::unique_ptr<Explorer> Explorer::recover(Config cfg, Footprint body,
   explorer->graph_ = Topology::load(dir / "topology.yaml");
   if (explorer->graph_.stack.empty() || explorer->graph_.stack.size() != context.stack_depth)
     throw std::invalid_argument("快照 DFS 栈与故障记录不一致");
+  if (auto home = saved["home_pose"]; home && home.IsMap()) {
+    explorer->home_pose_ =
+        Pose{{home["x"].as<double>(), home["y"].as<double>()}, home["yaw"].as<double>()};
+    if (!std::isfinite(explorer->home_pose_->p.x) || !std::isfinite(explorer->home_pose_->p.y) ||
+        !std::isfinite(explorer->home_pose_->yaw))
+      throw std::invalid_argument("快照原始启动位姿无效");
+    if (saved["return_to_initial_node"].as<bool>() != cfg.return_to_initial_node ||
+        saved["require_home_yaw"].as<bool>() != cfg.require_home_yaw)
+      throw std::invalid_argument("快照返航策略不一致");
+  }
+  // 旧版只保存 N0，无法恢复启动航向，故继续执行原会话的 N0 返航语义。
   int expected = -1;
   if (context.motion == "BACKTRACK") {
     if (explorer->graph_.stack.size() < 2)
@@ -64,12 +87,14 @@ std::unique_ptr<Explorer> Explorer::recover(Config cfg, Footprint body,
   } else {
     throw std::invalid_argument("该错误类型没有可验证的回溯或返航上下文");
   }
-  if (distance(explorer->graph_.nodes.at(expected).pose.p, context.goal) > 1e-6)
+  const auto expected_goal =
+      context.motion == "HOME" ? explorer->returnPose().p : explorer->graph_.nodes.at(expected).pose.p;
+  if (distance(expected_goal, context.goal) > 1e-6)
     throw std::invalid_argument("快照目标与 DFS 栈中的回溯节点不一致");
   if (context.active_path >= 0 && !explorer->graph_.paths.count(context.active_path))
     throw std::invalid_argument("快照活动路径不存在");
-  if (explorer->motion_ == Motion::LoopReturn && context.active_path < 0)
-    throw std::invalid_argument("环路回退缺少活动路径");
+  if (explorer->motion_ == Motion::Backtrack)
+    context.active_path = explorer->graph_.stack.back().entered;
 
   const auto stored_feature = saved["last_scan_signature"];
   if (!stored_feature || !stored_feature["ranges"] || stored_feature["ranges"].size() != 16)
@@ -103,11 +128,49 @@ std::unique_ptr<Explorer> Explorer::recover(Config cfg, Footprint body,
   if (!trajectory.eof())
     throw std::invalid_argument("读取快照轨迹失败");
 
+  const bool has_modes = std::filesystem::exists(dir / "trajectory_modes.csv");
+  std::ifstream modes(dir / "trajectory_modes.csv");
+  if (has_modes && (!std::getline(modes, line) || line != "x_m,y_m,phase"))
+    throw std::invalid_argument("快照轨迹模式表头无效");
+  for (auto p : explorer->trajectory_) {
+    TravelPhase phase = TravelPhase::Unknown;
+    if (has_modes) {
+      if (!std::getline(modes, line))
+        throw std::invalid_argument("轨迹模式条数不一致");
+      const auto first = line.find(','), last = line.rfind(',');
+      if (first == std::string::npos || first == last)
+        throw std::invalid_argument("轨迹模式行无效");
+      Point q{std::stod(line.substr(0, first)), std::stod(line.substr(first + 1, last - first - 1))};
+      if (!std::isfinite(q.x) || !std::isfinite(q.y) || distance(q, p) > 1e-8)
+        throw std::invalid_argument("轨迹模式坐标与轨迹不符");
+      const auto label = line.substr(last + 1);
+      for (auto value :
+           {TravelPhase::Dfs, TravelPhase::Backtrack, TravelPhase::Frontier, TravelPhase::Home})
+        if (label == phaseName(value))
+          phase = value;
+      if (label != phaseName(phase))
+        throw std::invalid_argument("轨迹模式标识无效");
+    }
+    explorer->phases_.push_back(phase);
+    explorer->noteVisited(p, 0);
+  }
+  if (has_modes && std::getline(modes, line))
+    throw std::invalid_argument("快照轨迹模式有多余行");
+  explorer->goal_serial_ = 1;
+  explorer->phase_ = explorer->returning() ? TravelPhase::Backtrack : TravelPhase::Home;
   auto& stats = explorer->stats_;
   stats.elapsed = saved["elapsed_sim_s"].as<double>();
   stats.start_time = now - stats.elapsed;
   stats.distance = saved["distance_m"].as<double>();
   stats.backtrack_distance = saved["backtrack_distance_m"].as<double>();
+  stats.dfs_distance = saved["dfs_distance_m"].as<double>(0);
+  stats.home_distance = saved["home_distance_m"].as<double>(0);
+  stats.frontier_distance = saved["frontier_distance_m"].as<double>(0);
+  stats.unclassified_distance =
+      saved["unclassified_distance_m"].as<double>(stats.distance - stats.backtrack_distance);
+  stats.complete_history = has_modes && saved["phase_history_complete"].as<bool>(false);
+  stats.repeated_failure_distance = saved["repeated_failed_travel_m"].as<double>(0);
+  stats.planning_failures = saved["planning_failures"].as<int>(0);
   stats.backtracks = saved["backtracks"].as<int>();
   stats.plans = saved["plans"].as<int>();
   stats.failed_goals = saved["failed_goals"].as<int>();
@@ -145,12 +208,30 @@ std::unique_ptr<Explorer> Explorer::recover(Config cfg, Footprint body,
       Visit visit{{item["boundary_x"].as<double>(), item["boundary_y"].as<double>()},
                   {item["view_x"].as<double>(), item["view_y"].as<double>()},
                   item["attempts"].as<int>()};
+      visit.failures = item["failures"].as<int>(0);
+      visit.last_time = item["last_time"].as<double>(now);
+      visit.unknown_cells = item["unknown_cells"].as<int>(-1);
+      if (item["normal_rad"])
+        visit.normal = item["normal_rad"].as<double>();
+      visit.reason = item["reason"].as<std::string>("");
       explorer->frontier_visits_.push_back(visit);
     }
+  }
+  for (auto item : saved["navigation_failures"]) explorer->failures_.push_back(loadFailure(item));
+  for (auto item : saved["braking_rejections"]) {
+    explorer->braking_events_.push_back(
+        {item["time"].as<double>(),
+         item["map_age_s"].as<double>(),
+         item["measured_linear"].as<double>(),
+         {{item["x"].as<double>(), item["y"].as<double>()}, item["yaw"].as<double>()},
+         {item["previous_linear"].as<double>(), item["previous_angular"].as<double>()},
+         {item["requested_linear"].as<double>(), item["requested_angular"].as<double>()},
+         item["reason"].as<std::string>()});
   }
   explorer->scan_ = current;
   explorer->target_ = context.goal;
   explorer->active_path_ = context.active_path;
+  explorer->previous_state_ = State::Error;
   explorer->state_ = State::Planning;
   explorer->last_tick_ = explorer->last_map_progress_ = explorer->retry_at_ = now;
   explorer->max_known_ = explorer->grid_->known();

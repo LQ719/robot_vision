@@ -1,12 +1,36 @@
 #include "autonomous_exploration/explorer.hpp"
 #include <fstream>
 #include <iomanip>
+#include <set>
 #include <sys/resource.h>
 #include <yaml-cpp/yaml.h>
 
 namespace ae {
 // 保存的是同一决策时刻的地图、拓扑、实际轨迹和未解决的前沿。
 // 真值覆盖率与碰撞次数只能由持有参考场景的独立评价器填写。
+static YAML::Node failureRecord(const FailureContext& failure) {
+  YAML::Node item;
+  item["scan_stamp"] = failure.time;
+  item["time"] = failure.time_detected;
+  item["robot_x"] = failure.robot.p.x;
+  item["robot_y"] = failure.robot.p.y;
+  item["robot_yaw"] = failure.robot.yaw;
+  item["goal_x"] = failure.goal.x;
+  item["goal_y"] = failure.goal.y;
+  item["motion"] = failure.motion;
+  item["state"] = failure.state;
+  item["previous_state"] = failure.previous_state;
+  item["reason"] = failure.reason;
+  item["planning_failure"] = failure.planning_reason;
+  item["current_node"] = failure.node;
+  item["parent_node"] = failure.parent;
+  item["active_path_id"] = failure.active_path;
+  item["plan_attempts"] = failure.plan_attempts;
+  item["stack_depth"] = failure.stack_depth;
+  item["stack"] = YAML::Node(YAML::NodeType::Sequence);
+  for (const auto& frame : failure.stack) item["stack"].push_back(frame.node);
+  return item;
+}
 void Explorer::save(const std::filesystem::path& dir) const {
   if (!grid_)
     throw std::runtime_error("地图尚无数据");
@@ -38,9 +62,54 @@ void Explorer::save(const std::filesystem::path& dir) const {
   report["snapshot_version"] = 1;
   report["state"] = stateName(state_);
   report["reason"] = reason_;
+  report["previous_state"] = stateName(previous_state_);
+  report["home_pose"] = YAML::Null;
+  if (home_pose_) {
+    report["home_pose"]["x"] = home_pose_->p.x;
+    report["home_pose"]["y"] = home_pose_->p.y;
+    report["home_pose"]["yaw"] = home_pose_->yaw;
+  }
+  report["return_to_initial_node"] = cfg_.return_to_initial_node || !home_pose_;
+  report["require_home_yaw"] = cfg_.require_home_yaw;
+  report["returned_home"] = stats_.home_error.has_value();
   report["elapsed_sim_s"] = stats_.elapsed;
   report["distance_m"] = stats_.distance;
   report["backtrack_distance_m"] = stats_.backtrack_distance;
+  report["dfs_distance_m"] = stats_.dfs_distance;
+  report["frontier_distance_m"] = stats_.frontier_distance;
+  report["home_distance_m"] = stats_.home_distance;
+  report["unclassified_distance_m"] = stats_.unclassified_distance;
+  report["phase_history_complete"] = stats_.complete_history;
+  report["repeated_failed_travel_m"] = stats_.repeated_failure_distance;
+  report["planning_failures"] = stats_.planning_failures;
+  std::set<int> entrances;
+  int completed = 0, observed = 0, unreachable = 0, connected = 0;
+  for (const auto& [id, path] : graph_.paths) {
+    if (path.entrance_id >= 0)
+      entrances.insert(path.entrance_id);
+    completed += path.state == PathState::Explored;
+    observed += path.state == PathState::Observed;
+    unreachable += path.state == PathState::Unreachable;
+    connected += path.to >= 0;
+  }
+  report["entrances"] = entrances.size();
+  report["connected_edges"] = connected;
+  report["completed_paths"] = completed;
+  report["observed_paths"] = observed;
+  report["unreachable_paths"] = unreachable;
+  report["topological_processing_fraction"] = YAML::Null;
+  if (!graph_.paths.empty())
+    report["topological_processing_fraction"] = double(completed + observed) / graph_.paths.size();
+  report["frontier_check_stamp"] = YAML::Null;
+  report["reachable_frontiers_at_last_check"] = YAML::Null;
+  if (frontier_check_stamp_ > 0) {
+    report["frontier_check_stamp"] = frontier_check_stamp_;
+    report["reachable_frontiers_at_last_check"] =
+        std::count_if(fronts_.begin(), fronts_.end(), [](const Frontier& f) { return f.reachable; });
+  }
+  report["failure_reason"] = state_ == State::Completed ? "" : reason_;
+  report["reachable_free_coverage"] = YAML::Null;
+  report["robot_center_coverage"] = YAML::Null;
   report["backtracks"] = stats_.backtracks;
   report["plans"] = stats_.plans;
   report["failed_goals"] = stats_.failed_goals;
@@ -102,21 +171,25 @@ void Explorer::save(const std::filesystem::path& dir) const {
     stack.push_back(item);
   }
   report["dfs_stack"] = stack;
-  if (last_failure_) {
-    const auto& failure = *last_failure_;
+  if (last_failure_)
+    report["last_failure"] = failureRecord(*last_failure_);
+  report["navigation_failures"] = YAML::Node(YAML::NodeType::Sequence);
+  for (const auto& f : failures_) report["navigation_failures"].push_back(failureRecord(f));
+  report["braking_rejections"] = YAML::Node(YAML::NodeType::Sequence);
+  for (const auto& e : braking_events_) {
     YAML::Node item;
-    item["scan_stamp"] = failure.time;
-    item["robot_x"] = failure.robot.p.x;
-    item["robot_y"] = failure.robot.p.y;
-    item["robot_yaw"] = failure.robot.yaw;
-    item["goal_x"] = failure.goal.x;
-    item["goal_y"] = failure.goal.y;
-    item["motion"] = failure.motion;
-    item["reason"] = failure.reason;
-    item["active_path_id"] = failure.active_path;
-    item["plan_attempts"] = failure.plan_attempts;
-    item["stack_depth"] = failure.stack_depth;
-    report["last_failure"] = item;
+    item["time"] = e.time;
+    item["map_age_s"] = e.age;
+    item["measured_linear"] = e.measured;
+    item["previous_linear"] = e.previous.linear;
+    item["requested_linear"] = e.requested.linear;
+    item["previous_angular"] = e.previous.angular;
+    item["requested_angular"] = e.requested.angular;
+    item["x"] = e.pose.p.x;
+    item["y"] = e.pose.p.y;
+    item["yaw"] = e.pose.yaw;
+    item["reason"] = e.reason;
+    report["braking_rejections"].push_back(item);
   }
   YAML::Node planning(YAML::NodeType::Sequence);
   for (const auto& event : planning_events_) {
@@ -148,6 +221,12 @@ void Explorer::save(const std::filesystem::path& dir) const {
     item["view_x"] = visit.view.x;
     item["view_y"] = visit.view.y;
     item["attempts"] = visit.attempts;
+    item["failures"] = visit.failures;
+    item["last_time"] = visit.last_time;
+    if (visit.normal)
+      item["normal_rad"] = *visit.normal;
+    item["unknown_cells"] = visit.unknown_cells;
+    item["reason"] = visit.reason;
     visits.push_back(item);
   }
   report["frontier_visits_history"] = visits;
@@ -162,6 +241,8 @@ void Explorer::save(const std::filesystem::path& dir) const {
     item["gain_m2"] = f.gain;
     item["reason"] = f.reason;
     item["cells"] = f.cells;
+    item["path_cost_m"] = f.cost;
+    item["unknown_region"] = f.touches_map_border ? "extends_to_map_border" : "enclosed_in_current_map";
     remaining.push_back(item);
   }
   report["frontiers"] = remaining;
@@ -175,5 +256,40 @@ void Explorer::save(const std::filesystem::path& dir) const {
   for (Point p : trajectory_)
     track << p.x << ',' << p.y << '\n';
   track.close();
+  std::ofstream modes(dir / "trajectory_modes.csv");
+  modes.exceptions(std::ios::failbit | std::ios::badbit);
+  modes << "x_m,y_m,phase\n" << std::setprecision(17);
+  for (std::size_t i = 0; i < trajectory_.size(); ++i)
+    modes << trajectory_[i].x << ',' << trajectory_[i].y << ',' << phaseName(phases_.at(i)) << '\n';
+  modes.close();
+
+  // 标量以 CSV 导出。真值缺失留空；字符串按 CSV 规则处理引号、逗号和换行。
+  std::ofstream metrics(dir / "metrics.csv");
+  metrics.exceptions(std::ios::failbit | std::ios::badbit);
+  bool first = true;
+  std::vector<std::string> fields;
+  for (const auto& field : report) {
+    if (!field.second.IsScalar() && !field.second.IsNull())
+      continue;
+    if (!first)
+      metrics << ',';
+    first = false;
+    metrics << field.first.Scalar();
+    fields.push_back(field.second.IsNull() ? "" : field.second.Scalar());
+  }
+  metrics << '\n';
+  for (std::size_t i = 0; i < fields.size(); ++i) {
+    if (i)
+      metrics << ',';
+    metrics << '"';
+    for (char c : fields[i]) {
+      if (c == '"')
+        metrics << '"';
+      metrics << c;
+    }
+    metrics << '"';
+  }
+  metrics << '\n';
+  metrics.close();
 }
 }  // namespace ae

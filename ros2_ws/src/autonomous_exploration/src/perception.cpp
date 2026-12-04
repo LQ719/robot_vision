@@ -60,6 +60,39 @@ double signatureDifference(const Signature& a, const Signature& b) {
       known ? static_cast<double>(bitCount((a.free_mask ^ b.free_mask) & shared)) / known : 0.5;
   return 0.60 * scan_error + 0.25 * openings + 0.15 * occupancy;
 }
+// 每项归一到 [0,1]。射线遇到墙或第一层未知即停止；安全足迹与可达性由调用者硬筛。
+static double observationQuality(const Grid& grid, Point p, const Config& cfg, double travel) {
+  constexpr int directions = 16;
+  double area = 0, mean_range = 0, unknown = 0, clearance = cfg.branch_range;
+  std::array<bool, directions> open{};
+  for (int k = 0; k < directions; ++k) {
+    const double angle = 2 * pi * k / directions;
+    double free_range = 0;
+    for (double d = grid.resolution(); d <= cfg.branch_range; d += grid.resolution()) {
+      const auto space = grid.at(grid.cell(along(p, angle, d)));
+      if (space != Space::Free) {
+        if (space == Space::Unknown)
+          ++unknown;
+        break;
+      }
+      free_range = d;
+    }
+    clearance = std::min(clearance, free_range);
+    const double ratio = free_range / cfg.branch_range;
+    area += ratio * ratio;
+    mean_range += ratio;
+    open[k] = free_range >= cfg.branch_depth;
+  }
+  int openings = 0;
+  for (int k = 0; k < directions; ++k) openings += open[k] && !open[(k + directions - 1) % directions];
+  const double d = clearance / cfg.branch_range;
+  const double a = (area + cfg.range_weight * mean_range) / (directions * (1 + cfg.range_weight));
+  const double i = (unknown / directions + cfg.entrance_weight * openings / (directions / 2.)) /
+                   (1 + cfg.entrance_weight);
+  const double l = travel / (cfg.observation_range + travel);
+  return cfg.clearance_weight * d + cfg.visibility_weight * a + cfg.gain_weight * i -
+         cfg.distance_weight * l;
+}
 // 在基座坐标原点周围构造极坐标截面。除了固定近截面，还在遮挡边缘的
 // 远侧取截面，这样距离机器人两米的门不会被一米处的开阔空间掩盖。
 std::vector<Entrance> detectEntrances(const Scan& scan, const Grid& grid, const Config& cfg) {
@@ -128,18 +161,24 @@ std::vector<Entrance> detectEntrances(const Scan& scan, const Grid& grid, const 
         const double far =
             std::min(cfg.branch_range, std::max(nearest_node, depth + padding + nearest_node / 2));
         // A* 的目标在门后已经观测的安全格中。不能用仅门口中心安全来推断整车能穿过。
-        for (double d = far; d >= std::max(nearest_node, depth + r) - 1e-9; d -= r) {
+        const bool duplicate = std::any_of(found.begin(), found.end(), [&](const Entrance& e) {
+          return std::abs(wrap(e.angle - angle)) < cfg.branch_angle &&
+                 distance(e.center, center) < std::max(cfg.node_min_distance, width_min);
+        });
+        double best = -infinity;
+        std::optional<Point> selected;
+        for (double d = far; !duplicate && d >= std::max(nearest_node, depth + r) - 1e-9; d -= r) {
           Point goal = along(scan.base.p, angle, d);
           if (!grid.line(scan.base.p, goal))
             continue;
-          const bool duplicate = std::any_of(found.begin(), found.end(), [&](const Entrance& e) {
-            return std::abs(wrap(e.angle - angle)) < cfg.branch_angle &&
-                   distance(e.center, center) < std::max(cfg.node_min_distance, width_min);
-          });
-          if (!duplicate)
-            found.push_back({center, goal, angle, width});
-          break;
+          const double score = observationQuality(grid, goal, cfg, d);
+          if (score > best) {
+            best = score;
+            selected = goal;
+          }
         }
+        if (selected)
+          found.push_back({center, *selected, angle, width});
       }
       first = last = -1;
       clear = false;
@@ -204,33 +243,9 @@ std::optional<Point> findObservation(const Grid& grid, const Scan& scan, const C
       const double cost = costs[grid.index(c)];
       if (!std::isfinite(cost))
         continue;
-      double visible = 0, range = 0, gain = 0, clearance = infinity;
-      std::array<bool, 16> open{};
-      int openings = 0;
-      for (int k = 0; k < 16; ++k) {
-        double a = 2 * pi * k / 16, free_distance = 0;
-        for (double d = grid.resolution(); d <= cfg.branch_range; d += grid.resolution()) {
-          auto s = grid.at(grid.cell(along(p, a, d)));
-          if (s == Space::Occupied)
-            break;
-          if (s == Space::Unknown) {
-            gain += 1;
-            break;
-          }
-          free_distance = d;
-        }
-        visible += free_distance * free_distance;
-        range += free_distance;
-        clearance = std::min(clearance, free_distance);
-        open[k] = free_distance >= cfg.branch_depth;
-      }
-      for (int k = 0; k < 16; ++k)
-        openings += open[k] && !open[(k + 15) % 16];
-      if (!openings && open[0])
-        openings = 1;
-      const double score = cfg.clearance_weight * clearance + cfg.visibility_weight * visible / 16 +
-                           cfg.range_weight * range / 16 + cfg.entrance_weight * openings / 16 +
-                           cfg.gain_weight * gain / 16 - cfg.distance_weight * cost;
+      if (!grid.clearFootprint(p) || !grid.clearSegment(grid.point(c), p))
+        continue;
+      const double score = observationQuality(grid, p, cfg, cost + distance(grid.point(c), p));
       if (score > best) {
         best = score;
         selected = p;

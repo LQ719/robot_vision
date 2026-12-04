@@ -29,13 +29,15 @@
 | /cmd_vel | geometry_msgs/msg/Twist，可靠、深度 1。任务运行中由墙钟控制定时器发布。 |
 | /exploration/map | nav_msgs/msg/OccupancyGrid，可靠、transient-local。-1 未知、0 自由、100 占据。 |
 | /exploration/global_path、/exploration/trajectory | nav_msgs/msg/Path。当前安全规划路径及按位移采样的实际里程计轨迹。 |
-| /exploration/topology | visualization_msgs/msg/MarkerArray。节点有唯一 N 编号，当前节点橙色、普通节点蓝色、N0 有独立标识，轨迹和连接共用边 ID。黄色为候选路径、绿色为已行驶路径、红色为受阻、青绿色为观测已覆盖。 |
-| /exploration/frontiers | visualization_msgs/msg/MarkerArray。显示最近一次全局检查的簇代表点；可达和不可接近前沿用不同透明度。 |
+| /exploration/topology | visualization_msgs/msg/MarkerArray。节点有唯一 N 编号，当前节点橙色、普通节点蓝色、N0 有独立标识，轨迹和连接共用边 ID。E 标签标识入口，P 标签标识路径。候选为黄色，已探索为绿色，受阻为橙色，不可达为红色，已感知为青绿。边只连同一次尝试的实走采样。DFS、回溯、Frontier、返航轨迹分别为蓝、橙、紫、青绿，起点旁有图例。 |
+| /exploration/frontiers | visualization_msgs/msg/MarkerArray。显示最近一次全局检查的紫色边界栅格。状态话题给出该次检查的扫描时间。 |
 | /exploration/target | geometry_msgs/msg/PoseStamped。有活动导航目标时发布。 |
-| /exploration/status | std_msgs/msg/String，可靠、transient-local。内容是 YAML，包括状态、原因、已知格数、地图裁剪、拓扑和运动统计。 |
+| /exploration/status | std_msgs/msg/String，可靠、transient-local。内容是 YAML，包括当前和前一状态、节点、父节点、路径、DFS 栈、规划尝试次数、已完成路径数、最后一次全局检查时间和可达前沿数、最近错误与任务耗时。 |
 | /exploration/start、pause、resume、recover、stop、save | 均为 std_srvs/srv/Trigger，完整路径以 /exploration/ 开头。`recover` 读取 `recovery_directory`，对故障现场、地图和 DFS 栈复核后重新规划。响应 success 与 message 说明是否生效、失败原因或保存位置。 |
 
 地图、节点、规划和轨迹默认均在 `odom` 系。节点只消费现有的里程计与 TF。仿真速度链存在其他指令发布者时，启动会拒绝接管；运行中失去时钟、模型或有效数据会制动。更换命名空间时同时配置节点全名、话题、frame ID 和 RViz 显示项。
+
+IMU 启动文件每次生成独立的里程计坐标系。运行 `ros2 param get /autonomous_exploration fixed_frame` 可读取本次名称，将其填入 RViz 的 Fixed Frame 可以观察该定位系中的固定墙面与回溯轨迹。
 
 ## 排查与恢复
 

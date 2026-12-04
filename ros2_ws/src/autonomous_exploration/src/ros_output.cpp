@@ -42,7 +42,7 @@ void ExplorationNode::publishOutputs(const Explorer& explorer) {
   };
   path_pub_->publish(path(explorer.route()));
   trajectory_pub_->publish(path(explorer.trajectory()));
-  if (explorer.guidance().active) {
+  if (explorer.guidance().active || explorer.state() == State::Planning) {
     geometry_msgs::msg::PoseStamped target;
     target.header = header;
     target.pose.position.x = explorer.target().x;
@@ -76,14 +76,17 @@ void ExplorationNode::publishOutputs(const Explorer& explorer) {
     const bool current = !graph.stack.empty() && graph.stack.back().node == node.id;
     m.color.r = current ? 1.f : .1f;
     m.color.g = current ? .45f : (node.id == 0 ? 1.f : .4f);
-    m.color.b = current ? 0.f : 1.f;
+    m.color.b = current ? 0.f : (node.complete ? .15f : 1.f);
+    if (!current && node.complete)
+      m.color.g = .9f;
     markers.markers.push_back(m);
     auto label = marker("labels", node.id, visualization_msgs::msg::Marker::TEXT_VIEW_FACING);
     label.pose.position = m.pose.position;
     label.pose.position.z = .38;
     label.scale.z = .18;
     label.color.r = label.color.g = label.color.b = 1;
-    label.text = "N" + std::to_string(node.id) + (node.id == 0 ? " (Home)" : "");
+    label.text = "N" + std::to_string(node.id) + (node.id == 0 ? " (initial)" : "") +
+                 (node.complete ? " done" : "");
     markers.markers.push_back(label);
   }
   for (const auto& [id, edge] : graph.paths) {
@@ -95,9 +98,10 @@ void ExplorationNode::publishOutputs(const Explorer& explorer) {
     } else if (edge.state == PathState::Observed) {
       m.color.g = .8f;
       m.color.b = .65f;
-    } else if (edge.state == PathState::Blocked || edge.state == PathState::Unreachable)
+    } else if (edge.state == PathState::Blocked || edge.state == PathState::Unreachable) {
       m.color.r = 1;
-    else {
+      m.color.g = edge.state == PathState::Blocked ? .45f : 0.f;
+    } else {
       m.color.r = 1;
       m.color.g = .8f;
     }
@@ -115,40 +119,150 @@ void ExplorationNode::publishOutputs(const Explorer& explorer) {
       push(edge.trajectory[i - 1]);
       push(edge.trajectory[i]);
     }
-    const Point anchor =
-        edge.trajectory.empty() ? graph.nodes[edge.from].pose.p : edge.trajectory.back();
-    push(anchor);
-    push(edge.to >= 0 ? graph.nodes[edge.to].pose.p : edge.entrance.goal);
+    // 只连同一尝试中实走的相邻采样点。未走的门后目标用独立标记表示。
+    if (!m.points.empty())
+      markers.markers.push_back(m);
+    if (edge.entrance_id >= 0) {
+      auto entrance = marker("entrances", id, visualization_msgs::msg::Marker::TEXT_VIEW_FACING);
+      entrance.pose.position.x = edge.entrance.center.x;
+      entrance.pose.position.y = edge.entrance.center.y;
+      entrance.pose.position.z = .22;
+      entrance.scale.z = .14;
+      entrance.color = m.color;
+      entrance.text = "E" + std::to_string(edge.entrance_id) + " P" + std::to_string(id) + " " +
+                      pathStateName(edge.state);
+      markers.markers.push_back(entrance);
+    }
+  }
+  auto location = [&](const std::string& name, Point p, float red, float green, float blue) {
+    auto m = marker(name, 0, visualization_msgs::msg::Marker::TEXT_VIEW_FACING);
+    m.pose.position.x = p.x;
+    m.pose.position.y = p.y;
+    m.pose.position.z = .55;
+    m.scale.z = .17;
+    m.color.r = red;
+    m.color.g = green;
+    m.color.b = blue;
+    m.text = name;
     markers.markers.push_back(m);
+  };
+  if (explorer.homePose())
+    location("Start", explorer.homePose()->p, .3, 1, .6);
+  location("Robot", explorer.robotPose().p, 1, .65, 0);
+  if (explorer.state() == State::Planning || explorer.guidance().active)
+    location("Goal", explorer.target(), 1, 1, .2);
+  if (explorer.lastFailure())
+    location("Last failure", explorer.lastFailure()->robot.p, 1, .1, .1);
+  const auto& track = explorer.trajectory();
+  const auto& phases = explorer.trajectoryPhases();
+  const Point legend = explorer.homePose() ? explorer.homePose()->p : explorer.robotPose().p;
+  for (const auto phase : {TravelPhase::Dfs, TravelPhase::Backtrack, TravelPhase::Frontier,
+                           TravelPhase::Home, TravelPhase::Unknown}) {
+    auto line = marker("travel", static_cast<int>(phase), visualization_msgs::msg::Marker::LINE_LIST);
+    line.scale.x = .035;
+    switch (phase) {
+      case TravelPhase::Dfs:
+        line.color.b = 1;
+        line.color.g = .55;
+        break;
+      case TravelPhase::Backtrack:
+        line.color.r = 1;
+        line.color.g = .55;
+        break;
+      case TravelPhase::Frontier:
+        line.color.r = .8;
+        line.color.b = 1;
+        break;
+      case TravelPhase::Home:
+        line.color.g = 1;
+        line.color.b = .55;
+        break;
+      default:
+        line.color.r = line.color.g = line.color.b = .6;
+    }
+    for (std::size_t i = 1; i < track.size(); ++i) {
+      if (phases.at(i) != phase)
+        continue;
+      for (Point p : {track[i - 1], track[i]}) {
+        geometry_msgs::msg::Point pt;
+        pt.x = p.x;
+        pt.y = p.y;
+        pt.z = .10;
+        line.points.push_back(pt);
+      }
+    }
+    if (!line.points.empty())
+      markers.markers.push_back(line);
+    if (phase != TravelPhase::Unknown) {
+      auto key =
+          marker("legend", static_cast<int>(phase), visualization_msgs::msg::Marker::TEXT_VIEW_FACING);
+      key.scale.z = .15;
+      key.pose.position.x = legend.x;
+      key.pose.position.y = legend.y;
+      key.pose.position.z = .6 + .19 * static_cast<int>(phase);
+      key.color = line.color;
+      key.text = phaseName(phase);
+      markers.markers.push_back(key);
+    }
   }
-  int i = 0;
-  for (const auto& f : explorer.frontierList()) {
-    auto m = marker("frontiers", i++, visualization_msgs::msg::Marker::SPHERE);
-    m.pose.position.x = f.boundary.x;
-    m.pose.position.y = f.boundary.y;
-    m.pose.position.z = .15;
-    m.scale.x = m.scale.y = m.scale.z = .11;
-    m.color.r = .7f;
-    m.color.b = 1;
-    m.color.a = f.reachable ? 1.f : .35f;
-    front_markers.markers.push_back(m);
+  auto failures = marker("failures", 0, visualization_msgs::msg::Marker::SPHERE_LIST);
+  failures.color.r = 1;
+  failures.scale.x = failures.scale.y = failures.scale.z = .10;
+  for (const auto& event : explorer.failures()) {
+    geometry_msgs::msg::Point pt;
+    pt.x = event.robot.p.x;
+    pt.y = event.robot.p.y;
+    pt.z = .15;
+    failures.points.push_back(pt);
   }
+  if (!failures.points.empty())
+    markers.markers.push_back(failures);
+  auto boundary = marker("frontier cells", 0, visualization_msgs::msg::Marker::CUBE_LIST);
+  boundary.scale.x = boundary.scale.y = grid->resolution();
+  boundary.scale.z = .02;
+  boundary.color.r = .75f;
+  boundary.color.b = 1.f;
+  for (const auto& f : explorer.frontierList())
+    for (Point p : f.boundary_points) {
+      geometry_msgs::msg::Point pt;
+      pt.x = p.x;
+      pt.y = p.y;
+      pt.z = .04;
+      boundary.points.push_back(pt);
+    }
+  if (!boundary.points.empty())
+    front_markers.markers.push_back(boundary);
   topology_pub_->publish(markers);
   frontier_pub_->publish(front_markers);
   std::string input_reason;
   const bool ready = inputReady(input_reason);
   YAML::Emitter out;
-  out << YAML::BeginMap << YAML::Key << "state" << YAML::Value << stateName(explorer.state())
-      << YAML::Key << "reason" << YAML::Value << explorer.reason() << YAML::Key << "input_ready"
-      << YAML::Value << ready << YAML::Key << "input_reason" << YAML::Value << input_reason << YAML::Key
-      << "known_cells" << YAML::Value << grid->known() << YAML::Key << "map_clipped" << YAML::Value
-      << grid->clipped() << YAML::Key << "last_scan_clipped" << YAML::Value << grid->lastScanClipped()
-      << YAML::Key << "map_cells" << YAML::Value << grid->size() << YAML::Key << "nodes" << YAML::Value
-      << graph.nodes.size() << YAML::Key
-      << "paths" << YAML::Value << graph.paths.size() << YAML::Key << "node_matches" << YAML::Value
-      << graph.matches << YAML::Key << "backtracks" << YAML::Value << explorer.statistics().backtracks
-      << YAML::Key << "match_attempts" << YAML::Value << explorer.statistics().match_attempts
-      << YAML::Key << "match_pose_candidates" << YAML::Value
+  std::vector<int> stack;
+  for (const auto& frame : graph.stack) stack.push_back(frame.node);
+  out << YAML::BeginMap << YAML::Key << "dfs_stack" << YAML::Value << YAML::Flow << stack << YAML::Key
+      << "current_node" << YAML::Value << (stack.empty() ? -1 : stack.back()) << YAML::Key
+      << "parent_node" << YAML::Value << (stack.size() < 2 ? -1 : stack[stack.size() - 2]) << YAML::Key
+      << "active_path_id" << YAML::Value << explorer.activePath() << YAML::Key << "plan_attempts"
+      << YAML::Value << explorer.attempts() << YAML::Key << "previous_state" << YAML::Value
+      << stateName(explorer.previousState()) << YAML::Key << "completed_paths" << YAML::Value
+      << std::count_if(graph.paths.begin(), graph.paths.end(),
+                       [](const auto& entry) { return entry.second.state == PathState::Explored; })
+      << YAML::Key << "last_error" << YAML::Value
+      << (explorer.lastFailure() ? explorer.lastFailure()->reason : "") << YAML::Key
+      << "reachable_frontiers_at_last_check" << YAML::Value
+      << std::count_if(explorer.frontierList().begin(), explorer.frontierList().end(),
+                       [](const Frontier& f) { return f.reachable; })
+      << YAML::Key << "frontier_check_stamp" << YAML::Value << explorer.frontierCheckStamp()
+      << YAML::Key << "state" << YAML::Value << stateName(explorer.state()) << YAML::Key << "reason"
+      << YAML::Value << explorer.reason() << YAML::Key << "input_ready" << YAML::Value << ready
+      << YAML::Key << "input_reason" << YAML::Value << input_reason << YAML::Key << "known_cells"
+      << YAML::Value << grid->known() << YAML::Key << "map_clipped" << YAML::Value << grid->clipped()
+      << YAML::Key << "last_scan_clipped" << YAML::Value << grid->lastScanClipped() << YAML::Key
+      << "map_cells" << YAML::Value << grid->size() << YAML::Key << "nodes" << YAML::Value
+      << graph.nodes.size() << YAML::Key << "paths" << YAML::Value << graph.paths.size() << YAML::Key
+      << "node_matches" << YAML::Value << graph.matches << YAML::Key << "backtracks" << YAML::Value
+      << explorer.statistics().backtracks << YAML::Key << "match_attempts" << YAML::Value
+      << explorer.statistics().match_attempts << YAML::Key << "match_pose_candidates" << YAML::Value
       << explorer.statistics().match_pose_candidates << YAML::Key << "match_feature_rejections"
       << YAML::Value << explorer.statistics().match_feature_rejections << YAML::Key
       << "confirmed_revisits" << YAML::Value << explorer.statistics().confirmed_revisits << YAML::Key

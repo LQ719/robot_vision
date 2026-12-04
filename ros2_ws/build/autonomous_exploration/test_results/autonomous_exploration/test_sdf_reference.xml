@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="autonomous_exploration" tests="1" failures="0" time="0.519" errors="0" skipped="0">
-  <testcase classname="autonomous_exploration" name="test_sdf_reference.missing_result" time="0.519">
+<testsuite name="autonomous_exploration" tests="1" failures="0" time="0.583" errors="0" skipped="0">
+  <testcase classname="autonomous_exploration" name="test_sdf_reference.missing_result" time="0.583">
     
   </testcase>
 </testsuite>

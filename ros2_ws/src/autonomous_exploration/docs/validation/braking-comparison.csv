@@ -1,0 +1,7 @@
+version,map_age_s,plan_rounds,braking_rejections,speed_limited_ticks,traveled_m,parent_error_m,confirmed_parent
+Baseline,0.05,2,1,0,7.61186,0.094951,1
+Baseline,0.15,3,2,0,7.60661,0.0999295,1
+Baseline,0.3,3,3,0,0.04375,7.408,0
+Revised,0.05,1,0,133,7.58496,0.0949856,1
+Revised,0.15,1,0,133,7.58496,0.0949856,1
+Revised,0.3,1,0,133,7.58496,0.0949856,1

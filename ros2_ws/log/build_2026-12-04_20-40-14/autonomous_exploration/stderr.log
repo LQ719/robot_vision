@@ -1,0 +1,14 @@
+In file included from /usr/include/c++/11/bits/stl_algo.h:61,
+                 from /usr/include/c++/11/algorithm:62,
+                 from /home/cat/robot_vision/ros2_ws/src/autonomous_exploration/include/autonomous_exploration/types.hpp:2,
+                 from /home/cat/robot_vision/ros2_ws/src/autonomous_exploration/include/autonomous_exploration/grid.hpp:2,
+                 from /home/cat/robot_vision/ros2_ws/src/autonomous_exploration/include/autonomous_exploration/navigation.hpp:2,
+                 from /home/cat/robot_vision/ros2_ws/src/autonomous_exploration/src/navigation.cpp:1:
+/usr/include/c++/11/bits/stl_heap.h: In function ‘void std::__adjust_heap(_RandomAccessIterator, _Distance, _Distance, _Tp, _Compare) [with _RandomAccessIterator = __gnu_cxx::__normal_iterator<std::pair<double, ae::Point>*, std::vector<std::pair<double, ae::Point> > >; _Distance = long int; _Tp = std::pair<double, ae::Point>; _Compare = __gnu_cxx::__ops::_Iter_comp_iter<ae::planWithinTolerance(const ae::Grid&, ae::Point, ae::Point, double, ae::PlanReport*)::<lambda(const auto:1&, const auto:2&)> >]’:
+/usr/include/c++/11/bits/stl_heap.h:223:5: note: parameter passing for argument of type ‘std::pair<double, ae::Point>’ when C++17 is enabled changed to match C++14 in GCC 10.1
+  223 |     __adjust_heap(_RandomAccessIterator __first, _Distance __holeIndex,
+      |     ^~~~~~~~~~~~~
+/home/cat/robot_vision/ros2_ws/src/autonomous_exploration/test/test_scenes.cpp: In lambda function:
+/home/cat/robot_vision/ros2_ws/src/autonomous_exploration/test/test_scenes.cpp:42:99: note: parameter passing for argument of type ‘std::pair<double, double>’ when C++17 is enabled changed to match C++14 in GCC 10.1
+   42 |       return (lo <= v && v <= hi) ? std::pair{-infinity, infinity} : std::pair{infinity, -infinity};
+      |                                                                                                   ^

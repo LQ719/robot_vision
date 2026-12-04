@@ -49,8 +49,8 @@ Visualization Manager:
       Topic:
         Value: /exploration/global_path
     - Class: rviz_default_plugins/Path
-      Name: Trajectory
-      Enabled: true
+      Name: Trajectory (single color)
+      Enabled: false
       Color: 255; 255; 255
       Topic:
         Value: /exploration/trajectory

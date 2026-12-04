@@ -178,19 +178,15 @@ TEST_P(SceneTest, SensorOnlyClosedLoop) {
   State prev = robot.state();
   int depth = 0;
   double traveled = 0;
-  std::optional<Point> true_home;
-  Point last_scan_truth = truth.p;
+  const Point true_home = truth.p;
   for (int i = 1; i <= 24000 && !terminal(robot.state()); ++i) {
     const double t = 1 + i * .05;
     auto scan = scanAt(scene, truth, odom, t);
     if (i % 2 == 0) {
-      last_scan_truth = truth.p;
       robot.ingest(scan);
     }
     if (i % 3 == 0)
       robot.tick(t);
-    if (!true_home && !robot.topology().nodes.empty())
-      true_home = last_scan_truth;
     depth = std::max(depth, static_cast<int>(robot.topology().stack.size()));
     if (std::getenv("AE_TRACE") && prev != robot.state()) {
       std::cerr << t << " " << stateName(robot.state()) << " xy " << odom.p.x << " " << odom.p.y
@@ -202,6 +198,16 @@ TEST_P(SceneTest, SensorOnlyClosedLoop) {
     if (u.emergency) {
       robot.emergency("测试中的激光紧停", true);
       break;
+    }
+    // 与 ROS 控制回调使用同一制动判据、实测速度和最近投图时间。
+    std::string rejection;
+    const Velocity requested = u.velocity;
+    if (robot.guidance().active &&
+        !limitBrakingSpeed(*robot.grid(), odom, cfg, speed, u.velocity, speed.linear,
+                           t - robot.lastScanStamp(), .05, rejection)) {
+      robot.requestSafetyReplan(
+          {t, t - robot.lastScanStamp(), speed.linear, odom, speed, requested, rejection});
+      u.velocity = {};
     }
     speed = u.velocity;
     const double d = speed.linear * .05, turn = speed.angular * .05;
@@ -226,7 +232,7 @@ TEST_P(SceneTest, SensorOnlyClosedLoop) {
   auto& stats = robot.statistics();
   const auto& g = robot.topology();
   const double fraction = static_cast<double>(cov.mapped) / cov.visible;
-  const double error = true_home ? distance(truth.p, *true_home) : -1;
+  const double error = distance(truth.p, true_home);
   std::cout << "METRIC " << std::setprecision(5) << scene.name << ',' << stateName(robot.state()) << ','
             << stats.elapsed << ',' << traveled << ',' << stats.backtrack_distance << ','
             << g.nodes.size() << ',' << g.paths.size() << ',' << g.matches << ',' << stats.backtracks
@@ -240,6 +246,8 @@ TEST_P(SceneTest, SensorOnlyClosedLoop) {
   else {
     EXPECT_EQ(robot.state(), State::Completed) << robot.reason();
     EXPECT_GT(fraction, .90);
+    for (const auto& node : g.nodes)
+      EXPECT_TRUE(node.complete) << "正常结束后仍有未完成的观察节点 N" << node.id;
   }
   EXPECT_TRUE(stats.home_error.has_value());
   EXPECT_LE(error, cfg.goal_position_tolerance + .04);
@@ -248,7 +256,8 @@ TEST_P(SceneTest, SensorOnlyClosedLoop) {
   }
   if (scene.name == "ring") {
     ASSERT_EQ(g.stack.size(), 1u);
-    EXPECT_EQ(g.stack.front().node, 0);
+    EXPECT_EQ(g.stack.front().entered, -1);
+    EXPECT_TRUE(g.nodes.at(g.stack.front().node).complete);
   }
   if (scene.name == "bounded") {
     EXPECT_LT(fraction, .40);
@@ -256,6 +265,59 @@ TEST_P(SceneTest, SensorOnlyClosedLoop) {
   if (scene.name == "rooms" || scene.name == "ring" || scene.name == "junction") {
     EXPECT_GE(depth, 2);
     EXPECT_GT(stats.backtracks, 0);
+  }
+}
+TEST(Home, KeepsStartAndObservationPosesIndependent) {
+  Scene scene = scenes.front();
+  scene.start = {{-1.45, -.90}, .75};
+  for (bool use_node : {false, true}) {
+    Config cfg;
+    cfg.map_cells = 128;
+    cfg.clearance_weight = 4;
+    cfg.distance_weight = 0;
+    cfg.return_to_initial_node = use_node;
+    Explorer robot(cfg, body);
+    Pose pose = scene.start;
+    Velocity speed;
+    std::string why;
+    robot.ingest(scanAt(scene, pose, pose, 1));
+    ASSERT_TRUE(robot.start(1, why)) << why;
+    int final_checks = 0;
+    for (int i = 1; i < 6000 && !terminal(robot.state()); ++i) {
+      const double t = 1 + i * .05;
+      auto scan = scanAt(scene, pose, pose, t);
+      robot.ingest(scan);
+      robot.tick(t);
+      if (robot.state() == State::CheckingFrontier) {
+        const State before = robot.state();
+        robot.tick(t);
+        if (robot.state() == before) {
+          const auto count = robot.statistics().plans;
+          for (int j = 0; j < cfg.frontier_confirmations; ++j) robot.tick(t);
+          EXPECT_EQ(robot.statistics().plans, count);
+          EXPECT_EQ(robot.state(), before);
+        }
+        ++final_checks;
+      }
+      auto cmd = control(robot.guidance(), pose, scan, body, cfg, speed, .05, speed.linear);
+      ASSERT_FALSE(cmd.emergency);
+      ASSERT_TRUE(
+          limitBrakingSpeed(*robot.grid(), pose, cfg, speed, cmd.velocity, speed.linear, 0, .05, why));
+      speed = cmd.velocity;
+      pose.p = along(pose.p, pose.yaw + speed.angular * .025, speed.linear * .05);
+      pose.yaw = wrap(pose.yaw + speed.angular * .05);
+    }
+    ASSERT_EQ(robot.state(), State::Completed) << robot.reason();
+    ASSERT_TRUE(robot.homePose());
+    EXPECT_NEAR(distance(scene.start.p, robot.homePose()->p), 0, 1e-9);
+    const auto n0 = robot.topology().nodes.at(0).pose;
+    ASSERT_GT(distance(n0.p, scene.start.p), 2 * cfg.goal_position_tolerance);
+    EXPECT_LE(distance(pose.p, use_node ? n0.p : scene.start.p), cfg.goal_position_tolerance);
+    EXPECT_LE(std::abs(wrap(pose.yaw - (use_node ? n0.yaw : scene.start.yaw))), cfg.goal_yaw_tolerance);
+    EXPECT_GE(final_checks, cfg.frontier_confirmations);
+    const auto& m = robot.statistics();
+    EXPECT_NEAR(m.distance,
+                m.dfs_distance + m.backtrack_distance + m.frontier_distance + m.home_distance, 1e-7);
   }
 }
 INSTANTIATE_TEST_SUITE_P(Indoor, SceneTest, testing::ValuesIn(scenes),

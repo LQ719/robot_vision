@@ -85,5 +85,9 @@ struct Frontier {
   double gain{}, cost{};
   bool reachable{};
   std::string reason;
+  std::optional<double> normal;
+  bool touches_map_border{};  // 所邻接的未知连通域是否延伸至当前地图边界
+  std::vector<Point> boundary_points;
+  double score{};
 };
 }  // namespace ae

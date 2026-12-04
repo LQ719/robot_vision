@@ -27,10 +27,23 @@ AE_PARAM(double, entrance_weight, 0.3)  // 观察位置自由通道数权重
 AE_PARAM(double, gain_weight, 1.0)  // 观察位置与前沿的信息增益权重
 AE_PARAM(double, distance_weight, 0.7)  // 到观察位置的路程代价
 AE_PARAM(int, frontier_min_cells, 5)  // 前沿簇最少的边界格数
+AE_PARAM(int, frontier_confirmations, 3)  // 连续独立扫描上的全图检查次数
+AE_PARAM(double, frontier_cooldown, 8.0)  // 同一区域重查的最短间隔，秒
+AE_PARAM(double, frontier_change_area, 0.06)  // 重新开放历史视点所需局部未知面积变化，平方米
+AE_PARAM(double, frontier_incidence_weight, 0.6)  // 视线擦着遮挡边缘时的视点评分惩罚，米
+AE_PARAM(double, frontier_cluster_angle, 1.05)  // 同一前沿历史的法向差上限，弧度
+AE_PARAM(double, frontier_turn_weight, 0.2)  // 前沿转向代价权重，按半圈归一化
+AE_PARAM(double, frontier_failure_weight, 0.8)  // 同一前沿失败次数的惩罚权重
+AE_PARAM(double, entrance_width_ratio, 0.6)  // 匹配入口窄宽比的下限
 AE_PARAM(double, min_gain_area, 0.035)  // 最少的有效未知面积，平方米
-AE_PARAM(double, frontier_view_range, 0.85)  // 前沿和已知安全观察格的最大距离
+AE_PARAM(double, frontier_view_range, 0.85)  // 优先搜索前沿附近视点的半径，米。遮挡时扩大至雷达有效量程
 AE_PARAM(double, goal_position_tolerance, 0.1)  // 位置到达误差，米
 AE_PARAM(double, goal_yaw_tolerance, 0.1)  // 返航的航向误差，弧度
+AE_PARAM(bool, return_to_initial_node, false)  // true 选择 N0，默认返回启动服务记录的位姿
+AE_PARAM(bool, require_home_yaw, true)  // 返航时还须对准选定目标的航向
+AE_PARAM(double, shortcut_length, 0.8)  // A* 单段简化最大长度，米
+AE_PARAM(double, tracking_turn_angle, 0.65)  // 航向误差达到此角度时原地转向，弧度
+AE_PARAM(double, tracking_heading_gain, 2.0)  // 航向误差到角速度的比例增益
 AE_PARAM(double, lookahead, 0.32)  // 跟踪时在可视路径上的前视长度
 AE_PARAM(double, max_linear_velocity, 0.15)  // 最大前进速度，米每秒
 AE_PARAM(double, max_angular_velocity, 0.5)  // 最大角速度，弧度每秒
@@ -41,6 +54,7 @@ AE_PARAM(double, emergency_clearance, 0.035)  // 实际外接圆外的紧停余�
 AE_PARAM(double, reaction_time, 0.2)  // 传输、执行及制动反应延迟，秒
 AE_PARAM(double, control_frequency, 20.0)  // 安全控制墙钟频率，Hz
 AE_PARAM(double, scan_timeout, 0.5)  // 雷达的仿真及墙钟新鲜度上限，秒
+AE_PARAM(double, odom_jump_angle, 0.35)  // 单帧定位角跳变的额外裕量，弧度
 AE_PARAM(double, odom_timeout, 0.3)  // 定位的仿真及墙钟新鲜度上限，秒
 AE_PARAM(int, max_path_retry, 3)  // 单个目标最多尝试次数
 AE_PARAM(double, retry_delay, 1.0)  // 受阻后下一次尝试的最短间隔，秒

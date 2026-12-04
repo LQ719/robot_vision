@@ -65,6 +65,9 @@ CMAKE_BINARY_DIR = /home/cat/robot_vision/ros2_ws/build/autonomous_exploration
 # The main recursive "all" target.
 all: CMakeFiles/exploration_core.dir/all
 all: CMakeFiles/exploration_node.dir/all
+all: CMakeFiles/replay_braking.dir/all
+all: CMakeFiles/room_replay.dir/all
+all: CMakeFiles/test_saved_stack.dir/all
 all: CMakeFiles/test_core.dir/all
 all: CMakeFiles/test_footprint.dir/all
 all: CMakeFiles/test_scenes.dir/all
@@ -80,6 +83,9 @@ clean: CMakeFiles/uninstall.dir/clean
 clean: CMakeFiles/autonomous_exploration_uninstall.dir/clean
 clean: CMakeFiles/exploration_core.dir/clean
 clean: CMakeFiles/exploration_node.dir/clean
+clean: CMakeFiles/replay_braking.dir/clean
+clean: CMakeFiles/room_replay.dir/clean
+clean: CMakeFiles/test_saved_stack.dir/clean
 clean: CMakeFiles/test_core.dir/clean
 clean: CMakeFiles/test_footprint.dir/clean
 clean: CMakeFiles/test_scenes.dir/clean
@@ -207,6 +213,86 @@ CMakeFiles/exploration_node.dir/clean:
 .PHONY : CMakeFiles/exploration_node.dir/clean
 
 #=============================================================================
+# Target rules for target CMakeFiles/replay_braking.dir
+
+# All Build rule for target.
+CMakeFiles/replay_braking.dir/all: CMakeFiles/exploration_core.dir/all
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/replay_braking.dir/build.make CMakeFiles/replay_braking.dir/depend
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/replay_braking.dir/build.make CMakeFiles/replay_braking.dir/build
+	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --progress-dir=/home/cat/robot_vision/ros2_ws/build/autonomous_exploration/CMakeFiles --progress-num=22,23 "Built target replay_braking"
+.PHONY : CMakeFiles/replay_braking.dir/all
+
+# Build rule for subdir invocation for target.
+CMakeFiles/replay_braking.dir/rule: cmake_check_build_system
+	$(CMAKE_COMMAND) -E cmake_progress_start /home/cat/robot_vision/ros2_ws/build/autonomous_exploration/CMakeFiles 12
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/Makefile2 CMakeFiles/replay_braking.dir/all
+	$(CMAKE_COMMAND) -E cmake_progress_start /home/cat/robot_vision/ros2_ws/build/autonomous_exploration/CMakeFiles 0
+.PHONY : CMakeFiles/replay_braking.dir/rule
+
+# Convenience name for target.
+replay_braking: CMakeFiles/replay_braking.dir/rule
+.PHONY : replay_braking
+
+# clean rule for target.
+CMakeFiles/replay_braking.dir/clean:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/replay_braking.dir/build.make CMakeFiles/replay_braking.dir/clean
+.PHONY : CMakeFiles/replay_braking.dir/clean
+
+#=============================================================================
+# Target rules for target CMakeFiles/room_replay.dir
+
+# All Build rule for target.
+CMakeFiles/room_replay.dir/all: CMakeFiles/exploration_core.dir/all
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/room_replay.dir/build.make CMakeFiles/room_replay.dir/depend
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/room_replay.dir/build.make CMakeFiles/room_replay.dir/build
+	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --progress-dir=/home/cat/robot_vision/ros2_ws/build/autonomous_exploration/CMakeFiles --progress-num=24,25 "Built target room_replay"
+.PHONY : CMakeFiles/room_replay.dir/all
+
+# Build rule for subdir invocation for target.
+CMakeFiles/room_replay.dir/rule: cmake_check_build_system
+	$(CMAKE_COMMAND) -E cmake_progress_start /home/cat/robot_vision/ros2_ws/build/autonomous_exploration/CMakeFiles 12
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/Makefile2 CMakeFiles/room_replay.dir/all
+	$(CMAKE_COMMAND) -E cmake_progress_start /home/cat/robot_vision/ros2_ws/build/autonomous_exploration/CMakeFiles 0
+.PHONY : CMakeFiles/room_replay.dir/rule
+
+# Convenience name for target.
+room_replay: CMakeFiles/room_replay.dir/rule
+.PHONY : room_replay
+
+# clean rule for target.
+CMakeFiles/room_replay.dir/clean:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/room_replay.dir/build.make CMakeFiles/room_replay.dir/clean
+.PHONY : CMakeFiles/room_replay.dir/clean
+
+#=============================================================================
+# Target rules for target CMakeFiles/test_saved_stack.dir
+
+# All Build rule for target.
+CMakeFiles/test_saved_stack.dir/all: CMakeFiles/exploration_core.dir/all
+CMakeFiles/test_saved_stack.dir/all: gtest/CMakeFiles/gtest.dir/all
+CMakeFiles/test_saved_stack.dir/all: gtest/CMakeFiles/gtest_main.dir/all
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/test_saved_stack.dir/build.make CMakeFiles/test_saved_stack.dir/depend
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/test_saved_stack.dir/build.make CMakeFiles/test_saved_stack.dir/build
+	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --progress-dir=/home/cat/robot_vision/ros2_ws/build/autonomous_exploration/CMakeFiles --progress-num=31,32 "Built target test_saved_stack"
+.PHONY : CMakeFiles/test_saved_stack.dir/all
+
+# Build rule for subdir invocation for target.
+CMakeFiles/test_saved_stack.dir/rule: cmake_check_build_system
+	$(CMAKE_COMMAND) -E cmake_progress_start /home/cat/robot_vision/ros2_ws/build/autonomous_exploration/CMakeFiles 16
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/Makefile2 CMakeFiles/test_saved_stack.dir/all
+	$(CMAKE_COMMAND) -E cmake_progress_start /home/cat/robot_vision/ros2_ws/build/autonomous_exploration/CMakeFiles 0
+.PHONY : CMakeFiles/test_saved_stack.dir/rule
+
+# Convenience name for target.
+test_saved_stack: CMakeFiles/test_saved_stack.dir/rule
+.PHONY : test_saved_stack
+
+# clean rule for target.
+CMakeFiles/test_saved_stack.dir/clean:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/test_saved_stack.dir/build.make CMakeFiles/test_saved_stack.dir/clean
+.PHONY : CMakeFiles/test_saved_stack.dir/clean
+
+#=============================================================================
 # Target rules for target CMakeFiles/test_core.dir
 
 # All Build rule for target.
@@ -215,7 +301,7 @@ CMakeFiles/test_core.dir/all: gtest/CMakeFiles/gtest.dir/all
 CMakeFiles/test_core.dir/all: gtest/CMakeFiles/gtest_main.dir/all
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/test_core.dir/build.make CMakeFiles/test_core.dir/depend
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/test_core.dir/build.make CMakeFiles/test_core.dir/build
-	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --progress-dir=/home/cat/robot_vision/ros2_ws/build/autonomous_exploration/CMakeFiles --progress-num=22,23 "Built target test_core"
+	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --progress-dir=/home/cat/robot_vision/ros2_ws/build/autonomous_exploration/CMakeFiles --progress-num=26,27 "Built target test_core"
 .PHONY : CMakeFiles/test_core.dir/all
 
 # Build rule for subdir invocation for target.
@@ -243,7 +329,7 @@ CMakeFiles/test_footprint.dir/all: gtest/CMakeFiles/gtest.dir/all
 CMakeFiles/test_footprint.dir/all: gtest/CMakeFiles/gtest_main.dir/all
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/test_footprint.dir/build.make CMakeFiles/test_footprint.dir/depend
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/test_footprint.dir/build.make CMakeFiles/test_footprint.dir/build
-	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --progress-dir=/home/cat/robot_vision/ros2_ws/build/autonomous_exploration/CMakeFiles --progress-num=24,25,26 "Built target test_footprint"
+	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --progress-dir=/home/cat/robot_vision/ros2_ws/build/autonomous_exploration/CMakeFiles --progress-num=28,29,30 "Built target test_footprint"
 .PHONY : CMakeFiles/test_footprint.dir/all
 
 # Build rule for subdir invocation for target.
@@ -271,7 +357,7 @@ CMakeFiles/test_scenes.dir/all: gtest/CMakeFiles/gtest.dir/all
 CMakeFiles/test_scenes.dir/all: gtest/CMakeFiles/gtest_main.dir/all
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/test_scenes.dir/build.make CMakeFiles/test_scenes.dir/depend
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/test_scenes.dir/build.make CMakeFiles/test_scenes.dir/build
-	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --progress-dir=/home/cat/robot_vision/ros2_ws/build/autonomous_exploration/CMakeFiles --progress-num=27,28 "Built target test_scenes"
+	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --progress-dir=/home/cat/robot_vision/ros2_ws/build/autonomous_exploration/CMakeFiles --progress-num=33,34 "Built target test_scenes"
 .PHONY : CMakeFiles/test_scenes.dir/all
 
 # Build rule for subdir invocation for target.

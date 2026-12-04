@@ -205,9 +205,18 @@ bool Grid::step(Cell a, Cell b) const {
   return a.x == b.x || a.y == b.y || (safe({a.x, b.y}) && safe({b.x, a.y}));
 }
 bool Grid::line(Point from, Point to, bool inflated) const {
+  return traceLine(from, to, inflated, false);
+}
+bool Grid::seesUnknown(Point from, Cell unknown) const {
+  return contains(unknown) && at(unknown) == Space::Unknown &&
+         traceLine(from, point(unknown), false, true);
+}
+bool Grid::traceLine(Point from, Point to, bool inflated, bool allow_unknown_end) const {
   // 遍历线段实际穿过的格子。恰过格角时同时检查两个侧格，避免抄近路切墙角。
   Cell a = cell(from), b = cell(to);
-  const auto pass = [&](Cell c) { return inflated ? safe(c) : at(c) == Space::Free; };
+  const auto pass = [&](Cell c) {
+    return inflated ? safe(c) : (at(c) == Space::Free || (allow_unknown_end && c == b));
+  };
   if (!pass(a) || !pass(b))
     return false;
   const double dx = to.x - from.x, dy = to.y - from.y, r = resolution();
@@ -240,6 +249,17 @@ bool Grid::line(Point from, Point to, bool inflated) const {
       return false;
   }
   return !inflated || clearSegment(from, to);
+}
+int Grid::unknownNear(Point center, double radius) const {
+  const Cell c = cell(center);
+  const int extent = static_cast<int>(std::ceil(radius / resolution()));
+  int count = 0;
+  for (int y = -extent; y <= extent; ++y)
+    for (int x = -extent; x <= extent; ++x)
+      if ((x * x + y * y) * resolution() * resolution() <= radius * radius &&
+          at({c.x + x, c.y + y}) == Space::Unknown)
+        ++count;
+  return count;
 }
 void Grid::vote(Cell c, bool hit) {
   const int i = index(c);

@@ -23,6 +23,8 @@ struct TopoPath {
   std::string failure;
   double retry_after{};
   std::vector<std::size_t> attempt_starts{};
+  int entrance_id{-1};             // 全局开口编号；全局补查转场没有几何入口
+  std::optional<bool> passable{};  // 最近一次实际通行/受阻证据，独立于分支处理状态
 };
 struct Frame {
   int node{}, entered{-1};
@@ -34,9 +36,10 @@ struct MatchReport {
 class Topology {
  public:
   int createNode(Pose, int parent, double stamp, const Signature&);
-  int match(Pose, const Signature&, const Config&, MatchReport* report = nullptr) const;
-  int addPath(int from, const Entrance&, const Config&);
-  int newPath(int from, const Entrance&);
+  int match(Pose, const Signature&, const Config&, MatchReport* report = nullptr,
+            const Grid* grid = nullptr) const;
+  int addPath(int from, const Entrance&, const Config&, const Grid* grid = nullptr);
+  int newPath(int from, const Entrance&, bool opens_branch = true);
   void connect(int path, int to, const Config* cfg = nullptr);
   std::vector<int> neighbors(int node) const;
   // 物理到达后连接双向边，若目标已在栈中则只登记环边。

@@ -12,6 +12,7 @@ class Grid {
   int count() const { return size() * size(); }
   double resolution() const { return cfg_.map_resolution; }
   Point origin() const { return origin_; }
+  double shortcutLength() const { return cfg_.shortcut_length; }
   Footprint footprint() const { return body_; }
   bool contains(Cell c) const { return c.x >= 0 && c.y >= 0 && c.x < size() && c.y < size(); }
   int index(Cell c) const { return c.y * size() + c.x; }
@@ -26,8 +27,10 @@ class Grid {
   // 检查真实连续线段上整个圆形足迹，额外半径用于运动及制动不确定性。
   bool clearSegment(Point from, Point to, double extra_radius = 0) const;
   bool safeDeparture(Point, Point) const;
+  bool seesUnknown(Point from, Cell unknown) const;
   bool line(Point from, Point to, bool inflated = true) const;
   void integrate(const Scan&);
+  int unknownNear(Point center, double radius) const;
   int known() const { return known_; }
   bool clipped() const { return clipped_; }
   bool lastScanClipped() const { return last_scan_clipped_; }
@@ -38,6 +41,7 @@ class Grid {
                                             bool clipped);
 
  private:
+  bool traceLine(Point from, Point to, bool inflated, bool allow_unknown_end) const;
   void expandFor(const Scan&);
   void cast(Point origin, Point end, bool hit);
   void vote(Cell, bool hit);

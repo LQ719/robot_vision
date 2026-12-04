@@ -1,7 +1,11 @@
-test_core 5 0.0638909
-test_reference 5 0.153202
-test_ros_safety 4 5.22529
-test_footprint 4 0.0595421
-test_scenes 4 1.75503
-test_sdf_reference 3 0.246346
+test_core 6 0.0501739
+test_reference 6 0.128948
+test_ros_safety 5 4.83524
+test_footprint 5 0.0432945
+test_scenes 5 1.50561
+test_sdf_reference 4 0.197625
+test_room_west 1 4.49447
+test_room_north 1 4.9845
+test_saved_stack 1 0.354056
+test_saved_braking 1 0.726453
 ---

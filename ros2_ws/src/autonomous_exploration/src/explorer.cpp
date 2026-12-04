@@ -74,6 +74,103 @@ const char* Explorer::motionName(Motion motion) {
   return "UNKNOWN";
 }
 
+void Explorer::transition(State next) {
+  if (next != state_) {
+    previous_state_ = state_;
+    state_ = next;
+  }
+}
+Pose Explorer::returnPose() const {
+  if (home_pose_ && (!cfg_.return_to_initial_node || graph_.nodes.empty()))
+    return *home_pose_;
+  return graph_.nodes.at(0).pose;
+}
+void Explorer::recordFailure(double now, const std::string& why) {
+  FailureContext f{};
+  f.time = scan_.stamp;
+  f.time_detected = now;
+  f.robot = scan_.base;
+  f.goal = target_;
+  f.motion = motionName(motion_);
+  f.reason = why;
+  f.active_path = active_path_;
+  f.plan_attempts = plan_attempts_;
+  f.stack = graph_.stack;
+  f.stack_depth = f.stack.size();
+  if (!f.stack.empty())
+    f.node = f.stack.back().node;
+  if (f.stack.size() >= 2)
+    f.parent = f.stack[f.stack.size() - 2].node;
+  f.state = stateName(state_);
+  f.previous_state = stateName(previous_state_);
+  if (!planning_events_.empty() && planning_events_.back().motion == f.motion &&
+      distance(planning_events_.back().goal, target_) < 1e-9 &&
+      planning_events_.back().attempt == plan_attempts_)
+    f.planning_reason = planning_events_.back().report.final_failure;
+  last_failure_ = f;
+  if (failures_.size() >= 128)
+    failures_.erase(failures_.begin());
+  failures_.push_back(std::move(f));
+}
+const char* phaseName(TravelPhase phase) {
+  switch (phase) {
+    case TravelPhase::Dfs:
+      return "DFS";
+    case TravelPhase::Backtrack:
+      return "BACKTRACK";
+    case TravelPhase::Frontier:
+      return "FRONTIER";
+    case TravelPhase::Home:
+      return "HOME";
+    default:
+      return "UNKNOWN";
+  }
+}
+void Explorer::noteVisited(Point p, double length) {
+  // 世界格坐标不随地图扩展移动；只把当前目标发出之前已经走过的路段计入重合部分。
+  const auto x =
+      static_cast<std::int32_t>(std::floor((p.x - trajectory_.front().x) / grid_->resolution()));
+  const auto y =
+      static_cast<std::int32_t>(std::floor((p.y - trajectory_.front().y) / grid_->resolution()));
+  const auto key =
+      (static_cast<std::uint64_t>(static_cast<std::uint32_t>(x)) << 32) | static_cast<std::uint32_t>(y);
+  const auto [it, inserted] = first_visit_.emplace(key, goal_serial_);
+  if (!inserted && it->second < goal_serial_)
+    repeated_goal_distance_ += length;
+}
+void Explorer::recordTravel(bool force) {
+  if (trajectory_.empty())
+    return;
+  const Point previous = trajectory_.back(), p = scan_.base.p;
+  const double d = distance(previous, p);
+  if (d <= 1e-9 || (!force && d < cfg_.trajectory_spacing))
+    return;
+  const int pieces = std::max(1, static_cast<int>(std::ceil(2 * d / grid_->resolution())));
+  for (int i = 0; i < pieces; ++i) {
+    const double t = (i + .5) / pieces;
+    noteVisited({previous.x + t * (p.x - previous.x), previous.y + t * (p.y - previous.y)}, d / pieces);
+  }
+  stats_.distance += d;
+  switch (phase_) {
+    case TravelPhase::Dfs:
+      stats_.dfs_distance += d;
+      break;
+    case TravelPhase::Backtrack:
+      stats_.backtrack_distance += d;
+      break;
+    case TravelPhase::Frontier:
+      stats_.frontier_distance += d;
+      break;
+    case TravelPhase::Home:
+      stats_.home_distance += d;
+      break;
+    default:
+      stats_.unclassified_distance += d;
+      break;
+  }
+  trajectory_.push_back(p);
+  phases_.push_back(phase_);
+}
 void Explorer::ingest(const Scan& scan) {
   if (!scan.reliable || clock_invalid_ || terminal(state_) || scan.stamp <= 0 ||
       (grid_ && scan.stamp <= scan_.stamp))
@@ -83,18 +180,11 @@ void Explorer::ingest(const Scan& scan) {
     grid_ = std::make_unique<Grid>(cfg_, body_, scan.base.p);
   grid_->integrate(scan);
   if (state_ == State::Initializing)
-    state_ = State::Idle;
+    transition(State::Idle);
   if (state_ == State::Idle || state_ == State::Paused || state_ == State::EmergencyStop)
     return;
-  if (trajectory_.empty() || distance(trajectory_.back(), scan.base.p) >= cfg_.trajectory_spacing) {
-    if (!trajectory_.empty()) {
-      const double d = distance(trajectory_.back(), scan.base.p);
-      stats_.distance += d;
-      if (returning())
-        stats_.backtrack_distance += d;
-    }
-    trajectory_.push_back(scan.base.p);
-  }
+  recordTravel();
+  max_known_on_goal_ = std::max(max_known_on_goal_, grid_->known());
   if (active_path_ >= 0 && (motion_ == Motion::Branch || motion_ == Motion::Frontier))
     graph_.record(active_path_, scan.base.p, cfg_.trajectory_spacing);
 }
@@ -104,16 +194,23 @@ bool Explorer::start(double now, std::string& reason) {
     reason = "等待同一时段的有效地图与定位";
     return false;
   }
+  if (!std::isfinite(now) || now < scan_.stamp || now - scan_.stamp > cfg_.scan_timeout) {
+    reason = "启动时扫描超时或时钟不一致";
+    return false;
+  }
   if (!grid_->clearFootprint(scan_.base.p)) {
     reason = "起点缺少覆盖完整碰撞外形的安全自由格";
     return false;
   }
+  home_pose_ = scan_.base;
   wall_start_ = std::chrono::steady_clock::now();
   cpu_start_ = std::clock();
-  state_ = State::FindingNode;
+  transition(State::FindingNode);
   last_tick_ = last_map_progress_ = stats_.start_time = now;
   max_known_ = grid_->known();
   trajectory_.push_back(scan_.base.p);
+  phases_.push_back(TravelPhase::Dfs);
+  noteVisited(scan_.base.p, 0);
   reason.clear();
   return true;
 }
@@ -125,7 +222,7 @@ bool Explorer::pause(std::string& why) {
     return false;
   }
   saved_state_ = state_;
-  state_ = State::Paused;
+  transition(State::Paused);
   paused_at_ = last_tick_;
   guidance_ = {};
   why.clear();
@@ -142,7 +239,7 @@ bool Explorer::resume(std::string& why) {
     return false;
   }
   last_map_progress_ += std::max(0., scan_.stamp - paused_at_);
-  state_ = saved_state_;
+  transition(saved_state_);
   last_progress_ = last_tick_ = scan_.stamp;
   reason_.clear();
   why.clear();
@@ -163,11 +260,11 @@ std::optional<double> Explorer::cpuPercent() const {
 }
 void Explorer::finish(State state, const std::string& why) {
   if (state == State::Error && (!last_failure_ || why.find(last_failure_->reason) != 0)) {
-    last_failure_ = FailureContext{scan_.stamp, scan_.base,   target_,        motionName(motion_),
-                                   why,         active_path_, plan_attempts_, graph_.stack.size()};
+    recordFailure(last_tick_, why);
   }
+  recordTravel(true);
   final_cpu_percent_ = cpuPercent();
-  state_ = state;
+  transition(state);
   reason_ = why;
   guidance_ = {};
   motion_ = Motion::None;
@@ -179,9 +276,10 @@ void Explorer::emergency(const std::string& why, bool obstacle) {
   if (state_ == State::Idle || state_ == State::Initializing || terminal(state_) ||
       state_ == State::Paused || state_ == State::EmergencyStop)
     return;
+  recordFailure(last_tick_, why);
   saved_state_ = state_;
   paused_at_ = last_tick_;
-  state_ = State::EmergencyStop;
+  transition(State::EmergencyStop);
   reason_ = why;
   guidance_ = {};
   ++stats_.emergencies;
@@ -192,35 +290,52 @@ void Explorer::clockReset() {
   clock_invalid_ = true;
   emergency("仿真时钟回退，需要新任务");
   if (state_ == State::Paused || state_ == State::EmergencyStop) {
-    state_ = State::EmergencyStop;
+    transition(State::EmergencyStop);
     reason_ = "仿真时钟回退，需要新任务";
     guidance_ = {};
   }
 }
 
-void Explorer::requestSafetyReplan(double now) {
+void Explorer::requestSafetyReplan(const BrakingEvent& event) {
   if (motion_ == Motion::None || state_ == State::Planning || state_ == State::Paused ||
       state_ == State::EmergencyStop || terminal(state_))
     return;
   guidance_ = {};
   route_.clear();
+  const double now = event.time;
+  if (braking_events_.size() >= 128)
+    braking_events_.erase(braking_events_.begin());
+  braking_events_.push_back(event);
+  const auto why = "制动扫掠区域不满足完整安全足迹，" + event.reason;
   if (plan_attempts_ >= cfg_.max_path_retry) {
-    failed(now, "制动扫掠区域不满足完整安全足迹");
+    failed(now, why);
     return;
   }
-  state_ = State::Planning;
+  recordFailure(now, why);
+  transition(State::Planning);
   retry_at_ = now + cfg_.retry_delay;
 }
 
 void Explorer::dispatch(Point goal, Motion purpose, double now) {
+  recordTravel(true);  // 在任务用途变化处截断轨迹，避免把回程计入探索距离。
+  if (motion_ != purpose || distance(target_, goal) > 1e-9 || !goal_serial_) {
+    ++goal_serial_;
+    repeated_goal_distance_ = 0;
+    known_at_departure_ = max_known_on_goal_ = grid_->known();
+  }
   target_ = goal;
   motion_ = purpose;
+  phase_ = returning() ? TravelPhase::Backtrack : TravelPhase::Dfs;
+  if (purpose == Motion::Home)
+    phase_ = TravelPhase::Home;
+  if (purpose == Motion::Frontier)
+    phase_ = TravelPhase::Frontier;
   plan_attempts_ = 0;
   retry_at_ = now;
   guidance_ = {};
   route_.clear();
   last_branch_check_ = scan_.base.p;
-  state_ = State::Planning;
+  transition(State::Planning);
 }
 
 void Explorer::planTick(double now) {
@@ -240,17 +355,19 @@ void Explorer::planTick(double now) {
     route_ = plan(*grid_, scan_.base.p, target_, &report.direct_failure);
     report.final_failure = report.direct_failure;
   }
-  if (!report.direct_failure.empty() || route_.empty()) {
+  {
     if (planning_events_.size() >= 128)
       planning_events_.erase(planning_events_.begin());
     planning_events_.push_back({now, scan_.base, target_, route_.empty() ? target_ : route_.back(),
                                 motionName(motion_), report, plan_attempts_, !route_.empty()});
   }
   if (route_.empty()) {
+    ++stats_.planning_failures;
     if (plan_attempts_ >= cfg_.max_path_retry) {
       failed(now, "已知安全空间内规划失败：" + report.final_failure);
       return;
     }
+    recordFailure(now, report.final_failure);
     retry_at_ = now + cfg_.retry_delay;
     return;
   }
@@ -259,21 +376,21 @@ void Explorer::planTick(double now) {
   last_progress_ = now;
   switch (motion_) {
     case Motion::Initial:
-      state_ = State::FindingNode;
+      transition(State::FindingNode);
       break;
     case Motion::Branch:
-      state_ = State::Exploring;
+      transition(State::Exploring);
       break;
     case Motion::Frontier:
-      state_ = State::ExploringFrontier;
+      transition(State::ExploringFrontier);
       break;
     case Motion::Home:
-      state_ = State::ReturningHome;
+      transition(State::ReturningHome);
       break;
     case Motion::Backtrack:
     case Motion::LoopReturn:
     case Motion::FailedReturn:
-      state_ = State::Backtracking;
+      transition(State::Backtracking);
       break;
     default:
       finish(State::Error, "规划任务缺少目标类型");
@@ -284,6 +401,10 @@ void Explorer::planTick(double now) {
 void Explorer::backtrack(double now, Motion purpose) {
   const auto& stack = graph_.stack;
   // 栈顶代表逻辑上的分支所有者。环路和失败的探查都必须先回到该所有者。
+  if (stack.empty()) {
+    finish(State::Error, "回溯缺少当前帧");
+    return;
+  }
   int parent = current();
   if (purpose == Motion::Backtrack) {
     if (stack.size() < 2) {
@@ -291,13 +412,23 @@ void Explorer::backtrack(double now, Motion purpose) {
       return;
     }
     parent = stack[stack.size() - 2].node;
+    active_path_ = stack.back().entered;
+    if (active_path_ < 0 || !graph_.paths.count(active_path_) ||
+        !((graph_.paths.at(active_path_).from == current() &&
+           graph_.paths.at(active_path_).to == parent) ||
+          (graph_.paths.at(active_path_).to == current() &&
+           graph_.paths.at(active_path_).from == parent))) {
+      finish(State::Error, "回溯来边与父帧不一致");
+      return;
+    }
   }
   dispatch(graph_.nodes[parent].pose.p, purpose, now);
 }
 
 void Explorer::motionTick(double now) {
-  const std::optional<double> yaw =
-      motion_ == Motion::Home ? std::optional<double>(graph_.nodes.front().pose.yaw) : std::nullopt;
+  const std::optional<double> yaw = motion_ == Motion::Home && cfg_.require_home_yaw
+                                        ? std::optional<double>(returnPose().yaw)
+                                        : std::nullopt;
   const bool at_position = distance(scan_.base.p, target_) <= cfg_.goal_position_tolerance;
   const double yaw_error = yaw ? std::abs(wrap(*yaw - scan_.base.yaw)) : 0;
   if ((returning() || motion_ == Motion::Home) && at_position && grid_->clearFootprint(scan_.base.p)) {
@@ -316,7 +447,7 @@ void Explorer::motionTick(double now) {
         failed(now, "返航航向调整无进展");
       else {
         guidance_ = {};
-        state_ = State::Planning;
+        transition(State::Planning);
         retry_at_ = now + cfg_.retry_delay;
       }
     }
@@ -326,7 +457,8 @@ void Explorer::motionTick(double now) {
   tracking.goal_position_tolerance -= distance(route_.back(), target_);
   guidance_ = followRoute(*grid_, route_, next_, scan_.base, tracking, yaw);
   guidance_.tolerance = tracking.goal_position_tolerance;
-  if (guidance_.active && at_position && yaw_error <= cfg_.goal_yaw_tolerance) {
+  if (guidance_.active && at_position && grid_->clearFootprint(scan_.base.p) &&
+      yaw_error <= cfg_.goal_yaw_tolerance) {
     reached(now);
     return;
   }
@@ -343,7 +475,8 @@ void Explorer::motionTick(double now) {
       failed(now, why);
       return;
     }
-    state_ = State::Planning;
+    recordFailure(now, why);
+    transition(State::Planning);
     retry_at_ = now + cfg_.retry_delay;
     return;
   }
@@ -372,12 +505,24 @@ void Explorer::motionTick(double now) {
   }
 }
 
+void Explorer::finishHome() {
+  const Pose home = returnPose();
+  if (distance(scan_.base.p, home.p) > cfg_.goal_position_tolerance ||
+      (cfg_.require_home_yaw && std::abs(wrap(scan_.base.yaw - home.yaw)) > cfg_.goal_yaw_tolerance) ||
+      !grid_->clearFootprint(scan_.base.p)) {
+    finish(State::Error, "返航停靠复核时位姿或安全足迹失效");
+    return;
+  }
+  stats_.home_error = distance(scan_.base.p, home.p);
+  finish(partial_reason_.empty() ? State::Completed : State::Incomplete,
+         partial_reason_.empty() ? "所有可达分支和有效前沿已处理，已到达返航位姿" : partial_reason_);
+}
 void Explorer::reached(double now) {
   if ((returning() || motion_ == Motion::Home) &&
       (distance(scan_.base.p, target_) > cfg_.goal_position_tolerance ||
        !grid_->clearFootprint(scan_.base.p) ||
-       (motion_ == Motion::Home &&
-        std::abs(wrap(graph_.nodes.front().pose.yaw - scan_.base.yaw)) > cfg_.goal_yaw_tolerance))) {
+       (motion_ == Motion::Home && cfg_.require_home_yaw &&
+        std::abs(wrap(returnPose().yaw - scan_.base.yaw)) > cfg_.goal_yaw_tolerance))) {
     finish(State::Error, "回溯或返航到达条件未满足，保留 DFS 栈");
     return;
   }
@@ -385,19 +530,27 @@ void Explorer::reached(double now) {
   route_.clear();
   arrival_stamp_ = scan_.stamp;
   if (motion_ == Motion::Branch || motion_ == Motion::Frontier) {
-    state_ = State::NodeMatching;
+    transition(State::NodeMatching);
     return;
   }
   if (motion_ == Motion::Home) {
-    stats_.home_error = distance(scan_.base.p, graph_.nodes.front().pose.p);
-    finish(partial_reason_.empty() ? State::Completed : State::Incomplete,
-           partial_reason_.empty() ? "所有可达分支和有效前沿已处理，已返回 N0" : partial_reason_);
+    if (!partial_reason_.empty()) {
+      finishHome();
+    } else {
+      // 返航路上仍在投图。停靠后用独立的新扫描复核，防止沿途新暴露的前沿被遗漏。
+      final_home_check_ = true;
+      frontier_confirmed_ = 0;
+      frontier_check_stamp_ = scan_.stamp;
+      motion_ = Motion::None;
+      transition(State::CheckingFrontier);
+    }
     return;
   }
   if (returning()) {
     if (motion_ == Motion::Backtrack) {
       const int edge = graph_.stack.back().entered;
       graph_.paths.at(edge).state = PathState::Explored;
+      graph_.paths.at(edge).passable = true;
       graph_.stack.pop_back();
     } else if (motion_ == Motion::LoopReturn && active_path_ >= 0) {
       auto& path = graph_.paths.at(active_path_);
@@ -411,16 +564,27 @@ void Explorer::reached(double now) {
     revisit_pending_ = true;
   }
   motion_ = Motion::None;
-  state_ = State::Scanning;
+  transition(State::Scanning);
 }
 
 void Explorer::failed(double now, const std::string& why) {
-  last_failure_ = FailureContext{scan_.stamp, scan_.base,   target_,        motionName(motion_),
-                                 why,         active_path_, plan_attempts_, graph_.stack.size()};
+  recordTravel(true);
+  recordFailure(now, why);
+  if ((motion_ == Motion::Branch || motion_ == Motion::Frontier) &&
+      (max_known_on_goal_ - known_at_departure_) * std::pow(grid_->resolution(), 2) <
+          cfg_.min_gain_area)
+    stats_.repeated_failure_distance += repeated_goal_distance_;
   ++stats_.failed_goals;
+  if (active_path_ >= 0)
+    graph_.paths.at(active_path_).passable = false;
   guidance_ = {};
   route_.clear();
   if (motion_ == Motion::Branch || motion_ == Motion::Frontier) {
+    if (motion_ == Motion::Frontier && active_visit_ >= 0) {
+      auto& visit = frontier_visits_.at(active_visit_);
+      ++visit.failures;
+      visit.reason = why;
+    }
     if (active_path_ >= 0) {
       auto& path = graph_.paths.at(active_path_);
       path.state = path.attempts >= cfg_.max_path_retry ? PathState::Unreachable : PathState::Blocked;
@@ -429,8 +593,14 @@ void Explorer::failed(double now, const std::string& why) {
     }
     retry_at_ = now + cfg_.retry_delay;
     backtrack(now, Motion::FailedReturn);
-  } else
+  } else if (motion_ == Motion::Initial && grid_->clearFootprint(scan_.base.p)) {
+    // 初始候选单目标失败时，当前位置若可安全转向，就地重新扫描后建立 N0。
+    motion_ = Motion::None;
+    arrival_stamp_ = scan_.stamp;
+    transition(State::Scanning);
+  } else {
     finish(State::Error, why + "，未确认到达，保留 DFS 栈");
+  }
 }
 
 void Explorer::discover(double now) {
@@ -438,7 +608,7 @@ void Explorer::discover(double now) {
   for (const auto& e : detectEntrances(scan_, *grid_, cfg_)) {
     if (visibleGain(*grid_, e.goal, cfg_) < cfg_.min_gain_area)
       continue;
-    graph_.addPath(node, e, cfg_);
+    graph_.addPath(node, e, cfg_, grid_.get());
   }
   if (refresh_feature_)
     graph_.nodes[node].feature = signature(scan_, *grid_, cfg_);
@@ -447,11 +617,15 @@ void Explorer::discover(double now) {
   inspecting_ = -1;
   if (loop_return_) {
     loop_return_ = false;
-    backtrack(now, Motion::LoopReturn);
-    return;
+    if (graph_.onStack(node) || !graph_.hasPending(node)) {
+      backtrack(now, Motion::LoopReturn);
+      return;
+    }
+    // 已完成旧节点只在复访现场确实发现新分支时重开其 DFS 帧。
+    graph_.arriveVia(active_path_, node, cfg_);
   }
   motion_ = Motion::None;
-  state_ = State::SelectingPath;
+  transition(State::SelectingPath);
 }
 
 void Explorer::selectPath(double now) {
@@ -490,17 +664,22 @@ void Explorer::selectPath(double now) {
   if (graph_.hasPending(current()))
     return;
   node.complete = std::none_of(node.paths.begin(), node.paths.end(), [&](int id) {
-    return graph_.paths.at(id).state == PathState::Unreachable;
+    const auto& path = graph_.paths.at(id);
+    if (path.state == PathState::Unreachable) return true;
+    // 到达并回过这条边不代表子树已完成。只向创建树的父节点传播未决分支；
+    // 环边和全局转场不构成相互等待的父子关系。
+    return path.entrance_id >= 0 && path.from == node.id && path.to >= 0 &&
+           graph_.nodes.at(path.to).parent == node.id && !graph_.nodes.at(path.to).complete;
   });
   if (graph_.stack.size() > 1)
     backtrack(now, Motion::Backtrack);
   else
-    state_ = State::CheckingFrontier;
+    transition(State::CheckingFrontier);
 }
 
 int Explorer::matchObservation(const Signature& feature) {
   MatchReport report;
-  const int id = graph_.match(scan_.base, feature, cfg_, &report);
+  const int id = graph_.match(scan_.base, feature, cfg_, &report, grid_.get());
   ++stats_.match_attempts;
   stats_.match_pose_candidates += report.pose_candidates;
   stats_.match_feature_rejections += report.feature_rejections;
@@ -513,16 +692,36 @@ void Explorer::matchNode(double now) {
     return;  // 等到停靠后的扫描，再比较特征。
   const Signature f = signature(scan_, *grid_, cfg_);
   const int parent = current();
+  const bool frontier_transfer = motion_ == Motion::Frontier && active_path_ < 0;
+  if (frontier_transfer && (graph_.stack.size() != 1 || graph_.hasPending(parent))) {
+    finish(State::Error, "全局转场时仍有待回溯的 DFS 帧");
+    return;
+  }
   int id = matchObservation(f);
   if (id < 0) {
     int near = -1;
     double best = cfg_.node_min_distance;
     for (const auto& n : graph_.nodes) {
       double d = distance(n.pose.p, scan_.base.p);
-      if (d < best) {
+      if (d < best && grid_->clearSegment(scan_.base.p, n.pose.p)) {
         near = n.id;
         best = d;
       }
+    }
+    // 相隔墙体的近邻不能合并。新侧向分支同时具有安全通道和信息收益，
+    // 即使处于最小间距内，也可作为独立观察节点。
+    if (near >= 0 && best > cfg_.node_match_distance) {
+      const auto openings = detectEntrances(scan_, *grid_, cfg_);
+      const auto& ids = graph_.nodes[near].paths;
+      const bool novel = std::any_of(openings.begin(), openings.end(), [&](const Entrance& e) {
+        return visibleGain(*grid_, e.goal, cfg_) >= cfg_.min_gain_area &&
+               std::none_of(ids.begin(), ids.end(), [&](int id) {
+                 return std::abs(wrap(graph_.paths.at(id).entrance.angle - e.angle)) <
+                        cfg_.branch_angle;
+               });
+      });
+      if (novel)
+        near = -1;
     }
     if (near >= 0) {
       if (!relocated_ && near != parent) {
@@ -555,11 +754,12 @@ void Explorer::matchNode(double now) {
       return;
     }
   }
-  if (active_path_ < 0) {
+  if (frontier_transfer) {
     // 全局补查可沿已知走廊绕行。直到确认新端点才生成连接，临时近距离观察不产生自环。
     const Point a = graph_.nodes[parent].pose.p, b = scan_.base.p;
     Entrance e{b, b, bearing(a, b), body_.width + 2 * cfg_.safety_margin};
-    active_path_ = graph_.newPath(parent, e);
+    // 记录已物理完成的转场。源节点的局部分支完成标志只随实际分支改变。
+    active_path_ = graph_.newPath(parent, e, /*opens_branch=*/false);
     auto& p = graph_.paths.at(active_path_);
     p.attempts = 1;
     p.state = PathState::Exploring;
@@ -568,30 +768,72 @@ void Explorer::matchNode(double now) {
   }
   graph_.record(active_path_, scan_.base.p, 0);
   inspecting_ = id;
-  loop_return_ = !graph_.arriveVia(active_path_, id, cfg_);
+  if (frontier_transfer) {
+    // 发起全局补查时上一棵 DFS 树已经回到其根。到达视点后终结已遍历的单帧，
+    // 将此处作为下一棵局部 DFS 的根。原图、N0 和任务 HomePose 始终保留。
+    graph_.connect(active_path_, id);
+    graph_.paths.at(active_path_).state = PathState::Explored;
+    graph_.stack.front() = {id, -1};
+    active_path_ = -1;
+    loop_return_ = false;
+  } else if (graph_.nodes[id].complete && !graph_.onStack(id)) {
+    graph_.connect(active_path_, id, &cfg_);
+    loop_return_ = true;
+  } else {
+    loop_return_ = !graph_.arriveVia(active_path_, id, cfg_);
+  }
   motion_ = Motion::None;
-  state_ = State::DetectingPaths;
+  transition(State::DetectingPaths);
 }
 
 void Explorer::checkFrontiers(double now) {
+  if (scan_.stamp <= frontier_check_stamp_)
+    return;
+  frontier_check_stamp_ = scan_.stamp;
   auto costs = travelCosts(*grid_, scan_.base.p);
   std::vector<Point> tried;
-  for (const auto& visit : frontier_visits_)
-    tried.push_back(visit.view);
+  for (auto& visit : frontier_visits_) {
+    const int unknown = grid_->unknownNear(visit.boundary, cfg_.frontier_view_range);
+    const double changed_area = (visit.unknown_cells - unknown) * std::pow(grid_->resolution(), 2);
+    if (visit.unknown_cells >= 0 && now - visit.last_time >= cfg_.frontier_cooldown &&
+        changed_area >= cfg_.frontier_change_area) {
+      visit.attempts = visit.failures = 0;
+      visit.unknown_cells = unknown;
+    }
+    if (visit.attempts)
+      tried.push_back(visit.view);
+  }
   fronts_ = frontiers(*grid_, scan_.base.p, cfg_, costs, tried);
+  for (auto& f : fronts_) {
+    int failures = 0;
+    for (const auto& v : frontier_visits_)
+      if (distance(v.boundary, f.boundary) < cfg_.frontier_view_range)
+        failures += v.failures;
+    f.score = cfg_.gain_weight * std::log1p(f.gain) - cfg_.distance_weight * f.cost -
+              cfg_.frontier_turn_weight *
+                  std::abs(wrap(bearing(scan_.base.p, f.view) - scan_.base.yaw)) / pi -
+              cfg_.frontier_failure_weight * failures +
+              (grid_->comfortable(grid_->cell(f.view)) ? grid_->resolution() : 0.);
+  }
+  std::stable_sort(fronts_.begin(), fronts_.end(),
+                   [](const Frontier& a, const Frontier& b) { return a.score > b.score; });
   std::size_t unresolved = 0;
   for (auto& f : fronts_) {
     if (!f.reachable) {
       ++unresolved;
       continue;
     }
+    auto same_boundary = [&](const Visit& v) {
+      return distance(v.boundary, f.boundary) < cfg_.node_min_distance &&
+             (!v.normal || !f.normal ||
+              std::abs(wrap(*v.normal - *f.normal)) <= cfg_.frontier_cluster_angle);
+    };
     auto visit = std::find_if(frontier_visits_.begin(), frontier_visits_.end(), [&](const Visit& v) {
-      return distance(v.view, f.view) < cfg_.node_match_distance &&
-             distance(v.boundary, f.boundary) < cfg_.node_min_distance;
+      return same_boundary(v) && distance(v.view, f.view) < cfg_.node_match_distance;
     });
     int local_attempts = 0;
     for (const auto& previous : frontier_visits_)
-      if (distance(previous.boundary, f.boundary) < cfg_.frontier_view_range)
+      if (same_boundary(previous))
         local_attempts += previous.attempts;
     if (local_attempts >= cfg_.max_path_retry ||
         distance(scan_.base.p, f.view) <= cfg_.goal_position_tolerance ||
@@ -600,10 +842,24 @@ void Explorer::checkFrontiers(double now) {
       ++unresolved;
       continue;
     }
-    if (visit == frontier_visits_.end())
-      frontier_visits_.push_back({f.boundary, f.view, 1});
-    else
-      ++visit->attempts;
+    if (final_home_check_) {
+      final_home_check_ = false;
+      frontier_confirmed_ = 0;
+      if (distance(scan_.base.p, graph_.nodes[current()].pose.p) > cfg_.goal_position_tolerance) {
+        backtrack(now, Motion::FailedReturn);
+        return;
+      }
+    }
+    if (visit == frontier_visits_.end()) {
+      frontier_visits_.push_back({f.boundary, f.view});
+      visit = std::prev(frontier_visits_.end());
+    }
+    visit->normal = f.normal;
+    ++visit->attempts;
+    visit->last_time = now;
+    visit->unknown_cells = grid_->unknownNear(visit->boundary, cfg_.frontier_view_range);
+    active_visit_ = static_cast<int>(visit - frontier_visits_.begin());
+    frontier_confirmed_ = 0;
     active_path_ = -1;
     relocated_ = false;
     align_node_ = -1;
@@ -615,13 +871,21 @@ void Explorer::checkFrontiers(double now) {
   const bool pending = std::any_of(graph_.paths.begin(), graph_.paths.end(), [](const auto& item) {
     return item.second.state != PathState::Explored && item.second.state != PathState::Observed;
   });
+  // 同一帧重复 tick 不增加确认数；待处理分支、不可达或仍有收益的黑名单前沿
+  // 均会进入不完整报告。全局转场后当前 DFS 根可以是任一已实际到达的视点。
+  if (++frontier_confirmed_ < cfg_.frontier_confirmations)
+    return;
   if (pending || graph_.stack.size() != 1)
     partial_reason_ += " 存在未确认完成的拓扑分支。";
   if (unresolved)
     partial_reason_ += " 尚有 " + std::to_string(unresolved) + " 处不可接近或无进展前沿。";
   if (grid_->clipped())
     partial_reason_ += " 观测超出配置地图边界。";
-  dispatch(graph_.nodes.front().pose.p, Motion::Home, now);
+  active_path_ = -1;
+  if (final_home_check_)
+    finishHome();
+  else
+    dispatch(returnPose().p, Motion::Home, now);
 }
 
 void Explorer::tick(double now) {
@@ -634,18 +898,22 @@ void Explorer::tick(double now) {
   last_tick_ = now;
   if (state_ == State::Paused || state_ == State::EmergencyStop)
     return;
+  if (!std::isfinite(now) || now - scan_.stamp > cfg_.scan_timeout) {
+    emergency("决策线程缺少新鲜的定位扫描");
+    return;
+  }
   stats_.elapsed = now - stats_.start_time;
   if (grid_->known() > max_known_ + cfg_.min_gain_area / (grid_->resolution() * grid_->resolution())) {
     max_known_ = grid_->known();
     last_map_progress_ = now;
   }
-  if (now - last_map_progress_ > cfg_.mission_stall_timeout && !returning() &&
+  if (now - last_map_progress_ > cfg_.mission_stall_timeout && !returning() && !final_home_check_ &&
       motion_ != Motion::Home) {
     partial_reason_ = "地图和拓扑长期无进展，仍有未解决的任务。";
     if (graph_.nodes.empty())
       finish(State::Incomplete, partial_reason_);
     else
-      dispatch(graph_.nodes.front().pose.p, Motion::Home, now);
+      dispatch(returnPose().p, Motion::Home, now);
     return;
   }
   switch (state_) {
@@ -659,10 +927,14 @@ void Explorer::tick(double now) {
           dispatch(*p, Motion::Initial, now);
         else {
           arrival_stamp_ = scan_.stamp;
-          state_ = State::Scanning;
+          transition(State::Scanning);
         }
-      } else
+      } else if (grid_->clearFootprint(scan_.base.p)) {
+        arrival_stamp_ = scan_.stamp;
+        transition(State::Scanning);
+      } else {
         finish(State::Error, "在限定搜索范围内没有安全初始观察点");
+      }
       break;
     case State::Scanning:
       if (scan_.stamp <= arrival_stamp_)
@@ -679,7 +951,7 @@ void Explorer::tick(double now) {
           ++stats_.confirmed_revisits;
         revisit_pending_ = false;
       }
-      state_ = State::DetectingPaths;
+      transition(State::DetectingPaths);
       break;
     case State::DetectingPaths:
       discover(now);

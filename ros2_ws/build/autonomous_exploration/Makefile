@@ -224,6 +224,45 @@ exploration_node/fast:
 .PHONY : exploration_node/fast
 
 #=============================================================================
+# Target rules for targets named replay_braking
+
+# Build rule for target.
+replay_braking: cmake_check_build_system
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/Makefile2 replay_braking
+.PHONY : replay_braking
+
+# fast build rule for target.
+replay_braking/fast:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/replay_braking.dir/build.make CMakeFiles/replay_braking.dir/build
+.PHONY : replay_braking/fast
+
+#=============================================================================
+# Target rules for targets named room_replay
+
+# Build rule for target.
+room_replay: cmake_check_build_system
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/Makefile2 room_replay
+.PHONY : room_replay
+
+# fast build rule for target.
+room_replay/fast:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/room_replay.dir/build.make CMakeFiles/room_replay.dir/build
+.PHONY : room_replay/fast
+
+#=============================================================================
+# Target rules for targets named test_saved_stack
+
+# Build rule for target.
+test_saved_stack: cmake_check_build_system
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/Makefile2 test_saved_stack
+.PHONY : test_saved_stack
+
+# fast build rule for target.
+test_saved_stack/fast:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/test_saved_stack.dir/build.make CMakeFiles/test_saved_stack.dir/build
+.PHONY : test_saved_stack/fast
+
+#=============================================================================
 # Target rules for targets named test_core
 
 # Build rule for target.
@@ -651,6 +690,54 @@ src/types.cpp.s:
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/exploration_core.dir/build.make CMakeFiles/exploration_core.dir/src/types.cpp.s
 .PHONY : src/types.cpp.s
 
+test/replay_braking.o: test/replay_braking.cpp.o
+.PHONY : test/replay_braking.o
+
+# target to build an object file
+test/replay_braking.cpp.o:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/replay_braking.dir/build.make CMakeFiles/replay_braking.dir/test/replay_braking.cpp.o
+.PHONY : test/replay_braking.cpp.o
+
+test/replay_braking.i: test/replay_braking.cpp.i
+.PHONY : test/replay_braking.i
+
+# target to preprocess a source file
+test/replay_braking.cpp.i:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/replay_braking.dir/build.make CMakeFiles/replay_braking.dir/test/replay_braking.cpp.i
+.PHONY : test/replay_braking.cpp.i
+
+test/replay_braking.s: test/replay_braking.cpp.s
+.PHONY : test/replay_braking.s
+
+# target to generate assembly for a file
+test/replay_braking.cpp.s:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/replay_braking.dir/build.make CMakeFiles/replay_braking.dir/test/replay_braking.cpp.s
+.PHONY : test/replay_braking.cpp.s
+
+test/room_replay.o: test/room_replay.cpp.o
+.PHONY : test/room_replay.o
+
+# target to build an object file
+test/room_replay.cpp.o:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/room_replay.dir/build.make CMakeFiles/room_replay.dir/test/room_replay.cpp.o
+.PHONY : test/room_replay.cpp.o
+
+test/room_replay.i: test/room_replay.cpp.i
+.PHONY : test/room_replay.i
+
+# target to preprocess a source file
+test/room_replay.cpp.i:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/room_replay.dir/build.make CMakeFiles/room_replay.dir/test/room_replay.cpp.i
+.PHONY : test/room_replay.cpp.i
+
+test/room_replay.s: test/room_replay.cpp.s
+.PHONY : test/room_replay.s
+
+# target to generate assembly for a file
+test/room_replay.cpp.s:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/room_replay.dir/build.make CMakeFiles/room_replay.dir/test/room_replay.cpp.s
+.PHONY : test/room_replay.cpp.s
+
 test/test_core.o: test/test_core.cpp.o
 .PHONY : test/test_core.o
 
@@ -699,6 +786,30 @@ test/test_footprint.cpp.s:
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/test_footprint.dir/build.make CMakeFiles/test_footprint.dir/test/test_footprint.cpp.s
 .PHONY : test/test_footprint.cpp.s
 
+test/test_saved_stack.o: test/test_saved_stack.cpp.o
+.PHONY : test/test_saved_stack.o
+
+# target to build an object file
+test/test_saved_stack.cpp.o:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/test_saved_stack.dir/build.make CMakeFiles/test_saved_stack.dir/test/test_saved_stack.cpp.o
+.PHONY : test/test_saved_stack.cpp.o
+
+test/test_saved_stack.i: test/test_saved_stack.cpp.i
+.PHONY : test/test_saved_stack.i
+
+# target to preprocess a source file
+test/test_saved_stack.cpp.i:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/test_saved_stack.dir/build.make CMakeFiles/test_saved_stack.dir/test/test_saved_stack.cpp.i
+.PHONY : test/test_saved_stack.cpp.i
+
+test/test_saved_stack.s: test/test_saved_stack.cpp.s
+.PHONY : test/test_saved_stack.s
+
+# target to generate assembly for a file
+test/test_saved_stack.cpp.s:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/test_saved_stack.dir/build.make CMakeFiles/test_saved_stack.dir/test/test_saved_stack.cpp.s
+.PHONY : test/test_saved_stack.cpp.s
+
 test/test_scenes.o: test/test_scenes.cpp.o
 .PHONY : test/test_scenes.o
 
@@ -742,8 +853,11 @@ help:
 	@echo "... exploration_node"
 	@echo "... gtest"
 	@echo "... gtest_main"
+	@echo "... replay_braking"
+	@echo "... room_replay"
 	@echo "... test_core"
 	@echo "... test_footprint"
+	@echo "... test_saved_stack"
 	@echo "... test_scenes"
 	@echo "... src/explorer.o"
 	@echo "... src/explorer.i"
@@ -790,12 +904,21 @@ help:
 	@echo "... src/types.o"
 	@echo "... src/types.i"
 	@echo "... src/types.s"
+	@echo "... test/replay_braking.o"
+	@echo "... test/replay_braking.i"
+	@echo "... test/replay_braking.s"
+	@echo "... test/room_replay.o"
+	@echo "... test/room_replay.i"
+	@echo "... test/room_replay.s"
 	@echo "... test/test_core.o"
 	@echo "... test/test_core.i"
 	@echo "... test/test_core.s"
 	@echo "... test/test_footprint.o"
 	@echo "... test/test_footprint.i"
 	@echo "... test/test_footprint.s"
+	@echo "... test/test_saved_stack.o"
+	@echo "... test/test_saved_stack.i"
+	@echo "... test/test_saved_stack.s"
 	@echo "... test/test_scenes.o"
 	@echo "... test/test_scenes.i"
 	@echo "... test/test_scenes.s"

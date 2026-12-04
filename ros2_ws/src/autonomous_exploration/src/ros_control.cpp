@@ -120,6 +120,8 @@ void ExplorationNode::controlTick() {
     publishZero();
     return;
   }
+  // 在同一管理器锁内读取当前引导和地图；上一周期的目标可能已完成或被判受阻。
+  guide = manager_->guidance();
   const double map_age = sim - manager_->lastScanStamp();
   if (manager_->lastScanStamp() <= 0 || map_age < -cfg_.scan_timeout || map_age > cfg_.scan_timeout) {
     publishZero();
@@ -130,15 +132,18 @@ void ExplorationNode::controlTick() {
     dt = std::chrono::duration<double>(wall - control_wall_).count();
   control_wall_ = wall;
   bool emergency = false, safety_replan = false;
+  BrakingEvent braking{sim, std::max(0., map_age), speed, pose, {}, {}, {}};
   {
     std::lock_guard<std::mutex> lock(command_mutex_);
     if (inhibited_ || !claimed_)
       return;
     auto result = control(guide, pose, scan, body_, cfg_, previous_, dt, speed);
     emergency = result.emergency;
+    braking.previous = previous_;
+    braking.requested = result.velocity;
     safety_replan = guide.active && !emergency &&
-                    !safelyStoppable(*manager_->grid(), pose, cfg_, previous_, result.velocity, speed,
-                                     std::max(0., map_age));
+                    !limitBrakingSpeed(*manager_->grid(), pose, cfg_, previous_, result.velocity, speed,
+                                       braking.age, dt, braking.reason);
     previous_ = safety_replan ? Velocity{} : result.velocity;
     geometry_msgs::msg::Twist command;
     command.linear.x = previous_.linear;
@@ -146,7 +151,7 @@ void ExplorationNode::controlTick() {
     command_pub_->publish(command);
   }
   if (safety_replan) {
-    manager_->requestSafetyReplan(sim);
+    manager_->requestSafetyReplan(braking);
     {
       std::lock_guard<std::mutex> lock(sensor_mutex_);
       guidance_ = {};
@@ -201,6 +206,12 @@ void ExplorationNode::work() {
         manager_->ingest(*scan);
       const auto wall = Steady::now();
       if (std::chrono::duration<double>(wall - last_tick).count() >= .15) {
+        std::string why;
+        if (claimed_ && !inhibited_ && !inputReady(why)) {
+          inhibited_ = true;
+          publishZero();
+          manager_->emergency(why);
+        }
         manager_->tick(get_clock()->now().seconds());
         last_tick = wall;
         {
@@ -209,22 +220,21 @@ void ExplorationNode::work() {
           guidance_wall_ = Steady::now();
         }
       }
-      if (age(last_output) >= 1) {
-        publishOutputs(*manager_);
-        last_output = Steady::now();
-      }
       const auto state = manager_->state();
-      if (ae::terminal(state) && claimed_.exchange(false)) {
+      const bool just_finished = ae::terminal(state) && claimed_.exchange(false);
+      if (just_finished) {
         inhibited_ = true;
         publishZero();
-        if (state == State::Error || state == State::Incomplete) {
-          try {
-            const auto dir = saveSnapshot(*manager_, "failure");
-            RCLCPP_WARN(get_logger(), "已保存异常现场: %s", dir.c_str());
-          } catch (const std::exception& e) {
-            RCLCPP_ERROR(get_logger(), "保存异常现场失败: %s", e.what());
-          }
+        try {
+          const auto dir = saveSnapshot(*manager_, state == State::Completed ? "completed" : "failure");
+          RCLCPP_INFO(get_logger(), "已保存任务结果: %s", dir.c_str());
+        } catch (const std::exception& e) {
+          RCLCPP_ERROR(get_logger(), "保存任务结果失败: %s", e.what());
         }
+      }
+      if (just_finished || age(last_output) >= 1) {
+        publishOutputs(*manager_);
+        last_output = Steady::now();
       }
     } catch (const std::exception& e) {
       if (running_) {
@@ -279,6 +289,7 @@ void ExplorationNode::start(const std::shared_ptr<Trigger::Request>,
     manager_ = std::make_unique<Explorer>(cfg_, body_);
     manager_->ingest(*scan);
   }
+  manager_->ingest(*scan);
   if (!manager_->start(get_clock()->now().seconds(), why)) {
     response->message = why;
     return;
@@ -393,13 +404,18 @@ void ExplorationNode::stop(const std::shared_ptr<Trigger::Request>,
   inhibited_ = true;
   if (claimed_)
     publishZero();
-  claimed_ = false;
   std::lock_guard<std::mutex> lock(manager_mutex_);
   if (!manager_) {
     response->message = "探索节点未初始化";
     return;
   }
+  if (!claimed_ || terminal(manager_->state())) {
+    response->success = true;
+    response->message = "当前任务已停车";
+    return;
+  }
   manager_->stop();
+  wake_.notify_one();
   response->success = true;
   response->message = "任务已停止";
 }

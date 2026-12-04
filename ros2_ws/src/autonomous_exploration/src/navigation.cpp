@@ -46,13 +46,28 @@ std::vector<double> search(const Grid& g, Cell start, std::optional<Cell> goal,
   }
   return d;
 }
+// 简化折线只使用额外净空充足的走廊。完整足迹可通行但余量较小的位置
+// 保留稠密航点，使差速底盘不因长弦而提前切入内角。
+bool comfortableLine(const Grid& g, Point a, Point b) {
+  if (!g.comfortable(g.cell(a)) || !g.comfortable(g.cell(b)) || !g.line(a, b))
+    return false;
+  const double length = distance(a, b);
+  if (length == 0)
+    return true;
+  for (double d = g.resolution(); d < length; d += g.resolution()) {
+    const double t = d / length;
+    if (!g.comfortable(g.cell(Point{a.x + t * (b.x - a.x), a.y + t * (b.y - a.y)})))
+      return false;
+  }
+  return true;
+}
 }  // namespace
 // 原始连续位姿可能靠近格边，其格心刚好落入膨胀带。只有整个安全圆
 // 与邻格间的连续扫掠都落在已观测自由区时，才允许接入栅格图。
 static std::optional<Point> startAnchor(const Grid& g, Point start) {
   if (!g.clearFootprint(start))
     return {};
-  if (g.safe(g.cell(start)))
+  if (g.safe(g.cell(start)) && g.clearSegment(start, g.point(g.cell(start))))
     return start;
   const Cell c = g.cell(start);
   double nearest = infinity;
@@ -83,29 +98,20 @@ std::vector<Point> plan(const Grid& g, Point start, Point goal, std::string* fai
   };
   if (!g.contains(g.cell(start)))
     return fail("起点超出地图范围");
-  if (!g.contains(g.cell(goal)))
-    return fail("目标超出地图范围");
-  if (!g.safe(g.cell(goal)))
-    return fail("目标格的膨胀足迹包含障碍物或未知区域");
-  if (!g.clearFootprint(goal))
-    return fail("目标位置的实际足迹包含障碍物或未知区域");
   if (!g.clearFootprint(start))
     return fail("起点的实际足迹包含障碍物或未知区域");
   const Point actual = start;
   auto anchor = startAnchor(g, start);
   if (!anchor)
     return fail("起点无法安全接入相邻栅格");
+  if (!g.contains(g.cell(goal)))
+    return fail("目标超出地图范围");
+  if (!g.safe(g.cell(goal)))
+    return fail("目标格的膨胀足迹包含障碍物或未知区域");
+  if (!g.clearFootprint(goal))
+    return fail("目标位置的实际足迹包含障碍物或未知区域");
   start = *anchor;
-  bool direct = g.line(start, goal);
-  if (direct) {
-    const double d = distance(start, goal);
-    for (double v = 0; v < d; v += g.resolution())
-      if (!g.comfortable(g.cell(along(start, bearing(start, goal), v)))) {
-        direct = false;
-        break;
-      }
-  }
-  if (direct)
+  if (comfortableLine(g, start, goal))
     return distance(start, actual) > 0 ? std::vector<Point>{actual, start, goal}
                                        : std::vector<Point>{start, goal};
   std::vector<int> parent(g.count(), -1);
@@ -114,13 +120,30 @@ std::vector<Point> plan(const Grid& g, Point start, Point goal, std::string* fai
   if (!std::isfinite(costs[target]))
     return fail("起点与目标之间不存在已知安全连通路径");
   std::vector<Point> path{goal};
-  for (int i = target; i != -1; i = parent[i])
-    path.push_back(g.point(g.cell(i)));
-  path.push_back(start);
+  for (int i = target; i != -1; i = parent[i]) {
+    const Point center = g.point(g.cell(i));
+    if (distance(center, path.back()) > 1e-9)
+      path.push_back(center);
+  }
+  if (distance(path.back(), start) > 1e-9)
+    path.push_back(start);
   if (distance(start, actual) > 0)
     path.push_back(actual);
   std::reverse(path.begin(), path.end());
-  return path;
+  // 在 A* 折线上做有界直线简化。每次取代多段折线都须验证连续圆形足迹，
+  // 低净空处保留原航点；控制器随后按差速底盘的航向、速度限幅连续跟踪。
+  std::vector<Point> simplified{path.front()};
+  for (std::size_t i = 0; i + 1 < path.size();) {
+    std::size_t end = i + 1;
+    if (!g.clearSegment(path[i], path[end]))
+      return fail("栅格连接端的连续足迹受阻");
+    while (end + 1 < path.size() && distance(path[i], path[end + 1]) <= g.shortcutLength() &&
+           g.comfortable(g.cell(path[end])) && comfortableLine(g, path[i], path[end + 1]))
+      ++end;
+    simplified.push_back(path[end]);
+    i = end;
+  }
+  return simplified;
 }
 std::vector<Point> planWithinTolerance(const Grid& g, Point start, Point goal, double tolerance,
                                        PlanReport* report) {
@@ -130,6 +153,14 @@ std::vector<Point> planWithinTolerance(const Grid& g, Point start, Point goal, d
     if (report)
       *report = local;
     return route;
+  }
+  // 所有目标候选共享同一个起点。起点本身不安全或无法接入安全格时，
+  // 换终点不能修复问题，也不应误报为所有目标不可达。
+  if (!g.contains(g.cell(start)) || !g.clearFootprint(start) || !startAnchor(g, start)) {
+    local.final_failure = local.direct_failure;
+    if (report)
+      *report = local;
+    return {};
   }
   if (!std::isfinite(tolerance) || tolerance <= 0) {
     local.final_failure = "目标位置容差无效";
@@ -181,14 +212,17 @@ std::vector<Frontier> frontiers(const Grid& g, Point start, const Config& cfg,
   const int count = g.count();
   // 先按未知区域连通性过滤小孔。稀疏远距射线留下的孤立单格不能成为无限往返的目标。
   std::vector<int> unknown(count, -1), area, queue;
+  std::vector<bool> extends_outside;
   for (int i = 0; i < count; ++i) {
     if (unknown[i] >= 0 || g.at(g.cell(i)) != Space::Unknown)
       continue;
     const int label = static_cast<int>(area.size());
     unknown[i] = label;
+    bool touches_border = false;
     queue.assign(1, i);
     for (std::size_t k = 0; k < queue.size(); ++k) {
       const Cell c = g.cell(queue[k]);
+      touches_border |= c.x == 0 || c.y == 0 || c.x == g.size() - 1 || c.y == g.size() - 1;
       for (int j = 0; j < 4; ++j) {
         Cell v{c.x + neighbors[j].x, c.y + neighbors[j].y};
         if (!g.contains(v))
@@ -201,6 +235,7 @@ std::vector<Frontier> frontiers(const Grid& g, Point start, const Config& cfg,
       }
     }
     area.push_back(static_cast<int>(queue.size()));
+    extends_outside.push_back(touches_border);
   }
   std::vector<char> boundary(count, 0);
   const double r = g.resolution();
@@ -241,16 +276,38 @@ std::vector<Frontier> frontiers(const Grid& g, Point start, const Config& cfg,
     Frontier f;
     f.cells = static_cast<int>(queue.size());
     f.gain = f.cells * r * cfg.frontier_view_range;
-    f.boundary = g.point(g.cell(queue.front()));
+    Point centroid{}, normal{};
+    for (int id : queue) {
+      Point p = g.point(g.cell(id));
+      f.boundary_points.push_back(p);
+      for (int j = 0; j < 4; ++j) {
+        const Cell c = g.cell(id), n{c.x + neighbors[j].x, c.y + neighbors[j].y};
+        if (g.contains(n) && unknown[g.index(n)] >= 0) {
+          f.touches_map_border |= extends_outside[unknown[g.index(n)]];
+          normal.x += neighbors[j].x;
+          normal.y += neighbors[j].y;
+        }
+      }
+      centroid.x += p.x;
+      centroid.y += p.y;
+    }
+    if (std::hypot(normal.x, normal.y) >= 1)
+      f.normal = std::atan2(normal.y, normal.x);
+    centroid.x /= f.cells;
+    centroid.y /= f.cells;
+    f.boundary = *std::min_element(
+        f.boundary_points.begin(), f.boundary_points.end(),
+        [&](Point a, Point b) { return distance(a, centroid) < distance(b, centroid); });
     f.view = f.boundary;
     f.cost = infinity;
     double best = infinity;
     // 从边界向已知区回退，候选点必须可达并能直接看到对应边界。目标绝不落在未知格。
-    bool best_fresh = false;
-    auto evaluate = [&](Cell edge, int stride) {
+    bool best_fresh = false, connected_view = false;
+    auto evaluate = [&](Cell edge, int stride, double range) {
+      const int extent = static_cast<int>(std::min(std::ceil(range / r), double(g.size())));
       const Point b = g.point(edge);
-      for (int dy = -radius; dy <= radius; dy += stride)
-        for (int dx = -radius; dx <= radius; dx += stride) {
+      for (int dy = -extent; dy <= extent; dy += stride)
+        for (int dx = -extent; dx <= extent; dx += stride) {
           Cell candidate{edge.x + dx, edge.y + dy};
           if (!g.contains(candidate))
             continue;
@@ -259,22 +316,45 @@ std::vector<Frontier> frontiers(const Grid& g, Point start, const Config& cfg,
             continue;
           Point p = g.point(candidate);
           const double d = distance(p, b);
-          if (d > cfg.frontier_view_range || d < r)
+          if (d > range || d < r)
             continue;
+          connected_view = true;
           const bool fresh = distance(p, start) > cfg.goal_position_tolerance &&
                              std::none_of(tried_views.begin(), tried_views.end(), [&](Point tried) {
                                return distance(tried, p) < cfg.node_match_distance;
                              });
           if (best_fresh && !fresh)
             continue;
-          const double score = 0.12 * cost +
-                               std::abs(d - (g.footprint().radius + cfg.safety_margin + 2 * r)) +
-                               (g.comfortable(candidate) ? 0 : r);
+          // 擦边视线可看到自由格却看不到其背后。让正对未知侧的安全视点优先，
+          // 实际量程回波与随后地图变化决定前沿是否消失。
+          double incidence = -1;
+          bool sees_unknown = false;
+          for (int j = 0; j < 4; ++j) {
+            const auto offset = neighbors[j];
+            const Cell n{edge.x + offset.x, edge.y + offset.y};
+            if (!g.contains(n) || unknown[g.index(n)] < 0 ||
+                area[unknown[g.index(n)]] * r * r < cfg.min_gain_area)
+              continue;
+            incidence = std::max(incidence, ((b.x - p.x) * offset.x + (b.y - p.y) * offset.y) / d);
+          }
+          double score =
+              0.12 * cost + std::abs(d - (g.footprint().radius + cfg.safety_margin + 2 * r)) +
+              (g.comfortable(candidate) ? 0 : r) + cfg.frontier_incidence_weight * (1 - incidence);
           if ((fresh == best_fresh && score >= best) || !g.line(p, b, false))
             continue;
+          for (int j = 0; j < 4 && !sees_unknown; ++j) {
+            const Cell n{edge.x + neighbors[j].x, edge.y + neighbors[j].y};
+            if (g.contains(n) && unknown[g.index(n)] >= 0 &&
+                area[unknown[g.index(n)]] * r * r >= cfg.min_gain_area)
+              sees_unknown = g.seesUnknown(p, n);
+          }
+          if (!sees_unknown)
+            score += r;
+          if (fresh == best_fresh && score >= best)
+            continue;
+          f.reason = sees_unknown ? "" : "inspect_occlusion_boundary";
           best = score;
           best_fresh = fresh;
-          f.boundary = b;
           f.view = p;
           f.cost = cost;
           f.reachable = true;
@@ -282,16 +362,16 @@ std::vector<Frontier> frontiers(const Grid& g, Point start, const Config& cfg,
     };
     const auto stride = std::max<std::size_t>(1, queue.size() / 24);
     for (std::size_t k = 0; k < queue.size(); k += stride)
-      evaluate(g.cell(queue[k]), std::max(1, radius / 8));
+      evaluate(g.cell(queue[k]), std::max(1, radius / 8), cfg.frontier_view_range);
     // 粗采样可能刚好遗漏窄通道。宣布不可达前，对该簇全部边界和候选格复查。
+    if (!f.reachable || !best_fresh)
+      for (int id : queue) evaluate(g.cell(id), 1, cfg.frontier_view_range);
+    if ((!f.reachable || !best_fresh) && cfg.lidar_max_range > cfg.frontier_view_range)
+      for (int id : queue) evaluate(g.cell(id), 1, cfg.lidar_max_range);
     if (!f.reachable)
-      for (int id : queue)
-        evaluate(g.cell(id), 1);
-    if (!f.reachable)
-      f.reason = "no_safe_visible_viewpoint";
+      f.reason = connected_view ? "occluded_from_connected_viewpoints" : "no_connected_safe_viewpoint";
     result.push_back(f);
   }
-  (void)start;
   std::stable_sort(result.begin(), result.end(), [&](const Frontier& a, const Frontier& b) {
     if (a.reachable != b.reachable)
       return a.reachable;
@@ -346,6 +426,44 @@ bool safelyStoppable(const Grid& g, Pose pose, const Config& c, Velocity previou
   const double turning_margin = travel * std::min(2., c.max_angular_velocity * turn_time);
   return g.clearSegment(pose.p, along(pose.p, pose.yaw, travel), turning_margin);
 }
+bool limitBrakingSpeed(const Grid& grid, Pose pose, const Config& cfg, Velocity previous,
+                       Velocity& requested, double measured, double age, double dt, std::string& why) {
+  why.clear();
+  // 新扫描到达时地图龄期会周期性降到零。仅按此刻余量加速，下一控制帧可能
+  // 已来不及在同一包络内减速。按最老可用地图为候选速度预留一个控制周期；
+  // 真实速度、前条命令和当前地图龄期仍须独立通过下面的硬制动检验。
+  Config preview = cfg;
+  preview.reaction_time += std::clamp(dt, 0., 2 / cfg.control_frequency);
+  auto admissible = [&](Velocity candidate) {
+    return safelyStoppable(grid, pose, cfg, previous, candidate, measured, age) &&
+           safelyStoppable(grid, pose, preview, {}, candidate, 0., cfg.scan_timeout);
+  };
+  if (admissible(requested))
+    return true;
+  // 之前的命令、里程计实测速度和地图龄期始终参与验证。不能靠把候选速度设为零，
+  // 假定正在行驶的车能瞬间停车。二分只在满足加减速度限制的命令区间内进行。
+  double low = std::max(0., previous.linear - cfg.brake_deceleration * dt);
+  double high = requested.linear;
+  Velocity slower{low, requested.angular};
+  if (low > high || !safelyStoppable(grid, pose, cfg, previous, slower, measured, age)) {
+    if (!grid.clearFootprint(pose.p))
+      why = "当前定位足迹已有障碍或未知格";
+    else if (measured < -0.005)
+      why = "里程计检测到未规划的倒退";
+    else
+      why = "以当前速度和地图龄期无法验证安全制动";
+    return false;
+  }
+  for (int i = 0; i < 8; ++i) {
+    slower.linear = (low + high) / 2;
+    if (admissible(slower))
+      low = slower.linear;
+    else
+      high = slower.linear;
+  }
+  requested.linear = low;
+  return true;
+}
 ControlResult control(const Guidance& guide, Pose pose, const Scan& scan, Footprint body,
                       const Config& c, Velocity previous, double dt, double measured) {
   if (!scan.reliable || scan.near_return)
@@ -380,8 +498,9 @@ ControlResult control(const Guidance& guide, Pose pose, const Scan& scan, Footpr
                                 : std::min({c.max_linear_velocity, std::max(0., safe_speed),
                                             std::sqrt(2 * c.brake_deceleration *
                                                       std::max(0., guide.remaining - tolerance / 2))}) *
-                                      std::clamp(1 - std::abs(error) / 0.65, 0., 1.);
-  const double w = std::clamp(2.0 * error, -c.max_angular_velocity, c.max_angular_velocity);
+                                      std::clamp(1 - std::abs(error) / c.tracking_turn_angle, 0., 1.);
+  const double w =
+      std::clamp(c.tracking_heading_gain * error, -c.max_angular_velocity, c.max_angular_velocity);
   dt = std::clamp(dt, 0., 2 / c.control_frequency);
   return {{std::clamp(wanted, previous.linear - c.brake_deceleration * dt,
                       previous.linear + c.linear_acceleration * dt),

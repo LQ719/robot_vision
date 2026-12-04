@@ -25,13 +25,14 @@ int Topology::createNode(Pose p, int parent, double stamp, const Signature& feat
   nodes.push_back({id, parent, p, stamp, true, false, feature, {}});
   return id;
 }
-int Topology::match(Pose p, const Signature& f, const Config& cfg, MatchReport* report) const {
+int Topology::match(Pose p, const Signature& f, const Config& cfg, MatchReport* report,
+                    const Grid* grid) const {
   int best = -1;
   double best_score = infinity;
   MatchReport local;
   for (const auto& n : nodes) {
     const double d = distance(p.p, n.pose.p);
-    if (d > cfg.node_match_distance)
+    if (d > cfg.node_match_distance || (grid && !grid->clearSegment(p.p, n.pose.p)))
       continue;
     ++local.pose_candidates;
     const double feature = signatureDifference(f, n.feature);
@@ -47,27 +48,54 @@ int Topology::match(Pose p, const Signature& f, const Config& cfg, MatchReport* 
     *report = local;
   return best;
 }
-int Topology::addPath(int from, const Entrance& e, const Config& cfg) {
-  for (int id : nodes.at(from).paths) {
-    const auto& p = paths.at(id);
-    const int neighbor = other(id, from);
-    const double direction =
-        neighbor >= 0 ? bearing(nodes[from].pose.p, nodes[neighbor].pose.p) : p.entrance.angle;
-    if (std::abs(wrap(direction - e.angle)) >= cfg.branch_angle)
+int Topology::addPath(int from, const Entrance& e, const Config& cfg, const Grid* grid) {
+  // 入口位置、轴向、宽度和墙体可见性共同约束身份。未确认的通道只在同侧去重。
+  // 到达反端后使用实走轨迹的局部切向，弯曲通道的端点连线可能指向墙内。
+  int entrance_id = -1;
+  for (const auto& [id, path] : paths) {
+    if (path.entrance_id < 0)
       continue;
-    if (distance(p.entrance.center, e.center) <=
-            std::max(cfg.node_min_distance, std::min(e.width, p.entrance.width) / 2) ||
-        (neighbor >= 0 && distance(nodes[neighbor].pose.p, e.goal) < cfg.node_min_distance))
+    const auto& old = path.entrance;
+    const bool reverse = path.to == from;
+    double direction = reverse ? wrap(old.angle + pi) : old.angle;
+    if (reverse && path.trajectory.size() >= 2) {
+      const auto end = path.trajectory.back();
+      for (auto it = path.trajectory.rbegin(); it != path.trajectory.rend(); ++it) {
+        if (distance(end, *it) >= cfg.node_match_distance) {
+          direction = bearing(end, *it);
+          break;
+        }
+      }
+    }
+    if (std::abs(wrap(e.angle - direction)) >= cfg.branch_angle ||
+        std::min(e.width, old.width) < cfg.entrance_width_ratio * std::max(e.width, old.width))
+      continue;
+    const bool same_center = distance(old.center, e.center) <=
+                             std::max(cfg.node_match_distance, std::min(e.width, old.width) / 2);
+    const bool known_end =
+        reverse && distance(nodes.at(path.from).pose.p, e.goal) < cfg.node_min_distance;
+    if ((!same_center && !known_end) || (grid && !grid->line(old.center, e.center, false)))
+      continue;
+    if (path.from == from || reverse)
+      return id;
+    if (!grid || !grid->line(nodes.at(from).pose.p, old.center, false))
+      continue;
+    entrance_id = path.entrance_id;
+    if (path.to >= 0 || (onStack(path.from) && path.state != PathState::Unreachable) ||
+        path.state == PathState::Observed)
       return id;
   }
-  return newPath(from, e);
+  const int id = newPath(from, e);
+  paths.at(id).entrance_id = entrance_id >= 0 ? entrance_id : id;
+  return id;
 }
-int Topology::newPath(int from, const Entrance& e) {
+int Topology::newPath(int from, const Entrance& e, bool opens_branch) {
   auto& node = nodes.at(from);
   const int id = next_path_++;
   paths.emplace(id, TopoPath{id, from, -1, e, 0, 0, PathState::Unexplored, {}, {}});
   node.paths.push_back(id);
-  node.complete = false;
+  if (opens_branch)
+    node.complete = false;
   return id;
 }
 void Topology::connect(int path, int to, const Config* cfg) {
@@ -77,6 +105,7 @@ void Topology::connect(int path, int to, const Config* cfg) {
   if (edge.to >= 0 && edge.to != to)
     throw std::invalid_argument("路径已经连接其他节点");
   edge.to = to;
+  edge.passable = true;
   auto& ids = nodes.at(to).paths;
   // 实际穿越后清理另一端对同一开口的推测。已确认的不同线路仍可连接同一对节点。
   if (cfg) {
@@ -157,7 +186,7 @@ bool Topology::hasPending(int node) const {
 }
 void Topology::save(const std::filesystem::path& file) const {
   YAML::Emitter out;
-  out << YAML::BeginMap << YAML::Key << "version" << YAML::Value << 1 << YAML::Key << "matches"
+  out << YAML::BeginMap << YAML::Key << "version" << YAML::Value << 2 << YAML::Key << "matches"
       << YAML::Value << matches;
   out << YAML::Key << "nodes" << YAML::Value << YAML::BeginSeq;
   for (const auto& n : nodes) {
@@ -177,16 +206,22 @@ void Topology::save(const std::filesystem::path& file) const {
   }
   out << YAML::EndSeq << YAML::Key << "paths" << YAML::Value << YAML::BeginSeq;
   for (const auto& [id, p] : paths) {
+    const bool branch_complete = p.state == PathState::Observed ||
+                                 (p.state == PathState::Explored && p.to >= 0 && nodes.at(p.to).complete);
     out << YAML::BeginMap << YAML::Key << "id" << YAML::Value << p.id << YAML::Key << "from"
         << YAML::Value << p.from << YAML::Key << "to" << YAML::Value << p.to << YAML::Key << "center"
         << YAML::Value << YAML::Flow << YAML::BeginSeq << p.entrance.center.x << p.entrance.center.y
         << YAML::EndSeq << YAML::Key << "goal" << YAML::Value << YAML::Flow << YAML::BeginSeq
         << p.entrance.goal.x << p.entrance.goal.y << YAML::EndSeq << YAML::Key << "angle" << YAML::Value
         << p.entrance.angle << YAML::Key << "width" << YAML::Value << p.entrance.width << YAML::Key
-        << "length" << YAML::Value << p.length << YAML::Key << "attempts" << YAML::Value << p.attempts
-        << YAML::Key << "state" << YAML::Value << pathStateName(p.state) << YAML::Key << "failure"
-        << YAML::Value << p.failure << YAML::Key << "attempt_starts" << YAML::Value << YAML::Flow
-        << p.attempt_starts << YAML::Key << "trajectory" << YAML::Value << YAML::BeginSeq;
+        << "length" << YAML::Value << p.length << YAML::Key << "entrance_id" << YAML::Value
+        << p.entrance_id << YAML::Key << "traversed" << YAML::Value << (p.to >= 0) << YAML::Key
+        << "passability" << YAML::Value << (p.passable ? (*p.passable ? "OPEN" : "BLOCKED") : "UNKNOWN")
+        << YAML::Key << "branch_complete" << YAML::Value << branch_complete
+        << YAML::Key << "attempts" << YAML::Value << p.attempts << YAML::Key << "state" << YAML::Value
+        << pathStateName(p.state) << YAML::Key << "failure" << YAML::Value << p.failure << YAML::Key
+        << "retry_after" << YAML::Value << p.retry_after << YAML::Key << "attempt_starts" << YAML::Value
+        << YAML::Flow << p.attempt_starts << YAML::Key << "trajectory" << YAML::Value << YAML::BeginSeq;
     for (auto pt : p.trajectory)
       out << YAML::Flow << YAML::BeginSeq << pt.x << pt.y << YAML::EndSeq;
     out << YAML::EndSeq << YAML::EndMap;
@@ -202,7 +237,8 @@ void Topology::save(const std::filesystem::path& file) const {
 }
 Topology Topology::load(const std::filesystem::path& file) {
   auto root = YAML::LoadFile(file.string());
-  if (root["version"].as<int>() != 1)
+  const int version = root["version"].as<int>();
+  if (version != 1 && version != 2)
     throw std::invalid_argument("不支持的拓扑文件版本");
   Topology graph;
   graph.matches = root["matches"].as<int>();
@@ -221,6 +257,10 @@ Topology Topology::load(const std::filesystem::path& file) {
       throw std::invalid_argument("节点编号不连续");
     int id = graph.createNode({{p[0].as<double>(), p[1].as<double>()}, p[2].as<double>()},
                               item["parent"].as<int>(), item["created"].as<double>(), s);
+    const auto& node = graph.nodes[id];
+    if (!std::isfinite(node.pose.p.x) || !std::isfinite(node.pose.p.y) ||
+        !std::isfinite(node.pose.yaw) || node.parent >= id || node.parent < -1)
+      throw std::invalid_argument("拓扑节点位姿或父节点无效");
     graph.nodes[id].visited = item["visited"].as<bool>();
     graph.nodes[id].complete = item["complete"].as<bool>();
   }
@@ -243,6 +283,25 @@ Topology Topology::load(const std::filesystem::path& file) {
                PathState::Unexplored,
                {},
                {}};
+    p.retry_after = item["retry_after"].as<double>(0.);
+    if (!std::isfinite(p.retry_after) || p.retry_after < 0)
+      throw std::invalid_argument("路径重试时间无效");
+    // v1 的传感器开口目标至少在门后一个栅格。仅全局转场把同一个实际停点
+    // 同时写为 center 和 goal。旧文件只记实走端点，无法据此恢复最近的通行判断。
+    if (version == 1) {
+      const bool transfer = to >= 0 && p.entrance.center.x == p.entrance.goal.x &&
+                            p.entrance.center.y == p.entrance.goal.y;
+      p.entrance_id = transfer ? -1 : id;
+    } else {
+      p.entrance_id = item["entrance_id"].as<int>();
+      if (p.entrance_id < -1)
+        throw std::invalid_argument("入口编号无效");
+    }
+    const auto pass = item["passability"].as<std::string>("UNKNOWN");
+    if (pass == "OPEN" || pass == "BLOCKED")
+      p.passable = pass == "OPEN";
+    else if (pass != "UNKNOWN")
+      throw std::invalid_argument("通行状态无效");
     if (item["failure"])
       p.failure = item["failure"].as<std::string>();
     const auto state = item["state"].as<std::string>();
@@ -282,7 +341,7 @@ Topology Topology::load(const std::filesystem::path& file) {
         f.entered < -1 || (f.entered >= 0 && !graph.paths.count(f.entered)))
       throw std::invalid_argument("DFS 栈无效");
     if (graph.stack.empty()
-            ? (f.node != 0 || f.entered != -1)
+            ? ((version == 1 && f.node != 0) || f.entered != -1)
             : (f.entered < 0 || graph.other(f.entered, f.node) != graph.stack.back().node))
       throw std::invalid_argument("栈中相邻帧没有相应通路");
     graph.stack.push_back(f);

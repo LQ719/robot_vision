@@ -3,6 +3,7 @@
 #include <memory>
 #include <chrono>
 #include <ctime>
+#include <unordered_map>
 
 namespace ae {
 enum class State {
@@ -27,8 +28,14 @@ enum class State {
 };
 const char* stateName(State);
 bool terminal(State);
+enum class TravelPhase { Unknown, Dfs, Backtrack, Frontier, Home };
+const char* phaseName(TravelPhase);
 struct Statistics {
   double start_time{}, elapsed{}, distance{}, backtrack_distance{};
+  double dfs_distance{}, frontier_distance{}, home_distance{}, repeated_failure_distance{},
+      unclassified_distance{};
+  bool complete_history{true};
+  int planning_failures{};
   std::optional<double> home_error;
   int backtracks{}, plans{}, obstacle_stops{}, failed_goals{}, frontier_visits{}, emergencies{};
   int match_attempts{}, match_pose_candidates{}, match_feature_rejections{}, confirmed_revisits{};
@@ -49,6 +56,16 @@ struct FailureContext {
   std::string motion, reason;
   int active_path{-1}, plan_attempts{};
   std::size_t stack_depth{};
+  std::string state, previous_state, planning_reason;
+  int node{-1}, parent{-1};
+  std::vector<Frame> stack;
+  double time_detected{};
+};
+struct BrakingEvent {
+  double time{}, age{}, measured{};
+  Pose pose;
+  Velocity previous, requested;
+  std::string reason;
 };
 
 // 单写者状态机。ingest 输入同一里程计坐标系下、已按采集时刻变换的扫描。
@@ -64,7 +81,7 @@ class Explorer {
   bool resume(std::string& reason);
   void stop();
   void emergency(const std::string& reason, bool obstacle = false);
-  void requestSafetyReplan(double now);
+  void requestSafetyReplan(const BrakingEvent&);
   void clockReset();
   void tick(double now);
   void save(const std::filesystem::path&) const;
@@ -76,6 +93,16 @@ class Explorer {
   const std::vector<Point>& route() const { return route_; }
   const std::vector<Point>& trajectory() const { return trajectory_; }
   const Statistics& statistics() const { return stats_; }
+  State previousState() const { return previous_state_; }
+  const std::optional<Pose>& homePose() const { return home_pose_; }
+  Pose returnPose() const;
+  const std::vector<TravelPhase>& trajectoryPhases() const { return phases_; }
+  const std::vector<FailureContext>& failures() const { return failures_; }
+  double frontierCheckStamp() const { return frontier_check_stamp_; }
+  const Pose& robotPose() const { return scan_.base; }
+  int activePath() const { return active_path_; }
+  int attempts() const { return plan_attempts_; }
+  const std::optional<FailureContext>& lastFailure() const { return last_failure_; }
   Guidance guidance() const { return guidance_; }
   Point target() const { return target_; }
   double lastScanStamp() const { return scan_.stamp; }
@@ -85,8 +112,14 @@ class Explorer {
   static const char* motionName(Motion);
   struct Visit {
     Point boundary, view;
-    int attempts{};
+    int attempts{}, failures{}, unknown_cells{-1};
+    double last_time{};
+    std::string reason{};
+    std::optional<double> normal{};
   };
+  int frontier_confirmed_{}, active_visit_{-1};
+  double frontier_check_stamp_{-1};
+  bool final_home_check_{};
   void dispatch(Point, Motion, double);
   void planTick(double);
   void motionTick(double);
@@ -98,6 +131,11 @@ class Explorer {
   void matchNode(double);
   int matchObservation(const Signature&);
   void checkFrontiers(double);
+  void finishHome();
+  void transition(State);
+  void recordTravel(bool force = false);
+  void noteVisited(Point, double distance);
+  void recordFailure(double, const std::string&);
   void finish(State, const std::string&);
   std::optional<double> cpuPercent() const;
   bool returning() const;
@@ -110,10 +148,19 @@ class Explorer {
   Topology graph_;
   std::vector<Frontier> fronts_;
   std::vector<Point> route_, trajectory_;
+  std::vector<TravelPhase> phases_;
+  TravelPhase phase_{TravelPhase::Dfs};
+  std::unordered_map<std::uint64_t, unsigned> first_visit_;
+  unsigned goal_serial_{};
+  double repeated_goal_distance_{};
+  int known_at_departure_{}, max_known_on_goal_{};
   std::vector<Visit> frontier_visits_;
   std::vector<PlanningEvent> planning_events_;
   std::optional<FailureContext> last_failure_;
-  State state_{State::Initializing}, saved_state_{State::Idle};
+  std::optional<Pose> home_pose_;
+  std::vector<FailureContext> failures_;
+  std::vector<BrakingEvent> braking_events_;
+  State state_{State::Initializing}, previous_state_{State::Initializing}, saved_state_{State::Idle};
   Motion motion_{Motion::None};
   Guidance guidance_;
   std::size_t next_{}, frontier_trace_begin_{};
