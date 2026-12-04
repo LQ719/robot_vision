@@ -1,0 +1,344 @@
+{
+  "session": "20261203T043717Z-d44962ab",
+  "model": "YOLOv8n COCO",
+  "model_sha256": "dcd13f14741074625ffbedd7829eaceede3d3faab6cd6a333be616829ac2d197",
+  "backend": "npu",
+  "map_frame": null,
+  "tracking": true,
+  "model_io": {
+    "native_input": [
+      1,
+      640,
+      640,
+      3
+    ],
+    "native_dtype_enum": 2,
+    "feed": "RGB uint8 NHWC; normalization embedded in RKNN",
+    "runtime": "==============================================\nRKNN VERSION:\n  API: 2.1.0 (967d001cc8@2024-08-07T19:28:19)\n  DRV: 0.9.8\n==============================================",
+    "outputs": [
+      [
+        1,
+        64,
+        80,
+        80
+      ],
+      [
+        1,
+        80,
+        80,
+        80
+      ],
+      [
+        1,
+        1,
+        80,
+        80
+      ],
+      [
+        1,
+        64,
+        40,
+        40
+      ],
+      [
+        1,
+        80,
+        40,
+        40
+      ],
+      [
+        1,
+        1,
+        40,
+        40
+      ],
+      [
+        1,
+        64,
+        20,
+        20
+      ],
+      [
+        1,
+        80,
+        20,
+        20
+      ],
+      [
+        1,
+        1,
+        20,
+        20
+      ]
+    ]
+  },
+  "association": "same_class_short_term_iou_with_optional_gated_3d",
+  "counts": {
+    "visible": {
+      "laptop": 3,
+      "person": 10,
+      "bottle": 1,
+      "chair": 4,
+      "clock": 1
+    },
+    "recorded": {
+      "laptop": 3,
+      "person": 10,
+      "bottle": 1,
+      "chair": 4,
+      "clock": 1
+    },
+    "map_anchored": {}
+  },
+  "last_stamp_ns": 1796272644455965498,
+  "coverage": null,
+  "objects": [
+    {
+      "id": "obj-000001",
+      "class": "laptop",
+      "epoch": 1,
+      "first_seen_ns": 1796272638128683815,
+      "observations": 51,
+      "map_position": null,
+      "track_ids": [
+        1
+      ],
+      "confidence": 0.91431,
+      "last_seen_ns": 1796272644455965498
+    },
+    {
+      "id": "obj-000002",
+      "class": "person",
+      "epoch": 1,
+      "first_seen_ns": 1796272638128683815,
+      "observations": 51,
+      "map_position": null,
+      "track_ids": [
+        2
+      ],
+      "confidence": 0.8252,
+      "last_seen_ns": 1796272644455965498
+    },
+    {
+      "id": "obj-000003",
+      "class": "person",
+      "epoch": 1,
+      "first_seen_ns": 1796272638128683815,
+      "observations": 51,
+      "map_position": null,
+      "track_ids": [
+        3
+      ],
+      "confidence": 0.73325,
+      "last_seen_ns": 1796272644455965498
+    },
+    {
+      "id": "obj-000004",
+      "class": "laptop",
+      "epoch": 1,
+      "first_seen_ns": 1796272638128683815,
+      "observations": 51,
+      "map_position": null,
+      "track_ids": [
+        4
+      ],
+      "confidence": 0.72623,
+      "last_seen_ns": 1796272644455965498
+    },
+    {
+      "id": "obj-000005",
+      "class": "person",
+      "epoch": 1,
+      "first_seen_ns": 1796272638128683815,
+      "observations": 51,
+      "map_position": null,
+      "track_ids": [
+        5
+      ],
+      "confidence": 0.69012,
+      "last_seen_ns": 1796272644455965498
+    },
+    {
+      "id": "obj-000006",
+      "class": "person",
+      "epoch": 1,
+      "first_seen_ns": 1796272638128683815,
+      "observations": 51,
+      "map_position": null,
+      "track_ids": [
+        6
+      ],
+      "confidence": 0.68185,
+      "last_seen_ns": 1796272644455965498
+    },
+    {
+      "id": "obj-000007",
+      "class": "bottle",
+      "epoch": 1,
+      "first_seen_ns": 1796272638128683815,
+      "observations": 51,
+      "map_position": null,
+      "track_ids": [
+        7
+      ],
+      "confidence": 0.67657,
+      "last_seen_ns": 1796272644455965498
+    },
+    {
+      "id": "obj-000008",
+      "class": "person",
+      "epoch": 1,
+      "first_seen_ns": 1796272638128683815,
+      "observations": 51,
+      "map_position": null,
+      "track_ids": [
+        8
+      ],
+      "confidence": 0.62902,
+      "last_seen_ns": 1796272644455965498
+    },
+    {
+      "id": "obj-000009",
+      "class": "chair",
+      "epoch": 1,
+      "first_seen_ns": 1796272638128683815,
+      "observations": 51,
+      "map_position": null,
+      "track_ids": [
+        9
+      ],
+      "confidence": 0.57725,
+      "last_seen_ns": 1796272644455965498
+    },
+    {
+      "id": "obj-000010",
+      "class": "person",
+      "epoch": 1,
+      "first_seen_ns": 1796272638128683815,
+      "observations": 51,
+      "map_position": null,
+      "track_ids": [
+        10
+      ],
+      "confidence": 0.53916,
+      "last_seen_ns": 1796272644455965498
+    },
+    {
+      "id": "obj-000011",
+      "class": "person",
+      "epoch": 1,
+      "first_seen_ns": 1796272638128683815,
+      "observations": 51,
+      "map_position": null,
+      "track_ids": [
+        11
+      ],
+      "confidence": 0.51759,
+      "last_seen_ns": 1796272644455965498
+    },
+    {
+      "id": "obj-000012",
+      "class": "person",
+      "epoch": 1,
+      "first_seen_ns": 1796272638128683815,
+      "observations": 51,
+      "map_position": null,
+      "track_ids": [
+        12
+      ],
+      "confidence": 0.41335,
+      "last_seen_ns": 1796272644455965498
+    },
+    {
+      "id": "obj-000013",
+      "class": "chair",
+      "epoch": 1,
+      "first_seen_ns": 1796272638128683815,
+      "observations": 51,
+      "map_position": null,
+      "track_ids": [
+        13
+      ],
+      "confidence": 0.40616,
+      "last_seen_ns": 1796272644455965498
+    },
+    {
+      "id": "obj-000014",
+      "class": "person",
+      "epoch": 1,
+      "first_seen_ns": 1796272638128683815,
+      "observations": 51,
+      "map_position": null,
+      "track_ids": [
+        14
+      ],
+      "confidence": 0.39179,
+      "last_seen_ns": 1796272644455965498
+    },
+    {
+      "id": "obj-000015",
+      "class": "person",
+      "epoch": 1,
+      "first_seen_ns": 1796272638128683815,
+      "observations": 51,
+      "map_position": null,
+      "track_ids": [
+        15
+      ],
+      "confidence": 0.37967,
+      "last_seen_ns": 1796272644455965498
+    },
+    {
+      "id": "obj-000016",
+      "class": "chair",
+      "epoch": 1,
+      "first_seen_ns": 1796272638128683815,
+      "observations": 51,
+      "map_position": null,
+      "track_ids": [
+        16
+      ],
+      "confidence": 0.35944,
+      "last_seen_ns": 1796272644455965498
+    },
+    {
+      "id": "obj-000017",
+      "class": "chair",
+      "epoch": 1,
+      "first_seen_ns": 1796272638128683815,
+      "observations": 51,
+      "map_position": null,
+      "track_ids": [
+        17
+      ],
+      "confidence": 0.34147,
+      "last_seen_ns": 1796272644455965498
+    },
+    {
+      "id": "obj-000018",
+      "class": "clock",
+      "epoch": 1,
+      "first_seen_ns": 1796272638128683815,
+      "observations": 51,
+      "map_position": null,
+      "track_ids": [
+        18
+      ],
+      "confidence": 0.31346,
+      "last_seen_ns": 1796272644455965498
+    },
+    {
+      "id": "obj-000019",
+      "class": "laptop",
+      "epoch": 1,
+      "first_seen_ns": 1796272638128683815,
+      "observations": 51,
+      "map_position": null,
+      "track_ids": [
+        19
+      ],
+      "confidence": 0.30912,
+      "last_seen_ns": 1796272644455965498
+    }
+  ]
+}

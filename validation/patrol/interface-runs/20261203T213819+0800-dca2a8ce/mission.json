@@ -1,0 +1,98 @@
+{
+  "started_utc": "2026-12-03T13:38:20.820668+00:00",
+  "ended_utc": "2026-12-03T13:38:52.172742+00:00",
+  "reason": "operator_stop",
+  "mode": "manual",
+  "control_armed": false,
+  "stopped_verified": null,
+  "distance_m": null,
+  "final_pose": null,
+  "coverage": {
+    "frame": "odom",
+    "grid_m": 0.16,
+    "origin_xy": null,
+    "sampled_bounds_cells": null,
+    "grid_clipped": false,
+    "laser_known_free_m2": 0.0,
+    "camera_seen_free_m2": null,
+    "known_free_not_seen_m2": null,
+    "unknown_in_sampled_rectangle_m2": null,
+    "visited_center_cells": 0,
+    "laser_projected_camera_frames": 0,
+    "whole_room_coverage_fraction": null
+  },
+  "navigation": null,
+  "events": [
+    {
+      "event": "stop",
+      "reason": "operator_stop",
+      "monotonic": 43970.93536432
+    }
+  ],
+  "gazebo_verified": false,
+  "frames": 0,
+  "runtime_sdk": {
+    "native_input": [
+      1,
+      640,
+      640,
+      3
+    ],
+    "native_dtype_enum": 2,
+    "feed": "RGB uint8 NHWC; normalization embedded in RKNN",
+    "runtime": "==============================================\nRKNN VERSION:\n  API: 2.1.0 (967d001cc8@2024-08-07T19:28:19)\n  DRV: 0.9.8\n=============================================="
+  },
+  "endpoints": {
+    "/camera/camera_info": [
+      "sensor_msgs/msg/CameraInfo"
+    ],
+    "/clock": [
+      "rosgraph_msgs/msg/Clock"
+    ],
+    "/odom": [
+      "nav_msgs/msg/Odometry"
+    ],
+    "/parameter_events": [
+      "rcl_interfaces/msg/ParameterEvent"
+    ],
+    "/robot_vision/preview/compressed": [
+      "sensor_msgs/msg/CompressedImage"
+    ],
+    "/robot_vision/results": [
+      "std_msgs/msg/String"
+    ],
+    "/robot_vision/scene": [
+      "std_msgs/msg/String"
+    ],
+    "/rosout": [
+      "rcl_interfaces/msg/Log"
+    ],
+    "/scan": [
+      "sensor_msgs/msg/LaserScan"
+    ],
+    "/sim/cmd_vel_safe": [
+      "geometry_msgs/msg/Twist"
+    ],
+    "/tf": [
+      "tf2_msgs/msg/TFMessage"
+    ],
+    "/tf_static": [
+      "tf2_msgs/msg/TFMessage"
+    ],
+    "/vision/detections": [
+      "std_msgs/msg/String"
+    ],
+    "/vision/image_annotated": [
+      "sensor_msgs/msg/CompressedImage"
+    ],
+    "/vision/objects": [
+      "std_msgs/msg/String"
+    ],
+    "/vision/performance": [
+      "std_msgs/msg/String"
+    ],
+    "/vision/status": [
+      "std_msgs/msg/String"
+    ]
+  }
+}

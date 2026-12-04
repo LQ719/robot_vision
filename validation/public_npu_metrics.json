@@ -1,0 +1,45 @@
+{
+  "backend": "npu",
+  "model_sha256": "2c65eedc1cb257ffc66d8c5bf1fd42e874e524a2a6f8577227079e6c9e5374e9",
+  "images": 4,
+  "split": "test",
+  "pr_conf": 0.3,
+  "pr_iou": 0.5,
+  "ap_conf_floor": 0.001,
+  "nms_iou": 0.45,
+  "max_detections": 100,
+  "per_class": {
+    "bottle": {
+      "ground_truth": 1,
+      "tp": 0,
+      "fp": 0,
+      "fn": 1,
+      "precision": null,
+      "recall": 0.0,
+      "ap50": 0.003984063745019919,
+      "ap50_95": 0.0023904382470119516
+    },
+    "chair": {
+      "ground_truth": 6,
+      "tp": 0,
+      "fp": 0,
+      "fn": 6,
+      "precision": null,
+      "recall": 0.0,
+      "ap50": 0.0,
+      "ap50_95": 0.0
+    },
+    "dining table": {
+      "ground_truth": 5,
+      "tp": 0,
+      "fp": 0,
+      "fn": 5,
+      "precision": null,
+      "recall": 0.0,
+      "ap50": 0.0,
+      "ap50_95": 0.0
+    }
+  },
+  "map50": 0.0013280212483399731,
+  "map50_95": 0.0007968127490039839
+}

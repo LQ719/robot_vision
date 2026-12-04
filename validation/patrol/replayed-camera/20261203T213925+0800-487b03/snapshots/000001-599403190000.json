@@ -1,0 +1,106 @@
+{
+  "source": "image_file",
+  "source_kind": "offline_replay",
+  "source_file": "runs/sim_20261203_135022_Pdqq/paired/599403190000.png",
+  "backend": "npu",
+  "sequence": 1,
+  "stamp_ns": 599403190000,
+  "epoch": 1,
+  "recorded_utc": "2026-12-03T13:39:26.579620+00:00",
+  "robot_pose": null,
+  "image_size": [
+    640,
+    480
+  ],
+  "metrics": {
+    "preprocess_ms": 7.4,
+    "inference_ms": 39.99,
+    "postprocess_ms": 2.56,
+    "detection_ms": 49.94,
+    "cpu_temp_c": 42.54,
+    "npu_temp_c": 41.62,
+    "npu_load_percent": 0.0,
+    "npu_core_percent": {
+      "Core0": 0,
+      "Core1": 0
+    },
+    "npu_load_source": "rknpu/debugfs",
+    "system_cpu_percent": 18.4,
+    "available_memory_mib": 2471.16,
+    "detection_fps": null,
+    "process_cpu_percent": 36.4,
+    "process_rss_mib": 95.26,
+    "local_arrival_to_result_ms": null,
+    "sim_header_to_result_ms": null,
+    "local_dropped": null
+  },
+  "detections": [
+    {
+      "class_id": 2,
+      "class": "class_2",
+      "confidence": 0.96681,
+      "bbox_xyxy": [
+        357.9,
+        216.0,
+        399.74,
+        258.77
+      ],
+      "track_id": 1,
+      "object_id": "obj-000001",
+      "map_position": null,
+      "stamp_ns": 599403190000
+    },
+    {
+      "class_id": 4,
+      "class": "class_4",
+      "confidence": 0.89098,
+      "bbox_xyxy": [
+        373.89,
+        192.77,
+        382.54,
+        216.0
+      ],
+      "track_id": 2,
+      "object_id": "obj-000002",
+      "map_position": null,
+      "stamp_ns": 599403190000
+    },
+    {
+      "class_id": 1,
+      "class": "class_1",
+      "confidence": 0.5165,
+      "bbox_xyxy": [
+        424.7,
+        306.88,
+        637.22,
+        480.0
+      ],
+      "track_id": 3,
+      "object_id": "obj-000003",
+      "map_position": null,
+      "stamp_ns": 599403190000
+    }
+  ],
+  "counts": {
+    "visible": {
+      "class_2": 1,
+      "class_4": 1,
+      "class_1": 1
+    },
+    "recorded": {
+      "class_2": 1,
+      "class_4": 1,
+      "class_1": 1
+    },
+    "map_anchored": {},
+    "frame_total": 3,
+    "cumulative_detections": {
+      "class_2": 1,
+      "class_4": 1,
+      "class_1": 1
+    },
+    "active_tracks": 3,
+    "tracks_started": 3,
+    "whole_room_unique_counts": null
+  }
+}

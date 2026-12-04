@@ -1,0 +1,92 @@
+{
+  "source": "image_file",
+  "source_kind": "offline_replay",
+  "source_file": "runs/sim_20261203_135022_Pdqq/paired/824401514000.png",
+  "backend": "npu",
+  "sequence": 20,
+  "stamp_ns": 824401514000,
+  "epoch": 1,
+  "recorded_utc": "2026-12-03T13:39:27.590862+00:00",
+  "robot_pose": null,
+  "image_size": [
+    640,
+    480
+  ],
+  "metrics": {
+    "preprocess_ms": 8.49,
+    "inference_ms": 25.56,
+    "postprocess_ms": 3.15,
+    "detection_ms": 37.19,
+    "cpu_temp_c": 41.62,
+    "npu_temp_c": 41.62,
+    "npu_load_percent": 0.5,
+    "npu_core_percent": {
+      "Core0": 1,
+      "Core1": 0
+    },
+    "npu_load_source": "rknpu/debugfs",
+    "system_cpu_percent": 16.8,
+    "available_memory_mib": 2434.01,
+    "detection_fps": null,
+    "process_cpu_percent": 28.3,
+    "process_rss_mib": 132.25,
+    "local_arrival_to_result_ms": null,
+    "sim_header_to_result_ms": null,
+    "local_dropped": null
+  },
+  "detections": [
+    {
+      "class_id": 2,
+      "class": "class_2",
+      "confidence": 0.98649,
+      "bbox_xyxy": [
+        405.94,
+        187.32,
+        523.32,
+        280.54
+      ],
+      "track_id": 13,
+      "object_id": "obj-000013",
+      "map_position": null,
+      "stamp_ns": 824401514000
+    },
+    {
+      "class_id": 1,
+      "class": "class_1",
+      "confidence": 0.55538,
+      "bbox_xyxy": [
+        0.44,
+        123.64,
+        9.15,
+        274.52
+      ],
+      "track_id": 14,
+      "object_id": "obj-000014",
+      "map_position": null,
+      "stamp_ns": 824401514000
+    }
+  ],
+  "counts": {
+    "visible": {
+      "class_2": 1,
+      "class_1": 1
+    },
+    "recorded": {
+      "class_2": 6,
+      "class_4": 3,
+      "class_1": 4,
+      "class_0": 1
+    },
+    "map_anchored": {},
+    "frame_total": 2,
+    "cumulative_detections": {
+      "class_2": 7,
+      "class_4": 3,
+      "class_1": 7,
+      "class_0": 1
+    },
+    "active_tracks": 2,
+    "tracks_started": 14,
+    "whole_room_unique_counts": null
+  }
+}

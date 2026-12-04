@@ -1,0 +1,9 @@
+{
+  "frames": 8,
+  "boxes": 14,
+  "exact_class_and_count": true,
+  "max_abs_box_difference_px": 0.004966952158099502,
+  "max_abs_confidence_difference": 4.9508476257509315e-06,
+  "source": "original release predict.py board and deployed detector, identical real camera PNGs",
+  "sha256": "52eb55bf79371f390b352bf893d9000e8f3cad85f9f0edbc6c04fb948cf94821"
+}

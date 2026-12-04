@@ -1,0 +1,136 @@
+{
+  "nodes": [
+    "patrol_graph_inventory",
+    "patrol_review_subscriber",
+    "_ros2cli_daemon_20_68b9b445025a48d4977fe6715e5d22a5",
+    "indoor_patrol",
+    "_ros2cli_daemon_20_76a7f8751f814d62a367ab931ba09cbf",
+    "robot_state_publisher",
+    "control_guard",
+    "sim_bridge",
+    "rviz2",
+    "transform_listener_impl_5de1cca34960"
+  ],
+  "topics": {
+    "/camera/image_raw": [
+      {
+        "node": "sim_bridge",
+        "qos": "BEST_EFFORT",
+        "durability": "VOLATILE",
+        "depth": 0
+      }
+    ],
+    "/camera/camera_info": [
+      {
+        "node": "sim_bridge",
+        "qos": "BEST_EFFORT",
+        "durability": "VOLATILE",
+        "depth": 0
+      }
+    ],
+    "/clock": [
+      {
+        "node": "sim_bridge",
+        "qos": "BEST_EFFORT",
+        "durability": "VOLATILE",
+        "depth": 0
+      }
+    ],
+    "/scan": [
+      {
+        "node": "sim_bridge",
+        "qos": "BEST_EFFORT",
+        "durability": "VOLATILE",
+        "depth": 0
+      }
+    ],
+    "/odom": [
+      {
+        "node": "sim_bridge",
+        "qos": "RELIABLE",
+        "durability": "VOLATILE",
+        "depth": 0
+      }
+    ],
+    "/tf": [
+      {
+        "node": "robot_state_publisher",
+        "qos": "RELIABLE",
+        "durability": "VOLATILE",
+        "depth": 0
+      },
+      {
+        "node": "sim_bridge",
+        "qos": "RELIABLE",
+        "durability": "VOLATILE",
+        "depth": 0
+      }
+    ],
+    "/tf_static": [
+      {
+        "node": "robot_state_publisher",
+        "qos": "RELIABLE",
+        "durability": "TRANSIENT_LOCAL",
+        "depth": 0
+      }
+    ],
+    "/cmd_vel": [
+      {
+        "node": "indoor_patrol",
+        "qos": "RELIABLE",
+        "durability": "VOLATILE",
+        "depth": 0
+      }
+    ],
+    "/sim/cmd_vel_safe": [
+      {
+        "node": "control_guard",
+        "qos": "RELIABLE",
+        "durability": "VOLATILE",
+        "depth": 0
+      }
+    ],
+    "/vision/detections": [
+      {
+        "node": "indoor_patrol",
+        "qos": "RELIABLE",
+        "durability": "VOLATILE",
+        "depth": 0
+      }
+    ],
+    "/vision/image_annotated": [
+      {
+        "node": "indoor_patrol",
+        "qos": "BEST_EFFORT",
+        "durability": "VOLATILE",
+        "depth": 0
+      }
+    ],
+    "/vision/objects": [
+      {
+        "node": "indoor_patrol",
+        "qos": "RELIABLE",
+        "durability": "TRANSIENT_LOCAL",
+        "depth": 0
+      }
+    ],
+    "/vision/performance": [
+      {
+        "node": "indoor_patrol",
+        "qos": "RELIABLE",
+        "durability": "VOLATILE",
+        "depth": 0
+      }
+    ],
+    "/vision/status": [
+      {
+        "node": "indoor_patrol",
+        "qos": "RELIABLE",
+        "durability": "TRANSIENT_LOCAL",
+        "depth": 0
+      }
+    ]
+  },
+  "actions": [],
+  "time": "2026-12-03 22:08:18 +0800"
+}

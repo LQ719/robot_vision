@@ -1,0 +1,131 @@
+{
+  "board": "EmbedFire LubanCat-3",
+  "kernel": "6.1.99-rk3576",
+  "python": "3.10.12",
+  "npu_driver": "0.9.8",
+  "domain_id": 20,
+  "rmw": "rmw_fastrtps_cpp",
+  "ros_distro": "humble",
+  "discovery_s": 7.0,
+  "nodes": [
+    [
+      "robot_vision_inspect",
+      "/"
+    ],
+    [
+      "robot_vision_detector",
+      "/"
+    ],
+    [
+      "_ros2cli_daemon_20_305d83cf10bf4157aaa0fb95de9687c0",
+      "/"
+    ]
+  ],
+  "topics": [
+    {
+      "topic": "/parameter_events",
+      "types": [
+        "rcl_interfaces/msg/ParameterEvent"
+      ],
+      "publishers": [
+        {
+          "node": "robot_vision_inspect",
+          "ns": "/",
+          "reliability": "RELIABLE",
+          "durability": "VOLATILE"
+        },
+        {
+          "node": "robot_vision_detector",
+          "ns": "/",
+          "reliability": "RELIABLE",
+          "durability": "VOLATILE"
+        },
+        {
+          "node": "_ros2cli_daemon_20_305d83cf10bf4157aaa0fb95de9687c0",
+          "ns": "/",
+          "reliability": "RELIABLE",
+          "durability": "VOLATILE"
+        }
+      ]
+    },
+    {
+      "topic": "/robot_vision/preview/compressed",
+      "types": [
+        "sensor_msgs/msg/CompressedImage"
+      ],
+      "publishers": [
+        {
+          "node": "robot_vision_detector",
+          "ns": "/",
+          "reliability": "BEST_EFFORT",
+          "durability": "VOLATILE"
+        }
+      ]
+    },
+    {
+      "topic": "/robot_vision/results",
+      "types": [
+        "std_msgs/msg/String"
+      ],
+      "publishers": [
+        {
+          "node": "robot_vision_detector",
+          "ns": "/",
+          "reliability": "RELIABLE",
+          "durability": "VOLATILE"
+        }
+      ]
+    },
+    {
+      "topic": "/robot_vision/scene",
+      "types": [
+        "std_msgs/msg/String"
+      ],
+      "publishers": [
+        {
+          "node": "robot_vision_detector",
+          "ns": "/",
+          "reliability": "RELIABLE",
+          "durability": "TRANSIENT_LOCAL"
+        }
+      ]
+    },
+    {
+      "topic": "/rosout",
+      "types": [
+        "rcl_interfaces/msg/Log"
+      ],
+      "publishers": [
+        {
+          "node": "robot_vision_inspect",
+          "ns": "/",
+          "reliability": "RELIABLE",
+          "durability": "TRANSIENT_LOCAL"
+        },
+        {
+          "node": "robot_vision_detector",
+          "ns": "/",
+          "reliability": "RELIABLE",
+          "durability": "TRANSIENT_LOCAL"
+        },
+        {
+          "node": "_ros2cli_daemon_20_305d83cf10bf4157aaa0fb95de9687c0",
+          "ns": "/",
+          "reliability": "RELIABLE",
+          "durability": "TRANSIENT_LOCAL"
+        }
+      ]
+    }
+  ],
+  "actions": [],
+  "camera": null,
+  "camera_errors": [],
+  "image_candidates": [
+    "/robot_vision/preview/compressed"
+  ],
+  "modules": {
+    "onnxruntime": true,
+    "rknnlite": true,
+    "cv2": true
+  }
+}

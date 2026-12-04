@@ -1,0 +1,10 @@
+{
+  "action": "nav2_msgs/action/NavigateToPose",
+  "fields": {
+    "pose": "geometry_msgs/PoseStamped",
+    "behavior_tree": "string"
+  },
+  "uuid_bytes": 16,
+  "server_probed": false,
+  "motion_goal_sent": false
+}

@@ -1,0 +1,18 @@
+#pragma once
+#include "autonomous_exploration/types.hpp"
+#include <deque>
+
+namespace ae {
+// 供里程计、EKF 或扫描匹配适配器共用。保存时间有界的平面位姿，跨越缺测不外推。
+struct TimedPose {
+  double stamp;
+  Pose pose;
+};
+std::optional<Pose> poseAt(const std::deque<TimedPose>& history, double stamp, double max_gap);
+struct Reading {
+  Echo echo;
+  double range;
+  bool near;
+};
+Reading decodeRange(double raw, double sensor_min, double sensor_max, const Config&);
+}  // namespace ae

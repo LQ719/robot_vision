@@ -1,0 +1,36 @@
+{
+  "session": "20261203T213819+0800-dca2a8ce",
+  "model": "Gazebo indoor YOLOv8n INT8",
+  "model_sha256": "52eb55bf79371f390b352bf893d9000e8f3cad85f9f0edbc6c04fb948cf94821",
+  "backend": "npu",
+  "map_frame": null,
+  "tracking": true,
+  "model_io": {
+    "native_input": [
+      1,
+      640,
+      640,
+      3
+    ],
+    "native_dtype_enum": 2,
+    "feed": "RGB uint8 NHWC; normalization embedded in RKNN",
+    "runtime": "==============================================\nRKNN VERSION:\n  API: 2.1.0 (967d001cc8@2024-08-07T19:28:19)\n  DRV: 0.9.8\n=============================================="
+  },
+  "labels": [
+    "class_0",
+    "class_1",
+    "class_2",
+    "class_3",
+    "class_4"
+  ],
+  "class_order_source": null,
+  "host_hash_matched": null,
+  "objects": [],
+  "counts": {},
+  "last_stamp_ns": null,
+  "association": "same_class_short_term_iou",
+  "cross_view_method": "isolated_planar_laser_surfaces_in_odom",
+  "laser_landmarks": [],
+  "cross_view_supported_counts": {},
+  "whole_room_unique_counts": null
+}

@@ -1,0 +1,1 @@
+2026-12-03 21:40:45,104 I 帧 1，backend=npu，推理 29.72 ms，已检测 {'cardboard_box': 1, 'bottle': 1, 'chair': 1}

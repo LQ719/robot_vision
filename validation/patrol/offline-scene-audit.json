@@ -1,0 +1,31 @@
+{
+  "scope": "2026-12-04 Fortress 场景归档，巡检结束后的独立静态核对。2026-12-03 的在线节点没有记录世界文件哈希，不能据此为昨天的帧指派实例或计算识别召回。",
+  "archive": "runs/exploration_fortress_20261204/fortress-reference.tar.gz",
+  "archive_sha256": "15e9b536da02a09b12e22568e405f14eedb40833a73aa2ad6ec0281c7ab62a20",
+  "world": "runtime/worlds/indoor_lab.sdf",
+  "world_sha256": "f734c14597a8ebba917b5bdfd51fb85868803c428e7ef9e013c8c13c78098f10",
+  "mapping": {
+    "model://lab_table": "table",
+    "model://blue_chair": "chair",
+    "model://supply_crate": "cardboard_box",
+    "model://cabinet": "cabinet",
+    "model://sample_bottle": "bottle"
+  },
+  "declared_instances": {
+    "table": 2,
+    "chair": 2,
+    "cabinet": 1,
+    "cardboard_box": 3,
+    "bottle": 2
+  },
+  "bridge_camera": {
+    "/camera/image_raw": {
+      "ros_topic_name": "/camera/image_raw",
+      "gz_topic_name": "/camera/image_raw",
+      "ros_type_name": "sensor_msgs/msg/Image",
+      "gz_type_name": "ignition.msgs.Image",
+      "direction": "GZ_TO_ROS",
+      "publisher_queue": 2
+    }
+  }
+}

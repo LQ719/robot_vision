@@ -1,0 +1,92 @@
+{
+  "source": "image_file",
+  "source_kind": "offline_replay",
+  "source_file": "runs/sim_20261203_135022_Pdqq/paired/1001600280000.png",
+  "backend": "npu",
+  "sequence": 36,
+  "stamp_ns": 1001600280000,
+  "epoch": 1,
+  "recorded_utc": "2026-12-03T13:40:46.890314+00:00",
+  "robot_pose": null,
+  "image_size": [
+    640,
+    480
+  ],
+  "metrics": {
+    "preprocess_ms": 8.53,
+    "inference_ms": 21.39,
+    "postprocess_ms": 3.77,
+    "detection_ms": 33.68,
+    "cpu_temp_c": 41.62,
+    "npu_temp_c": 41.62,
+    "npu_load_percent": 7.0,
+    "npu_core_percent": {
+      "Core0": 14,
+      "Core1": 0
+    },
+    "npu_load_source": "rknpu/debugfs",
+    "system_cpu_percent": 17.4,
+    "available_memory_mib": 2369.92,
+    "detection_fps": null,
+    "process_cpu_percent": 70.4,
+    "process_rss_mib": 133.99,
+    "local_arrival_to_result_ms": null,
+    "sim_header_to_result_ms": null,
+    "local_dropped": null
+  },
+  "detections": [
+    {
+      "class_id": 2,
+      "class": "cardboard_box",
+      "confidence": 0.99037,
+      "bbox_xyxy": [
+        507.93,
+        180.68,
+        640.0,
+        286.25
+      ],
+      "track_id": 41,
+      "object_id": "obj-000041",
+      "map_position": null,
+      "stamp_ns": 1001600280000
+    },
+    {
+      "class_id": 1,
+      "class": "chair",
+      "confidence": 0.97483,
+      "bbox_xyxy": [
+        0.0,
+        112.44,
+        85.7,
+        273.35
+      ],
+      "track_id": 42,
+      "object_id": "obj-000042",
+      "map_position": null,
+      "stamp_ns": 1001600280000
+    }
+  ],
+  "counts": {
+    "visible": {
+      "cardboard_box": 1,
+      "chair": 1
+    },
+    "recorded": {
+      "cardboard_box": 12,
+      "bottle": 8,
+      "chair": 13,
+      "table": 9
+    },
+    "map_anchored": {},
+    "frame_total": 2,
+    "cumulative_detections": {
+      "cardboard_box": 16,
+      "bottle": 8,
+      "chair": 20,
+      "table": 9
+    },
+    "active_tracks": 2,
+    "tracks_started": 42,
+    "whole_room_unique_counts": null
+  }
+}

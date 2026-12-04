@@ -1,0 +1,50 @@
+{
+  "types": {
+    "/vision/detections": [
+      "std_msgs/msg/String"
+    ],
+    "/vision/image_annotated": [
+      "sensor_msgs/msg/CompressedImage"
+    ],
+    "/vision/objects": [
+      "std_msgs/msg/String"
+    ],
+    "/vision/performance": [
+      "std_msgs/msg/String"
+    ],
+    "/vision/status": [
+      "std_msgs/msg/String"
+    ]
+  },
+  "status_before_stop": {
+    "run": "20261203T213819+0800-dca2a8ce",
+    "mode": "manual",
+    "state": "manual_observation",
+    "backend": "npu",
+    "frames": 0,
+    "last_image_age_s": null,
+    "control_armed": false,
+    "class_order_source": null,
+    "reason": null,
+    "thresholds": [
+      0.25,
+      0.45
+    ],
+    "time": "2026-12-03T13:38:51.254584+00:00"
+  },
+  "threshold_updates": [
+    [
+      true,
+      true
+    ],
+    [
+      false
+    ],
+    [
+      true,
+      true
+    ]
+  ],
+  "operator_stop_service": true,
+  "velocity_publishers": []
+}

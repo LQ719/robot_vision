@@ -1,0 +1,95 @@
+{
+  "scope": "人工复核子集，未验证与训练集的图像独立性",
+  "images": 8,
+  "model_sha256": "52eb55bf79371f390b352bf893d9000e8f3cad85f9f0edbc6c04fb948cf94821",
+  "backend": "RK3576 NPU",
+  "labels_verified": false,
+  "class_order_source": null,
+  "nms_iou": 0.45,
+  "confidence": 0.25,
+  "ap_floor": 0.001,
+  "metrics_by_class": {},
+  "map50": null,
+  "map50_95": null,
+  "class_agnostic_localization": {
+    "ground_truth": 12,
+    "tp": 12,
+    "fp": 2,
+    "fn": 0,
+    "precision": 0.8571428571428571,
+    "recall": 1.0,
+    "ap50": 1.0,
+    "ap50_95": 1.0
+  },
+  "failure_images": [
+    {
+      "file": "813202608000.png",
+      "false_positives": [
+        {
+          "class_id": 1,
+          "class": "class_1",
+          "confidence": 0.4233,
+          "bbox_xyxy": [
+            361.22,
+            311.38,
+            637.3,
+            480.0
+          ],
+          "track_id": null,
+          "object_id": null,
+          "map_position": null
+        },
+        {
+          "class_id": 0,
+          "class": "class_0",
+          "confidence": 0.3845,
+          "bbox_xyxy": [
+            465.86,
+            416.17,
+            628.65,
+            479.48
+          ],
+          "track_id": null,
+          "object_id": null,
+          "map_position": null
+        }
+      ],
+      "false_negatives": []
+    }
+  ],
+  "examples_directory": "review-metrics-examples",
+  "offline_timing_ms": {
+    "preprocess_ms": {
+      "mean": 5.911,
+      "median": 5.6,
+      "p95": 6.839,
+      "min": 5.52,
+      "max": 7.2,
+      "samples": 8
+    },
+    "inference_ms": {
+      "mean": 21.002,
+      "median": 19.63,
+      "p95": 27.157,
+      "min": 18.72,
+      "max": 30.65,
+      "samples": 8
+    },
+    "postprocess_ms": {
+      "mean": 2.681,
+      "median": 2.65,
+      "p95": 3.699,
+      "min": 1.33,
+      "max": 3.93,
+      "samples": 8
+    },
+    "detection_ms": {
+      "mean": 29.596,
+      "median": 28.39,
+      "p95": 36.496,
+      "min": 26.71,
+      "max": 40.57,
+      "samples": 8
+    }
+  }
+}

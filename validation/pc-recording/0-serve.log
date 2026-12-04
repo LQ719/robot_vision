@@ -1,0 +1,17 @@
+W rknn-toolkit-lite2 version: 2.3.2
+W Query dynamic range failed. Ret code: RKNN_ERR_MODEL_INVALID. (If it is a static shape RKNN model, please ignore the above warning message.)
+[INFO] [1796272637.144202280] [robot_vision_detector]: 后端 npu，场景记录 /home/cat/robot_vision/validation/pc-recording/sessions/20261203T043717Z-d44962ab
+[INFO] [1796272638.147571135] [robot_vision_detector]: 图像输入 ('/vision_test_b46a4cdd/relay', 'sensor_msgs/msg/CompressedImage')，发现的图像话题 ['/vision_test_b46a4cdd/preview', '/vision_test_b46a4cdd/relay', '/vision_test_b46a4cdd/rgb']
+[INFO] [1796272638.314998260] [robot_vision_detector]: 已处理 1 帧，npu，{'inference_ms': 48.02, 'detection_ms': 81.61, 'detection_fps': None, 'process_cpu_percent': 18.1, 'process_rss_mib': 122.62, 'local_arrival_to_result_ms': 91.9, 'local_dropped': 0}
+I RKNN: [12:37:17.008] RKNN Runtime Information, librknnrt version: 2.1.0 (967d001cc8@2024-08-07T19:28:19)
+I RKNN: [12:37:17.008] RKNN Driver Information, version: 0.9.8
+I RKNN: [12:37:17.009] RKNN Model Information, version: 6, toolkit version: 2.4.3a0(compiler version: 2.4.2 (2db2a17db4@2026-04-01T14:35:00)), target: RKNPU f2, target platform: rk3576, framework name: ONNX, framework layout: NCHW, model inference type: static_shape
+W RKNN: [12:37:17.009] RKNN Model version: 2.4.2 not match with rknn runtime version: 2.1.0
+W RKNN: [12:37:17.037] query RKNN_QUERY_INPUT_DYNAMIC_RANGE error, rknn model is static shape type, please export rknn with dynamic_shapes
+[INFO] [1796272650.766053624] [robot_vision_detector]: 已处理 100 帧，npu，{'inference_ms': 28.64, 'detection_ms': 53.97, 'detection_fps': 7.89, 'process_cpu_percent': 95.6, 'process_rss_mib': 152.8, 'local_arrival_to_result_ms': 80.65, 'local_dropped': 0}
+[INFO] [1796272663.359604809] [robot_vision_detector]: 已处理 200 帧，npu，{'inference_ms': 42.99, 'detection_ms': 67.7, 'detection_fps': 7.96, 'process_cpu_percent': 81.3, 'process_rss_mib': 181.32, 'local_arrival_to_result_ms': 93.33, 'local_dropped': 0}
+[INFO] [1796272669.158176352] [robot_vision_detector]: 图像输入 None，发现的图像话题 ['/vision_test_b46a4cdd/preview', '/vision_test_b46a4cdd/rgb']
+[INFO] [1796272673.154302071] [robot_vision_detector]: 图像输入 ('/vision_test_b46a4cdd/relay', 'sensor_msgs/msg/CompressedImage')，发现的图像话题 ['/vision_test_b46a4cdd/preview', '/vision_test_b46a4cdd/relay', '/vision_test_b46a4cdd/rgb']
+[INFO] [1796272681.406684965] [robot_vision_detector]: 已处理 300 帧，npu，{'inference_ms': 31.83, 'detection_ms': 55.16, 'detection_fps': 7.91, 'process_cpu_percent': 91.6, 'process_rss_mib': 192.04, 'local_arrival_to_result_ms': 85.31, 'local_dropped': 0}
+[INFO] [1796272693.988092822] [robot_vision_detector]: 已处理 400 帧，npu，{'inference_ms': 29.49, 'detection_ms': 51.32, 'detection_fps': 7.96, 'process_cpu_percent': 75.7, 'process_rss_mib': 193.17, 'local_arrival_to_result_ms': 61.88, 'local_dropped': 0}
+[INFO] [1796272705.155765030] [robot_vision_detector]: 图像输入 None，发现的图像话题 ['/vision_test_b46a4cdd/preview', '/vision_test_b46a4cdd/rgb']

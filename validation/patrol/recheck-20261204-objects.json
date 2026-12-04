@@ -1,0 +1,102 @@
+{
+  "session": "20261204T164555+0800-11d49f98",
+  "model": "Gazebo indoor YOLOv8n INT8",
+  "model_sha256": "52eb55bf79371f390b352bf893d9000e8f3cad85f9f0edbc6c04fb948cf94821",
+  "backend": "npu",
+  "map_frame": null,
+  "tracking": true,
+  "model_io": {
+    "native_input": [
+      1,
+      640,
+      640,
+      3
+    ],
+    "native_dtype_enum": 2,
+    "feed": "RGB uint8 NHWC; normalization embedded in RKNN",
+    "runtime": "==============================================\nRKNN VERSION:\n  API: 2.1.0 (967d001cc8@2024-08-07T19:28:19)\n  DRV: 0.9.8\n==============================================",
+    "outputs": [
+      [
+        1,
+        64,
+        80,
+        80
+      ],
+      [
+        1,
+        5,
+        80,
+        80
+      ],
+      [
+        1,
+        1,
+        80,
+        80
+      ],
+      [
+        1,
+        64,
+        40,
+        40
+      ],
+      [
+        1,
+        5,
+        40,
+        40
+      ],
+      [
+        1,
+        1,
+        40,
+        40
+      ],
+      [
+        1,
+        64,
+        20,
+        20
+      ],
+      [
+        1,
+        5,
+        20,
+        20
+      ],
+      [
+        1,
+        1,
+        20,
+        20
+      ]
+    ]
+  },
+  "labels": [
+    "table",
+    "chair",
+    "cardboard_box",
+    "cabinet",
+    "bottle"
+  ],
+  "class_order_source": "/home/cat/robot_vision/gazebo-yolov8n-int8-gv4BtPdb/data.yaml",
+  "host_hash_matched": true,
+  "tracking_method": "calibrated_camera_rotation_and_short_term_class_iou",
+  "objects": [],
+  "counts": {
+    "visible": {},
+    "recorded": {},
+    "map_anchored": {},
+    "frame_total": 0,
+    "cumulative_detections": {},
+    "active_tracks": 0,
+    "tracks_started": 0,
+    "whole_room_unique_counts": null
+  },
+  "last_stamp_ns": 13969600028000,
+  "association": "calibrated_camera_rotation_and_short_term_class_iou",
+  "cross_view_method": "isolated_planar_laser_surfaces_in_odom",
+  "laser_landmarks": [],
+  "cross_view_supported_counts": {},
+  "whole_room_unique_counts": null
+}

@@ -1,0 +1,49 @@
+-- Found ament_cmake: 1.3.15 (/opt/ros/humble/share/ament_cmake/cmake)
+-- Found yaml_cpp_vendor: 8.0.2 (/opt/ros/humble/share/yaml_cpp_vendor/cmake)
+-- Found rclcpp: 16.0.23 (/opt/ros/humble/share/rclcpp/cmake)
+-- Found rosidl_generator_c: 3.1.10 (/opt/ros/humble/share/rosidl_generator_c/cmake)
+-- Found rosidl_adapter: 3.1.10 (/opt/ros/humble/share/rosidl_adapter/cmake)
+-- Found rosidl_generator_cpp: 3.1.10 (/opt/ros/humble/share/rosidl_generator_cpp/cmake)
+-- Using all available rosidl_typesupport_c: rosidl_typesupport_fastrtps_c;rosidl_typesupport_introspection_c
+-- Using all available rosidl_typesupport_cpp: rosidl_typesupport_fastrtps_cpp;rosidl_typesupport_introspection_cpp
+-- Found rmw_implementation_cmake: 6.1.4 (/opt/ros/humble/share/rmw_implementation_cmake/cmake)
+-- Found rmw_fastrtps_cpp: 6.2.11 (/opt/ros/humble/share/rmw_fastrtps_cpp/cmake)
+-- Using RMW implementation 'rmw_fastrtps_cpp' as default
+-- Found sensor_msgs: 4.9.2 (/opt/ros/humble/share/sensor_msgs/cmake)
+-- Found nav_msgs: 4.9.2 (/opt/ros/humble/share/nav_msgs/cmake)
+-- Found visualization_msgs: 4.9.2 (/opt/ros/humble/share/visualization_msgs/cmake)
+-- Found std_srvs: 4.9.2 (/opt/ros/humble/share/std_srvs/cmake)
+-- Found tf2: 0.25.24 (/opt/ros/humble/share/tf2/cmake)
+-- Found tf2_ros: 0.25.24 (/opt/ros/humble/share/tf2_ros/cmake)
+-- Found tf2_geometry_msgs: 0.25.24 (/opt/ros/humble/share/tf2_geometry_msgs/cmake)
+-- Found eigen3_cmake_module: 0.1.1 (/opt/ros/humble/share/eigen3_cmake_module/cmake)
+-- Ensuring Eigen3 include directory is part of orocos-kdl CMake target
+-- Found urdf: 2.6.1 (/opt/ros/humble/share/urdf/cmake)
+-- Found ament_cmake_gtest: 1.3.15 (/opt/ros/humble/share/ament_cmake_gtest/cmake)
+-- Found gtest sources under '/opt/ros/humble/src/gtest_vendor': C++ tests using 'Google Test' will be built
+-- Configuring done
+-- Generating done
+-- Build files have been written to: /home/cat/robot_vision/ros2_ws/build/autonomous_exploration
+Consolidate compiler generated dependencies of target gtest
+Consolidate compiler generated dependencies of target gtest_main
+Consolidate compiler generated dependencies of target exploration_core
+[ 10%] Built target gtest_main
+[ 20%] Built target gtest
+[ 25%] Building CXX object CMakeFiles/exploration_core.dir/src/explorer.cpp.o
+[ 30%] Linking CXX static library libexploration_core.a
+[ 55%] Built target exploration_core
+Consolidate compiler generated dependencies of target test_core
+[ 60%] Building CXX object CMakeFiles/exploration_node.dir/src/ros_node.cpp.o
+[ 70%] Building CXX object CMakeFiles/exploration_node.dir/src/ros_output.cpp.o
+[ 70%] Building CXX object CMakeFiles/exploration_node.dir/src/ros_scan.cpp.o
+[ 80%] Building CXX object CMakeFiles/exploration_node.dir/src/ros_control.cpp.o
+[ 80%] Building CXX object CMakeFiles/exploration_node.dir/src/footprint.cpp.o
+[ 85%] Linking CXX executable test_core
+[ 90%] Building CXX object CMakeFiles/exploration_node.dir/src/main.cpp.o
+[ 95%] Built target test_core
+/home/cat/robot_vision/ros2_ws/src/autonomous_exploration/src/footprint.cpp: In function ‘tf2::Transform ae::{anonymous}::convert(const urdf::Pose&)’:
+/home/cat/robot_vision/ros2_ws/src/autonomous_exploration/src/footprint.cpp:10:79: error: converting to ‘tf2::Transform’ from initializer list would use explicit constructor ‘tf2::Transform::Transform(const tf2::Quaternion&, const tf2::Vector3&)’
+   10 |   q.normalize();return {q,tf2::Vector3(p.position.x,p.position.y,p.position.z)};
+      |                                                                               ^
+gmake[2]: *** [CMakeFiles/exploration_node.dir/build.make:132: CMakeFiles/exploration_node.dir/src/footprint.cpp.o] Error 1
+gmake[2]: *** Waiting for unfinished jobs....

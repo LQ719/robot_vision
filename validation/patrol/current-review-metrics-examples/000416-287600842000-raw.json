@@ -1,0 +1,42 @@
+{
+  "source": "image_file",
+  "source_kind": "offline_annotated_camera_sample",
+  "image": "datasets/patrol_review/visually_checked/images/000416-287600842000-raw.jpg",
+  "backend": "npu",
+  "metrics": {
+    "preprocess_ms": 11.03,
+    "inference_ms": 27.73,
+    "postprocess_ms": 9.0,
+    "detection_ms": 47.76,
+    "detection_fps": null
+  },
+  "detections": [
+    {
+      "class_id": 2,
+      "class": "cardboard_box",
+      "confidence": 0.97864,
+      "bbox_xyxy": [
+        314.0,
+        152.81,
+        496.92,
+        307.56
+      ],
+      "track_id": null,
+      "object_id": null,
+      "map_position": null
+    }
+  ],
+  "ground_truth": [
+    [
+      "cardboard_box",
+      [
+        315.0,
+        152.00000160000002,
+        497.0,
+        308.0000016
+      ]
+    ]
+  ],
+  "false_positives": [],
+  "false_negatives": []
+}

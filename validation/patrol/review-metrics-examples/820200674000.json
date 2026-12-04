@@ -1,0 +1,17 @@
+{
+  "source": "image_file",
+  "source_kind": "offline_annotated_camera_sample",
+  "image": "datasets/sim_indoor/raw/sim_20261203_135022/images/820200674000.png",
+  "backend": "npu",
+  "metrics": {
+    "preprocess_ms": 8.21,
+    "inference_ms": 25.54,
+    "postprocess_ms": 3.88,
+    "detection_ms": 37.62,
+    "detection_fps": null
+  },
+  "detections": [],
+  "ground_truth": [],
+  "false_positives": [],
+  "false_negatives": []
+}

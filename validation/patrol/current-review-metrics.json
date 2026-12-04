@@ -1,0 +1,281 @@
+{
+  "scope": "本次 10 张真实巡检图由助手逐图目视标注，含困难样例，未经第二人独立复核。",
+  "images": 10,
+  "model_sha256": "52eb55bf79371f390b352bf893d9000e8f3cad85f9f0edbc6c04fb948cf94821",
+  "backend": "RK3576 NPU",
+  "labels_verified": true,
+  "class_order_source": "/home/cat/robot_vision/gazebo-yolov8n-int8-gv4BtPdb/data.yaml",
+  "nms_iou": 0.45,
+  "confidence": 0.25,
+  "ap_floor": 0.001,
+  "metrics_by_class": {
+    "table": {
+      "ground_truth": 5,
+      "tp": 4,
+      "fp": 1,
+      "fn": 1,
+      "precision": 0.8,
+      "recall": 0.8,
+      "ap50": 0.8638613861386139,
+      "ap50_95": 0.8514851485148516
+    },
+    "chair": {
+      "ground_truth": 4,
+      "tp": 4,
+      "fp": 5,
+      "fn": 0,
+      "precision": 0.4444444444444444,
+      "recall": 1.0,
+      "ap50": 1.0,
+      "ap50_95": 0.7772277227722773
+    },
+    "cardboard_box": {
+      "ground_truth": 5,
+      "tp": 5,
+      "fp": 0,
+      "fn": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "ap50": 1.0,
+      "ap50_95": 1.0
+    },
+    "cabinet": {
+      "ground_truth": 0,
+      "tp": 0,
+      "fp": 2,
+      "fn": 0,
+      "precision": 0.0,
+      "recall": null,
+      "ap50": null,
+      "ap50_95": null
+    },
+    "bottle": {
+      "ground_truth": 3,
+      "tp": 3,
+      "fp": 0,
+      "fn": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "ap50": 1.0,
+      "ap50_95": 0.8168316831683168
+    }
+  },
+  "map50": 0.9659653465346535,
+  "map50_95": 0.8613861386138614,
+  "class_agnostic_localization": {
+    "ground_truth": 17,
+    "tp": 16,
+    "fp": 8,
+    "fn": 1,
+    "precision": 0.6666666666666666,
+    "recall": 0.9411764705882353,
+    "ap50": 0.9635463546354638,
+    "ap50_95": 0.8756630625841743
+  },
+  "failure_images": [
+    {
+      "file": "000098-245202364000-raw.jpg",
+      "false_positives": [
+        {
+          "class_id": 3,
+          "class": "cabinet",
+          "confidence": 0.27575,
+          "bbox_xyxy": [
+            276.37,
+            0.0,
+            284.66,
+            266.16
+          ],
+          "track_id": null,
+          "object_id": null,
+          "map_position": null
+        }
+      ],
+      "false_negatives": []
+    },
+    {
+      "file": "000236-263502690000-raw.jpg",
+      "false_positives": [
+        {
+          "class_id": 3,
+          "class": "cabinet",
+          "confidence": 0.50097,
+          "bbox_xyxy": [
+            0.0,
+            7.95,
+            32.91,
+            364.81
+          ],
+          "track_id": null,
+          "object_id": null,
+          "map_position": null
+        }
+      ],
+      "false_negatives": []
+    },
+    {
+      "file": "000256-266403270000-raw.jpg",
+      "false_positives": [
+        {
+          "class_id": 1,
+          "class": "chair",
+          "confidence": 0.48932,
+          "bbox_xyxy": [
+            443.95,
+            306.7,
+            620.05,
+            479.14
+          ],
+          "track_id": null,
+          "object_id": null,
+          "map_position": null
+        }
+      ],
+      "false_negatives": []
+    },
+    {
+      "file": "000279-269500556000-raw.jpg",
+      "false_positives": [
+        {
+          "class_id": 1,
+          "class": "chair",
+          "confidence": 0.56699,
+          "bbox_xyxy": [
+            397.89,
+            1.74,
+            639.98,
+            480.0
+          ],
+          "track_id": null,
+          "object_id": null,
+          "map_position": null
+        }
+      ],
+      "false_negatives": []
+    },
+    {
+      "file": "650300034000-ab535c237741.jpg",
+      "false_positives": [
+        {
+          "class_id": 1,
+          "class": "chair",
+          "confidence": 0.72621,
+          "bbox_xyxy": [
+            385.73,
+            295.82,
+            638.17,
+            478.53
+          ],
+          "track_id": null,
+          "object_id": null,
+          "map_position": null
+        },
+        {
+          "class_id": 0,
+          "class": "table",
+          "confidence": 0.67578,
+          "bbox_xyxy": [
+            452.37,
+            356.0,
+            631.84,
+            478.68
+          ],
+          "track_id": null,
+          "object_id": null,
+          "map_position": null
+        }
+      ],
+      "false_negatives": []
+    },
+    {
+      "file": "666403254000-093db1a87a26.jpg",
+      "false_positives": [
+        {
+          "class_id": 1,
+          "class": "chair",
+          "confidence": 0.66407,
+          "bbox_xyxy": [
+            425.89,
+            304.06,
+            637.3,
+            478.95
+          ],
+          "track_id": null,
+          "object_id": null,
+          "map_position": null
+        }
+      ],
+      "false_negatives": []
+    },
+    {
+      "file": "698402986000-71d0506c355f.jpg",
+      "false_positives": [],
+      "false_negatives": [
+        [
+          "table",
+          [
+            254.00000000000003,
+            0.0,
+            640.0,
+            468.0
+          ]
+        ]
+      ]
+    },
+    {
+      "file": "matched-bottle-raw.png",
+      "false_positives": [
+        {
+          "class_id": 1,
+          "class": "chair",
+          "confidence": 0.28349,
+          "bbox_xyxy": [
+            486.02,
+            310.79,
+            633.54,
+            480.0
+          ],
+          "track_id": null,
+          "object_id": null,
+          "map_position": null
+        }
+      ],
+      "false_negatives": []
+    }
+  ],
+  "examples_directory": "current-review-metrics-examples",
+  "offline_timing_ms": {
+    "preprocess_ms": {
+      "mean": 12.139,
+      "median": 11.29,
+      "p95": 17.601,
+      "min": 8.47,
+      "max": 18.33,
+      "samples": 10
+    },
+    "inference_ms": {
+      "mean": 37.184,
+      "median": 40.16,
+      "p95": 46.006,
+      "min": 23.93,
+      "max": 47.19,
+      "samples": 10
+    },
+    "postprocess_ms": {
+      "mean": 10.21,
+      "median": 9.775,
+      "p95": 13.112,
+      "min": 6.19,
+      "max": 14.39,
+      "samples": 10
+    },
+    "detection_ms": {
+      "mean": 59.532,
+      "median": 61.765,
+      "p95": 75.281,
+      "min": 40.07,
+      "max": 75.34,
+      "samples": 10
+    }
+  }
+}

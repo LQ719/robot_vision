@@ -1,0 +1,24 @@
+{
+  "test": "local ROS 2 raw -> JPEG relay -> detector -> results and PC viewer",
+  "viewer": "Tk",
+  "source": [
+    "COCO 000000465822",
+    "COCO 000000419312"
+  ],
+  "domain": 87,
+  "localhost_only": true,
+  "backend": "npu",
+  "raw_frames_sent": 229,
+  "frames_recorded": 43,
+  "previews_received": 40,
+  "fps_limit": 8,
+  "median_detection_fps": 7.93,
+  "median_inference_ms": 35.11,
+  "epochs": [
+    1,
+    2
+  ],
+  "session": "20261203T041846Z-b6fe8a3d",
+  "scene_objects": 27,
+  "captured_source_frames": 2
+}

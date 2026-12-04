@@ -1,0 +1,294 @@
+{
+  "session": "20261203T215901+0800-c54ed813",
+  "model": "Gazebo indoor YOLOv8n INT8",
+  "model_sha256": "52eb55bf79371f390b352bf893d9000e8f3cad85f9f0edbc6c04fb948cf94821",
+  "backend": "npu",
+  "map_frame": null,
+  "tracking": true,
+  "model_io": {
+    "native_input": [
+      1,
+      640,
+      640,
+      3
+    ],
+    "native_dtype_enum": 2,
+    "feed": "RGB uint8 NHWC; normalization embedded in RKNN",
+    "runtime": "==============================================\nRKNN VERSION:\n  API: 2.1.0 (967d001cc8@2024-08-07T19:28:19)\n  DRV: 0.9.8\n==============================================",
+    "outputs": [
+      [
+        1,
+        64,
+        80,
+        80
+      ],
+      [
+        1,
+        5,
+        80,
+        80
+      ],
+      [
+        1,
+        1,
+        80,
+        80
+      ],
+      [
+        1,
+        64,
+        40,
+        40
+      ],
+      [
+        1,
+        5,
+        40,
+        40
+      ],
+      [
+        1,
+        1,
+        40,
+        40
+      ],
+      [
+        1,
+        64,
+        20,
+        20
+      ],
+      [
+        1,
+        5,
+        20,
+        20
+      ],
+      [
+        1,
+        1,
+        20,
+        20
+      ]
+    ]
+  },
+  "labels": [
+    "table",
+    "chair",
+    "cardboard_box",
+    "cabinet",
+    "bottle"
+  ],
+  "class_order_source": "/home/cat/robot_vision/gazebo-yolov8n-int8-gv4BtPdb/data.yaml",
+  "host_hash_matched": true,
+  "objects": [
+    {
+      "id": "obj-000001",
+      "class": "table",
+      "epoch": 1,
+      "first_seen_ns": 504700920000,
+      "observations": 3,
+      "map_position": null,
+      "track_ids": [
+        1
+      ],
+      "confidence": 0.83883,
+      "last_seen_ns": 505000980000
+    },
+    {
+      "id": "obj-000002",
+      "class": "chair",
+      "epoch": 1,
+      "first_seen_ns": 504700920000,
+      "observations": 9,
+      "map_position": null,
+      "track_ids": [
+        2
+      ],
+      "confidence": 0.57087,
+      "last_seen_ns": 506101200000
+    },
+    {
+      "id": "obj-000003",
+      "class": "chair",
+      "epoch": 1,
+      "first_seen_ns": 504700920000,
+      "observations": 4,
+      "map_position": null,
+      "track_ids": [
+        3
+      ],
+      "confidence": 0.33786,
+      "last_seen_ns": 505201020000
+    },
+    {
+      "id": "obj-000004",
+      "class": "table",
+      "epoch": 1,
+      "first_seen_ns": 504700920000,
+      "observations": 3,
+      "map_position": null,
+      "track_ids": [
+        4
+      ],
+      "confidence": 0.27187,
+      "last_seen_ns": 505000980000
+    },
+    {
+      "id": "obj-000005",
+      "class": "table",
+      "epoch": 1,
+      "first_seen_ns": 506201220000,
+      "observations": 1,
+      "map_position": null,
+      "track_ids": [
+        5
+      ],
+      "confidence": 0.27575,
+      "last_seen_ns": 506201220000
+    },
+    {
+      "id": "obj-000006",
+      "class": "chair",
+      "epoch": 1,
+      "first_seen_ns": 507001380000,
+      "observations": 11,
+      "map_position": null,
+      "track_ids": [
+        6
+      ],
+      "confidence": 0.60194,
+      "last_seen_ns": 508701720000
+    },
+    {
+      "id": "obj-000007",
+      "class": "cabinet",
+      "epoch": 1,
+      "first_seen_ns": 507401460000,
+      "observations": 1,
+      "map_position": null,
+      "track_ids": [
+        7
+      ],
+      "confidence": 0.30679,
+      "last_seen_ns": 507401460000
+    },
+    {
+      "id": "obj-000008",
+      "class": "cardboard_box",
+      "epoch": 1,
+      "first_seen_ns": 508301640000,
+      "observations": 6,
+      "map_position": null,
+      "track_ids": [
+        8
+      ],
+      "confidence": 0.9864,
+      "last_seen_ns": 508801740000
+    },
+    {
+      "id": "obj-000009",
+      "class": "cardboard_box",
+      "epoch": 1,
+      "first_seen_ns": 509201820000,
+      "observations": 11,
+      "map_position": null,
+      "track_ids": [
+        9
+      ],
+      "confidence": 0.9864,
+      "last_seen_ns": 510402060000
+    },
+    {
+      "id": "obj-000010",
+      "class": "cardboard_box",
+      "epoch": 1,
+      "first_seen_ns": 510602100000,
+      "observations": 1,
+      "map_position": null,
+      "track_ids": [
+        10
+      ],
+      "confidence": 0.93988,
+      "last_seen_ns": 510602100000
+    },
+    {
+      "id": "obj-000011",
+      "class": "chair",
+      "epoch": 1,
+      "first_seen_ns": 515203020000,
+      "observations": 18,
+      "map_position": null,
+      "track_ids": [
+        11
+      ],
+      "confidence": 0.9631,
+      "last_seen_ns": 517500146000
+    },
+    {
+      "id": "obj-000012",
+      "class": "table",
+      "epoch": 1,
+      "first_seen_ns": 515203020000,
+      "observations": 19,
+      "map_position": null,
+      "track_ids": [
+        12
+      ],
+      "confidence": 0.98252,
+      "last_seen_ns": 517700186000
+    },
+    {
+      "id": "obj-000013",
+      "class": "chair",
+      "epoch": 1,
+      "first_seen_ns": 517700186000,
+      "observations": 15,
+      "map_position": null,
+      "track_ids": [
+        13
+      ],
+      "confidence": 0.67572,
+      "last_seen_ns": 521600966000
+    },
+    {
+      "id": "obj-000014",
+      "class": "table",
+      "epoch": 1,
+      "first_seen_ns": 517700186000,
+      "observations": 4,
+      "map_position": null,
+      "track_ids": [
+        14
+      ],
+      "confidence": 0.63306,
+      "last_seen_ns": 520000646000
+    }
+  ],
+  "counts": {
+    "visible": {},
+    "recorded": {
+      "table": 5,
+      "chair": 5,
+      "cabinet": 1,
+      "cardboard_box": 3
+    },
+    "map_anchored": {},
+    "frame_total": 0,
+    "cumulative_detections": {
+      "table": 30,
+      "chair": 57,
+      "cabinet": 1,
+      "cardboard_box": 18
+    },
+    "active_tracks": 1,
+    "tracks_started": 14,
+    "whole_room_unique_counts": null
+  },
+  "last_stamp_ns": 521801006000,
+  "association": "same_class_short_term_iou",
+  "cross_view_method": "isolated_planar_laser_surfaces_in_odom",
+  "laser_landmarks": [],
+  "cross_view_supported_counts": {},
+  "whole_room_unique_counts": null
+}

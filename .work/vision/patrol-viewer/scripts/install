@@ -1,0 +1,68 @@
+#!/usr/bin/env bash
+set -eo pipefail
+root=$(cd "$(dirname "$0")/.." && pwd)
+role=${1:?用法: scripts/install board|pc|train|cpu}
+case "$role" in board|pc|train|cpu) ;; *) exit 2 ;; esac
+cd "$root"
+py=${VISION_SYSTEM_PYTHON:-python3}
+envdir=.venv
+[[ "$role" != train ]] || envdir=.trainenv
+if [[ "$role" == board && "$(uname -m)" != aarch64 ]]; then
+  echo 'board 需要 64 位 ARM 鲁班猫，电脑可选择 pc 或 cpu' >&2
+  exit 2
+fi
+apt_install() {
+  if [[ "$(id -u)" == 0 ]]; then apt-get install -y "$@"; else sudo apt-get install -y "$@"; fi
+}
+if [[ "$role" == board || "$role" == pc ]]; then
+  if [[ -z "${ROS_DISTRO:-}" && ! -r /opt/ros/humble/setup.bash ]]; then
+    apt_install ros-humble-ros-base
+  fi
+  if [[ -z "${ROS_DISTRO:-}" ]]; then source /opt/ros/humble/setup.bash; fi
+  if ! "$py" -c 'import rclpy, tf2_ros, nav_msgs.msg, sensor_msgs.msg, std_msgs.msg' 2>/dev/null; then
+    apt_install "ros-${ROS_DISTRO}-ros-base" "ros-${ROS_DISTRO}-tf2-ros-py" "ros-${ROS_DISTRO}-common-interfaces"
+  fi
+  if [[ "$role" == board ]] && ! "$py" -c 'from nav2_msgs.action import NavigateToPose' 2>/dev/null; then
+    apt_install "ros-${ROS_DISTRO}-nav2-msgs" || echo 'Nav2 消息未安装。可使用激光巡检或人工驾驶。' >&2
+  fi
+fi
+if [[ "$role" == pc ]] && ! "$py" -c 'import tkinter' 2>/dev/null; then apt_install python3-tk; fi
+if [[ ! -x "$envdir/bin/python" ]]; then
+  if "$py" -c 'import ensurepip' 2>/dev/null; then
+    "$py" -m venv --system-site-packages "$envdir"
+  else
+    if ! "$py" -c 'import pip, venv' 2>/dev/null; then apt_install python3-venv python3-pip; fi
+    "$py" -m venv --system-site-packages --without-pip "$envdir"
+  fi
+fi
+python="$envdir/bin/python"
+if [[ "$role" == train ]]; then
+  index=${TORCH_INDEX_URL:-}
+  if [[ -z "$index" && "$(uname -m)" == x86_64 ]]; then index=https://download.pytorch.org/whl/cpu; fi
+  if [[ -n "$index" ]]; then
+    "$python" -m pip install --index-url "$index" 'torch==2.2.0' 'torchvision==0.17.0'
+  fi
+  "$python" -m pip install 'numpy==1.26.4' 'torch==2.2.0' 'torchvision==0.17.0' \
+    'onnx==1.16.2' 'onnxruntime==1.20.1' 'opencv-python==4.10.0.84' \
+    'protobuf==4.25.4' 'rknn-toolkit2==2.5.0' 'ultralytics==8.3.168' 'PyYAML>=5.4'
+  if ! "$python" -c 'import cv2' 2>/dev/null; then
+    # The trainer declares the GUI OpenCV wheel even on Linux boards without libGL.
+    # Isolate the headless build so pip's installed files never overlap.
+    "$python" -m pip install --no-deps --target "$envdir/headless" 'opencv-python-headless==4.10.0.84'
+    "$python" - "$root/$envdir/headless" <<'PY'
+import site, sys
+from pathlib import Path
+Path(site.getsitepackages()[0], "vision_headless.pth").write_text(
+    "import sys; sys.path.insert(0, " + repr(sys.argv[1]) + ")\n")
+PY
+  fi
+  "$python" -c 'import cv2, torch, ultralytics; from rknn.api import RKNN'
+else
+  "$python" -m pip install 'numpy==1.26.4' 'opencv-python-headless==4.10.0.84' \
+    'onnxruntime==1.20.1' 'Pillow>=9,<12' 'psutil>=5.9,<8' 'PyYAML>=5.4'
+  if [[ "$role" == board ]]; then "$python" -m pip install 'rknn-toolkit-lite2==2.3.2'; fi
+  if [[ "$role" == pc ]] && ! "$python" -c 'import PIL.ImageTk, PIL._imagingtk' 2>/dev/null; then
+    apt_install python3-pil.imagetk
+  fi
+fi
+echo "环境就绪 $root/$envdir"

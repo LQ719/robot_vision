@@ -1,0 +1,7 @@
+.venv/
+.trainenv/
+__pycache__/
+.ruff_cache/
+*.py[cod]
+runs/
+datasets/

@@ -1,0 +1,272 @@
+snapshot_version: 1
+state: ERROR
+reason: 制动扫掠区域不满足完整安全足迹，未确认到达，保留 DFS 栈
+elapsed_sim_s: 1183.7000259999986
+distance_m: 137.775524932053
+backtrack_distance_m: 63.931276047346977
+backtracks: 19
+plans: 54
+failed_goals: 5
+emergency_stops: 0
+obstacle_stops: 0
+nodes: 17
+paths: 23
+node_matches: 19
+match_attempts: 35
+match_pose_candidates: 19
+match_feature_rejections: 0
+confirmed_revisits: 19
+frontier_visits: 9
+map_clipped: false
+last_scan_clipped: false
+map_cells: 512
+map_origin_x: -13.4
+map_origin_y: -0.5
+unknown_cells_in_map: 223400
+footprint_width_m: 0.35500000000000004
+rotation_radius_m: 0.22750000000000004
+safety_margin_m: 0.10000000000000001
+free_evidence: 3
+hit_evidence: 8
+evidence_limit: 32
+goal_position_tolerance_m: 0.10000000000000001
+goal_yaw_tolerance_rad: 0.10000000000000001
+partial_reason: ""
+home_error_m: ~
+observable_free_coverage: ~
+collisions: ~
+process_peak_rss_kib: 34824
+process_cpu_percent_since_start: 39.063441015353696
+last_scan_stamp: 17412.801864000001
+robot_pose:
+  x: 7.1574650626616405
+  y: 12.684196835784673
+  yaw: -2.8150488137029921
+target:
+  x: -0.26226732751199605
+  y: 12.002835218244085
+current_motion: NONE
+last_scan_signature:
+  ranges:
+    - 1.3035035133361816
+    - 3.197690486907959
+    - 1.9873369932174683
+    - 1.9421631097793579
+    - 0.39308208227157593
+    - 0.41104492545127869
+    - 0.57669204473495483
+    - 1.255169153213501
+    - 1.4598945379257202
+    - 1.6458359956741333
+    - 1.6460253000259399
+    - 0.46413698792457581
+    - 0.45330655574798584
+    - 0.4617636501789093
+    - 3.5698845386505127
+    - 3.3993191719055176
+  openings: 51087
+  free_mask: 51167
+  known_mask: 61439
+dfs_stack:
+  - node_id: 0
+    entered_path_id: -1
+  - node_id: 16
+    entered_path_id: 22
+last_failure:
+  scan_stamp: 17412.801864000001
+  robot_x: 7.1574650626616405
+  robot_y: 12.684196835784673
+  robot_yaw: -2.8150488137029921
+  goal_x: -0.26226732751199605
+  goal_y: 12.002835218244085
+  motion: BACKTRACK
+  reason: 制动扫掠区域不满足完整安全足迹
+  active_path_id: 22
+  plan_attempts: 3
+  stack_depth: 2
+planning_events:
+  - time: 16512.181776000001
+    robot_x: 0.71612099216741298
+    robot_y: 12.074207514120369
+    robot_yaw: 0.003748737140713998
+    goal_x: 5.6250000000000009
+    goal_y: 12.025
+    selected_x: 5.6250000000000009
+    selected_y: 12.025
+    motion: FRONTIER
+    attempt: 2
+    planned: false
+    direct_failure: 目标格的膨胀足迹包含障碍物或未知区域
+    final_failure: 目标格的膨胀足迹包含障碍物或未知区域
+    safe_candidates: 0
+    tested_candidates: 0
+    used_tolerance: false
+  - time: 16513.375348000001
+    robot_x: 0.71612099216741298
+    robot_y: 12.074207514120369
+    robot_yaw: 0.0037487360782704759
+    goal_x: 5.6250000000000009
+    goal_y: 12.025
+    selected_x: 5.6250000000000009
+    selected_y: 12.025
+    motion: FRONTIER
+    attempt: 3
+    planned: false
+    direct_failure: 目标格的膨胀足迹包含障碍物或未知区域
+    final_failure: 目标格的膨胀足迹包含障碍物或未知区域
+    safe_candidates: 0
+    tested_candidates: 0
+    used_tolerance: false
+  - time: 16701.776354000001
+    robot_x: 5.618372352684144
+    robot_y: 11.842925843109311
+    robot_yaw: -0.049311205402914546
+    goal_x: 6.1750000000000007
+    goal_y: 12.175000000000001
+    selected_x: 6.1750000000000007
+    selected_y: 12.175000000000001
+    motion: FRONTIER
+    attempt: 3
+    planned: false
+    direct_failure: 目标格的膨胀足迹包含障碍物或未知区域
+    final_failure: 目标格的膨胀足迹包含障碍物或未知区域
+    safe_candidates: 0
+    tested_candidates: 0
+    used_tolerance: false
+  - time: 16792.964587999999
+    robot_x: 4.365473103134728
+    robot_y: 9.8891508960565826
+    robot_yaw: -0.059041693491148461
+    goal_x: 6.3750000000000009
+    goal_y: 9.8250000000000011
+    selected_x: 6.3750000000000009
+    selected_y: 9.8250000000000011
+    motion: FRONTIER
+    attempt: 2
+    planned: false
+    direct_failure: 目标格的膨胀足迹包含障碍物或未知区域
+    final_failure: 目标格的膨胀足迹包含障碍物或未知区域
+    safe_candidates: 0
+    tested_candidates: 0
+    used_tolerance: false
+  - time: 16794.164828000001
+    robot_x: 4.365473103134728
+    robot_y: 9.8891508960565826
+    robot_yaw: -0.059041693201227471
+    goal_x: 6.3750000000000009
+    goal_y: 9.8250000000000011
+    selected_x: 6.3750000000000009
+    selected_y: 9.8250000000000011
+    motion: FRONTIER
+    attempt: 3
+    planned: false
+    direct_failure: 目标格的膨胀足迹包含障碍物或未知区域
+    final_failure: 目标格的膨胀足迹包含障碍物或未知区域
+    safe_candidates: 0
+    tested_candidates: 0
+    used_tolerance: false
+  - time: 16875.977854000001
+    robot_x: 0.86292788116981489
+    robot_y: 8.6460953707913539
+    robot_yaw: -2.0506428085629014
+    goal_x: 0.77500000000000047
+    goal_y: 8.5750000000000011
+    selected_x: 0.77500000000000047
+    selected_y: 8.5750000000000011
+    motion: FRONTIER
+    attempt: 2
+    planned: false
+    direct_failure: 目标格的膨胀足迹包含障碍物或未知区域
+    final_failure: 目标格的膨胀足迹包含障碍物或未知区域
+    safe_candidates: 0
+    tested_candidates: 0
+    used_tolerance: false
+  - time: 16877.161424000002
+    robot_x: 0.86292788116981489
+    robot_y: 8.6460953707913539
+    robot_yaw: -2.0506428077482592
+    goal_x: 0.77500000000000047
+    goal_y: 8.5750000000000011
+    selected_x: 0.77500000000000047
+    selected_y: 8.5750000000000011
+    motion: FRONTIER
+    attempt: 3
+    planned: false
+    direct_failure: 目标格的膨胀足迹包含障碍物或未知区域
+    final_failure: 目标格的膨胀足迹包含障碍物或未知区域
+    safe_candidates: 0
+    tested_candidates: 0
+    used_tolerance: false
+frontier_visits_history:
+  - boundary_x: 5.8750000000000009
+    boundary_y: 12.375
+    view_x: 5.6250000000000009
+    view_y: 12.025
+    attempts: 1
+  - boundary_x: 5.8750000000000009
+    boundary_y: 12.375
+    view_x: 5.9250000000000007
+    view_y: 11.925000000000001
+    attempts: 1
+  - boundary_x: 5.8250000000000011
+    boundary_y: 12.425000000000001
+    view_x: 6.1750000000000007
+    view_y: 12.175000000000001
+    attempts: 1
+  - boundary_x: 6.4250000000000007
+    boundary_y: 10.475000000000001
+    view_x: 6.3750000000000009
+    view_y: 9.8250000000000011
+    attempts: 1
+  - boundary_x: 0.3250000000000004
+    boundary_y: 8.625
+    view_x: 0.77500000000000047
+    view_y: 8.5750000000000011
+    attempts: 1
+  - boundary_x: 6.3750000000000009
+    boundary_y: 10.825000000000001
+    view_x: 6.3250000000000011
+    view_y: 11.275
+    attempts: 1
+  - boundary_x: 6.9750000000000005
+    boundary_y: 13.725000000000001
+    view_x: 6.6250000000000009
+    view_y: 13.975000000000001
+    attempts: 1
+  - boundary_x: 6.4750000000000005
+    boundary_y: 10.475000000000001
+    view_x: 7.0250000000000004
+    view_y: 10.625
+    attempts: 1
+  - boundary_x: 7.3250000000000011
+    boundary_y: 13.225000000000001
+    view_x: 7.2750000000000004
+    view_y: 12.775
+    attempts: 1
+frontiers:
+  - boundary_x: 6.1750000000000007
+    boundary_y: 10.825000000000001
+    view_x: 6.0250000000000004
+    view_y: 11.275
+    reachable: true
+    gain_m2: 0.255
+    reason: 同一前沿观察后仍有未知，已用尽有效观察机会
+    cells: 6
+  - boundary_x: 7.3250000000000011
+    boundary_y: 13.225000000000001
+    view_x: 7.2750000000000004
+    view_y: 12.775
+    reachable: true
+    gain_m2: 0.29750000000000004
+    reason: ""
+    cells: 7
+  - boundary_x: 6.2250000000000005
+    boundary_y: 10.475000000000001
+    view_x: 6.2250000000000005
+    view_y: 10.475000000000001
+    reachable: false
+    gain_m2: 0.38250000000000001
+    reason: no_safe_visible_viewpoint
+    cells: 9
+fixed_frame: exploration_imu_odom_e720b71a262f
+base_frame: base_link

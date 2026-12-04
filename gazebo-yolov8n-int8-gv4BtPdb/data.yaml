@@ -1,0 +1,10 @@
+path: /home/lzl1/rk3576_robot/.work/vision/indoor/dataset
+train: images/train
+val: images/val
+test: images/test
+names:
+- table
+- chair
+- cardboard_box
+- cabinet
+- bottle

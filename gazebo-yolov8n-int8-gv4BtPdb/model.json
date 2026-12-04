@@ -1,0 +1,89 @@
+{
+  "classes": [
+    "table",
+    "chair",
+    "cardboard_box",
+    "cabinet",
+    "bottle"
+  ],
+  "nc": 5,
+  "target": "rk3576",
+  "input": "RGB uint8 NHWC",
+  "size": 640,
+  "pad": 114,
+  "min_side": 3,
+  "conf": 0.25,
+  "nms_iou": 0.45,
+  "outputs": {
+    "names": [
+      "dfl_s8",
+      "scores_s8",
+      "sum_s8",
+      "dfl_s16",
+      "scores_s16",
+      "sum_s16",
+      "dfl_s32",
+      "scores_s32",
+      "sum_s32"
+    ],
+    "shapes": [
+      [
+        1,
+        64,
+        80,
+        80
+      ],
+      [
+        1,
+        5,
+        80,
+        80
+      ],
+      [
+        1,
+        1,
+        80,
+        80
+      ],
+      [
+        1,
+        64,
+        40,
+        40
+      ],
+      [
+        1,
+        5,
+        40,
+        40
+      ],
+      [
+        1,
+        1,
+        40,
+        40
+      ],
+      [
+        1,
+        64,
+        20,
+        20
+      ],
+      [
+        1,
+        5,
+        20,
+        20
+      ],
+      [
+        1,
+        1,
+        20,
+        20
+      ]
+    ]
+  },
+  "pt_sha256": "f470db79a87cd5903b98e458182e6a5ce19dad4bb4ad71d0255f1289bc5026da",
+  "onnx_sha256": "b5dad6b25183b11911e8c630307955437da3bb5f8b7acef37b74f5dcc592c349",
+  "rknn_sha256": "52eb55bf79371f390b352bf893d9000e8f3cad85f9f0edbc6c04fb948cf94821"
+}

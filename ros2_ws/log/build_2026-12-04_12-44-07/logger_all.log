@@ -1,0 +1,119 @@
+[0.417s] DEBUG:colcon:Command line arguments: ['/usr/bin/colcon', 'build', '--packages-select', 'autonomous_exploration', '--cmake-args', '-DCMAKE_BUILD_TYPE=Release', '-DBUILD_TESTING=ON']
+[0.417s] DEBUG:colcon:Parsed command line arguments: Namespace(log_base=None, log_level=None, verb_name='build', build_base='build', install_base='install', merge_install=False, symlink_install=False, test_result_base=None, continue_on_error=False, executor='parallel', parallel_workers=8, event_handlers=None, ignore_user_meta=False, metas=['./colcon.meta'], base_paths=['.'], packages_ignore=None, packages_ignore_regex=None, paths=None, packages_up_to=None, packages_up_to_regex=None, packages_above=None, packages_above_and_dependencies=None, packages_above_depth=None, packages_select_by_dep=None, packages_skip_by_dep=None, packages_skip_up_to=None, packages_select_build_failed=False, packages_skip_build_finished=False, packages_select_test_failures=False, packages_skip_test_passed=False, packages_select=['autonomous_exploration'], packages_skip=None, packages_select_regex=None, packages_skip_regex=None, packages_start=None, packages_end=None, allow_overriding=[], cmake_args=['-DCMAKE_BUILD_TYPE=Release', '-DBUILD_TESTING=ON'], cmake_target=None, cmake_target_skip_unavailable=False, cmake_clean_cache=False, cmake_clean_first=False, cmake_force_configure=False, ament_cmake_args=None, catkin_cmake_args=None, catkin_skip_building_tests=False, verb_parser=<colcon_defaults.argument_parser.defaults.DefaultArgumentsDecorator object at 0x7fa71e1bd0>, verb_extension=<colcon_core.verb.build.BuildVerb object at 0x7fa730b250>, main=<bound method BuildVerb.main of <colcon_core.verb.build.BuildVerb object at 0x7fa730b250>>)
+[0.876s] Level 1:colcon.colcon_core.package_discovery:discover_packages(colcon_meta) check parameters
+[0.877s] Level 1:colcon.colcon_core.package_discovery:discover_packages(recursive) check parameters
+[0.877s] Level 1:colcon.colcon_core.package_discovery:discover_packages(ignore) check parameters
+[0.877s] Level 1:colcon.colcon_core.package_discovery:discover_packages(path) check parameters
+[0.877s] Level 1:colcon.colcon_core.package_discovery:discover_packages(colcon_meta) discover
+[0.878s] Level 1:colcon.colcon_core.package_discovery:discover_packages(recursive) discover
+[0.878s] INFO:colcon.colcon_core.package_discovery:Crawling recursively for packages in '/home/cat/robot_vision/ros2_ws'
+[0.878s] Level 1:colcon.colcon_core.package_identification:_identify(.) by extensions ['ignore', 'ignore_ament_install']
+[0.879s] Level 1:colcon.colcon_core.package_identification:_identify(.) by extension 'ignore'
+[0.879s] Level 1:colcon.colcon_core.package_identification:_identify(.) by extension 'ignore_ament_install'
+[0.879s] Level 1:colcon.colcon_core.package_identification:_identify(.) by extensions ['colcon_pkg']
+[0.879s] Level 1:colcon.colcon_core.package_identification:_identify(.) by extension 'colcon_pkg'
+[0.880s] Level 1:colcon.colcon_core.package_identification:_identify(.) by extensions ['colcon_meta']
+[0.880s] Level 1:colcon.colcon_core.package_identification:_identify(.) by extension 'colcon_meta'
+[0.880s] Level 1:colcon.colcon_core.package_identification:_identify(.) by extensions ['ros']
+[0.880s] Level 1:colcon.colcon_core.package_identification:_identify(.) by extension 'ros'
+[0.923s] Level 1:colcon.colcon_core.package_identification:_identify(.) by extensions ['cmake', 'python']
+[0.923s] Level 1:colcon.colcon_core.package_identification:_identify(.) by extension 'cmake'
+[0.924s] Level 1:colcon.colcon_core.package_identification:_identify(.) by extension 'python'
+[0.925s] Level 1:colcon.colcon_core.package_identification:_identify(.) by extensions ['python_setup_py']
+[0.925s] Level 1:colcon.colcon_core.package_identification:_identify(.) by extension 'python_setup_py'
+[0.926s] Level 1:colcon.colcon_core.package_identification:_identify(build) by extensions ['ignore', 'ignore_ament_install']
+[0.926s] Level 1:colcon.colcon_core.package_identification:_identify(build) by extension 'ignore'
+[0.927s] Level 1:colcon.colcon_core.package_identification:_identify(build) ignored
+[0.927s] Level 1:colcon.colcon_core.package_identification:_identify(install) by extensions ['ignore', 'ignore_ament_install']
+[0.928s] Level 1:colcon.colcon_core.package_identification:_identify(install) by extension 'ignore'
+[0.928s] Level 1:colcon.colcon_core.package_identification:_identify(install) ignored
+[0.928s] Level 1:colcon.colcon_core.package_identification:_identify(log) by extensions ['ignore', 'ignore_ament_install']
+[0.928s] Level 1:colcon.colcon_core.package_identification:_identify(log) by extension 'ignore'
+[0.929s] Level 1:colcon.colcon_core.package_identification:_identify(log) ignored
+[0.929s] Level 1:colcon.colcon_core.package_identification:_identify(src) by extensions ['ignore', 'ignore_ament_install']
+[0.930s] Level 1:colcon.colcon_core.package_identification:_identify(src) by extension 'ignore'
+[0.930s] Level 1:colcon.colcon_core.package_identification:_identify(src) by extension 'ignore_ament_install'
+[0.931s] Level 1:colcon.colcon_core.package_identification:_identify(src) by extensions ['colcon_pkg']
+[0.931s] Level 1:colcon.colcon_core.package_identification:_identify(src) by extension 'colcon_pkg'
+[0.931s] Level 1:colcon.colcon_core.package_identification:_identify(src) by extensions ['colcon_meta']
+[0.932s] Level 1:colcon.colcon_core.package_identification:_identify(src) by extension 'colcon_meta'
+[0.932s] Level 1:colcon.colcon_core.package_identification:_identify(src) by extensions ['ros']
+[0.932s] Level 1:colcon.colcon_core.package_identification:_identify(src) by extension 'ros'
+[0.932s] Level 1:colcon.colcon_core.package_identification:_identify(src) by extensions ['cmake', 'python']
+[0.932s] Level 1:colcon.colcon_core.package_identification:_identify(src) by extension 'cmake'
+[0.932s] Level 1:colcon.colcon_core.package_identification:_identify(src) by extension 'python'
+[0.933s] Level 1:colcon.colcon_core.package_identification:_identify(src) by extensions ['python_setup_py']
+[0.933s] Level 1:colcon.colcon_core.package_identification:_identify(src) by extension 'python_setup_py'
+[0.933s] Level 1:colcon.colcon_core.package_identification:_identify(src/autonomous_exploration) by extensions ['ignore', 'ignore_ament_install']
+[0.933s] Level 1:colcon.colcon_core.package_identification:_identify(src/autonomous_exploration) by extension 'ignore'
+[0.934s] Level 1:colcon.colcon_core.package_identification:_identify(src/autonomous_exploration) by extension 'ignore_ament_install'
+[0.934s] Level 1:colcon.colcon_core.package_identification:_identify(src/autonomous_exploration) by extensions ['colcon_pkg']
+[0.934s] Level 1:colcon.colcon_core.package_identification:_identify(src/autonomous_exploration) by extension 'colcon_pkg'
+[0.935s] Level 1:colcon.colcon_core.package_identification:_identify(src/autonomous_exploration) by extensions ['colcon_meta']
+[0.935s] Level 1:colcon.colcon_core.package_identification:_identify(src/autonomous_exploration) by extension 'colcon_meta'
+[0.935s] Level 1:colcon.colcon_core.package_identification:_identify(src/autonomous_exploration) by extensions ['ros']
+[0.936s] Level 1:colcon.colcon_core.package_identification:_identify(src/autonomous_exploration) by extension 'ros'
+[0.949s] DEBUG:colcon.colcon_core.package_identification:Package 'src/autonomous_exploration' with type 'ros.ament_cmake' and name 'autonomous_exploration'
+[0.950s] Level 1:colcon.colcon_core.package_discovery:discover_packages(recursive) using defaults
+[0.950s] Level 1:colcon.colcon_core.package_discovery:discover_packages(ignore) discover
+[0.950s] Level 1:colcon.colcon_core.package_discovery:discover_packages(ignore) using defaults
+[0.950s] Level 1:colcon.colcon_core.package_discovery:discover_packages(path) discover
+[0.950s] Level 1:colcon.colcon_core.package_discovery:discover_packages(path) using defaults
+[1.036s] Level 1:colcon.colcon_core.package_discovery:discover_packages(prefix_path) check parameters
+[1.037s] Level 1:colcon.colcon_core.package_discovery:discover_packages(prefix_path) discover
+[1.051s] DEBUG:colcon.colcon_installed_package_information.package_discovery:Found 187 installed packages in /opt/ros/humble
+[1.056s] Level 1:colcon.colcon_core.package_discovery:discover_packages(prefix_path) using defaults
+[1.162s] Level 5:colcon.colcon_core.verb:set package 'autonomous_exploration' build argument 'cmake_args' from command line to '['-DCMAKE_BUILD_TYPE=Release', '-DBUILD_TESTING=ON']'
+[1.163s] Level 5:colcon.colcon_core.verb:set package 'autonomous_exploration' build argument 'cmake_target' from command line to 'None'
+[1.163s] Level 5:colcon.colcon_core.verb:set package 'autonomous_exploration' build argument 'cmake_target_skip_unavailable' from command line to 'False'
+[1.163s] Level 5:colcon.colcon_core.verb:set package 'autonomous_exploration' build argument 'cmake_clean_cache' from command line to 'False'
+[1.163s] Level 5:colcon.colcon_core.verb:set package 'autonomous_exploration' build argument 'cmake_clean_first' from command line to 'False'
+[1.163s] Level 5:colcon.colcon_core.verb:set package 'autonomous_exploration' build argument 'cmake_force_configure' from command line to 'False'
+[1.163s] Level 5:colcon.colcon_core.verb:set package 'autonomous_exploration' build argument 'ament_cmake_args' from command line to 'None'
+[1.163s] Level 5:colcon.colcon_core.verb:set package 'autonomous_exploration' build argument 'catkin_cmake_args' from command line to 'None'
+[1.164s] Level 5:colcon.colcon_core.verb:set package 'autonomous_exploration' build argument 'catkin_skip_building_tests' from command line to 'False'
+[1.164s] DEBUG:colcon.colcon_core.verb:Building package 'autonomous_exploration' with the following arguments: {'ament_cmake_args': None, 'build_base': '/home/cat/robot_vision/ros2_ws/build/autonomous_exploration', 'catkin_cmake_args': None, 'catkin_skip_building_tests': False, 'cmake_args': ['-DCMAKE_BUILD_TYPE=Release', '-DBUILD_TESTING=ON'], 'cmake_clean_cache': False, 'cmake_clean_first': False, 'cmake_force_configure': False, 'cmake_target': None, 'cmake_target_skip_unavailable': False, 'install_base': '/home/cat/robot_vision/ros2_ws/install/autonomous_exploration', 'merge_install': False, 'path': '/home/cat/robot_vision/ros2_ws/src/autonomous_exploration', 'symlink_install': False, 'test_result_base': None}
+[1.164s] INFO:colcon.colcon_core.executor:Executing jobs using 'parallel' executor
+[1.169s] DEBUG:colcon.colcon_parallel_executor.executor.parallel:run_until_complete
+[1.170s] INFO:colcon.colcon_ros.task.ament_cmake.build:Building ROS package in '/home/cat/robot_vision/ros2_ws/src/autonomous_exploration' with build type 'ament_cmake'
+[1.171s] INFO:colcon.colcon_cmake.task.cmake.build:Building CMake package in '/home/cat/robot_vision/ros2_ws/src/autonomous_exploration'
+[1.190s] INFO:colcon.colcon_core.plugin_system:Skipping extension 'colcon_core.shell.bat': Not used on non-Windows systems
+[1.192s] INFO:colcon.colcon_core.shell:Skip shell extension 'powershell' for command environment: Not usable outside of PowerShell
+[1.192s] DEBUG:colcon.colcon_core.shell:Skip shell extension 'dsv' for command environment
+[1.222s] DEBUG:colcon.colcon_core.event_handler.log_command:Invoking command in '/home/cat/robot_vision/ros2_ws/build/autonomous_exploration': CMAKE_PREFIX_PATH=/opt/ros/humble /usr/bin/cmake /home/cat/robot_vision/ros2_ws/src/autonomous_exploration -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON -DCMAKE_INSTALL_PREFIX=/home/cat/robot_vision/ros2_ws/install/autonomous_exploration
+[4.235s] DEBUG:colcon.colcon_core.event_handler.log_command:Invoked command in '/home/cat/robot_vision/ros2_ws/build/autonomous_exploration' returned '0': CMAKE_PREFIX_PATH=/opt/ros/humble /usr/bin/cmake /home/cat/robot_vision/ros2_ws/src/autonomous_exploration -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON -DCMAKE_INSTALL_PREFIX=/home/cat/robot_vision/ros2_ws/install/autonomous_exploration
+[4.258s] DEBUG:colcon.colcon_core.event_handler.log_command:Invoking command in '/home/cat/robot_vision/ros2_ws/build/autonomous_exploration': CMAKE_PREFIX_PATH=/opt/ros/humble /usr/bin/cmake --build /home/cat/robot_vision/ros2_ws/build/autonomous_exploration -- -j8 -l8
+[142.015s] DEBUG:colcon.colcon_core.event_handler.log_command:Invoked command in '/home/cat/robot_vision/ros2_ws/build/autonomous_exploration' returned '2': CMAKE_PREFIX_PATH=/opt/ros/humble /usr/bin/cmake --build /home/cat/robot_vision/ros2_ws/build/autonomous_exploration -- -j8 -l8
+[142.019s] Level 1:colcon.colcon_core.environment:create_environment_scripts_only(autonomous_exploration)
+[142.070s] Level 1:colcon.colcon_core.environment:checking '/home/cat/robot_vision/ros2_ws/install/autonomous_exploration' for CMake module files
+[142.082s] Level 1:colcon.colcon_core.environment:checking '/home/cat/robot_vision/ros2_ws/install/autonomous_exploration' for CMake config files
+[142.086s] Level 1:colcon.colcon_core.shell:create_environment_hook('autonomous_exploration', 'cmake_prefix_path')
+[142.090s] INFO:colcon.colcon_core.shell:Creating environment hook '/home/cat/robot_vision/ros2_ws/install/autonomous_exploration/share/autonomous_exploration/hook/cmake_prefix_path.ps1'
+[142.099s] INFO:colcon.colcon_core.shell:Creating environment descriptor '/home/cat/robot_vision/ros2_ws/install/autonomous_exploration/share/autonomous_exploration/hook/cmake_prefix_path.dsv'
+[142.105s] INFO:colcon.colcon_core.shell:Creating environment hook '/home/cat/robot_vision/ros2_ws/install/autonomous_exploration/share/autonomous_exploration/hook/cmake_prefix_path.sh'
+[142.116s] Level 1:colcon.colcon_core.environment:checking '/home/cat/robot_vision/ros2_ws/install/autonomous_exploration/lib'
+[142.118s] Level 1:colcon.colcon_core.environment:checking '/home/cat/robot_vision/ros2_ws/install/autonomous_exploration/bin'
+[142.119s] Level 1:colcon.colcon_core.environment:checking '/home/cat/robot_vision/ros2_ws/install/autonomous_exploration/lib/pkgconfig/autonomous_exploration.pc'
+[142.122s] Level 1:colcon.colcon_core.environment:checking '/home/cat/robot_vision/ros2_ws/install/autonomous_exploration/lib/python3.10/site-packages'
+[142.126s] Level 1:colcon.colcon_core.environment:checking '/home/cat/robot_vision/ros2_ws/install/autonomous_exploration/bin'
+[142.129s] INFO:colcon.colcon_core.shell:Creating package script '/home/cat/robot_vision/ros2_ws/install/autonomous_exploration/share/autonomous_exploration/package.ps1'
+[142.145s] INFO:colcon.colcon_core.shell:Creating package descriptor '/home/cat/robot_vision/ros2_ws/install/autonomous_exploration/share/autonomous_exploration/package.dsv'
+[142.150s] INFO:colcon.colcon_core.shell:Creating package script '/home/cat/robot_vision/ros2_ws/install/autonomous_exploration/share/autonomous_exploration/package.sh'
+[142.156s] INFO:colcon.colcon_core.shell:Creating package script '/home/cat/robot_vision/ros2_ws/install/autonomous_exploration/share/autonomous_exploration/package.bash'
+[142.163s] INFO:colcon.colcon_core.shell:Creating package script '/home/cat/robot_vision/ros2_ws/install/autonomous_exploration/share/autonomous_exploration/package.zsh'
+[142.169s] Level 1:colcon.colcon_core.environment:create_file_with_runtime_dependencies(/home/cat/robot_vision/ros2_ws/install/autonomous_exploration/share/colcon-core/packages/autonomous_exploration)
+[142.182s] DEBUG:colcon.colcon_parallel_executor.executor.parallel:closing loop
+[142.183s] DEBUG:colcon.colcon_parallel_executor.executor.parallel:loop closed
+[142.183s] DEBUG:colcon.colcon_parallel_executor.executor.parallel:run_until_complete finished with '2'
+[142.183s] DEBUG:colcon.colcon_core.event_reactor:joining thread
+[142.186s] DEBUG:colcon.colcon_core.event_reactor:joined thread
+[142.187s] INFO:colcon.colcon_core.shell:Creating prefix script '/home/cat/robot_vision/ros2_ws/install/local_setup.ps1'
+[142.194s] INFO:colcon.colcon_core.shell:Creating prefix util module '/home/cat/robot_vision/ros2_ws/install/_local_setup_util_ps1.py'
+[142.204s] INFO:colcon.colcon_core.shell:Creating prefix chain script '/home/cat/robot_vision/ros2_ws/install/setup.ps1'
+[142.212s] INFO:colcon.colcon_core.shell:Creating prefix script '/home/cat/robot_vision/ros2_ws/install/local_setup.sh'
+[142.217s] INFO:colcon.colcon_core.shell:Creating prefix util module '/home/cat/robot_vision/ros2_ws/install/_local_setup_util_sh.py'
+[142.221s] INFO:colcon.colcon_core.shell:Creating prefix chain script '/home/cat/robot_vision/ros2_ws/install/setup.sh'
+[142.227s] INFO:colcon.colcon_core.shell:Creating prefix script '/home/cat/robot_vision/ros2_ws/install/local_setup.bash'
+[142.230s] INFO:colcon.colcon_core.shell:Creating prefix chain script '/home/cat/robot_vision/ros2_ws/install/setup.bash'
+[142.285s] INFO:colcon.colcon_core.shell:Creating prefix script '/home/cat/robot_vision/ros2_ws/install/local_setup.zsh'
+[142.288s] INFO:colcon.colcon_core.shell:Creating prefix chain script '/home/cat/robot_vision/ros2_ws/install/setup.zsh'

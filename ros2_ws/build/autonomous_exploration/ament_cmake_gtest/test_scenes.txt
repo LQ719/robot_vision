@@ -1,0 +1,52 @@
+-- run_test.py: invoking following command in '/home/cat/robot_vision/ros2_ws/build/autonomous_exploration':
+ - /home/cat/robot_vision/ros2_ws/build/autonomous_exploration/test_scenes --gtest_output=xml:/home/cat/robot_vision/ros2_ws/build/autonomous_exploration/test_results/autonomous_exploration/test_scenes.gtest.xml
+
+Running main() from /opt/ros/humble/src/gtest_vendor/src/gtest_main.cc
+[==========] Running 11 tests from 2 test suites.
+[----------] Global test environment set-up.
+[----------] 1 test from Backtrack
+[ RUN      ] Backtrack.AStuckRobotDoesNotPopAnUnconfirmedParent
+[       OK ] Backtrack.AStuckRobotDoesNotPopAnUnconfirmedParent (280 ms)
+[----------] 1 test from Backtrack (280 ms total)
+
+[----------] 10 tests from Indoor/SceneTest
+[ RUN      ] Indoor/SceneTest.SensorOnlyClosedLoop/room
+METRIC room,COMPLETED,1.05,0,0,1,0,0,0,1,0,0,5120,5120,0,1088,0,99.999,17276,0,1,所有可达分支和有效前沿已处理，已返回 N0
+[       OK ] Indoor/SceneTest.SensorOnlyClosedLoop/room (17 ms)
+[ RUN      ] Indoor/SceneTest.SensorOnlyClosedLoop/rooms
+METRIC rooms,COMPLETED,97.2,10.142,4.8334,3,2,2,2,6,0,0,9356,9360,0,2000,0.084712,99.999,17276,0,2,所有可达分支和有效前沿已处理，已返回 N0
+[       OK ] Indoor/SceneTest.SensorOnlyClosedLoop/rooms (717 ms)
+[ RUN      ] Indoor/SceneTest.SensorOnlyClosedLoop/junction
+METRIC junction,COMPLETED,65.25,7.0772,3.2557,3,2,2,2,6,0,0,4112,4112,0,1524,0.077549,100,17276,0,3,所有可达分支和有效前沿已处理，已返回 N0
+[       OK ] Indoor/SceneTest.SensorOnlyClosedLoop/junction (346 ms)
+[ RUN      ] Indoor/SceneTest.SensorOnlyClosedLoop/ring
+METRIC ring,COMPLETED,187.2,21.417,10.309,7,12,6,6,14,0,0,7840,7840,0,2228,0.077737,99.997,17276,1,6,所有可达分支和有效前沿已处理，已返回 N0
+[       OK ] Indoor/SceneTest.SensorOnlyClosedLoop/ring (844 ms)
+[ RUN      ] Indoor/SceneTest.SensorOnlyClosedLoop/furniture
+METRIC furniture,COMPLETED,340.65,37.496,17.707,8,10,9,8,19,0,0,7915,7917,0,2441,0.08457,99.998,17276,3,4,所有可达分支和有效前沿已处理，已返回 N0
+[       OK ] Indoor/SceneTest.SensorOnlyClosedLoop/furniture (1999 ms)
+[ RUN      ] Indoor/SceneTest.SensorOnlyClosedLoop/narrow
+METRIC narrow,COMPLETED,44.1,4.2293,1.8052,2,1,1,1,4,0,0,4856,4864,0,1400,0.08694,99.999,17276,0,2,所有可达分支和有效前沿已处理，已返回 N0
+[       OK ] Indoor/SceneTest.SensorOnlyClosedLoop/narrow (265 ms)
+[ RUN      ] Indoor/SceneTest.SensorOnlyClosedLoop/sealed
+METRIC sealed,INCOMPLETE,76.95,5,1.9779,2,3,5,3,9,0,0,3354,3754,1062,3136,0.088632,99.999,17276,3,2, 尚有 1 处不可接近或无进展前沿。
+[       OK ] Indoor/SceneTest.SensorOnlyClosedLoop/sealed (558 ms)
+[ RUN      ] Indoor/SceneTest.SensorOnlyClosedLoop/drift
+METRIC drift,COMPLETED,175.8,19.371,9.486,4,3,3,3,8,0,0,9165,9360,0,2000,0.075893,99.998,17276,1,2,所有可达分支和有效前沿已处理，已返回 N0
+[       OK ] Indoor/SceneTest.SensorOnlyClosedLoop/drift (1142 ms)
+[ RUN      ] Indoor/SceneTest.SensorOnlyClosedLoop/open
+METRIC open,COMPLETED,151.8,14.634,6.8899,6,5,5,5,12,0,0,5806,5808,0,1168,0.072813,99.999,17276,3,3,所有可达分支和有效前沿已处理，已返回 N0
+[       OK ] Indoor/SceneTest.SensorOnlyClosedLoop/open (558 ms)
+[ RUN      ] Indoor/SceneTest.SensorOnlyClosedLoop/bounded
+METRIC bounded,INCOMPLETE,1.05,0,0,1,0,0,0,1,0,0,9216,40000,0,3136,0,100,17276,0,1, 观测超出配置地图边界。
+[       OK ] Indoor/SceneTest.SensorOnlyClosedLoop/bounded (24 ms)
+[----------] 10 tests from Indoor/SceneTest (6470 ms total)
+
+[----------] Global test environment tear-down
+[==========] 11 tests from 2 test suites ran. (6750 ms total)
+[  PASSED  ] 11 tests.
+
+
+-- run_test.py: return code 0
+-- run_test.py: inject classname prefix into gtest result file '/home/cat/robot_vision/ros2_ws/build/autonomous_exploration/test_results/autonomous_exploration/test_scenes.gtest.xml'
+-- run_test.py: verify result file '/home/cat/robot_vision/ros2_ws/build/autonomous_exploration/test_results/autonomous_exploration/test_scenes.gtest.xml'

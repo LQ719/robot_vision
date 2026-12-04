@@ -1,0 +1,178 @@
+[INFO] [1796271956.278206660] [robot_vision_inspect]: 图像输入 ('/vision_test_5b46d68f/rgb', 'sensor_msgs/msg/Image')，发现的图像话题 ['/vision_test_5b46d68f/relay', '/vision_test_5b46d68f/rgb']
+[INFO] [1796271957.221535368] [robot_vision_inspect]: 图像输入 ('/vision_test_5b46d68f/rgb', 'sensor_msgs/msg/Image')，发现的图像话题 ['/vision_test_5b46d68f/preview', '/vision_test_5b46d68f/relay', '/vision_test_5b46d68f/rgb']
+{
+  "board": "EmbedFire LubanCat-3",
+  "kernel": "6.1.99-rk3576",
+  "python": "3.10.12",
+  "npu_driver": "0.9.8",
+  "domain_id": 89,
+  "rmw": "rmw_fastrtps_cpp",
+  "ros_distro": "humble",
+  "discovery_s": 6.0,
+  "nodes": [
+    [
+      "local_vision_fixture",
+      "/"
+    ],
+    [
+      "robot_vision_detector",
+      "/"
+    ],
+    [
+      "robot_vision_inspect",
+      "/"
+    ],
+    [
+      "robot_vision_relay",
+      "/"
+    ]
+  ],
+  "topics": [
+    {
+      "topic": "/parameter_events",
+      "types": [
+        "rcl_interfaces/msg/ParameterEvent"
+      ],
+      "publishers": [
+        {
+          "node": "local_vision_fixture",
+          "ns": "/",
+          "reliability": "RELIABLE",
+          "durability": "VOLATILE"
+        },
+        {
+          "node": "robot_vision_detector",
+          "ns": "/",
+          "reliability": "RELIABLE",
+          "durability": "VOLATILE"
+        },
+        {
+          "node": "robot_vision_inspect",
+          "ns": "/",
+          "reliability": "RELIABLE",
+          "durability": "VOLATILE"
+        },
+        {
+          "node": "robot_vision_relay",
+          "ns": "/",
+          "reliability": "RELIABLE",
+          "durability": "VOLATILE"
+        }
+      ]
+    },
+    {
+      "topic": "/rosout",
+      "types": [
+        "rcl_interfaces/msg/Log"
+      ],
+      "publishers": [
+        {
+          "node": "local_vision_fixture",
+          "ns": "/",
+          "reliability": "RELIABLE",
+          "durability": "TRANSIENT_LOCAL"
+        },
+        {
+          "node": "robot_vision_detector",
+          "ns": "/",
+          "reliability": "RELIABLE",
+          "durability": "TRANSIENT_LOCAL"
+        },
+        {
+          "node": "robot_vision_inspect",
+          "ns": "/",
+          "reliability": "RELIABLE",
+          "durability": "TRANSIENT_LOCAL"
+        },
+        {
+          "node": "robot_vision_relay",
+          "ns": "/",
+          "reliability": "RELIABLE",
+          "durability": "TRANSIENT_LOCAL"
+        }
+      ]
+    },
+    {
+      "topic": "/vision_test_5b46d68f/preview",
+      "types": [
+        "sensor_msgs/msg/CompressedImage"
+      ],
+      "publishers": [
+        {
+          "node": "robot_vision_detector",
+          "ns": "/",
+          "reliability": "BEST_EFFORT",
+          "durability": "VOLATILE"
+        }
+      ]
+    },
+    {
+      "topic": "/vision_test_5b46d68f/relay",
+      "types": [
+        "sensor_msgs/msg/CompressedImage"
+      ],
+      "publishers": [
+        {
+          "node": "robot_vision_relay",
+          "ns": "/",
+          "reliability": "BEST_EFFORT",
+          "durability": "VOLATILE"
+        }
+      ]
+    },
+    {
+      "topic": "/vision_test_5b46d68f/results",
+      "types": [
+        "std_msgs/msg/String"
+      ],
+      "publishers": [
+        {
+          "node": "robot_vision_detector",
+          "ns": "/",
+          "reliability": "RELIABLE",
+          "durability": "VOLATILE"
+        }
+      ]
+    },
+    {
+      "topic": "/vision_test_5b46d68f/rgb",
+      "types": [
+        "sensor_msgs/msg/Image"
+      ],
+      "publishers": [
+        {
+          "node": "local_vision_fixture",
+          "ns": "/",
+          "reliability": "BEST_EFFORT",
+          "durability": "VOLATILE"
+        }
+      ]
+    }
+  ],
+  "actions": [],
+  "camera": {
+    "topic": "/vision_test_5b46d68f/rgb",
+    "received_frames": 87,
+    "size_wh": [
+      500,
+      375
+    ],
+    "encoding": "bgr8",
+    "frame_id": "fixture_optical",
+    "arrival_fps": 18.31,
+    "source_stamp_fps": 18.32,
+    "last_stamp_ns": 1796271961116944332,
+    "saved_image": "/home/cat/robot_vision/validation/npu-stream/probe.jpg"
+  },
+  "camera_errors": [],
+  "image_candidates": [
+    "/vision_test_5b46d68f/preview",
+    "/vision_test_5b46d68f/relay",
+    "/vision_test_5b46d68f/rgb"
+  ],
+  "modules": {
+    "onnxruntime": true,
+    "rknnlite": true,
+    "cv2": true
+  }
+}

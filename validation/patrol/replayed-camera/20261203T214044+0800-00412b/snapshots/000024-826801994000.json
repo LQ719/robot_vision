@@ -1,0 +1,92 @@
+{
+  "source": "image_file",
+  "source_kind": "offline_replay",
+  "source_file": "runs/sim_20261203_135022_Pdqq/paired/826801994000.png",
+  "backend": "npu",
+  "sequence": 24,
+  "stamp_ns": 826801994000,
+  "epoch": 1,
+  "recorded_utc": "2026-12-03T13:40:46.346436+00:00",
+  "robot_pose": null,
+  "image_size": [
+    640,
+    480
+  ],
+  "metrics": {
+    "preprocess_ms": 8.5,
+    "inference_ms": 25.62,
+    "postprocess_ms": 4.85,
+    "detection_ms": 38.98,
+    "cpu_temp_c": 41.62,
+    "npu_temp_c": 41.62,
+    "npu_load_percent": 7.0,
+    "npu_core_percent": {
+      "Core0": 14,
+      "Core1": 0
+    },
+    "npu_load_source": "rknpu/debugfs",
+    "system_cpu_percent": 17.4,
+    "available_memory_mib": 2369.92,
+    "detection_fps": null,
+    "process_cpu_percent": 61.1,
+    "process_rss_mib": 133.99,
+    "local_arrival_to_result_ms": null,
+    "sim_header_to_result_ms": null,
+    "local_dropped": null
+  },
+  "detections": [
+    {
+      "class_id": 1,
+      "class": "chair",
+      "confidence": 0.97095,
+      "bbox_xyxy": [
+        505.89,
+        123.62,
+        598.11,
+        269.83
+      ],
+      "track_id": 20,
+      "object_id": "obj-000020",
+      "map_position": null,
+      "stamp_ns": 826801994000
+    },
+    {
+      "class_id": 0,
+      "class": "table",
+      "confidence": 0.96707,
+      "bbox_xyxy": [
+        449.32,
+        165.47,
+        489.71,
+        264.11
+      ],
+      "track_id": 21,
+      "object_id": "obj-000021",
+      "map_position": null,
+      "stamp_ns": 826801994000
+    }
+  ],
+  "counts": {
+    "visible": {
+      "chair": 1,
+      "table": 1
+    },
+    "recorded": {
+      "cardboard_box": 7,
+      "bottle": 3,
+      "chair": 7,
+      "table": 4
+    },
+    "map_anchored": {},
+    "frame_total": 2,
+    "cumulative_detections": {
+      "cardboard_box": 9,
+      "bottle": 3,
+      "chair": 10,
+      "table": 4
+    },
+    "active_tracks": 4,
+    "tracks_started": 21,
+    "whole_room_unique_counts": null
+  }
+}

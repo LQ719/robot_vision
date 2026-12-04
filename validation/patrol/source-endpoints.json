@@ -1,0 +1,30 @@
+{
+  "/camera/image_raw": {
+    "publishers": [],
+    "subscribers": []
+  },
+  "/camera/camera_info": {
+    "publishers": [],
+    "subscribers": []
+  },
+  "/clock": {
+    "publishers": [],
+    "subscribers": []
+  },
+  "/scan": {
+    "publishers": [],
+    "subscribers": []
+  },
+  "/odom": {
+    "publishers": [],
+    "subscribers": []
+  },
+  "/cmd_vel": {
+    "publishers": [],
+    "subscribers": []
+  },
+  "/sim/cmd_vel_safe": {
+    "publishers": [],
+    "subscribers": []
+  }
+}

@@ -1,0 +1,5 @@
+table
+chair
+cardboard_box
+cabinet
+bottle

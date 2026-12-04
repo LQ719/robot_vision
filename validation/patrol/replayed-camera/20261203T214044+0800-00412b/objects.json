@@ -1,0 +1,739 @@
+{
+  "session": "20261203T214044+0800-00412b",
+  "model": "Gazebo indoor YOLOv8n INT8",
+  "backend": "npu",
+  "input": "archived_png",
+  "objects": [
+    {
+      "id": "obj-000001",
+      "class": "cardboard_box",
+      "epoch": 1,
+      "first_seen_ns": 599403190000,
+      "observations": 1,
+      "map_position": null,
+      "track_ids": [
+        1
+      ],
+      "confidence": 0.96681,
+      "last_seen_ns": 599403190000
+    },
+    {
+      "id": "obj-000002",
+      "class": "bottle",
+      "epoch": 1,
+      "first_seen_ns": 599403190000,
+      "observations": 1,
+      "map_position": null,
+      "track_ids": [
+        2
+      ],
+      "confidence": 0.89098,
+      "last_seen_ns": 599403190000
+    },
+    {
+      "id": "obj-000003",
+      "class": "chair",
+      "epoch": 1,
+      "first_seen_ns": 599403190000,
+      "observations": 1,
+      "map_position": null,
+      "track_ids": [
+        3
+      ],
+      "confidence": 0.5165,
+      "last_seen_ns": 599403190000
+    },
+    {
+      "id": "obj-000004",
+      "class": "cardboard_box",
+      "epoch": 1,
+      "first_seen_ns": 811402248000,
+      "observations": 1,
+      "map_position": null,
+      "track_ids": [
+        4
+      ],
+      "confidence": 0.96318,
+      "last_seen_ns": 811402248000
+    },
+    {
+      "id": "obj-000005",
+      "class": "bottle",
+      "epoch": 1,
+      "first_seen_ns": 811402248000,
+      "observations": 1,
+      "map_position": null,
+      "track_ids": [
+        5
+      ],
+      "confidence": 0.90994,
+      "last_seen_ns": 811402248000
+    },
+    {
+      "id": "obj-000006",
+      "class": "chair",
+      "epoch": 1,
+      "first_seen_ns": 811402248000,
+      "observations": 4,
+      "map_position": null,
+      "track_ids": [
+        6
+      ],
+      "confidence": 0.5165,
+      "last_seen_ns": 813202608000
+    },
+    {
+      "id": "obj-000007",
+      "class": "cardboard_box",
+      "epoch": 1,
+      "first_seen_ns": 812002368000,
+      "observations": 1,
+      "map_position": null,
+      "track_ids": [
+        7
+      ],
+      "confidence": 0.95153,
+      "last_seen_ns": 812002368000
+    },
+    {
+      "id": "obj-000008",
+      "class": "bottle",
+      "epoch": 1,
+      "first_seen_ns": 812002368000,
+      "observations": 1,
+      "map_position": null,
+      "track_ids": [
+        8
+      ],
+      "confidence": 0.85306,
+      "last_seen_ns": 812002368000
+    },
+    {
+      "id": "obj-000009",
+      "class": "table",
+      "epoch": 1,
+      "first_seen_ns": 813202608000,
+      "observations": 1,
+      "map_position": null,
+      "track_ids": [
+        9
+      ],
+      "confidence": 0.3845,
+      "last_seen_ns": 813202608000
+    },
+    {
+      "id": "obj-000010",
+      "class": "cardboard_box",
+      "epoch": 1,
+      "first_seen_ns": 822601154000,
+      "observations": 1,
+      "map_position": null,
+      "track_ids": [
+        10
+      ],
+      "confidence": 0.97483,
+      "last_seen_ns": 822601154000
+    },
+    {
+      "id": "obj-000011",
+      "class": "cardboard_box",
+      "epoch": 1,
+      "first_seen_ns": 823201274000,
+      "observations": 1,
+      "map_position": null,
+      "track_ids": [
+        11
+      ],
+      "confidence": 0.9826,
+      "last_seen_ns": 823201274000
+    },
+    {
+      "id": "obj-000012",
+      "class": "cardboard_box",
+      "epoch": 1,
+      "first_seen_ns": 823801394000,
+      "observations": 3,
+      "map_position": null,
+      "track_ids": [
+        12
+      ],
+      "confidence": 0.99037,
+      "last_seen_ns": 825001634000
+    },
+    {
+      "id": "obj-000013",
+      "class": "chair",
+      "epoch": 1,
+      "first_seen_ns": 824401514000,
+      "observations": 1,
+      "map_position": null,
+      "track_ids": [
+        13
+      ],
+      "confidence": 0.55538,
+      "last_seen_ns": 824401514000
+    },
+    {
+      "id": "obj-000014",
+      "class": "chair",
+      "epoch": 1,
+      "first_seen_ns": 825001634000,
+      "observations": 1,
+      "map_position": null,
+      "track_ids": [
+        14
+      ],
+      "confidence": 0.92046,
+      "last_seen_ns": 825001634000
+    },
+    {
+      "id": "obj-000015",
+      "class": "cardboard_box",
+      "epoch": 1,
+      "first_seen_ns": 825601754000,
+      "observations": 1,
+      "map_position": null,
+      "track_ids": [
+        15
+      ],
+      "confidence": 0.9826,
+      "last_seen_ns": 825601754000
+    },
+    {
+      "id": "obj-000016",
+      "class": "chair",
+      "epoch": 1,
+      "first_seen_ns": 825601754000,
+      "observations": 1,
+      "map_position": null,
+      "track_ids": [
+        16
+      ],
+      "confidence": 0.96318,
+      "last_seen_ns": 825601754000
+    },
+    {
+      "id": "obj-000017",
+      "class": "table",
+      "epoch": 1,
+      "first_seen_ns": 825601754000,
+      "observations": 1,
+      "map_position": null,
+      "track_ids": [
+        17
+      ],
+      "confidence": 0.92434,
+      "last_seen_ns": 825601754000
+    },
+    {
+      "id": "obj-000018",
+      "class": "chair",
+      "epoch": 1,
+      "first_seen_ns": 826201874000,
+      "observations": 1,
+      "map_position": null,
+      "track_ids": [
+        18
+      ],
+      "confidence": 0.97872,
+      "last_seen_ns": 826201874000
+    },
+    {
+      "id": "obj-000019",
+      "class": "table",
+      "epoch": 1,
+      "first_seen_ns": 826201874000,
+      "observations": 1,
+      "map_position": null,
+      "track_ids": [
+        19
+      ],
+      "confidence": 0.94765,
+      "last_seen_ns": 826201874000
+    },
+    {
+      "id": "obj-000020",
+      "class": "chair",
+      "epoch": 1,
+      "first_seen_ns": 826801994000,
+      "observations": 1,
+      "map_position": null,
+      "track_ids": [
+        20
+      ],
+      "confidence": 0.97095,
+      "last_seen_ns": 826801994000
+    },
+    {
+      "id": "obj-000021",
+      "class": "table",
+      "epoch": 1,
+      "first_seen_ns": 826801994000,
+      "observations": 1,
+      "map_position": null,
+      "track_ids": [
+        21
+      ],
+      "confidence": 0.96707,
+      "last_seen_ns": 826801994000
+    },
+    {
+      "id": "obj-000022",
+      "class": "cardboard_box",
+      "epoch": 1,
+      "first_seen_ns": 827402114000,
+      "observations": 1,
+      "map_position": null,
+      "track_ids": [
+        22
+      ],
+      "confidence": 0.97872,
+      "last_seen_ns": 827402114000
+    },
+    {
+      "id": "obj-000023",
+      "class": "table",
+      "epoch": 1,
+      "first_seen_ns": 827402114000,
+      "observations": 1,
+      "map_position": null,
+      "track_ids": [
+        23
+      ],
+      "confidence": 0.96318,
+      "last_seen_ns": 827402114000
+    },
+    {
+      "id": "obj-000024",
+      "class": "bottle",
+      "epoch": 1,
+      "first_seen_ns": 827402114000,
+      "observations": 1,
+      "map_position": null,
+      "track_ids": [
+        24
+      ],
+      "confidence": 0.93647,
+      "last_seen_ns": 827402114000
+    },
+    {
+      "id": "obj-000025",
+      "class": "chair",
+      "epoch": 1,
+      "first_seen_ns": 827402114000,
+      "observations": 1,
+      "map_position": null,
+      "track_ids": [
+        25
+      ],
+      "confidence": 0.47772,
+      "last_seen_ns": 827402114000
+    },
+    {
+      "id": "obj-000026",
+      "class": "cardboard_box",
+      "epoch": 1,
+      "first_seen_ns": 828002234000,
+      "observations": 2,
+      "map_position": null,
+      "track_ids": [
+        26
+      ],
+      "confidence": 0.9593,
+      "last_seen_ns": 828802394000
+    },
+    {
+      "id": "obj-000027",
+      "class": "bottle",
+      "epoch": 1,
+      "first_seen_ns": 828002234000,
+      "observations": 1,
+      "map_position": null,
+      "track_ids": [
+        27
+      ],
+      "confidence": 0.91373,
+      "last_seen_ns": 828002234000
+    },
+    {
+      "id": "obj-000028",
+      "class": "table",
+      "epoch": 1,
+      "first_seen_ns": 828002234000,
+      "observations": 1,
+      "map_position": null,
+      "track_ids": [
+        28
+      ],
+      "confidence": 0.66025,
+      "last_seen_ns": 828002234000
+    },
+    {
+      "id": "obj-000029",
+      "class": "bottle",
+      "epoch": 1,
+      "first_seen_ns": 828802394000,
+      "observations": 1,
+      "map_position": null,
+      "track_ids": [
+        29
+      ],
+      "confidence": 0.93268,
+      "last_seen_ns": 828802394000
+    },
+    {
+      "id": "obj-000030",
+      "class": "cardboard_box",
+      "epoch": 1,
+      "first_seen_ns": 829402514000,
+      "observations": 1,
+      "map_position": null,
+      "track_ids": [
+        30
+      ],
+      "confidence": 0.95541,
+      "last_seen_ns": 829402514000
+    },
+    {
+      "id": "obj-000031",
+      "class": "bottle",
+      "epoch": 1,
+      "first_seen_ns": 829402514000,
+      "observations": 1,
+      "map_position": null,
+      "track_ids": [
+        31
+      ],
+      "confidence": 0.90994,
+      "last_seen_ns": 829402514000
+    },
+    {
+      "id": "obj-000032",
+      "class": "chair",
+      "epoch": 1,
+      "first_seen_ns": 829402514000,
+      "observations": 4,
+      "map_position": null,
+      "track_ids": [
+        32
+      ],
+      "confidence": 0.69514,
+      "last_seen_ns": 831202874000
+    },
+    {
+      "id": "obj-000033",
+      "class": "cardboard_box",
+      "epoch": 1,
+      "first_seen_ns": 830002634000,
+      "observations": 1,
+      "map_position": null,
+      "track_ids": [
+        33
+      ],
+      "confidence": 0.97483,
+      "last_seen_ns": 830002634000
+    },
+    {
+      "id": "obj-000034",
+      "class": "bottle",
+      "epoch": 1,
+      "first_seen_ns": 830002634000,
+      "observations": 1,
+      "map_position": null,
+      "track_ids": [
+        34
+      ],
+      "confidence": 0.92889,
+      "last_seen_ns": 830002634000
+    },
+    {
+      "id": "obj-000035",
+      "class": "table",
+      "epoch": 1,
+      "first_seen_ns": 972701168000,
+      "observations": 1,
+      "map_position": null,
+      "track_ids": [
+        35
+      ],
+      "confidence": 0.97483,
+      "last_seen_ns": 972701168000
+    },
+    {
+      "id": "obj-000036",
+      "class": "chair",
+      "epoch": 1,
+      "first_seen_ns": 972701168000,
+      "observations": 1,
+      "map_position": null,
+      "track_ids": [
+        36
+      ],
+      "confidence": 0.96707,
+      "last_seen_ns": 972701168000
+    },
+    {
+      "id": "obj-000037",
+      "class": "chair",
+      "epoch": 1,
+      "first_seen_ns": 999803254000,
+      "observations": 1,
+      "map_position": null,
+      "track_ids": [
+        37
+      ],
+      "confidence": 0.9826,
+      "last_seen_ns": 999803254000
+    },
+    {
+      "id": "obj-000038",
+      "class": "table",
+      "epoch": 1,
+      "first_seen_ns": 999803254000,
+      "observations": 1,
+      "map_position": null,
+      "track_ids": [
+        38
+      ],
+      "confidence": 0.97087,
+      "last_seen_ns": 999803254000
+    },
+    {
+      "id": "obj-000039",
+      "class": "table",
+      "epoch": 1,
+      "first_seen_ns": 1000400040000,
+      "observations": 1,
+      "map_position": null,
+      "track_ids": [
+        39
+      ],
+      "confidence": 0.97864,
+      "last_seen_ns": 1000400040000
+    },
+    {
+      "id": "obj-000040",
+      "class": "chair",
+      "epoch": 1,
+      "first_seen_ns": 1000400040000,
+      "observations": 1,
+      "map_position": null,
+      "track_ids": [
+        40
+      ],
+      "confidence": 0.97483,
+      "last_seen_ns": 1000400040000
+    },
+    {
+      "id": "obj-000041",
+      "class": "cardboard_box",
+      "epoch": 1,
+      "first_seen_ns": 1001000160000,
+      "observations": 3,
+      "map_position": null,
+      "track_ids": [
+        41
+      ],
+      "confidence": 0.99037,
+      "last_seen_ns": 1002400440000
+    },
+    {
+      "id": "obj-000042",
+      "class": "chair",
+      "epoch": 1,
+      "first_seen_ns": 1001000160000,
+      "observations": 3,
+      "map_position": null,
+      "track_ids": [
+        42
+      ],
+      "confidence": 0.97483,
+      "last_seen_ns": 1002400440000
+    },
+    {
+      "id": "obj-000043",
+      "class": "table",
+      "epoch": 1,
+      "first_seen_ns": 1002400440000,
+      "observations": 1,
+      "map_position": null,
+      "track_ids": [
+        43
+      ],
+      "confidence": 0.82725,
+      "last_seen_ns": 1002400440000
+    },
+    {
+      "id": "obj-000044",
+      "class": "chair",
+      "epoch": 1,
+      "first_seen_ns": 1003000560000,
+      "observations": 1,
+      "map_position": null,
+      "track_ids": [
+        44
+      ],
+      "confidence": 0.97872,
+      "last_seen_ns": 1003000560000
+    },
+    {
+      "id": "obj-000045",
+      "class": "table",
+      "epoch": 1,
+      "first_seen_ns": 1003000560000,
+      "observations": 1,
+      "map_position": null,
+      "track_ids": [
+        45
+      ],
+      "confidence": 0.97475,
+      "last_seen_ns": 1003000560000
+    },
+    {
+      "id": "obj-000046",
+      "class": "table",
+      "epoch": 1,
+      "first_seen_ns": 1003700700000,
+      "observations": 1,
+      "map_position": null,
+      "track_ids": [
+        46
+      ],
+      "confidence": 0.97872,
+      "last_seen_ns": 1003700700000
+    },
+    {
+      "id": "obj-000047",
+      "class": "chair",
+      "epoch": 1,
+      "first_seen_ns": 1003700700000,
+      "observations": 1,
+      "map_position": null,
+      "track_ids": [
+        47
+      ],
+      "confidence": 0.97872,
+      "last_seen_ns": 1003700700000
+    },
+    {
+      "id": "obj-000048",
+      "class": "chair",
+      "epoch": 1,
+      "first_seen_ns": 1004300820000,
+      "observations": 3,
+      "map_position": null,
+      "track_ids": [
+        48
+      ],
+      "confidence": 0.9826,
+      "last_seen_ns": 1005801120000
+    },
+    {
+      "id": "obj-000049",
+      "class": "table",
+      "epoch": 1,
+      "first_seen_ns": 1004300820000,
+      "observations": 1,
+      "map_position": null,
+      "track_ids": [
+        49
+      ],
+      "confidence": 0.95541,
+      "last_seen_ns": 1004300820000
+    },
+    {
+      "id": "obj-000050",
+      "class": "table",
+      "epoch": 1,
+      "first_seen_ns": 1004900940000,
+      "observations": 2,
+      "map_position": null,
+      "track_ids": [
+        50
+      ],
+      "confidence": 0.9593,
+      "last_seen_ns": 1005801120000
+    },
+    {
+      "id": "obj-000051",
+      "class": "chair",
+      "epoch": 1,
+      "first_seen_ns": 1006401240000,
+      "observations": 1,
+      "map_position": null,
+      "track_ids": [
+        51
+      ],
+      "confidence": 0.97872,
+      "last_seen_ns": 1006401240000
+    },
+    {
+      "id": "obj-000052",
+      "class": "table",
+      "epoch": 1,
+      "first_seen_ns": 1006401240000,
+      "observations": 1,
+      "map_position": null,
+      "track_ids": [
+        52
+      ],
+      "confidence": 0.96318,
+      "last_seen_ns": 1006401240000
+    },
+    {
+      "id": "obj-000053",
+      "class": "chair",
+      "epoch": 1,
+      "first_seen_ns": 1007001360000,
+      "observations": 2,
+      "map_position": null,
+      "track_ids": [
+        53
+      ],
+      "confidence": 0.97872,
+      "last_seen_ns": 1007601480000
+    },
+    {
+      "id": "obj-000054",
+      "class": "table",
+      "epoch": 1,
+      "first_seen_ns": 1007001360000,
+      "observations": 2,
+      "map_position": null,
+      "track_ids": [
+        54
+      ],
+      "confidence": 0.97087,
+      "last_seen_ns": 1007601480000
+    }
+  ],
+  "counts": {
+    "visible": {
+      "chair": 1,
+      "table": 1
+    },
+    "recorded": {
+      "cardboard_box": 12,
+      "bottle": 8,
+      "chair": 18,
+      "table": 16
+    },
+    "map_anchored": {},
+    "frame_total": 2,
+    "cumulative_detections": {
+      "cardboard_box": 17,
+      "bottle": 8,
+      "chair": 29,
+      "table": 18
+    },
+    "active_tracks": 2,
+    "tracks_started": 54,
+    "whole_room_unique_counts": null
+  },
+  "last_stamp_ns": 1007601480000,
+  "association": "same_class_short_term_iou",
+  "cross_view_method": "isolated_planar_laser_surfaces_in_odom",
+  "laser_landmarks": [],
+  "cross_view_supported_counts": {},
+  "whole_room_unique_counts": null
+}

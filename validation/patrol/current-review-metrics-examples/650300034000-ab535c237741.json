@@ -1,0 +1,75 @@
+{
+  "source": "image_file",
+  "source_kind": "offline_annotated_camera_sample",
+  "image": "datasets/patrol_review/visually_checked/images/650300034000-ab535c237741.jpg",
+  "backend": "npu",
+  "metrics": {
+    "preprocess_ms": 11.55,
+    "inference_ms": 41.35,
+    "postprocess_ms": 9.64,
+    "detection_ms": 62.54,
+    "detection_fps": null
+  },
+  "detections": [
+    {
+      "class_id": 1,
+      "class": "chair",
+      "confidence": 0.72621,
+      "bbox_xyxy": [
+        385.73,
+        295.82,
+        638.17,
+        478.53
+      ],
+      "track_id": null,
+      "object_id": null,
+      "map_position": null
+    },
+    {
+      "class_id": 0,
+      "class": "table",
+      "confidence": 0.67578,
+      "bbox_xyxy": [
+        452.37,
+        356.0,
+        631.84,
+        478.68
+      ],
+      "track_id": null,
+      "object_id": null,
+      "map_position": null
+    }
+  ],
+  "ground_truth": [],
+  "false_positives": [
+    {
+      "class_id": 1,
+      "class": "chair",
+      "confidence": 0.72621,
+      "bbox_xyxy": [
+        385.73,
+        295.82,
+        638.17,
+        478.53
+      ],
+      "track_id": null,
+      "object_id": null,
+      "map_position": null
+    },
+    {
+      "class_id": 0,
+      "class": "table",
+      "confidence": 0.67578,
+      "bbox_xyxy": [
+        452.37,
+        356.0,
+        631.84,
+        478.68
+      ],
+      "track_id": null,
+      "object_id": null,
+      "map_position": null
+    }
+  ],
+  "false_negatives": []
+}

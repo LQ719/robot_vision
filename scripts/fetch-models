@@ -1,0 +1,70 @@
+#!/usr/bin/env python3
+import argparse
+import hashlib
+import os
+import shutil
+import tempfile
+from pathlib import Path
+from urllib.request import urlopen
+
+root = Path(__file__).resolve().parents[1]
+zoo = "https://raw.githubusercontent.com/airockchip/rknn_model_zoo/837db8e992815ff8647eadb709f07067f4bc3a71/"
+bundle = "https://huggingface.co/RKNNAI/RK3576-CNN-yolov8n/resolve/5062767692fac53f9d69125abf8edf9d891bff4e/"
+files = [
+    (
+        "models/yolov8n.onnx",
+        "https://ftrg.zbox.filez.com/v2/delivery/data/95f00b0fc900458ba134f8b180b3f7a1/examples/yolov8/yolov8n.onnx",
+        "0c8716701f471067932b797eeb67c8e5db47c693c2557c881d7679ec12e21bc5",
+    ),
+    (
+        "models/yolov8n-rk3576.rknn",
+        bundle + "yolov8n-640x640-w8a8-1/yolov8n.rknn",
+        "dcd13f14741074625ffbedd7829eaceede3d3faab6cd6a333be616829ac2d197",
+    ),
+    (
+        "assets/bus.jpg",
+        zoo + "examples/yolov8/model/bus.jpg",
+        "fb4914d123d97c440cd127ef0e98d4bdc68cd88e2683657528928b4a34014e16",
+    ),
+    (
+        "assets/meeting.jpg",
+        zoo + "datasets/COCO/subset/000000465822.jpg",
+        "f90159f0241e3358ef8eed729247385f2e682eb48e803ddad9134f41b9d558f3",
+    ),
+    (
+        "assets/table.jpg",
+        zoo + "datasets/COCO/subset/000000419312.jpg",
+        "7b953b528b2ae9fdc1c768710a8581c397ea552651ceeab6b59d2603f3223417",
+    ),
+]
+p = argparse.ArgumentParser(description="下载并核验公开基线模型及真实测试照片")
+p.add_argument("--weights", action="store_true")
+a = p.parse_args()
+if a.weights:
+    files.append(
+        (
+            "models/yolov8n.pt",
+            "https://github.com/ultralytics/assets/releases/download/v8.3.0/yolov8n.pt",
+            "f59b3d833e2ff32e194b5bb8e08d211dc7c5bdf144b90d2c8412c47ccfc83b36",
+        )
+    )
+for rel, url, expected in files:
+    target = root / rel
+    if target.is_file():
+        if hashlib.sha256(target.read_bytes()).hexdigest() != expected:
+            raise RuntimeError(
+                f"已有文件 {target} 与公开基线不同，请保留自定义权重并单独选择模型目录"
+            )
+    else:
+        target.parent.mkdir(parents=True, exist_ok=True)
+        with tempfile.NamedTemporaryFile(dir=target.parent, delete=False) as tmp:
+            try:
+                with urlopen(url, timeout=120) as src:
+                    shutil.copyfileobj(src, tmp)
+                tmp.close()
+                if hashlib.sha256(Path(tmp.name).read_bytes()).hexdigest() != expected:
+                    raise ValueError(f"SHA-256 校验失败 {rel}")
+                os.replace(tmp.name, target)
+            finally:
+                Path(tmp.name).unlink(missing_ok=True)
+    print(f"OK {rel}")

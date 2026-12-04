@@ -1,0 +1,6 @@
+[INFO] [1796271772.494320276] [robot_vision_detector]: 后端 cpu，场景记录 /home/cat/robot_vision/validation/cpu-loop/sessions/20261203T042252Z-85bfe64c
+[INFO] [1796271773.498493082] [robot_vision_detector]: 图像输入 ('/vision_test_e6b226f9/relay', 'sensor_msgs/msg/CompressedImage')，发现的图像话题 ['/vision_test_e6b226f9/preview', '/vision_test_e6b226f9/relay', '/vision_test_e6b226f9/rgb']
+[INFO] [1796271774.256312568] [robot_vision_detector]: 已处理 1 帧，cpu，{'inference_ms': 602.04, 'detection_ms': 642.3, 'detection_fps': None, 'process_cpu_percent': 78.0, 'process_rss_mib': 147.61, 'local_arrival_to_result_ms': 656.91, 'local_dropped': 0}
+[INFO] [1796271786.499605608] [robot_vision_detector]: 图像输入 None，发现的图像话题 ['/vision_test_e6b226f9/preview', '/vision_test_e6b226f9/rgb']
+[INFO] [1796271790.504795340] [robot_vision_detector]: 图像输入 ('/vision_test_e6b226f9/relay', 'sensor_msgs/msg/CompressedImage')，发现的图像话题 ['/vision_test_e6b226f9/preview', '/vision_test_e6b226f9/relay', '/vision_test_e6b226f9/rgb']
+[INFO] [1796271804.499293158] [robot_vision_detector]: 图像输入 None，发现的图像话题 ['/vision_test_e6b226f9/preview', '/vision_test_e6b226f9/rgb']

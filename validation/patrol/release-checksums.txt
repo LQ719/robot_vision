@@ -1,0 +1,14 @@
+best.rknn: OK
+board_live.py: OK
+classes.txt: OK
+detector.py: OK
+model.json: OK
+predict.py: OK
+RK3576_MODEL.md: OK
+SHA256SUMS: OK
+board_live.py: OK
+classes.txt: OK
+data.yaml: OK
+detector.py: OK
+model.json: OK
+predict.py: OK

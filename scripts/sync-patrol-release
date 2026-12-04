@@ -1,0 +1,115 @@
+#!/usr/bin/env python3
+"""Run on the simulation PC. Compare its actual file with the RKNN already on the board."""
+
+import argparse
+import hashlib
+import json
+import shlex
+import subprocess
+import tempfile
+from pathlib import Path
+
+import yaml
+
+
+def call_remote(host, port, args, capture=False):
+    return subprocess.run(
+        ["ssh", "-p", str(port), host, shlex.join([str(a) for a in args])],
+        check=True,
+        text=True,
+        stdout=subprocess.PIPE if capture else None,
+    )
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--project", type=Path, default=Path("/home/lzl1/rk3576_robot"))
+    ap.add_argument("--board", default="cat@192.168.137.229")
+    ap.add_argument("--port", type=int, default=22)
+    ap.add_argument("--board-project", default="/home/cat/robot_vision")
+    ap.add_argument("--data", type=Path)
+    ap.add_argument("--manifest", type=Path)
+    ap.add_argument("--pad", type=int)
+    ap.add_argument("--nms-iou", type=float)
+    a = ap.parse_args()
+    work = a.project / ".work/vision"
+    weight = work / "model/best.rknn"
+    sha = hashlib.sha256(weight.read_bytes()).hexdigest()
+    data = a.data
+    if not data:
+        files = []
+        for f in sorted(work.rglob("data.yaml")):
+            parsed = yaml.safe_load(f.read_text())
+            names = parsed.get("names", []) if isinstance(parsed, dict) else []
+            if isinstance(names, dict):
+                names = [v for _, v in sorted(names.items(), key=lambda kv: int(kv[0]))]
+            if len(names) == 5 and set(names) == {
+                "table",
+                "chair",
+                "cardboard_box",
+                "cabinet",
+                "bottle",
+            }:
+                files.append((tuple(names), f))
+        if not files or len({names for names, _ in files}) != 1:
+            ap.error("请用 --data 指定实际训练 data.yaml")
+        data = files[0][1]
+    manifest = a.manifest
+    if manifest is None and (weight.parent / "model.json").is_file():
+        manifest = weight.parent / "model.json"
+    release_dir = None
+    candidates = ([manifest.parent / "SHA256SUMS"] if manifest else []) + sorted(
+        (work / "releases").glob("*/SHA256SUMS")
+    )
+    for listed in candidates:
+        if listed.is_file() and any(
+            l.split() == [sha, "best.rknn"] for l in listed.read_text().splitlines()
+        ):
+            release_dir = listed.parent
+            if manifest is None:
+                manifest = release_dir / "model.json"
+            break
+    metadata = json.loads(manifest.read_text()) if manifest else {}
+    if metadata.get("rknn_sha256", sha) != sha:
+        raise SystemExit("电脑发布清单与电脑 best.rknn 的摘要不符")
+    metadata["rknn_sha256"] = sha
+    if a.pad is not None:
+        metadata["pad_rgb"] = [a.pad] * 3
+    if a.nms_iou is not None:
+        metadata["nms_iou"] = a.nms_iou
+    root = a.board_project
+    # Pass only YAML, release settings and the host digest. OpenSSH handles interactive authentication.
+    folder = call_remote(
+        a.board, a.port, ["mktemp", "-d", root + "/release-input-XXXXXXXX"], True
+    ).stdout.strip()
+    with tempfile.TemporaryDirectory() as temp:
+        local = Path(temp) / "model.json"
+        local.write_text(json.dumps(metadata))
+        companions = [(data, "data.yaml"), (local, "model.json")]
+        if release_dir is not None:
+            companions.extend((release_dir / name, name) for name in ("SHA256SUMS", "detector.py"))
+        for src, dest in companions:
+            subprocess.run(
+                ["scp", "-P", str(a.port), str(src), a.board + ":" + folder + "/" + dest],
+                check=True,
+            )
+    cmd = [
+        root + "/.venv/bin/python",
+        "-m",
+        "vision.patrol_model",
+        "--data",
+        folder + "/data.yaml",
+        "--release",
+        folder + "/model.json",
+        "--pc-sha256",
+        sha,
+    ]
+    subprocess.run(
+        ["ssh", "-p", str(a.port), a.board, "cd " + shlex.quote(root) + " && " + shlex.join(cmd)],
+        check=True,
+    )
+    print("电脑与板端模型 SHA256 已比对", sha)
+
+
+if __name__ == "__main__":
+    main()

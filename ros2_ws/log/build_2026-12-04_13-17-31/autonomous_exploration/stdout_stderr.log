@@ -1,0 +1,129 @@
+-- Found ament_cmake: 1.3.15 (/opt/ros/humble/share/ament_cmake/cmake)
+-- Found yaml_cpp_vendor: 8.0.2 (/opt/ros/humble/share/yaml_cpp_vendor/cmake)
+-- Found rclcpp: 16.0.23 (/opt/ros/humble/share/rclcpp/cmake)
+-- Found rosidl_generator_c: 3.1.10 (/opt/ros/humble/share/rosidl_generator_c/cmake)
+-- Found rosidl_adapter: 3.1.10 (/opt/ros/humble/share/rosidl_adapter/cmake)
+-- Found rosidl_generator_cpp: 3.1.10 (/opt/ros/humble/share/rosidl_generator_cpp/cmake)
+-- Using all available rosidl_typesupport_c: rosidl_typesupport_fastrtps_c;rosidl_typesupport_introspection_c
+-- Using all available rosidl_typesupport_cpp: rosidl_typesupport_fastrtps_cpp;rosidl_typesupport_introspection_cpp
+-- Found rmw_implementation_cmake: 6.1.4 (/opt/ros/humble/share/rmw_implementation_cmake/cmake)
+-- Found rmw_fastrtps_cpp: 6.2.11 (/opt/ros/humble/share/rmw_fastrtps_cpp/cmake)
+-- Using RMW implementation 'rmw_fastrtps_cpp' as default
+-- Found sensor_msgs: 4.9.2 (/opt/ros/humble/share/sensor_msgs/cmake)
+-- Found nav_msgs: 4.9.2 (/opt/ros/humble/share/nav_msgs/cmake)
+-- Found visualization_msgs: 4.9.2 (/opt/ros/humble/share/visualization_msgs/cmake)
+-- Found std_srvs: 4.9.2 (/opt/ros/humble/share/std_srvs/cmake)
+-- Found tf2: 0.25.24 (/opt/ros/humble/share/tf2/cmake)
+-- Found tf2_ros: 0.25.24 (/opt/ros/humble/share/tf2_ros/cmake)
+-- Found tf2_geometry_msgs: 0.25.24 (/opt/ros/humble/share/tf2_geometry_msgs/cmake)
+-- Found eigen3_cmake_module: 0.1.1 (/opt/ros/humble/share/eigen3_cmake_module/cmake)
+-- Ensuring Eigen3 include directory is part of orocos-kdl CMake target
+-- Found urdf: 2.6.1 (/opt/ros/humble/share/urdf/cmake)
+-- Found ament_cmake_gtest: 1.3.15 (/opt/ros/humble/share/ament_cmake_gtest/cmake)
+-- Found gtest sources under '/opt/ros/humble/src/gtest_vendor': C++ tests using 'Google Test' will be built
+-- Configuring done
+-- Generating done
+-- Build files have been written to: /home/cat/robot_vision/ros2_ws/build/autonomous_exploration
+Consolidate compiler generated dependencies of target exploration_core
+[  3%] Building CXX object CMakeFiles/exploration_core.dir/src/types.cpp.o
+[  7%] Building CXX object CMakeFiles/exploration_core.dir/src/sensors.cpp.o
+[ 11%] Building CXX object CMakeFiles/exploration_core.dir/src/grid.cpp.o
+Consolidate compiler generated dependencies of target gtest_main
+[ 18%] Built target gtest_main
+Consolidate compiler generated dependencies of target gtest
+[ 25%] Built target gtest
+[ 29%] Building CXX object CMakeFiles/exploration_core.dir/src/navigation.cpp.o
+[ 33%] Building CXX object CMakeFiles/exploration_core.dir/src/perception.cpp.o
+[ 37%] Building CXX object CMakeFiles/exploration_core.dir/src/topology.cpp.o
+[ 40%] Building CXX object CMakeFiles/exploration_core.dir/src/explorer.cpp.o
+In file included from /usr/include/c++/11/bits/stl_algo.h:61,
+                 from /usr/include/c++/11/algorithm:62,
+                 from /home/cat/robot_vision/ros2_ws/src/autonomous_exploration/include/autonomous_exploration/types.hpp:2,
+                 from /home/cat/robot_vision/ros2_ws/src/autonomous_exploration/include/autonomous_exploration/grid.hpp:2,
+                 from /home/cat/robot_vision/ros2_ws/src/autonomous_exploration/include/autonomous_exploration/navigation.hpp:2,
+                 from /home/cat/robot_vision/ros2_ws/src/autonomous_exploration/include/autonomous_exploration/perception.hpp:2,
+                 from /home/cat/robot_vision/ros2_ws/src/autonomous_exploration/include/autonomous_exploration/topology.hpp:2,
+                 from /home/cat/robot_vision/ros2_ws/src/autonomous_exploration/include/autonomous_exploration/explorer.hpp:2,
+                 from /home/cat/robot_vision/ros2_ws/src/autonomous_exploration/src/explorer.cpp:1:
+/usr/include/c++/11/bits/stl_heap.h: In function ‘void std::__adjust_heap(_RandomAccessIterator, _Distance, _Distance, _Tp, _Compare) [with _RandomAccessIterator = __gnu_cxx::__normal_iterator<std::pair<double, ae::Point>*, std::vector<std::pair<double, ae::Point> > >; _Distance = long int; _Tp = std::pair<double, ae::Point>; _Compare = __gnu_cxx::__ops::_Iter_comp_iter<ae::Explorer::planTick(double)::<lambda(const auto:1&, const auto:2&)> >]’:
+/usr/include/c++/11/bits/stl_heap.h:223:5: note: parameter passing for argument of type ‘std::pair<double, ae::Point>’ when C++17 is enabled changed to match C++14 in GCC 10.1
+  223 |     __adjust_heap(_RandomAccessIterator __first, _Distance __holeIndex,
+      |     ^~~~~~~~~~~~~
+[ 44%] Building CXX object CMakeFiles/exploration_core.dir/src/save.cpp.o
+[ 48%] Linking CXX static library libexploration_core.a
+[ 48%] Built target exploration_core
+Consolidate compiler generated dependencies of target test_core
+[ 51%] Building CXX object CMakeFiles/test_core.dir/test/test_core.cpp.o
+Consolidate compiler generated dependencies of target exploration_node
+[ 55%] Building CXX object CMakeFiles/exploration_node.dir/src/ros_node.cpp.o
+[ 59%] Linking CXX executable test_core
+[ 59%] Built target test_core
+[ 62%] Building CXX object CMakeFiles/exploration_node.dir/src/ros_scan.cpp.o
+[ 66%] Building CXX object CMakeFiles/exploration_node.dir/src/ros_control.cpp.o
+[ 70%] Building CXX object CMakeFiles/test_footprint.dir/test/test_footprint.cpp.o
+[ 74%] Building CXX object CMakeFiles/test_footprint.dir/src/footprint.cpp.o
+[ 77%] Linking CXX executable test_footprint
+[ 77%] Built target test_footprint
+[ 81%] Building CXX object CMakeFiles/exploration_node.dir/src/ros_output.cpp.o
+[ 85%] Building CXX object CMakeFiles/exploration_node.dir/src/footprint.cpp.o
+[ 88%] Building CXX object CMakeFiles/exploration_node.dir/src/main.cpp.o
+[ 92%] Linking CXX executable exploration_node
+[ 92%] Built target exploration_node
+Consolidate compiler generated dependencies of target test_scenes
+[ 96%] Building CXX object CMakeFiles/test_scenes.dir/test/test_scenes.cpp.o
+/home/cat/robot_vision/ros2_ws/src/autonomous_exploration/test/test_scenes.cpp: In lambda function:
+/home/cat/robot_vision/ros2_ws/src/autonomous_exploration/test/test_scenes.cpp:40:99: note: parameter passing for argument of type ‘std::pair<double, double>’ when C++17 is enabled changed to match C++14 in GCC 10.1
+   40 |       return (lo <= v && v <= hi) ? std::pair{-infinity, infinity} : std::pair{infinity, -infinity};
+      |                                                                                                   ^
+[100%] Linking CXX executable test_scenes
+[100%] Built target test_scenes
+-- Install configuration: "Release"
+-- Installing: /home/cat/robot_vision/ros2_ws/install/autonomous_exploration/lib/autonomous_exploration/exploration_node
+-- Set runtime path of "/home/cat/robot_vision/ros2_ws/install/autonomous_exploration/lib/autonomous_exploration/exploration_node" to ""
+-- Installing: /home/cat/robot_vision/ros2_ws/install/autonomous_exploration/lib/libexploration_core.a
+-- Up-to-date: /home/cat/robot_vision/ros2_ws/install/autonomous_exploration/include
+-- Up-to-date: /home/cat/robot_vision/ros2_ws/install/autonomous_exploration/include/autonomous_exploration
+-- Installing: /home/cat/robot_vision/ros2_ws/install/autonomous_exploration/include/autonomous_exploration/grid.hpp
+-- Installing: /home/cat/robot_vision/ros2_ws/install/autonomous_exploration/include/autonomous_exploration/ros_node.hpp
+-- Up-to-date: /home/cat/robot_vision/ros2_ws/install/autonomous_exploration/include/autonomous_exploration/config.def
+-- Installing: /home/cat/robot_vision/ros2_ws/install/autonomous_exploration/include/autonomous_exploration/explorer.hpp
+-- Installing: /home/cat/robot_vision/ros2_ws/install/autonomous_exploration/include/autonomous_exploration/perception.hpp
+-- Installing: /home/cat/robot_vision/ros2_ws/install/autonomous_exploration/include/autonomous_exploration/navigation.hpp
+-- Installing: /home/cat/robot_vision/ros2_ws/install/autonomous_exploration/include/autonomous_exploration/types.hpp
+-- Installing: /home/cat/robot_vision/ros2_ws/install/autonomous_exploration/include/autonomous_exploration/topology.hpp
+-- Installing: /home/cat/robot_vision/ros2_ws/install/autonomous_exploration/include/autonomous_exploration/footprint.hpp
+-- Installing: /home/cat/robot_vision/ros2_ws/install/autonomous_exploration/include/autonomous_exploration/sensors.hpp
+-- Installing: /home/cat/robot_vision/ros2_ws/install/autonomous_exploration/share/autonomous_exploration/README.md
+-- Up-to-date: /home/cat/robot_vision/ros2_ws/install/autonomous_exploration/share/autonomous_exploration/config
+-- Up-to-date: /home/cat/robot_vision/ros2_ws/install/autonomous_exploration/share/autonomous_exploration/config/exploration.yaml
+-- Up-to-date: /home/cat/robot_vision/ros2_ws/install/autonomous_exploration/share/autonomous_exploration/launch
+-- Up-to-date: /home/cat/robot_vision/ros2_ws/install/autonomous_exploration/share/autonomous_exploration/launch/exploration.launch.py
+-- Up-to-date: /home/cat/robot_vision/ros2_ws/install/autonomous_exploration/share/autonomous_exploration/launch/__pycache__
+-- Installing: /home/cat/robot_vision/ros2_ws/install/autonomous_exploration/share/autonomous_exploration/launch/__pycache__/exploration.launch.cpython-310.pyc
+-- Up-to-date: /home/cat/robot_vision/ros2_ws/install/autonomous_exploration/share/autonomous_exploration/rviz
+-- Up-to-date: /home/cat/robot_vision/ros2_ws/install/autonomous_exploration/share/autonomous_exploration/rviz/exploration.rviz
+-- Up-to-date: /home/cat/robot_vision/ros2_ws/install/autonomous_exploration/share/autonomous_exploration/docs
+-- Installing: /home/cat/robot_vision/ros2_ws/install/autonomous_exploration/share/autonomous_exploration/docs/experiments.md
+-- Installing: /home/cat/robot_vision/ros2_ws/install/autonomous_exploration/share/autonomous_exploration/docs/interfaces.md
+-- Up-to-date: /home/cat/robot_vision/ros2_ws/install/autonomous_exploration/share/autonomous_exploration/docs/algorithm.md
+-- Up-to-date: /home/cat/robot_vision/ros2_ws/install/autonomous_exploration/share/autonomous_exploration/environment/library_path.sh
+-- Installing: /home/cat/robot_vision/ros2_ws/install/autonomous_exploration/share/autonomous_exploration/environment/library_path.dsv
+-- Up-to-date: /home/cat/robot_vision/ros2_ws/install/autonomous_exploration/share/ament_index/resource_index/package_run_dependencies/autonomous_exploration
+-- Up-to-date: /home/cat/robot_vision/ros2_ws/install/autonomous_exploration/share/ament_index/resource_index/parent_prefix_path/autonomous_exploration
+-- Up-to-date: /home/cat/robot_vision/ros2_ws/install/autonomous_exploration/share/autonomous_exploration/environment/ament_prefix_path.sh
+-- Installing: /home/cat/robot_vision/ros2_ws/install/autonomous_exploration/share/autonomous_exploration/environment/ament_prefix_path.dsv
+-- Up-to-date: /home/cat/robot_vision/ros2_ws/install/autonomous_exploration/share/autonomous_exploration/environment/path.sh
+-- Installing: /home/cat/robot_vision/ros2_ws/install/autonomous_exploration/share/autonomous_exploration/environment/path.dsv
+-- Up-to-date: /home/cat/robot_vision/ros2_ws/install/autonomous_exploration/share/autonomous_exploration/local_setup.bash
+-- Up-to-date: /home/cat/robot_vision/ros2_ws/install/autonomous_exploration/share/autonomous_exploration/local_setup.sh
+-- Up-to-date: /home/cat/robot_vision/ros2_ws/install/autonomous_exploration/share/autonomous_exploration/local_setup.zsh
+-- Installing: /home/cat/robot_vision/ros2_ws/install/autonomous_exploration/share/autonomous_exploration/local_setup.dsv
+-- Installing: /home/cat/robot_vision/ros2_ws/install/autonomous_exploration/share/autonomous_exploration/package.dsv
+-- Up-to-date: /home/cat/robot_vision/ros2_ws/install/autonomous_exploration/share/ament_index/resource_index/packages/autonomous_exploration
+-- Up-to-date: /home/cat/robot_vision/ros2_ws/install/autonomous_exploration/share/autonomous_exploration/cmake/exploration_targetsExport.cmake
+-- Up-to-date: /home/cat/robot_vision/ros2_ws/install/autonomous_exploration/share/autonomous_exploration/cmake/exploration_targetsExport-release.cmake
+-- Up-to-date: /home/cat/robot_vision/ros2_ws/install/autonomous_exploration/share/autonomous_exploration/cmake/ament_cmake_export_targets-extras.cmake
+-- Up-to-date: /home/cat/robot_vision/ros2_ws/install/autonomous_exploration/share/autonomous_exploration/cmake/ament_cmake_export_dependencies-extras.cmake
+-- Up-to-date: /home/cat/robot_vision/ros2_ws/install/autonomous_exploration/share/autonomous_exploration/cmake/autonomous_explorationConfig.cmake
+-- Up-to-date: /home/cat/robot_vision/ros2_ws/install/autonomous_exploration/share/autonomous_exploration/cmake/autonomous_explorationConfig-version.cmake
+-- Installing: /home/cat/robot_vision/ros2_ws/install/autonomous_exploration/share/autonomous_exploration/package.xml

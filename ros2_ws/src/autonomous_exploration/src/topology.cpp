@@ -1,0 +1,292 @@
+#include "autonomous_exploration/topology.hpp"
+#include <yaml-cpp/yaml.h>
+#include <fstream>
+#include <set>
+namespace ae {
+const char* pathStateName(PathState state) {
+  switch (state) {
+    case PathState::Unexplored:
+      return "UNEXPLORED";
+    case PathState::Exploring:
+      return "EXPLORING";
+    case PathState::Observed:
+      return "OBSERVED";
+    case PathState::Explored:
+      return "EXPLORED";
+    case PathState::Blocked:
+      return "BLOCKED";
+    case PathState::Unreachable:
+      return "UNREACHABLE";
+  }
+  return "UNREACHABLE";
+}
+int Topology::createNode(Pose p, int parent, double stamp, const Signature& feature) {
+  const int id = static_cast<int>(nodes.size());
+  nodes.push_back({id, parent, p, stamp, true, false, feature, {}});
+  return id;
+}
+int Topology::match(Pose p, const Signature& f, const Config& cfg, MatchReport* report) const {
+  int best = -1;
+  double best_score = infinity;
+  MatchReport local;
+  for (const auto& n : nodes) {
+    const double d = distance(p.p, n.pose.p);
+    if (d > cfg.node_match_distance)
+      continue;
+    ++local.pose_candidates;
+    const double feature = signatureDifference(f, n.feature);
+    if (feature > cfg.feature_tolerance)
+      ++local.feature_rejections;
+    const double score = feature + d / cfg.node_match_distance * 0.2;
+    if (feature <= cfg.feature_tolerance && score < best_score) {
+      best = n.id;
+      best_score = score;
+    }
+  }
+  if (report)
+    *report = local;
+  return best;
+}
+int Topology::addPath(int from, const Entrance& e, const Config& cfg) {
+  for (int id : nodes.at(from).paths) {
+    const auto& p = paths.at(id);
+    const int neighbor = other(id, from);
+    const double direction =
+        neighbor >= 0 ? bearing(nodes[from].pose.p, nodes[neighbor].pose.p) : p.entrance.angle;
+    if (std::abs(wrap(direction - e.angle)) >= cfg.branch_angle)
+      continue;
+    if (distance(p.entrance.center, e.center) <=
+            std::max(cfg.node_min_distance, std::min(e.width, p.entrance.width) / 2) ||
+        (neighbor >= 0 && distance(nodes[neighbor].pose.p, e.goal) < cfg.node_min_distance))
+      return id;
+  }
+  return newPath(from, e);
+}
+int Topology::newPath(int from, const Entrance& e) {
+  auto& node = nodes.at(from);
+  const int id = next_path_++;
+  paths.emplace(id, TopoPath{id, from, -1, e, 0, 0, PathState::Unexplored, {}, {}});
+  node.paths.push_back(id);
+  node.complete = false;
+  return id;
+}
+void Topology::connect(int path, int to, const Config* cfg) {
+  auto& edge = paths.at(path);
+  if (to == edge.from)
+    throw std::invalid_argument("连接路径不能指向自身");
+  if (edge.to >= 0 && edge.to != to)
+    throw std::invalid_argument("路径已经连接其他节点");
+  edge.to = to;
+  auto& ids = nodes.at(to).paths;
+  // 实际穿越后清理另一端对同一开口的推测。已确认的不同线路仍可连接同一对节点。
+  if (cfg) {
+    const Point origin = nodes[to].pose.p, source = nodes[edge.from].pose.p;
+    const double reverse = bearing(origin, source);
+    ids.erase(
+        std::remove_if(
+            ids.begin(), ids.end(),
+            [&](int candidate) {
+              const auto& p = paths.at(candidate);
+              // 未处理或受阻分支仍需保留，几何上的相似不能替代实际探索。
+              if (candidate == path || p.to >= 0 || p.from != to || p.state != PathState::Observed)
+                return false;
+              if (std::abs(wrap(p.entrance.angle - reverse)) >= cfg->branch_angle ||
+                  (distance(p.entrance.center, edge.entrance.center) > cfg->node_min_distance &&
+                   distance(p.entrance.goal, source) > cfg->node_min_distance))
+                return false;
+              paths.erase(candidate);
+              return true;
+            }),
+        ids.end());
+  }
+  if (std::find(ids.begin(), ids.end(), path) == ids.end())
+    ids.push_back(path);
+}
+bool Topology::arriveVia(int path, int node, const Config& cfg) {
+  connect(path, node, &cfg);
+  if (onStack(node))
+    return false;
+  stack.push_back({node, path});
+  return true;
+}
+void Topology::beginAttempt(int path, Point start) {
+  auto& edge = paths.at(path);
+  // 两次探查之间经历了回程，不能把前次停点与下次出发点连成一段虚构的运动距离。
+  edge.attempt_starts.push_back(edge.trajectory.size());
+  edge.trajectory.push_back(start);
+}
+void Topology::record(int path, Point p, double spacing) {
+  if (path < 0)
+    return;
+  auto& e = paths.at(path);
+  if (!e.trajectory.empty()) {
+    double d = distance(e.trajectory.back(), p);
+    if (d <= spacing)
+      return;
+    e.length += d;
+  }
+  e.trajectory.push_back(p);
+}
+int Topology::other(int path, int node) const {
+  const auto& p = paths.at(path);
+  if (p.from == node)
+    return p.to;
+  if (p.to == node)
+    return p.from;
+  throw std::invalid_argument("节点与路径不相邻");
+}
+std::vector<int> Topology::neighbors(int node) const {
+  std::set<int> adjacent;
+  for (int id : nodes.at(node).paths) {
+    const int neighbor = other(id, node);
+    if (neighbor >= 0)
+      adjacent.insert(neighbor);
+  }
+  return {adjacent.begin(), adjacent.end()};
+}
+bool Topology::onStack(int node) const {
+  return std::any_of(stack.begin(), stack.end(), [node](auto f) { return f.node == node; });
+}
+bool Topology::hasPending(int node) const {
+  for (int id : nodes.at(node).paths) {
+    auto s = paths.at(id).state;
+    if (s == PathState::Unexplored || s == PathState::Blocked)
+      return true;
+  }
+  return false;
+}
+void Topology::save(const std::filesystem::path& file) const {
+  YAML::Emitter out;
+  out << YAML::BeginMap << YAML::Key << "version" << YAML::Value << 1 << YAML::Key << "matches"
+      << YAML::Value << matches;
+  out << YAML::Key << "nodes" << YAML::Value << YAML::BeginSeq;
+  for (const auto& n : nodes) {
+    out << YAML::BeginMap << YAML::Key << "id" << YAML::Value << n.id << YAML::Key << "parent"
+        << YAML::Value << n.parent << YAML::Key << "pose" << YAML::Value << YAML::Flow << YAML::BeginSeq
+        << n.pose.p.x << n.pose.p.y << n.pose.yaw << YAML::EndSeq << YAML::Key << "created"
+        << YAML::Value << n.created << YAML::Key << "visited" << YAML::Value << n.visited << YAML::Key
+        << "complete" << YAML::Value << n.complete << YAML::Key << "ranges" << YAML::Value << YAML::Flow
+        << YAML::BeginSeq;
+    for (double v : n.feature.ranges)
+      out << v;
+    out << YAML::EndSeq << YAML::Key << "neighbors" << YAML::Value << YAML::Flow << neighbors(n.id)
+        << YAML::Key << "paths" << YAML::Value << YAML::Flow << n.paths << YAML::Key << "openings"
+        << YAML::Value << n.feature.openings << YAML::Key << "free_mask" << YAML::Value
+        << n.feature.free_mask << YAML::Key << "known_mask" << YAML::Value << n.feature.known_mask
+        << YAML::EndMap;
+  }
+  out << YAML::EndSeq << YAML::Key << "paths" << YAML::Value << YAML::BeginSeq;
+  for (const auto& [id, p] : paths) {
+    out << YAML::BeginMap << YAML::Key << "id" << YAML::Value << p.id << YAML::Key << "from"
+        << YAML::Value << p.from << YAML::Key << "to" << YAML::Value << p.to << YAML::Key << "center"
+        << YAML::Value << YAML::Flow << YAML::BeginSeq << p.entrance.center.x << p.entrance.center.y
+        << YAML::EndSeq << YAML::Key << "goal" << YAML::Value << YAML::Flow << YAML::BeginSeq
+        << p.entrance.goal.x << p.entrance.goal.y << YAML::EndSeq << YAML::Key << "angle" << YAML::Value
+        << p.entrance.angle << YAML::Key << "width" << YAML::Value << p.entrance.width << YAML::Key
+        << "length" << YAML::Value << p.length << YAML::Key << "attempts" << YAML::Value << p.attempts
+        << YAML::Key << "state" << YAML::Value << pathStateName(p.state) << YAML::Key << "failure"
+        << YAML::Value << p.failure << YAML::Key << "attempt_starts" << YAML::Value << YAML::Flow
+        << p.attempt_starts << YAML::Key << "trajectory" << YAML::Value << YAML::BeginSeq;
+    for (auto pt : p.trajectory)
+      out << YAML::Flow << YAML::BeginSeq << pt.x << pt.y << YAML::EndSeq;
+    out << YAML::EndSeq << YAML::EndMap;
+  }
+  out << YAML::EndSeq << YAML::Key << "stack" << YAML::Value << YAML::BeginSeq;
+  for (auto f : stack)
+    out << YAML::Flow << YAML::BeginSeq << f.node << f.entered << YAML::EndSeq;
+  out << YAML::EndSeq << YAML::EndMap;
+  std::ofstream output(file);
+  output.exceptions(std::ios::failbit | std::ios::badbit);
+  output << out.c_str();
+  output.close();
+}
+Topology Topology::load(const std::filesystem::path& file) {
+  auto root = YAML::LoadFile(file.string());
+  if (root["version"].as<int>() != 1)
+    throw std::invalid_argument("不支持的拓扑文件版本");
+  Topology graph;
+  graph.matches = root["matches"].as<int>();
+  for (const auto& item : root["nodes"]) {
+    auto p = item["pose"];
+    Signature s;
+    auto ranges = item["ranges"];
+    if (ranges.size() != s.ranges.size())
+      throw std::invalid_argument("节点特征长度无效");
+    for (std::size_t i = 0; i < s.ranges.size(); ++i)
+      s.ranges[i] = ranges[i].as<double>();
+    s.openings = item["openings"].as<unsigned>();
+    s.free_mask = item["free_mask"].as<unsigned>();
+    s.known_mask = item["known_mask"].as<unsigned>();
+    if (item["id"].as<int>() != static_cast<int>(graph.nodes.size()))
+      throw std::invalid_argument("节点编号不连续");
+    int id = graph.createNode({{p[0].as<double>(), p[1].as<double>()}, p[2].as<double>()},
+                              item["parent"].as<int>(), item["created"].as<double>(), s);
+    graph.nodes[id].visited = item["visited"].as<bool>();
+    graph.nodes[id].complete = item["complete"].as<bool>();
+  }
+  for (const auto& item : root["paths"]) {
+    int id = item["id"].as<int>(), from = item["from"].as<int>(), to = item["to"].as<int>();
+    if (id < 0 || id >= std::numeric_limits<int>::max() || graph.paths.count(id) || from < 0 ||
+        from >= static_cast<int>(graph.nodes.size()) || to < -1 ||
+        to >= static_cast<int>(graph.nodes.size()) || to == from)
+      throw std::invalid_argument("拓扑路径无效");
+    auto c = item["center"], g = item["goal"];
+    TopoPath p{id,
+               from,
+               to,
+               {{c[0].as<double>(), c[1].as<double>()},
+                {g[0].as<double>(), g[1].as<double>()},
+                item["angle"].as<double>(),
+                item["width"].as<double>()},
+               item["length"].as<double>(),
+               item["attempts"].as<int>(),
+               PathState::Unexplored,
+               {},
+               {}};
+    if (item["failure"])
+      p.failure = item["failure"].as<std::string>();
+    const auto state = item["state"].as<std::string>();
+    if (state == "EXPLORING")
+      p.state = PathState::Exploring;
+    else if (state == "OBSERVED")
+      p.state = PathState::Observed;
+    else if (state == "EXPLORED")
+      p.state = PathState::Explored;
+    else if (state == "BLOCKED")
+      p.state = PathState::Blocked;
+    else if (state == "UNREACHABLE")
+      p.state = PathState::Unreachable;
+    else if (state != "UNEXPLORED")
+      throw std::invalid_argument("路径状态无效");
+    for (auto pt : item["trajectory"])
+      p.trajectory.push_back({pt[0].as<double>(), pt[1].as<double>()});
+    if (item["attempt_starts"]) {
+      for (const auto& offset : item["attempt_starts"]) {
+        const auto index = offset.as<std::size_t>();
+        if (index >= p.trajectory.size() ||
+            (!p.attempt_starts.empty() && index <= p.attempt_starts.back()))
+          throw std::invalid_argument("路径尝试的轨迹偏移无效");
+        p.attempt_starts.push_back(index);
+      }
+    }
+    graph.paths.emplace(id, std::move(p));
+    graph.next_path_ = std::max(graph.next_path_, id + 1);
+    graph.nodes[from].paths.push_back(id);
+    if (to >= 0)
+      graph.nodes[to].paths.push_back(id);
+  }
+  std::set<int> active;
+  for (auto item : root["stack"]) {
+    Frame f{item[0].as<int>(), item[1].as<int>()};
+    if (f.node < 0 || f.node >= static_cast<int>(graph.nodes.size()) || !active.insert(f.node).second ||
+        f.entered < -1 || (f.entered >= 0 && !graph.paths.count(f.entered)))
+      throw std::invalid_argument("DFS 栈无效");
+    if (graph.stack.empty()
+            ? (f.node != 0 || f.entered != -1)
+            : (f.entered < 0 || graph.other(f.entered, f.node) != graph.stack.back().node))
+      throw std::invalid_argument("栈中相邻帧没有相应通路");
+    graph.stack.push_back(f);
+  }
+  return graph;
+}
+}  // namespace ae

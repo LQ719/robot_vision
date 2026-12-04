@@ -1,0 +1,25 @@
+{
+  "name": "best",
+  "contract": "yolov8-dfl-v1",
+  "input_size": [
+    192,
+    192
+  ],
+  "pad_rgb": [
+    114,
+    114,
+    114
+  ],
+  "labels": [
+    "bottle",
+    "chair",
+    "dining table"
+  ],
+  "onnx": "detector.onnx",
+  "onnx_sha256": "d638595a333b95a6d9f5feb0a2b71a2a63af72ef93e13b0c65d34e7de1a1fa19",
+  "rknn": "detector-rk3576.rknn",
+  "pt_sha256": "6f1dfcdbea3bf2126bab651c5a15634a74291bbdd5b7ccc29a7dd93b1154420a",
+  "rknn_sha256": "2c65eedc1cb257ffc66d8c5bf1fd42e874e524a2a6f8577227079e6c9e5374e9",
+  "target": "rk3576",
+  "precision": "int8"
+}

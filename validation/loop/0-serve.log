@@ -1,0 +1,13 @@
+W rknn-toolkit-lite2 version: 2.3.2
+W Query dynamic range failed. Ret code: RKNN_ERR_MODEL_INVALID. (If it is a static shape RKNN model, please ignore the above warning message.)
+[INFO] [1796271118.324905566] [robot_vision_detector]: 后端 npu，场景记录 /home/cat/robot_vision/validation/loop/sessions/20261203T041158Z-e504eb7e
+[INFO] [1796271119.328743020] [robot_vision_detector]: 图像输入 ('/vision_test_8b8b3ead/relay', 'sensor_msgs/msg/CompressedImage')，发现的图像话题 ['/vision_test_8b8b3ead/preview', '/vision_test_8b8b3ead/relay', '/vision_test_8b8b3ead/rgb']
+[INFO] [1796271119.569148329] [robot_vision_detector]: 已处理 1 帧，npu，{'inference_ms': 45.71, 'detection_ms': 75.96, 'detection_fps': None, 'process_cpu_percent': 16.2, 'process_rss_mib': 122.77, 'local_arrival_to_result_ms': 85.81, 'local_dropped': 0}
+I RKNN: [12:11:58.193] RKNN Runtime Information, librknnrt version: 2.1.0 (967d001cc8@2024-08-07T19:28:19)
+I RKNN: [12:11:58.193] RKNN Driver Information, version: 0.9.8
+I RKNN: [12:11:58.194] RKNN Model Information, version: 6, toolkit version: 2.4.3a0(compiler version: 2.4.2 (2db2a17db4@2026-04-01T14:35:00)), target: RKNPU f2, target platform: rk3576, framework name: ONNX, framework layout: NCHW, model inference type: static_shape
+W RKNN: [12:11:58.194] RKNN Model version: 2.4.2 not match with rknn runtime version: 2.1.0
+W RKNN: [12:11:58.218] query RKNN_QUERY_INPUT_DYNAMIC_RANGE error, rknn model is static shape type, please export rknn with dynamic_shapes
+[INFO] [1796271122.327611155] [robot_vision_detector]: 图像输入 None，发现的图像话题 ['/vision_test_8b8b3ead/preview', '/vision_test_8b8b3ead/rgb']
+[INFO] [1796271126.327782659] [robot_vision_detector]: 图像输入 ('/vision_test_8b8b3ead/relay', 'sensor_msgs/msg/CompressedImage')，发现的图像话题 ['/vision_test_8b8b3ead/preview', '/vision_test_8b8b3ead/relay', '/vision_test_8b8b3ead/rgb']
+[INFO] [1796271130.327616755] [robot_vision_detector]: 图像输入 None，发现的图像话题 ['/vision_test_8b8b3ead/preview', '/vision_test_8b8b3ead/rgb']

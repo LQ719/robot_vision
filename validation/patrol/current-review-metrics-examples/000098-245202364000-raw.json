@@ -1,0 +1,140 @@
+{
+  "source": "image_file",
+  "source_kind": "offline_annotated_camera_sample",
+  "image": "datasets/patrol_review/visually_checked/images/000098-245202364000-raw.jpg",
+  "backend": "npu",
+  "metrics": {
+    "preprocess_ms": 10.47,
+    "inference_ms": 38.97,
+    "postprocess_ms": 11.55,
+    "detection_ms": 60.99,
+    "detection_fps": null
+  },
+  "detections": [
+    {
+      "class_id": 1,
+      "class": "chair",
+      "confidence": 0.9826,
+      "bbox_xyxy": [
+        467.71,
+        144.0,
+        547.71,
+        265.53
+      ],
+      "track_id": null,
+      "object_id": null,
+      "map_position": null
+    },
+    {
+      "class_id": 0,
+      "class": "table",
+      "confidence": 0.97475,
+      "bbox_xyxy": [
+        322.68,
+        174.18,
+        473.24,
+        260.99
+      ],
+      "track_id": null,
+      "object_id": null,
+      "map_position": null
+    },
+    {
+      "class_id": 2,
+      "class": "cardboard_box",
+      "confidence": 0.96681,
+      "bbox_xyxy": [
+        26.45,
+        212.98,
+        77.25,
+        261.0
+      ],
+      "track_id": null,
+      "object_id": null,
+      "map_position": null
+    },
+    {
+      "class_id": 4,
+      "class": "bottle",
+      "confidence": 0.90994,
+      "bbox_xyxy": [
+        45.89,
+        187.04,
+        57.02,
+        213.25
+      ],
+      "track_id": null,
+      "object_id": null,
+      "map_position": null
+    },
+    {
+      "class_id": 3,
+      "class": "cabinet",
+      "confidence": 0.27575,
+      "bbox_xyxy": [
+        276.37,
+        0.0,
+        284.66,
+        266.16
+      ],
+      "track_id": null,
+      "object_id": null,
+      "map_position": null
+    }
+  ],
+  "ground_truth": [
+    [
+      "table",
+      [
+        322.0,
+        174.99999839999998,
+        473.0,
+        261.9999984
+      ]
+    ],
+    [
+      "chair",
+      [
+        469.0,
+        144.99999839999998,
+        548.0,
+        264.9999984
+      ]
+    ],
+    [
+      "cardboard_box",
+      [
+        27.0,
+        213.00000000000003,
+        77.0,
+        261.00000000000006
+      ]
+    ],
+    [
+      "bottle",
+      [
+        46.00000000000001,
+        189.0000024,
+        57.0,
+        214.0000008
+      ]
+    ]
+  ],
+  "false_positives": [
+    {
+      "class_id": 3,
+      "class": "cabinet",
+      "confidence": 0.27575,
+      "bbox_xyxy": [
+        276.37,
+        0.0,
+        284.66,
+        266.16
+      ],
+      "track_id": null,
+      "object_id": null,
+      "map_position": null
+    }
+  ],
+  "false_negatives": []
+}

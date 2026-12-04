@@ -1,0 +1,25 @@
+{
+  "sampled_local": "2026-12-04 16:46:23 +0800",
+  "command_publishers": [],
+  "odometry_samples": 122,
+  "guard_samples": 79,
+  "last_odom": [
+    0.0,
+    0.0,
+    13974394320000,
+    3.7384724875986333,
+    6.493730699622549,
+    -1.535541425043962
+  ],
+  "channels": {
+    "guard": [
+      0.0,
+      0.0
+    ],
+    "odom": [
+      0.0,
+      0.0
+    ]
+  },
+  "stationary_now": true
+}

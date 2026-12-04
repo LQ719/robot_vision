@@ -1,0 +1,6 @@
+/usr/bin/ld: CMakeFiles/exploration_node.dir/src/ros_node.cpp.o: in function `double tf2::getYaw<geometry_msgs::msg::Quaternion_<std::allocator<void> > >(geometry_msgs::msg::Quaternion_<std::allocator<void> > const&)':
+ros_node.cpp:(.text._ZN3tf26getYawIN13geometry_msgs3msg11Quaternion_ISaIvEEEEEdRKT_[_ZN3tf26getYawIN13geometry_msgs3msg11Quaternion_ISaIvEEEEEdRKT_]+0x2c): undefined reference to `tf2::fromMsg(geometry_msgs::msg::Quaternion_<std::allocator<void> > const&, tf2::Quaternion&)'
+collect2: error: ld returned 1 exit status
+gmake[2]: *** [CMakeFiles/exploration_node.dir/build.make:321: exploration_node] Error 1
+gmake[1]: *** [CMakeFiles/Makefile2:185: CMakeFiles/exploration_node.dir/all] Error 2
+gmake: *** [Makefile:146: all] Error 2

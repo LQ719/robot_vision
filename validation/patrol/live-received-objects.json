@@ -1,0 +1,150 @@
+{
+  "session": "20261203T215425+0800-450ce839",
+  "model": "Gazebo indoor YOLOv8n INT8",
+  "model_sha256": "52eb55bf79371f390b352bf893d9000e8f3cad85f9f0edbc6c04fb948cf94821",
+  "backend": "npu",
+  "map_frame": null,
+  "tracking": true,
+  "model_io": {
+    "native_input": [
+      1,
+      640,
+      640,
+      3
+    ],
+    "native_dtype_enum": 2,
+    "feed": "RGB uint8 NHWC; normalization embedded in RKNN",
+    "runtime": "==============================================\nRKNN VERSION:\n  API: 2.1.0 (967d001cc8@2024-08-07T19:28:19)\n  DRV: 0.9.8\n==============================================",
+    "outputs": [
+      [
+        1,
+        64,
+        80,
+        80
+      ],
+      [
+        1,
+        5,
+        80,
+        80
+      ],
+      [
+        1,
+        1,
+        80,
+        80
+      ],
+      [
+        1,
+        64,
+        40,
+        40
+      ],
+      [
+        1,
+        5,
+        40,
+        40
+      ],
+      [
+        1,
+        1,
+        40,
+        40
+      ],
+      [
+        1,
+        64,
+        20,
+        20
+      ],
+      [
+        1,
+        5,
+        20,
+        20
+      ],
+      [
+        1,
+        1,
+        20,
+        20
+      ]
+    ]
+  },
+  "labels": [
+    "table",
+    "chair",
+    "cardboard_box",
+    "cabinet",
+    "bottle"
+  ],
+  "class_order_source": "/home/cat/robot_vision/gazebo-yolov8n-int8-gv4BtPdb/data.yaml",
+  "host_hash_matched": true,
+  "objects": [
+    {
+      "id": "obj-000001",
+      "class": "table",
+      "epoch": 1,
+      "first_seen_ns": 233600044000,
+      "observations": 1,
+      "map_position": null,
+      "track_ids": [
+        1
+      ],
+      "confidence": 0.81165,
+      "last_seen_ns": 233600044000
+    },
+    {
+      "id": "obj-000002",
+      "class": "chair",
+      "epoch": 1,
+      "first_seen_ns": 233600044000,
+      "observations": 1,
+      "map_position": null,
+      "track_ids": [
+        2
+      ],
+      "confidence": 0.64471,
+      "last_seen_ns": 233600044000
+    },
+    {
+      "id": "obj-000003",
+      "class": "chair",
+      "epoch": 1,
+      "first_seen_ns": 233600044000,
+      "observations": 1,
+      "map_position": null,
+      "track_ids": [
+        3
+      ],
+      "confidence": 0.28738,
+      "last_seen_ns": 233600044000
+    }
+  ],
+  "counts": {
+    "visible": {
+      "table": 1,
+      "chair": 2
+    },
+    "recorded": {
+      "table": 1,
+      "chair": 2
+    },
+    "map_anchored": {},
+    "frame_total": 3,
+    "cumulative_detections": {
+      "table": 1,
+      "chair": 2
+    },
+    "active_tracks": 3,
+    "tracks_started": 3,
+    "whole_room_unique_counts": null
+  },
+  "last_stamp_ns": 233600044000,
+  "association": "same_class_short_term_iou",
+  "cross_view_method": "isolated_planar_laser_surfaces_in_odom",
+  "laser_landmarks": [],
+  "cross_view_supported_counts": {},
+  "whole_room_unique_counts": null
+}

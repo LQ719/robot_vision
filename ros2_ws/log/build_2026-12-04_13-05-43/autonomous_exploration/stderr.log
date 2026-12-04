@@ -1,0 +1,27 @@
+In file included from /usr/include/c++/11/bits/stl_algo.h:61,
+                 from /usr/include/c++/11/algorithm:62,
+                 from /home/cat/robot_vision/ros2_ws/src/autonomous_exploration/include/autonomous_exploration/types.hpp:2,
+                 from /home/cat/robot_vision/ros2_ws/src/autonomous_exploration/include/autonomous_exploration/grid.hpp:2,
+                 from /home/cat/robot_vision/ros2_ws/src/autonomous_exploration/include/autonomous_exploration/navigation.hpp:2,
+                 from /home/cat/robot_vision/ros2_ws/src/autonomous_exploration/include/autonomous_exploration/perception.hpp:2,
+                 from /home/cat/robot_vision/ros2_ws/src/autonomous_exploration/include/autonomous_exploration/topology.hpp:2,
+                 from /home/cat/robot_vision/ros2_ws/src/autonomous_exploration/include/autonomous_exploration/explorer.hpp:2,
+                 from /home/cat/robot_vision/ros2_ws/src/autonomous_exploration/src/explorer.cpp:1:
+/usr/include/c++/11/bits/stl_heap.h: In function ‘void std::__adjust_heap(_RandomAccessIterator, _Distance, _Distance, _Tp, _Compare) [with _RandomAccessIterator = __gnu_cxx::__normal_iterator<std::pair<double, ae::Point>*, std::vector<std::pair<double, ae::Point> > >; _Distance = long int; _Tp = std::pair<double, ae::Point>; _Compare = __gnu_cxx::__ops::_Iter_comp_iter<ae::Explorer::planTick(double)::<lambda(const auto:1&, const auto:2&)> >]’:
+/usr/include/c++/11/bits/stl_heap.h:223:5: note: parameter passing for argument of type ‘std::pair<double, ae::Point>’ when C++17 is enabled changed to match C++14 in GCC 10.1
+  223 |     __adjust_heap(_RandomAccessIterator __first, _Distance __holeIndex,
+      |     ^~~~~~~~~~~~~
+/home/cat/robot_vision/ros2_ws/src/autonomous_exploration/test/test_scenes.cpp: In lambda function:
+/home/cat/robot_vision/ros2_ws/src/autonomous_exploration/test/test_scenes.cpp:30:110: note: parameter passing for argument of type ‘std::pair<double, double>’ when C++17 is enabled changed to match C++14 in GCC 10.1
+   30 |     if (std::abs(d)<1e-12) return (lo<=v && v<=hi)?std::pair{-infinity,infinity}:std::pair{infinity,-infinity};
+      |                                                                                                              ^
+/home/cat/robot_vision/ros2_ws/src/autonomous_exploration/test/test_scenes.cpp: In member function ‘virtual void {anonymous}::SceneTest_SensorOnlyClosedLoop_Test::TestBody()’:
+/home/cat/robot_vision/ros2_ws/src/autonomous_exploration/test/test_scenes.cpp:162:6: warning: suggest explicit braces to avoid ambiguous ‘else’ [-Wdangling-else]
+  162 |   if (scene.name=="open") EXPECT_GT(stats.frontier_visits,0);
+      |      ^
+/home/cat/robot_vision/ros2_ws/src/autonomous_exploration/test/test_scenes.cpp:163:6: warning: suggest explicit braces to avoid ambiguous ‘else’ [-Wdangling-else]
+  163 |   if (scene.name=="ring") EXPECT_GT(g.matches,0);
+      |      ^
+/home/cat/robot_vision/ros2_ws/src/autonomous_exploration/test/test_scenes.cpp:164:6: warning: suggest explicit braces to avoid ambiguous ‘else’ [-Wdangling-else]
+  164 |   if (scene.name=="bounded") EXPECT_LT(fraction,.40);
+      |      ^

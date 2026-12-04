@@ -1,0 +1,32 @@
+{
+  "camera_topic": null,
+  "results_topic": "/vision_test_b46a4cdd/results",
+  "scene_topic": "/vision_test_b46a4cdd/scene",
+  "preview_topic": "/vision_test_b46a4cdd/preview",
+  "relay_topic": "/vision_test_b46a4cdd/relay",
+  "manifest": "/home/cat/robot_vision/models/coco.json",
+  "backend": "npu",
+  "confidence": 0.3,
+  "nms_iou": 0.45,
+  "max_detections": 100,
+  "max_fps": 8,
+  "max_age_s": 1.0,
+  "jpeg_quality": 82,
+  "cpu_threads": 2,
+  "tracking": true,
+  "track_iou": 0.32,
+  "track_gap_s": 1.2,
+  "session_root": "/home/cat/robot_vision/validation/pc-recording/sessions",
+  "snapshot_interval_s": 2,
+  "spatial": {
+    "registered_rectified_depth_topic": null,
+    "camera_info_topic": null,
+    "map_frame": null,
+    "base_frame": null,
+    "occupancy_topic": null,
+    "sync_tolerance_ms": 50,
+    "near_m": 0.2,
+    "far_m": 6.0,
+    "association_m": 0.45
+  }
+}

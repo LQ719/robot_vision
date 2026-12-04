@@ -1,0 +1,92 @@
+{
+  "source": "image_file",
+  "source_kind": "offline_replay",
+  "source_file": "runs/sim_20261203_135022_Pdqq/paired/1001600280000.png",
+  "backend": "npu",
+  "sequence": 36,
+  "stamp_ns": 1001600280000,
+  "epoch": 1,
+  "recorded_utc": "2026-12-03T13:39:28.324375+00:00",
+  "robot_pose": null,
+  "image_size": [
+    640,
+    480
+  ],
+  "metrics": {
+    "preprocess_ms": 8.53,
+    "inference_ms": 23.63,
+    "postprocess_ms": 2.64,
+    "detection_ms": 34.8,
+    "cpu_temp_c": 41.62,
+    "npu_temp_c": 41.62,
+    "npu_load_percent": 0.5,
+    "npu_core_percent": {
+      "Core0": 1,
+      "Core1": 0
+    },
+    "npu_load_source": "rknpu/debugfs",
+    "system_cpu_percent": 16.8,
+    "available_memory_mib": 2434.01,
+    "detection_fps": null,
+    "process_cpu_percent": 88.4,
+    "process_rss_mib": 132.25,
+    "local_arrival_to_result_ms": null,
+    "sim_header_to_result_ms": null,
+    "local_dropped": null
+  },
+  "detections": [
+    {
+      "class_id": 2,
+      "class": "class_2",
+      "confidence": 0.99037,
+      "bbox_xyxy": [
+        507.93,
+        180.68,
+        640.0,
+        286.25
+      ],
+      "track_id": 42,
+      "object_id": "obj-000042",
+      "map_position": null,
+      "stamp_ns": 1001600280000
+    },
+    {
+      "class_id": 1,
+      "class": "class_1",
+      "confidence": 0.97483,
+      "bbox_xyxy": [
+        0.0,
+        112.44,
+        85.7,
+        273.35
+      ],
+      "track_id": 43,
+      "object_id": "obj-000043",
+      "map_position": null,
+      "stamp_ns": 1001600280000
+    }
+  ],
+  "counts": {
+    "visible": {
+      "class_2": 1,
+      "class_1": 1
+    },
+    "recorded": {
+      "class_2": 12,
+      "class_4": 8,
+      "class_1": 14,
+      "class_0": 9
+    },
+    "map_anchored": {},
+    "frame_total": 2,
+    "cumulative_detections": {
+      "class_2": 16,
+      "class_4": 8,
+      "class_1": 21,
+      "class_0": 9
+    },
+    "active_tracks": 2,
+    "tracks_started": 43,
+    "whole_room_unique_counts": null
+  }
+}

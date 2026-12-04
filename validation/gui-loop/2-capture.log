@@ -1,0 +1,2 @@
+[INFO] [1796271526.080013644] [robot_vision_capture]: 采集到 /home/cat/robot_vision/validation/gui-loop/capture/loopback，人工或实例掩膜标注后才进入数据集
+[INFO] [1796271527.087743204] [robot_vision_capture]: 图像输入 ('/vision_test_e5ee721d/rgb', 'sensor_msgs/msg/Image')，发现的图像话题 ['/vision_test_e5ee721d/preview', '/vision_test_e5ee721d/relay', '/vision_test_e5ee721d/rgb']

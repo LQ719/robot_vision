@@ -1,0 +1,129 @@
+W rknn-toolkit-lite2 version: 2.3.2
+W Query dynamic range failed. Ret code: RKNN_ERR_MODEL_INVALID. (If it is a static shape RKNN model, please ignore the above warning message.)
+{
+  "source": "image_file",
+  "image": "runs/sim_20261203_135022_Pdqq/evidence/production-raw.png",
+  "image_size": [
+    640,
+    480
+  ],
+  "image_sha256": "8047173a5781b660cd13ee8d2cfefef337b9a39255d7a401a76d1b46c9bf4d40",
+  "stamp_ns": null,
+  "backend": "npu",
+  "model": "Gazebo indoor YOLOv8n INT8",
+  "model_sha256": "52eb55bf79371f390b352bf893d9000e8f3cad85f9f0edbc6c04fb948cf94821",
+  "model_io": {
+    "native_input": [
+      1,
+      640,
+      640,
+      3
+    ],
+    "native_dtype_enum": 2,
+    "feed": "RGB uint8 NHWC; normalization embedded in RKNN",
+    "runtime": "==============================================\nRKNN VERSION:\n  API: 2.1.0 (967d001cc8@2024-08-07T19:28:19)\n  DRV: 0.9.8\n==============================================",
+    "outputs": [
+      [
+        1,
+        64,
+        80,
+        80
+      ],
+      [
+        1,
+        5,
+        80,
+        80
+      ],
+      [
+        1,
+        1,
+        80,
+        80
+      ],
+      [
+        1,
+        64,
+        40,
+        40
+      ],
+      [
+        1,
+        5,
+        40,
+        40
+      ],
+      [
+        1,
+        1,
+        40,
+        40
+      ],
+      [
+        1,
+        64,
+        20,
+        20
+      ],
+      [
+        1,
+        5,
+        20,
+        20
+      ],
+      [
+        1,
+        1,
+        20,
+        20
+      ]
+    ]
+  },
+  "repetitions": 1,
+  "warmup": 0,
+  "detections": [
+    {
+      "class_id": 0,
+      "class": "table",
+      "confidence": 0.97483,
+      "bbox_xyxy": [
+        141.41,
+        153.83,
+        240.9,
+        268.29
+      ],
+      "track_id": null,
+      "object_id": null,
+      "map_position": null,
+      "stamp_ns": null
+    },
+    {
+      "class_id": 1,
+      "class": "chair",
+      "confidence": 0.96707,
+      "bbox_xyxy": [
+        253.82,
+        125.4,
+        338.18,
+        270.24
+      ],
+      "track_id": null,
+      "object_id": null,
+      "map_position": null,
+      "stamp_ns": null
+    }
+  ],
+  "metrics": {
+    "inference_ms": 44.04,
+    "inference_p95_ms": 44.04,
+    "detection_ms": 56.92,
+    "detection_fps": null,
+    "process_cpu_percent": 68.2,
+    "process_rss_mib": 91.17
+  }
+}
+I RKNN: [21:40:49.142] RKNN Runtime Information, librknnrt version: 2.1.0 (967d001cc8@2024-08-07T19:28:19)
+I RKNN: [21:40:49.143] RKNN Driver Information, version: 0.9.8
+I RKNN: [21:40:49.143] RKNN Model Information, version: 6, toolkit version: 2.3.2(compiler version: 2.3.2 (e045de294f@2025-04-07T19:48:25)), target: RKNPU f2, target platform: rk3576, framework name: ONNX, framework layout: NCHW, model inference type: static_shape
+W RKNN: [21:40:49.143] RKNN Model version: 2.3.2 not match with rknn runtime version: 2.1.0
+W RKNN: [21:40:49.172] query RKNN_QUERY_INPUT_DYNAMIC_RANGE error, rknn model is static shape type, please export rknn with dynamic_shapes

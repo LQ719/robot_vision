@@ -1,0 +1,3 @@
+[INFO] [1796271117.512991843] [robot_vision_capture]: 采集到 /home/cat/robot_vision/validation/loop/capture/loopback，人工或实例掩膜标注后才进入数据集
+[INFO] [1796271118.516309819] [robot_vision_capture]: 图像输入 None，发现的图像话题 ['/vision_test_8b8b3ead/preview', '/vision_test_8b8b3ead/relay']
+[INFO] [1796271119.515657608] [robot_vision_capture]: 图像输入 ('/vision_test_8b8b3ead/rgb', 'sensor_msgs/msg/Image')，发现的图像话题 ['/vision_test_8b8b3ead/preview', '/vision_test_8b8b3ead/relay', '/vision_test_8b8b3ead/rgb']

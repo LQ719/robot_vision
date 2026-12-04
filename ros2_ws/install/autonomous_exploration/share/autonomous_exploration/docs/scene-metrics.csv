@@ -1,0 +1,11 @@
+scene,state,simulation_s,physical_travel_m,odom_backtrack_m,nodes,edges,matches,confirmed_returns,plan_rounds,obstacle_stops,collisions,mapped_observable_cells,observable_free_cells,unobservable_free_cells,unreachable_center_free_cells,true_home_error_m,process_cpu_percent,process_peak_rss_kib,frontier_visits,max_stack_depth,reason
+room,COMPLETED,1.05,0,0,1,0,0,0,1,0,0,5120,5120,0,1088,0,100,17268,0,1,所有可达分支和有效前沿已处理，已返回 N0
+rooms,COMPLETED,97.2,10.142,4.8334,3,2,0,2,6,0,0,9356,9360,0,2000,0.084712,99.987,17268,0,2,所有可达分支和有效前沿已处理，已返回 N0
+junction,COMPLETED,65.25,7.0772,3.2557,3,2,0,2,6,0,0,4112,4112,0,1524,0.077549,99.991,17268,0,3,所有可达分支和有效前沿已处理，已返回 N0
+ring,COMPLETED,187.2,21.417,10.309,7,12,0,6,14,0,0,7840,7840,0,2228,0.077737,99.982,17268,1,6,所有可达分支和有效前沿已处理，已返回 N0
+furniture,COMPLETED,340.65,37.496,17.707,8,10,1,8,19,0,0,7915,7917,0,2441,0.08457,99.986,17268,3,4,所有可达分支和有效前沿已处理，已返回 N0
+narrow,COMPLETED,44.1,4.2293,1.8052,2,1,0,1,4,0,0,4856,4864,0,1400,0.08694,99.999,17268,0,2,所有可达分支和有效前沿已处理，已返回 N0
+sealed,INCOMPLETE,76.95,5,1.9779,2,3,2,3,9,0,0,3354,3754,1062,3136,0.088632,99.993,17268,3,2, 尚有 1 处不可接近或无进展前沿。
+drift,COMPLETED,175.8,19.371,9.486,4,3,0,3,8,0,0,9165,9360,0,2000,0.075893,99.982,17268,1,2,所有可达分支和有效前沿已处理，已返回 N0
+open,COMPLETED,151.8,14.634,6.8899,6,5,0,5,12,0,0,5806,5808,0,1168,0.072813,99.991,17268,3,3,所有可达分支和有效前沿已处理，已返回 N0
+bounded,INCOMPLETE,1.05,0,0,1,0,0,0,1,0,0,9216,40000,0,3136,0,99.837,17268,0,1, 观测超出配置地图边界。

@@ -1,0 +1,92 @@
+{
+  "source": "image_file",
+  "source_kind": "offline_replay",
+  "source_file": "runs/sim_20261203_135022_Pdqq/paired/972701168000.png",
+  "backend": "npu",
+  "sequence": 32,
+  "stamp_ns": 972701168000,
+  "epoch": 1,
+  "recorded_utc": "2026-12-03T13:40:46.712231+00:00",
+  "robot_pose": null,
+  "image_size": [
+    640,
+    480
+  ],
+  "metrics": {
+    "preprocess_ms": 8.61,
+    "inference_ms": 22.89,
+    "postprocess_ms": 3.97,
+    "detection_ms": 35.48,
+    "cpu_temp_c": 41.62,
+    "npu_temp_c": 41.62,
+    "npu_load_percent": 7.0,
+    "npu_core_percent": {
+      "Core0": 14,
+      "Core1": 0
+    },
+    "npu_load_source": "rknpu/debugfs",
+    "system_cpu_percent": 17.4,
+    "available_memory_mib": 2369.92,
+    "detection_fps": null,
+    "process_cpu_percent": 90.1,
+    "process_rss_mib": 133.99,
+    "local_arrival_to_result_ms": null,
+    "sim_header_to_result_ms": null,
+    "local_dropped": null
+  },
+  "detections": [
+    {
+      "class_id": 0,
+      "class": "table",
+      "confidence": 0.97483,
+      "bbox_xyxy": [
+        141.41,
+        153.83,
+        240.9,
+        268.29
+      ],
+      "track_id": 35,
+      "object_id": "obj-000035",
+      "map_position": null,
+      "stamp_ns": 972701168000
+    },
+    {
+      "class_id": 1,
+      "class": "chair",
+      "confidence": 0.96707,
+      "bbox_xyxy": [
+        253.82,
+        125.4,
+        338.18,
+        270.24
+      ],
+      "track_id": 36,
+      "object_id": "obj-000036",
+      "map_position": null,
+      "stamp_ns": 972701168000
+    }
+  ],
+  "counts": {
+    "visible": {
+      "table": 1,
+      "chair": 1
+    },
+    "recorded": {
+      "cardboard_box": 11,
+      "bottle": 8,
+      "chair": 10,
+      "table": 7
+    },
+    "map_anchored": {},
+    "frame_total": 2,
+    "cumulative_detections": {
+      "cardboard_box": 14,
+      "bottle": 8,
+      "chair": 16,
+      "table": 7
+    },
+    "active_tracks": 2,
+    "tracks_started": 36,
+    "whole_room_unique_counts": null
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "source": "20261203T215425+0800-450ce839",
+  "frames": 933,
+  "frames_with_pose": 933,
+  "calibration": "live-camera-calibration.json",
+  "method": "真实已存板端框和相机标定，平面底盘里程计姿态，逐帧同序离线复核。连续ID指标没有实例真值。",
+  "input_identical": true,
+  "original_iou_tracks": {
+    "table": 53,
+    "chair": 69,
+    "cardboard_box": 59,
+    "bottle": 61,
+    "cabinet": 1
+  },
+  "odom_rotation_iou_tracks": {
+    "table": 34,
+    "chair": 59,
+    "cardboard_box": 11,
+    "bottle": 17,
+    "cabinet": 1
+  },
+  "adjacent_single_bottle_pairs": 65,
+  "bottle_pairs_same_id": {
+    "iou": 14,
+    "rotation_iou": 57
+  }
+}

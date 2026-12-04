@@ -1,0 +1,65 @@
+{
+  "source": "image_file",
+  "source_kind": "offline_annotated_camera_sample",
+  "image": "datasets/sim_indoor/raw/sim_20261203_135022/images/1004900940000.png",
+  "backend": "npu",
+  "metrics": {
+    "preprocess_ms": 7.71,
+    "inference_ms": 27.13,
+    "postprocess_ms": 4.94,
+    "detection_ms": 39.77,
+    "detection_fps": null
+  },
+  "detections": [
+    {
+      "class_id": 0,
+      "class": "table",
+      "confidence": 0.9593,
+      "bbox_xyxy": [
+        436.68,
+        155.93,
+        501.23,
+        266.62
+      ],
+      "track_id": null,
+      "object_id": null,
+      "map_position": null
+    },
+    {
+      "class_id": 1,
+      "class": "chair",
+      "confidence": 0.95541,
+      "bbox_xyxy": [
+        517.23,
+        113.74,
+        618.29,
+        273.33
+      ],
+      "track_id": null,
+      "object_id": null,
+      "map_position": null
+    }
+  ],
+  "ground_truth": [
+    [
+      "table",
+      [
+        436.99999999999994,
+        156.9999984,
+        501.0,
+        264.9999984
+      ]
+    ],
+    [
+      "chair",
+      [
+        517.0,
+        112.99999920000002,
+        618.0,
+        272.99999760000003
+      ]
+    ]
+  ],
+  "false_positives": [],
+  "false_negatives": []
+}

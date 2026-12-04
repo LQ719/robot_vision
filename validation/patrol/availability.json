@@ -1,0 +1,18 @@
+{
+  "time": "2026-12-03 21:50:22 +0800",
+  "publishers": {
+    "/camera/image_raw": [
+      "sim_bridge"
+    ],
+    "/scan": [
+      "sim_bridge"
+    ],
+    "/odom": [
+      "sim_bridge"
+    ],
+    "/clock": [
+      "sim_bridge"
+    ]
+  },
+  "ready": true
+}

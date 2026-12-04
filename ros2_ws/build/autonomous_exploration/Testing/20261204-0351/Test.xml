@@ -1,0 +1,110 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Site BuildName="(empty)"
+	BuildStamp="20261204-0351-Experimental"
+	Name="lubancat"
+	Generator="ctest-3.22.1"
+	CompilerName="/usr/bin/c++"
+	CompilerVersion="11.4.0"
+	OSName="Linux"
+	Hostname="lubancat"
+	OSRelease="6.1.99-rk3576"
+	OSVersion="#8 SMP Fri Apr 24 16:46:57 CST 2026"
+	OSPlatform="aarch64"
+	Is64Bits="1"
+	VendorString=""
+	VendorID="Unknown Manufacturer"
+	FamilyID="8"
+	ModelID="0"
+	ProcessorCacheSize="0"
+	NumberOfLogicalCPU="8"
+	NumberOfPhysicalCPU="1"
+	TotalVirtualMemory="0"
+	TotalPhysicalMemory="3895"
+	LogicalProcessorsPerPhysical="8"
+	ProcessorClockFrequency="0"
+	>
+	<Testing>
+		<StartDateTime>Dec 04 11:51 CST</StartDateTime>
+		<StartTestTime>1796356319</StartTestTime>
+		<TestList>
+			<Test>./test_core</Test>
+		</TestList>
+		<Test Status="passed">
+			<Name>test_core</Name>
+			<Path>.</Path>
+			<FullName>./test_core</FullName>
+			<FullCommandLine>/usr/bin/python3 "-u" "/opt/ros/humble/share/ament_cmake_test/cmake/run_test.py" "/home/cat/robot_vision/ros2_ws/build/autonomous_exploration/test_results/autonomous_exploration/test_core.gtest.xml" "--package-name" "autonomous_exploration" "--output-file" "/home/cat/robot_vision/ros2_ws/build/autonomous_exploration/ament_cmake_gtest/test_core.txt" "--command" "/home/cat/robot_vision/ros2_ws/build/autonomous_exploration/test_core" "--gtest_output=xml:/home/cat/robot_vision/ros2_ws/build/autonomous_exploration/test_results/autonomous_exploration/test_core.gtest.xml"</FullCommandLine>
+			<Results>
+				<NamedMeasurement type="numeric/double" name="Execution Time">
+					<Value>0.25567</Value>
+				</NamedMeasurement>
+				<NamedMeasurement type="numeric/double" name="Processors">
+					<Value>1</Value>
+				</NamedMeasurement>
+				<NamedMeasurement type="text/string" name="Completion Status">
+					<Value>Completed</Value>
+				</NamedMeasurement>
+				<NamedMeasurement type="text/string" name="Command Line">
+					<Value>/usr/bin/python3 "-u" "/opt/ros/humble/share/ament_cmake_test/cmake/run_test.py" "/home/cat/robot_vision/ros2_ws/build/autonomous_exploration/test_results/autonomous_exploration/test_core.gtest.xml" "--package-name" "autonomous_exploration" "--output-file" "/home/cat/robot_vision/ros2_ws/build/autonomous_exploration/ament_cmake_gtest/test_core.txt" "--command" "/home/cat/robot_vision/ros2_ws/build/autonomous_exploration/test_core" "--gtest_output=xml:/home/cat/robot_vision/ros2_ws/build/autonomous_exploration/test_results/autonomous_exploration/test_core.gtest.xml"</Value>
+				</NamedMeasurement>
+				<NamedMeasurement type="text/string" name="Environment">
+					<Value>#CTEST_RESOURCE_GROUP_COUNT=</Value>
+				</NamedMeasurement>
+				<Measurement>
+					<Value>-- run_test.py: invoking following command in '/home/cat/robot_vision/ros2_ws/build/autonomous_exploration':
+ - /home/cat/robot_vision/ros2_ws/build/autonomous_exploration/test_core --gtest_output=xml:/home/cat/robot_vision/ros2_ws/build/autonomous_exploration/test_results/autonomous_exploration/test_core.gtest.xml
+Running main() from /opt/ros/humble/src/gtest_vendor/src/gtest_main.cc
+[==========] Running 8 tests from 6 test suites.
+[----------] Global test environment set-up.
+[----------] 2 tests from Grid
+[ RUN      ] Grid.RayHitAndNoReturn
+[       OK ] Grid.RayHitAndNoReturn (0 ms)
+[ RUN      ] Grid.HitDominatesCrossingFreeRayWithinOneScan
+[       OK ] Grid.HitDominatesCrossingFreeRayWithinOneScan (0 ms)
+[----------] 2 tests from Grid (0 ms total)
+
+[----------] 2 tests from Navigation
+[ RUN      ] Navigation.RejectUnknownAndCornerCut
+[       OK ] Navigation.RejectUnknownAndCornerCut (0 ms)
+[ RUN      ] Navigation.FindsDetourAroundWall
+[       OK ] Navigation.FindsDetourAroundWall (0 ms)
+[----------] 2 tests from Navigation (0 ms total)
+
+[----------] 1 test from Frontier
+[ RUN      ] Frontier.ClustersAndRequiresReachableKnownView
+[       OK ] Frontier.ClustersAndRequiresReachableKnownView (1 ms)
+[----------] 1 test from Frontier (1 ms total)
+
+[----------] 1 test from Topology
+[ RUN      ] Topology.MatchingPersistenceAndCycles
+[       OK ] Topology.MatchingPersistenceAndCycles (1 ms)
+[----------] 1 test from Topology (1 ms total)
+
+[----------] 1 test from Control
+[ RUN      ] Control.StopsForObstacleAndInvalidScan
+[       OK ] Control.StopsForObstacleAndInvalidScan (0 ms)
+[----------] 1 test from Control (0 ms total)
+
+[----------] 1 test from Explorer
+[ RUN      ] Explorer.StartPauseResumeAndStop
+[       OK ] Explorer.StartPauseResumeAndStop (1 ms)
+[----------] 1 test from Explorer (1 ms total)
+
+[----------] Global test environment tear-down
+[==========] 8 tests from 6 test suites ran. (3 ms total)
+[  PASSED  ] 8 tests.
+-- run_test.py: return code 0
+-- run_test.py: inject classname prefix into gtest result file '/home/cat/robot_vision/ros2_ws/build/autonomous_exploration/test_results/autonomous_exploration/test_core.gtest.xml'
+-- run_test.py: verify result file '/home/cat/robot_vision/ros2_ws/build/autonomous_exploration/test_results/autonomous_exploration/test_core.gtest.xml'
+</Value>
+				</Measurement>
+			</Results>
+			<Labels>
+				<Label>gtest</Label>
+			</Labels>
+		</Test>
+		<EndDateTime>Dec 04 11:51 CST</EndDateTime>
+		<EndTestTime>1796356319</EndTestTime>
+		<ElapsedMinutes>0</ElapsedMinutes>
+	</Testing>
+</Site>

@@ -1,0 +1,2 @@
+[INFO] [1796271955.886556719] [robot_vision_capture]: 采集到 /home/cat/robot_vision/validation/npu-stream/capture/loopback，人工或实例掩膜标注后才进入数据集
+[INFO] [1796271956.895633490] [robot_vision_capture]: 图像输入 ('/vision_test_5b46d68f/rgb', 'sensor_msgs/msg/Image')，发现的图像话题 ['/vision_test_5b46d68f/preview', '/vision_test_5b46d68f/relay', '/vision_test_5b46d68f/rgb']

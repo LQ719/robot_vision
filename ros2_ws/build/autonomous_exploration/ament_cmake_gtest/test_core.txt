@@ -1,0 +1,78 @@
+-- run_test.py: invoking following command in '/home/cat/robot_vision/ros2_ws/build/autonomous_exploration':
+ - /home/cat/robot_vision/ros2_ws/build/autonomous_exploration/test_core --gtest_output=xml:/home/cat/robot_vision/ros2_ws/build/autonomous_exploration/test_results/autonomous_exploration/test_core.gtest.xml
+
+Running main() from /opt/ros/humble/src/gtest_vendor/src/gtest_main.cc
+[==========] Running 20 tests from 8 test suites.
+[----------] Global test environment set-up.
+[----------] 5 tests from Grid
+[ RUN      ] Grid.RayHitAndNoReturn
+[       OK ] Grid.RayHitAndNoReturn (0 ms)
+[ RUN      ] Grid.HitDominatesCrossingFreeRayWithinOneScan
+[       OK ] Grid.HitDominatesCrossingFreeRayWithinOneScan (0 ms)
+[ RUN      ] Grid.GrazingHitDoesNotClearWallBehindItsEndpoint
+[       OK ] Grid.GrazingHitDoesNotClearWallBehindItsEndpoint (0 ms)
+[ RUN      ] Grid.ExpandsBeforeIntegratingAndPreservesSafeWorldCells
+[       OK ] Grid.ExpandsBeforeIntegratingAndPreservesSafeWorldCells (1 ms)
+[ RUN      ] Grid.ReportsClippingAtConfiguredExpansionLimit
+[       OK ] Grid.ReportsClippingAtConfiguredExpansionLimit (0 ms)
+[----------] 5 tests from Grid (1 ms total)
+
+[----------] 5 tests from Navigation
+[ RUN      ] Navigation.RejectUnknownAndCornerCut
+[       OK ] Navigation.RejectUnknownAndCornerCut (0 ms)
+[ RUN      ] Navigation.FindsDetourAroundWall
+[       OK ] Navigation.FindsDetourAroundWall (0 ms)
+[ RUN      ] Navigation.KnownSubcellExitWithoutRelaxingMargin
+[       OK ] Navigation.KnownSubcellExitWithoutRelaxingMargin (7 ms)
+[ RUN      ] Navigation.UsesEntireConfiguredToleranceForSafeReachableGoal
+[       OK ] Navigation.UsesEntireConfiguredToleranceForSafeReachableGoal (30 ms)
+[ RUN      ] Navigation.UnsafeToleranceAreaNeverGeneratesARoute
+[       OK ] Navigation.UnsafeToleranceAreaNeverGeneratesARoute (19 ms)
+[----------] 5 tests from Navigation (57 ms total)
+
+[----------] 1 test from Frontier
+[ RUN      ] Frontier.ClustersAndRequiresReachableKnownView
+[       OK ] Frontier.ClustersAndRequiresReachableKnownView (1 ms)
+[----------] 1 test from Frontier (1 ms total)
+
+[----------] 4 tests from Topology
+[ RUN      ] Topology.MatchingPersistenceAndCycles
+[       OK ] Topology.MatchingPersistenceAndCycles (2 ms)
+[ RUN      ] Topology.MergesConfirmedReverseOpeningAndPreservesOtherIDs
+[       OK ] Topology.MergesConfirmedReverseOpeningAndPreservesOtherIDs (0 ms)
+[ RUN      ] Topology.ClosingLoopKeepsAncestorFrameAndNewPendingBranch
+[       OK ] Topology.ClosingLoopKeepsAncestorFrameAndNewPendingBranch (0 ms)
+[ RUN      ] Topology.RetryDoesNotAddAnUntraveledDistance
+[       OK ] Topology.RetryDoesNotAddAnUntraveledDistance (0 ms)
+[----------] 4 tests from Topology (2 ms total)
+
+[----------] 1 test from Control
+[ RUN      ] Control.StopsForObstacleAndInvalidScan
+[       OK ] Control.StopsForObstacleAndInvalidScan (0 ms)
+[----------] 1 test from Control (0 ms total)
+
+[----------] 1 test from Explorer
+[ RUN      ] Explorer.StartPauseResumeAndStop
+[       OK ] Explorer.StartPauseResumeAndStop (0 ms)
+[----------] 1 test from Explorer (0 ms total)
+
+[----------] 2 tests from Sensors
+[ RUN      ] Sensors.DistinguishesClearHitInvalidAndBelowMinimum
+[       OK ] Sensors.DistinguishesClearHitInvalidAndBelowMinimum (0 ms)
+[ RUN      ] Sensors.TimestampInterpolationAcrossHeadingSeam
+[       OK ] Sensors.TimestampInterpolationAcrossHeadingSeam (0 ms)
+[----------] 2 tests from Sensors (0 ms total)
+
+[----------] 1 test from Entrance
+[ RUN      ] Entrance.FindsPhysicalOpeningAcrossAngleSeamWithoutFrontiers
+[       OK ] Entrance.FindsPhysicalOpeningAcrossAngleSeamWithoutFrontiers (2 ms)
+[----------] 1 test from Entrance (2 ms total)
+
+[----------] Global test environment tear-down
+[==========] 20 tests from 8 test suites ran. (63 ms total)
+[  PASSED  ] 20 tests.
+
+
+-- run_test.py: return code 0
+-- run_test.py: inject classname prefix into gtest result file '/home/cat/robot_vision/ros2_ws/build/autonomous_exploration/test_results/autonomous_exploration/test_core.gtest.xml'
+-- run_test.py: verify result file '/home/cat/robot_vision/ros2_ws/build/autonomous_exploration/test_results/autonomous_exploration/test_core.gtest.xml'

@@ -1,0 +1,93 @@
+#pragma once
+#include "autonomous_exploration/explorer.hpp"
+#include "autonomous_exploration/sensors.hpp"
+#include "rclcpp/rclcpp.hpp"
+#include "sensor_msgs/msg/laser_scan.hpp"
+#include "sensor_msgs/msg/imu.hpp"
+#include "sensor_msgs/msg/joint_state.hpp"
+#include "nav_msgs/msg/odometry.hpp"
+#include "nav_msgs/msg/occupancy_grid.hpp"
+#include "nav_msgs/msg/path.hpp"
+#include "geometry_msgs/msg/twist.hpp"
+#include "geometry_msgs/msg/pose_stamped.hpp"
+#include "visualization_msgs/msg/marker_array.hpp"
+#include "std_msgs/msg/string.hpp"
+#include "std_srvs/srv/trigger.hpp"
+#include "tf2_ros/buffer.h"
+#include "tf2_ros/transform_listener.h"
+#include <atomic>
+#include <chrono>
+#include <condition_variable>
+#include <mutex>
+#include <thread>
+namespace ae {
+class ExplorationNode : public rclcpp::Node {
+ public:
+  explicit ExplorationNode(const rclcpp::NodeOptions& options = rclcpp::NodeOptions());
+  ~ExplorationNode() override;
+  void quiesce() noexcept;
+
+ private:
+  using Steady = std::chrono::steady_clock;
+  using Trigger = std_srvs::srv::Trigger;
+  void onDescription(const std_msgs::msg::String::SharedPtr);
+  void onOdom(const nav_msgs::msg::Odometry::SharedPtr);
+  void processScan();
+  void checkGraph();
+  void controlTick();
+  void work();
+  void publishOutputs(const Explorer&);
+  void publishZero();
+  void signalFault(const std::string&);
+  bool inputReady(std::string& why);
+  void start(const std::shared_ptr<Trigger::Request>, std::shared_ptr<Trigger::Response>);
+  void pause(const std::shared_ptr<Trigger::Request>, std::shared_ptr<Trigger::Response>);
+  void resume(const std::shared_ptr<Trigger::Request>, std::shared_ptr<Trigger::Response>);
+  void recover(const std::shared_ptr<Trigger::Request>, std::shared_ptr<Trigger::Response>);
+  void stop(const std::shared_ptr<Trigger::Request>, std::shared_ptr<Trigger::Response>);
+  void save(const std::shared_ptr<Trigger::Request>, std::shared_ptr<Trigger::Response>);
+  std::filesystem::path saveSnapshot(const Explorer&, const std::string& prefix);
+  Config cfg_;
+  Footprint body_;
+  std::string fixed_frame_, base_frame_, scan_topic_, odom_topic_, command_topic_, guarded_topic_,
+      guard_node_, bridge_node_, save_dir_;
+  std::shared_ptr<tf2_ros::Buffer> tf_;
+  std::shared_ptr<tf2_ros::TransformListener> listener_;
+  rclcpp::CallbackGroup::SharedPtr control_group_, io_group_, admin_group_;
+  rclcpp::Publisher<geometry_msgs::msg::Twist>::SharedPtr command_pub_;
+  rclcpp::Publisher<nav_msgs::msg::OccupancyGrid>::SharedPtr map_pub_;
+  rclcpp::Publisher<nav_msgs::msg::Path>::SharedPtr path_pub_, trajectory_pub_;
+  rclcpp::Publisher<visualization_msgs::msg::MarkerArray>::SharedPtr topology_pub_, frontier_pub_;
+  rclcpp::Publisher<geometry_msgs::msg::PoseStamped>::SharedPtr target_pub_;
+  rclcpp::Publisher<std_msgs::msg::String>::SharedPtr status_pub_;
+  rclcpp::Subscription<sensor_msgs::msg::LaserScan>::SharedPtr scan_sub_;
+  rclcpp::Subscription<nav_msgs::msg::Odometry>::SharedPtr odom_sub_;
+  rclcpp::Subscription<sensor_msgs::msg::Imu>::SharedPtr imu_sub_;
+  rclcpp::Subscription<sensor_msgs::msg::JointState>::SharedPtr joint_sub_;
+  rclcpp::Subscription<std_msgs::msg::String>::SharedPtr description_sub_;
+  std::vector<rclcpp::Service<Trigger>::SharedPtr> services_;
+  rclcpp::TimerBase::SharedPtr scan_timer_, control_timer_, graph_timer_;
+  rclcpp::AsyncParametersClient::SharedPtr guard_client_;
+  std::mutex sensor_mutex_, manager_mutex_, command_mutex_;
+  std::condition_variable wake_;
+  std::deque<sensor_msgs::msg::LaserScan::SharedPtr> scans_;
+  std::deque<TimedPose> odometry_;
+  sensor_msgs::msg::Imu::ConstSharedPtr imu_;
+  sensor_msgs::msg::JointState::ConstSharedPtr joints_;
+  bool epoch_changed_{}, model_valid_{};
+  std::uint64_t epoch_{};
+  std::optional<Scan> pending_core_scan_, live_scan_;
+  std::unique_ptr<Explorer> manager_;
+  std::string description_, fault_, graph_reason_;
+  Pose odom_pose_;
+  double odom_stamp_{}, odom_speed_{}, clock_time_{};
+  Steady::time_point scan_arrival_{}, scan_tf_wall_{}, odom_wall_{}, clock_wall_{}, graph_wall_{},
+      guard_wall_{}, guidance_wall_{}, control_wall_{};
+  Guidance guidance_;
+  Velocity previous_;
+  bool graph_ok_{}, guard_ok_{}, clock_started_{}, odom_valid_{};
+  std::atomic<bool> running_{true}, claimed_{false}, inhibited_{true}, fault_pending_{false},
+      processing_scan_{false};
+  std::thread worker_;
+};
+}  // namespace ae

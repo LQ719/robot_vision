@@ -1,0 +1,7 @@
+#!/usr/bin/env bash
+set -eo pipefail
+patrol_root=$(cd "$(dirname "$0")/.." && pwd)
+cd "$patrol_root"
+export OPENBLAS_NUM_THREADS=${OPENBLAS_NUM_THREADS:-1}
+if [[ -z "${ROS_DISTRO:-}" ]]; then source /opt/ros/humble/setup.bash; fi
+exec "${VISION_PYTHON:-$patrol_root/.venv/bin/python}" -m vision.patrol "$@"

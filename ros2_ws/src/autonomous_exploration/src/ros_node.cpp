@@ -1,0 +1,228 @@
+#include "autonomous_exploration/ros_node.hpp"
+#include "autonomous_exploration/footprint.hpp"
+#include <tf2/utils.h>
+#include <tf2_geometry_msgs/tf2_geometry_msgs.hpp>
+#include <algorithm>
+#include <functional>
+namespace ae {
+ExplorationNode::ExplorationNode(const rclcpp::NodeOptions& options)
+    : Node("autonomous_exploration", options) {
+#define AE_PARAM(type, name, value) cfg_.name = declare_parameter<type>(#name, value);
+#include "autonomous_exploration/config.def"
+#undef AE_PARAM
+  cfg_.validate();
+  fixed_frame_ = declare_parameter<std::string>("fixed_frame", "odom");
+  base_frame_ = declare_parameter<std::string>("base_frame", "base_link");
+  scan_topic_ = declare_parameter<std::string>("scan_topic", "/scan");
+  odom_topic_ = declare_parameter<std::string>("odom_topic", "/odom");
+  rcl_interfaces::msg::ParameterDescriptor startup_only;
+  startup_only.read_only = true;
+  const bool use_imu_odometry = declare_parameter<bool>("use_imu_odometry", false, startup_only);
+  const auto imu_topic = declare_parameter<std::string>("imu_topic", "/imu");
+  const auto joints_topic = declare_parameter<std::string>("joints_topic", "/joint_states");
+  const auto description_topic =
+      declare_parameter<std::string>("description_topic", "/robot_description");
+  command_topic_ = declare_parameter<std::string>("command_topic", "/cmd_vel");
+  guarded_topic_ = declare_parameter<std::string>("guarded_topic", "/sim/cmd_vel_safe");
+  guard_node_ = declare_parameter<std::string>("guard_node", "/control_guard");
+  bridge_node_ = declare_parameter<std::string>("bridge_node", "/sim_bridge");
+  save_dir_ = declare_parameter<std::string>("save_directory", "exploration_runs");
+  declare_parameter<std::string>("recovery_directory", "");
+  if (fixed_frame_.empty() || base_frame_.empty() || command_topic_ == guarded_topic_)
+    throw std::invalid_argument("坐标系或速度话题配置无效");
+  if (!get_parameter("use_sim_time").as_bool())
+    throw std::invalid_argument("该版本只允许运行在 use_sim_time=true 的仿真中");
+  control_group_ = create_callback_group(rclcpp::CallbackGroupType::MutuallyExclusive);
+  io_group_ = create_callback_group(rclcpp::CallbackGroupType::Reentrant);
+  admin_group_ = create_callback_group(rclcpp::CallbackGroupType::MutuallyExclusive);
+  tf_ = std::make_shared<tf2_ros::Buffer>(get_clock());
+  listener_ = std::make_shared<tf2_ros::TransformListener>(*tf_);
+  command_pub_ = create_publisher<geometry_msgs::msg::Twist>(command_topic_, rclcpp::QoS(1).reliable());
+  map_pub_ = create_publisher<nav_msgs::msg::OccupancyGrid>(
+      "/exploration/map", rclcpp::QoS(1).reliable().transient_local());
+  path_pub_ = create_publisher<nav_msgs::msg::Path>("/exploration/global_path", 1);
+  trajectory_pub_ = create_publisher<nav_msgs::msg::Path>("/exploration/trajectory", 1);
+  topology_pub_ = create_publisher<visualization_msgs::msg::MarkerArray>("/exploration/topology", 1);
+  frontier_pub_ = create_publisher<visualization_msgs::msg::MarkerArray>("/exploration/frontiers", 1);
+  target_pub_ = create_publisher<geometry_msgs::msg::PoseStamped>("/exploration/target", 1);
+  status_pub_ = create_publisher<std_msgs::msg::String>("/exploration/status",
+                                                        rclcpp::QoS(1).reliable().transient_local());
+  rclcpp::SubscriptionOptions io;
+  io.callback_group = io_group_;
+  scan_sub_ = create_subscription<sensor_msgs::msg::LaserScan>(
+      scan_topic_, rclcpp::SensorDataQoS(),
+      [this](sensor_msgs::msg::LaserScan::SharedPtr msg) {
+        std::lock_guard<std::mutex> lock(sensor_mutex_);
+        if (scans_.size() >= 8)
+          scans_.pop_front();
+        scans_.push_back(std::move(msg));
+        scan_arrival_ = Steady::now();
+      },
+      io);
+  odom_sub_ = create_subscription<nav_msgs::msg::Odometry>(
+      use_imu_odometry ? "/exploration/imu_odom" : odom_topic_, rclcpp::SensorDataQoS(),
+      std::bind(&ExplorationNode::onOdom, this, std::placeholders::_1), io);
+  imu_sub_ = create_subscription<sensor_msgs::msg::Imu>(
+      imu_topic, rclcpp::SensorDataQoS(),
+      [this](sensor_msgs::msg::Imu::SharedPtr msg) {
+        std::lock_guard<std::mutex> lock(sensor_mutex_);
+        imu_ = std::move(msg);
+      },
+      io);
+  joint_sub_ = create_subscription<sensor_msgs::msg::JointState>(
+      joints_topic, rclcpp::SensorDataQoS(),
+      [this](sensor_msgs::msg::JointState::SharedPtr msg) {
+        std::lock_guard<std::mutex> lock(sensor_mutex_);
+        joints_ = std::move(msg);
+      },
+      io);
+  description_sub_ = create_subscription<std_msgs::msg::String>(
+      description_topic, rclcpp::QoS(1).reliable().transient_local(),
+      std::bind(&ExplorationNode::onDescription, this, std::placeholders::_1), io);
+  auto service = [this](const char* name, auto method) {
+    services_.push_back(create_service<Trigger>(
+        name, std::bind(method, this, std::placeholders::_1, std::placeholders::_2),
+        rmw_qos_profile_services_default, admin_group_));
+  };
+  service("/exploration/start", &ExplorationNode::start);
+  service("/exploration/pause", &ExplorationNode::pause);
+  service("/exploration/resume", &ExplorationNode::resume);
+  service("/exploration/recover", &ExplorationNode::recover);
+  service("/exploration/stop", &ExplorationNode::stop);
+  service("/exploration/save", &ExplorationNode::save);
+  guard_client_ = std::make_shared<rclcpp::AsyncParametersClient>(this, guard_node_);
+  scan_timer_ = create_wall_timer(std::chrono::milliseconds(20),
+                                  std::bind(&ExplorationNode::processScan, this), io_group_);
+  control_timer_ = create_wall_timer(std::chrono::duration<double>(1.0 / cfg_.control_frequency),
+                                     std::bind(&ExplorationNode::controlTick, this), control_group_);
+  graph_timer_ = create_wall_timer(std::chrono::seconds(1),
+                                   std::bind(&ExplorationNode::checkGraph, this), admin_group_);
+  worker_ = std::thread(&ExplorationNode::work, this);
+  RCLCPP_INFO(get_logger(), "等待机器人描述、激光、里程计和受保护的仿真控制链");
+}
+ExplorationNode::~ExplorationNode() {
+  quiesce();
+  if (worker_.joinable())
+    worker_.join();
+}
+void ExplorationNode::quiesce() noexcept {
+  inhibited_ = true;
+  running_ = false;
+  wake_.notify_all();
+  if (claimed_.exchange(false)) {
+    try {
+      publishZero();
+    } catch (const std::exception& e) {
+      RCLCPP_ERROR(get_logger(), "退出时停车失败: %s", e.what());
+    }
+  }
+}
+void ExplorationNode::onDescription(const std_msgs::msg::String::SharedPtr msg) {
+  std::lock_guard<std::mutex> lock(manager_mutex_);
+  if (description_ == msg->data && model_valid_)
+    return;
+  if (claimed_) {
+    model_valid_ = false;
+    description_ = msg->data;
+    signalFault("运行中碰撞模型改变，需要停止任务并装载新模型");
+    return;
+  }
+  try {
+    Footprint measured = footprintFromUrdf(msg->data, base_frame_);
+    auto next = std::make_unique<Explorer>(cfg_, measured);
+    manager_ = std::move(next);
+    body_ = measured;
+    description_ = msg->data;
+    model_valid_ = true;
+    RCLCPP_INFO(get_logger(), "碰撞模型宽 %.3f m，转动外接半径上界 %.3f m", body_.width, body_.radius);
+  } catch (const std::exception& e) {
+    model_valid_ = false;
+    description_ = msg->data;
+    RCLCPP_ERROR(get_logger(), "无法解析机器人碰撞模型: %s", e.what());
+  }
+}
+void ExplorationNode::onOdom(const nav_msgs::msg::Odometry::SharedPtr msg) {
+  const auto& p = msg->pose.pose.position;
+  const auto& q = msg->pose.pose.orientation;
+  const double qnorm = q.x * q.x + q.y * q.y + q.z * q.z + q.w * q.w;
+  const bool valid = msg->header.frame_id == fixed_frame_ && msg->child_frame_id == base_frame_ &&
+                     std::isfinite(p.x) && std::isfinite(p.y) && std::isfinite(qnorm) && qnorm > 0.9 &&
+                     qnorm < 1.1 && std::isfinite(msg->twist.twist.linear.x) &&
+                     std::isfinite(msg->twist.twist.angular.z);
+  const auto stamp = rclcpp::Time(msg->header.stamp, get_clock()->get_clock_type()).seconds();
+  std::lock_guard<std::mutex> lock(sensor_mutex_);
+  odom_valid_ = valid && stamp > 0;
+  if (odom_valid_) {
+    if (!odometry_.empty() && stamp <= odometry_.back().stamp)
+      return;
+    if (!odometry_.empty() &&
+        distance({p.x, p.y}, odom_pose_.p) >
+            cfg_.node_match_distance +
+                std::max(cfg_.max_linear_velocity, std::abs(odom_speed_)) * (stamp - odom_stamp_) * 2) {
+      odom_valid_ = false;
+      return;
+    }
+    odom_pose_ = {{p.x, p.y}, tf2::getYaw(q)};
+    odom_stamp_ = stamp;
+    odom_speed_ = msg->twist.twist.linear.x;
+    odom_wall_ = Steady::now();
+    odometry_.push_back({stamp, odom_pose_});
+    while (odometry_.size() > 2 &&
+           (stamp - odometry_[1].stamp > 2 * cfg_.scan_timeout || odometry_.size() > 512))
+      odometry_.pop_front();
+  }
+}
+void ExplorationNode::checkGraph() {
+  auto belongs = [](const auto& endpoint, const std::string& full) {
+    std::string ns = endpoint.node_namespace();
+    if (ns == "/")
+      ns.clear();
+    return ns + "/" + endpoint.node_name() == full;
+  };
+  const auto commands = get_publishers_info_by_topic(command_topic_);
+  bool other = false;
+  const auto gid = command_pub_->get_gid();
+  for (const auto& p : commands)
+    if (!std::equal(p.endpoint_gid().begin(), p.endpoint_gid().end(), std::begin(gid.data)))
+      other = true;
+  auto has = [&](const auto& endpoints, const std::string& name) {
+    return std::any_of(endpoints.begin(), endpoints.end(),
+                       [&](const auto& p) { return belongs(p, name); });
+  };
+  bool graph = !other && has(get_subscriptions_info_by_topic(command_topic_), guard_node_) &&
+               has(get_publishers_info_by_topic(guarded_topic_), guard_node_) &&
+               has(get_subscriptions_info_by_topic(guarded_topic_), bridge_node_) &&
+               has(get_publishers_info_by_topic(scan_topic_), bridge_node_) &&
+               has(get_publishers_info_by_topic(odom_topic_), bridge_node_);
+  if (get_parameter("use_imu_odometry").as_bool()) {
+    const auto poses = get_publishers_info_by_topic("/exploration/imu_odom");
+    graph = graph && poses.size() == 1 && has(poses, "/exploration_imu_odometry") &&
+            has(get_publishers_info_by_topic(get_parameter("imu_topic").as_string()), bridge_node_);
+  }
+  {
+    std::lock_guard<std::mutex> lock(sensor_mutex_);
+    graph_ok_ = graph;
+    graph_wall_ = Steady::now();
+    graph_reason_ = other ? "检测到其他速度指令发布者" : "仿真桥或控制保护节点的连接不完整";
+  }
+  if (!guard_client_->service_is_ready()) {
+    std::lock_guard<std::mutex> lock(sensor_mutex_);
+    guard_ok_ = false;
+    return;
+  }
+  guard_client_->get_parameters({"timeout_ms", "clock_stall_ms", "use_sim_time"},
+                                [this](std::shared_future<std::vector<rclcpp::Parameter>> future) {
+                                  bool verified = false;
+                                  try {
+                                    auto values = future.get();
+                                    verified = values.size() == 3 && values[0].as_int() > 0 &&
+                                               values[0].as_int() <= 1000 && values[1].as_int() > 0 &&
+                                               values[1].as_int() <= 1000 && values[2].as_bool();
+                                  } catch (const std::exception&) {
+                                  }
+                                  std::lock_guard<std::mutex> lock(sensor_mutex_);
+                                  guard_ok_ = verified;
+                                  guard_wall_ = Steady::now();
+                                });
+}
+}  // namespace ae

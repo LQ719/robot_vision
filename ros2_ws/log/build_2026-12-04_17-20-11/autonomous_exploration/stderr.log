@@ -1,0 +1,4 @@
+/home/cat/robot_vision/ros2_ws/src/autonomous_exploration/test/test_scenes.cpp: In lambda function:
+/home/cat/robot_vision/ros2_ws/src/autonomous_exploration/test/test_scenes.cpp:42:99: note: parameter passing for argument of type ‘std::pair<double, double>’ when C++17 is enabled changed to match C++14 in GCC 10.1
+   42 |       return (lo <= v && v <= hi) ? std::pair{-infinity, infinity} : std::pair{infinity, -infinity};
+      |                                                                                                   ^

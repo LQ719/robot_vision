@@ -1,0 +1,344 @@
+{
+  "source": "image_file",
+  "image": "assets/meeting.jpg",
+  "image_size": [
+    500,
+    375
+  ],
+  "image_sha256": "f90159f0241e3358ef8eed729247385f2e682eb48e803ddad9134f41b9d558f3",
+  "stamp_ns": null,
+  "backend": "npu",
+  "model": "YOLOv8n COCO",
+  "model_sha256": "dcd13f14741074625ffbedd7829eaceede3d3faab6cd6a333be616829ac2d197",
+  "model_io": {
+    "native_input": [
+      1,
+      640,
+      640,
+      3
+    ],
+    "native_dtype_enum": 2,
+    "feed": "RGB uint8 NHWC; normalization embedded in RKNN",
+    "runtime": "==============================================\nRKNN VERSION:\n  API: 2.1.0 (967d001cc8@2024-08-07T19:28:19)\n  DRV: 0.9.8\n==============================================",
+    "outputs": [
+      [
+        1,
+        64,
+        80,
+        80
+      ],
+      [
+        1,
+        80,
+        80,
+        80
+      ],
+      [
+        1,
+        1,
+        80,
+        80
+      ],
+      [
+        1,
+        64,
+        40,
+        40
+      ],
+      [
+        1,
+        80,
+        40,
+        40
+      ],
+      [
+        1,
+        1,
+        40,
+        40
+      ],
+      [
+        1,
+        64,
+        20,
+        20
+      ],
+      [
+        1,
+        80,
+        20,
+        20
+      ],
+      [
+        1,
+        1,
+        20,
+        20
+      ]
+    ]
+  },
+  "repetitions": 1,
+  "warmup": 0,
+  "detections": [
+    {
+      "class": "laptop",
+      "confidence": 0.90268,
+      "bbox_xyxy": [
+        245.21,
+        251.39,
+        377.1,
+        350.75
+      ],
+      "track_id": null,
+      "object_id": null,
+      "map_position": null,
+      "stamp_ns": null
+    },
+    {
+      "class": "person",
+      "confidence": 0.79421,
+      "bbox_xyxy": [
+        322.22,
+        161.84,
+        450.57,
+        344.55
+      ],
+      "track_id": null,
+      "object_id": null,
+      "map_position": null,
+      "stamp_ns": null
+    },
+    {
+      "class": "person",
+      "confidence": 0.76201,
+      "bbox_xyxy": [
+        0.0,
+        170.92,
+        68.83,
+        266.58
+      ],
+      "track_id": null,
+      "object_id": null,
+      "map_position": null,
+      "stamp_ns": null
+    },
+    {
+      "class": "person",
+      "confidence": 0.69731,
+      "bbox_xyxy": [
+        437.16,
+        173.74,
+        499.63,
+        262.82
+      ],
+      "track_id": null,
+      "object_id": null,
+      "map_position": null,
+      "stamp_ns": null
+    },
+    {
+      "class": "person",
+      "confidence": 0.69012,
+      "bbox_xyxy": [
+        406.16,
+        172.91,
+        449.86,
+        253.63
+      ],
+      "track_id": null,
+      "object_id": null,
+      "map_position": null,
+      "stamp_ns": null
+    },
+    {
+      "class": "person",
+      "confidence": 0.65861,
+      "bbox_xyxy": [
+        55.77,
+        111.98,
+        162.5,
+        272.56
+      ],
+      "track_id": null,
+      "object_id": null,
+      "map_position": null,
+      "stamp_ns": null
+    },
+    {
+      "class": "laptop",
+      "confidence": 0.63933,
+      "bbox_xyxy": [
+        399.46,
+        244.68,
+        440.75,
+        274.96
+      ],
+      "track_id": null,
+      "object_id": null,
+      "map_position": null,
+      "stamp_ns": null
+    },
+    {
+      "class": "bottle",
+      "confidence": 0.63002,
+      "bbox_xyxy": [
+        301.83,
+        271.47,
+        322.24,
+        319.23
+      ],
+      "track_id": null,
+      "object_id": null,
+      "map_position": null,
+      "stamp_ns": null
+    },
+    {
+      "class": "person",
+      "confidence": 0.58588,
+      "bbox_xyxy": [
+        66.96,
+        48.05,
+        143.52,
+        146.86
+      ],
+      "track_id": null,
+      "object_id": null,
+      "map_position": null,
+      "stamp_ns": null
+    },
+    {
+      "class": "chair",
+      "confidence": 0.585,
+      "bbox_xyxy": [
+        0.0,
+        264.45,
+        233.54,
+        371.36
+      ],
+      "track_id": null,
+      "object_id": null,
+      "map_position": null,
+      "stamp_ns": null
+    },
+    {
+      "class": "person",
+      "confidence": 0.48165,
+      "bbox_xyxy": [
+        286.65,
+        173.02,
+        325.07,
+        233.67
+      ],
+      "track_id": null,
+      "object_id": null,
+      "map_position": null,
+      "stamp_ns": null
+    },
+    {
+      "class": "laptop",
+      "confidence": 0.47805,
+      "bbox_xyxy": [
+        451.37,
+        285.77,
+        499.43,
+        373.99
+      ],
+      "track_id": null,
+      "object_id": null,
+      "map_position": null,
+      "stamp_ns": null
+    },
+    {
+      "class": "person",
+      "confidence": 0.44553,
+      "bbox_xyxy": [
+        64.94,
+        46.9,
+        229.79,
+        274.41
+      ],
+      "track_id": null,
+      "object_id": null,
+      "map_position": null,
+      "stamp_ns": null
+    },
+    {
+      "class": "person",
+      "confidence": 0.43449,
+      "bbox_xyxy": [
+        480.49,
+        181.08,
+        499.84,
+        231.02
+      ],
+      "track_id": null,
+      "object_id": null,
+      "map_position": null,
+      "stamp_ns": null
+    },
+    {
+      "class": "clock",
+      "confidence": 0.42518,
+      "bbox_xyxy": [
+        136.02,
+        85.92,
+        162.1,
+        114.02
+      ],
+      "track_id": null,
+      "object_id": null,
+      "map_position": null,
+      "stamp_ns": null
+    },
+    {
+      "class": "chair",
+      "confidence": 0.40257,
+      "bbox_xyxy": [
+        422.06,
+        224.67,
+        499.88,
+        329.89
+      ],
+      "track_id": null,
+      "object_id": null,
+      "map_position": null,
+      "stamp_ns": null
+    },
+    {
+      "class": "person",
+      "confidence": 0.36303,
+      "bbox_xyxy": [
+        441.04,
+        149.68,
+        479.07,
+        200.76
+      ],
+      "track_id": null,
+      "object_id": null,
+      "map_position": null,
+      "stamp_ns": null
+    },
+    {
+      "class": "chair",
+      "confidence": 0.33787,
+      "bbox_xyxy": [
+        449.28,
+        259.25,
+        499.4,
+        331.33
+      ],
+      "track_id": null,
+      "object_id": null,
+      "map_position": null,
+      "stamp_ns": null
+    }
+  ],
+  "metrics": {
+    "inference_ms": 43.74,
+    "inference_p95_ms": 43.74,
+    "detection_ms": 60.28,
+    "detection_fps": null,
+    "process_cpu_percent": 97.3,
+    "process_rss_mib": 99.08
+  }
+}

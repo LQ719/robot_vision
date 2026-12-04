@@ -1,0 +1,182 @@
+"""隔离 DDS 域的 ROS 节点联测。测试进程内合成 /clock、里程计、激光、URDF 与速度保护端点。"""
+import math
+import os
+from pathlib import Path
+import signal
+import subprocess
+import sys
+import tempfile
+import time
+import unittest
+
+os.environ["ROS_DOMAIN_ID"] = str(110 + os.getpid() % 80)
+os.environ["ROS_LOCALHOST_ONLY"] = "1"
+import rclpy
+import yaml
+from geometry_msgs.msg import TransformStamped, Twist
+from nav_msgs.msg import Odometry, OccupancyGrid
+from rclpy.executors import SingleThreadedExecutor
+from rclpy.qos import DurabilityPolicy, QoSProfile, qos_profile_sensor_data
+from rosgraph_msgs.msg import Clock
+from sensor_msgs.msg import LaserScan
+from std_msgs.msg import String
+from std_srvs.srv import Trigger
+from tf2_ros import StaticTransformBroadcaster
+
+BINARY, PARAMS = sys.argv[1:3]
+del sys.argv[1:3]
+
+
+class RosSafety(unittest.TestCase):
+    def setUp(self):
+        rclpy.init()
+        self.temp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.temp.cleanup)
+        self.bridge = rclpy.create_node("sim_bridge")
+        self.guard = rclpy.create_node("control_guard")
+        self.guard.declare_parameter("timeout_ms", 500)
+        self.guard.declare_parameter("clock_stall_ms", 250)
+        from rclpy.parameter import Parameter
+        self.guard.set_parameters([Parameter("use_sim_time", value=True)])
+        self.executor = SingleThreadedExecutor()
+        for node in (self.bridge, self.guard):
+            self.executor.add_node(node)
+        durable = QoSProfile(depth=1, durability=DurabilityPolicy.TRANSIENT_LOCAL)
+        self.odom_pub = self.bridge.create_publisher(Odometry, "/odom", 5)
+        self.scan_pub = self.bridge.create_publisher(LaserScan, "/scan", qos_profile_sensor_data)
+        self.clock_pub = self.bridge.create_publisher(Clock, "/clock", 5)
+        self.desc = self.bridge.create_publisher(String, "/robot_description", durable)
+        self.desc.publish(String(data='<robot name="test"><link name="base_link"><collision>'
+                                      '<geometry><box size="0.35 0.30 0.1"/></geometry>'
+                                      '</collision></link></robot>'))
+        self.tf = StaticTransformBroadcaster(self.bridge)
+        t = TransformStamped()
+        t.header.frame_id, t.child_frame_id = "base_link", "test_laser"
+        t.transform.translation.x, t.transform.rotation.w = .06, 1.
+        self.tf.sendTransform(t)
+        self.output = self.guard.create_publisher(Twist, "/sim/cmd_vel_safe", 1)
+        self.commands = []
+        self.guard.create_subscription(Twist, "/cmd_vel", self.relay, 5)
+        self.bridge.create_subscription(Twist, "/sim/cmd_vel_safe", lambda m: None, 1)
+        self.status, self.map = {}, None
+        self.bridge.create_subscription(String, "/exploration/status",
+                                        lambda msg: setattr(self, "status", yaml.safe_load(msg.data)), durable)
+        self.bridge.create_subscription(OccupancyGrid, "/exploration/map",
+                                        lambda msg: setattr(self, "map", msg), durable)
+        self.services = {name: self.bridge.create_client(Trigger, "/exploration/" + name)
+                         for name in ("start", "pause", "resume", "recover", "stop", "save")}
+        self.epoch = time.monotonic()
+        self.sim_offset = 20
+        self.frame, self.bad_beams, self.odom_on, self.frozen = "test_laser", False, True, False
+        self.seq = 0
+        self.bridge.create_timer(.025, self.sensors)
+        self.log = tempfile.TemporaryFile(mode="w+")
+        self.proc = subprocess.Popen([BINARY, "--ros-args", "--params-file", PARAMS,
+                                      "-p", "map_cells:=128", "-p", "save_directory:=" + self.temp.name],
+                                     stdout=self.log, stderr=subprocess.STDOUT)
+        self.addCleanup(self.shutdown)
+
+    def shutdown(self):
+        if self.proc.poll() is None:
+            self.proc.send_signal(signal.SIGINT)
+            try:
+                self.proc.wait(timeout=5)
+            except subprocess.TimeoutExpired:
+                self.proc.kill()
+                self.proc.wait()
+        self.log.close()
+        self.executor.shutdown()
+        self.bridge.destroy_node()
+        self.guard.destroy_node()
+        rclpy.shutdown()
+
+    def relay(self, msg):
+        self.commands.append((msg.linear.x, msg.angular.z))
+        self.output.publish(msg)
+
+    def sensors(self):
+        if not self.frozen:
+            self.t = self.sim_offset + time.monotonic() - self.epoch
+        stamp = rclpy.time.Time(nanoseconds=int(self.t * 1e9)).to_msg()
+        self.clock_pub.publish(Clock(clock=stamp))
+        if self.odom_on:
+            o = Odometry()
+            o.header.frame_id, o.child_frame_id, o.header.stamp = "odom", "base_link", stamp
+            o.pose.pose.orientation.w = 1.
+            self.odom_pub.publish(o)
+        self.seq += 1
+        if self.seq % 4 == 0:
+            s = LaserScan()
+            s.header.frame_id, s.header.stamp = self.frame, stamp
+            s.angle_min, s.angle_increment = -math.pi, 2 * math.pi / 360
+            s.angle_max = s.angle_min + 359 * s.angle_increment
+            s.range_min, s.range_max = .12, 2.
+            s.ranges = [float("nan") if self.bad_beams else float("inf")] * 360
+            self.scan_pub.publish(s)
+
+    def wait_for(self, predicate, timeout=8):
+        end = time.monotonic() + timeout
+        while time.monotonic() < end and self.proc.poll() is None:
+            self.executor.spin_once(timeout_sec=.03)
+            if predicate():
+                return
+        self.log.seek(0)
+        self.fail(f"等待超时，状态 {self.status}，进程日志 {self.log.read()[-1200:]}")
+
+    def call(self, name, success=True):
+        client = self.services[name]
+        self.wait_for(client.service_is_ready)
+        future = client.call_async(Trigger.Request())
+        self.wait_for(future.done)
+        response = future.result()
+        self.assertEqual(response.success, success, response.message)
+        return response
+
+    def state(self, value):
+        self.wait_for(lambda: self.status.get("state") == value)
+
+    def zero(self):
+        self.commands.clear()
+        self.wait_for(lambda: len(self.commands) >= 5)
+        self.assertTrue(all(v == (0., 0.) for v in self.commands[-4:]), self.commands[-5:])
+
+    def test_lifecycle_and_faults(self):
+        self.state("IDLE")
+        self.call("recover", False)
+        self.wait_for(lambda: self.map is not None)
+        self.assertEqual(self.map.header.frame_id, "odom")
+        self.wait_for(lambda: self.status.get("input_ready"))
+        self.call("start")
+        self.wait_for(lambda: any(v != (0., 0.) for v in self.commands))
+        self.call("pause")
+        self.call("pause", False)
+        self.state("PAUSED")
+        self.zero()
+        self.call("resume")
+        for field, bad, good in [("bad_beams", True, False),
+                                 ("frame", "missing_laser", "test_laser"),
+                                 ("odom_on", False, True), ("frozen", True, False)]:
+            setattr(self, field, bad)
+            self.state("EMERGENCY_STOP")
+            self.zero()
+            setattr(self, field, good)
+            before = self.seq
+            self.wait_for(lambda: self.seq >= before + 14 and self.status.get("input_ready"))
+            self.call("resume")
+            self.wait_for(lambda: self.status.get("state") != "EMERGENCY_STOP")
+        self.call("pause")
+        self.sim_offset -= 10
+        self.state("EMERGENCY_STOP")
+        self.zero()
+        self.call("resume", False)
+        self.call("stop")
+        self.state("INCOMPLETE")
+        saved = Path(self.call("save").message)
+        self.assertTrue((saved / "map.pgm").is_file())
+        self.assertIsNone(yaml.safe_load((saved / "summary.yaml").read_text())["home_error_m"])
+        self.call("start")
+        self.call("stop")
+
+
+if __name__ == "__main__":
+    unittest.main()

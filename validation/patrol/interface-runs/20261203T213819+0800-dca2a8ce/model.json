@@ -1,0 +1,31 @@
+{
+  "name": "Gazebo indoor YOLOv8n INT8",
+  "contract": "yolov8-dfl-v1",
+  "target": "rk3576",
+  "precision": "int8",
+  "input_size": [
+    640,
+    640
+  ],
+  "pad_rgb": [
+    114,
+    114,
+    114
+  ],
+  "rknn": "52eb55bf79371f390b352bf893d9000e8f3cad85f9f0edbc6c04fb948cf94821.rknn",
+  "rknn_sha256": "52eb55bf79371f390b352bf893d9000e8f3cad85f9f0edbc6c04fb948cf94821",
+  "labels": [
+    "class_0",
+    "class_1",
+    "class_2",
+    "class_3",
+    "class_4"
+  ],
+  "class_order_source": null,
+  "training_yaml_sha256": null,
+  "pc_or_release_sha256": null,
+  "host_hash_matched": null,
+  "pad_source": "project_custom_export_default",
+  "nms_iou": 0.45,
+  "nms_source": "existing_board_default"
+}

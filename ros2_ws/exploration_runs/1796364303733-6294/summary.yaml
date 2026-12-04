@@ -1,0 +1,25 @@
+state: ERROR
+reason: 已知安全空间内规划失败，未确认到达，保留 DFS 栈
+elapsed_sim_s: 316.01652400000012
+distance_m: 21.297098968581583
+backtrack_distance_m: 6.6066654729301861
+backtracks: 18
+plans: 76
+failed_goals: 16
+emergency_stops: 0
+obstacle_stops: 0
+nodes: 9
+paths: 25
+node_matches: 0
+frontier_visits: 0
+map_clipped: true
+unknown_cells_in_map: 192763
+footprint_width_m: 0.35500000000000004
+rotation_radius_m: 0.22750000000000004
+home_error_m: ~
+observable_free_coverage: ~
+collisions: ~
+process_peak_rss_kib: 39300
+process_cpu_percent_since_start: 86.681637073776002
+frontiers:
+  []

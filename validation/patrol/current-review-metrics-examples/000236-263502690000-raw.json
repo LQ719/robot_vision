@@ -1,0 +1,94 @@
+{
+  "source": "image_file",
+  "source_kind": "offline_annotated_camera_sample",
+  "image": "datasets/patrol_review/visually_checked/images/000236-263502690000-raw.jpg",
+  "backend": "npu",
+  "metrics": {
+    "preprocess_ms": 9.23,
+    "inference_ms": 38.87,
+    "postprocess_ms": 9.64,
+    "detection_ms": 57.75,
+    "detection_fps": null
+  },
+  "detections": [
+    {
+      "class_id": 1,
+      "class": "chair",
+      "confidence": 0.98649,
+      "bbox_xyxy": [
+        291.71,
+        126.24,
+        380.65,
+        269.83
+      ],
+      "track_id": null,
+      "object_id": null,
+      "map_position": null
+    },
+    {
+      "class_id": 0,
+      "class": "table",
+      "confidence": 0.97864,
+      "bbox_xyxy": [
+        103.47,
+        157.78,
+        293.21,
+        267.61
+      ],
+      "track_id": null,
+      "object_id": null,
+      "map_position": null
+    },
+    {
+      "class_id": 3,
+      "class": "cabinet",
+      "confidence": 0.50097,
+      "bbox_xyxy": [
+        0.0,
+        7.95,
+        32.91,
+        364.81
+      ],
+      "track_id": null,
+      "object_id": null,
+      "map_position": null
+    }
+  ],
+  "ground_truth": [
+    [
+      "table",
+      [
+        103.0,
+        157.9999992,
+        293.0,
+        266.9999976
+      ]
+    ],
+    [
+      "chair",
+      [
+        294.99999999999994,
+        125.99999999999997,
+        380.99999999999994,
+        270.0
+      ]
+    ]
+  ],
+  "false_positives": [
+    {
+      "class_id": 3,
+      "class": "cabinet",
+      "confidence": 0.50097,
+      "bbox_xyxy": [
+        0.0,
+        7.95,
+        32.91,
+        364.81
+      ],
+      "track_id": null,
+      "object_id": null,
+      "map_position": null
+    }
+  ],
+  "false_negatives": []
+}

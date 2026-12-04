@@ -1,0 +1,477 @@
+#include "autonomous_exploration/ros_node.hpp"
+#include "autonomous_exploration/footprint.hpp"
+#include <fstream>
+#include <sstream>
+#include <unistd.h>
+#include <yaml-cpp/yaml.h>
+namespace ae {
+namespace {
+double age(std::chrono::steady_clock::time_point point) {
+  if (point.time_since_epoch().count() == 0)
+    return infinity;
+  return std::chrono::duration<double>(std::chrono::steady_clock::now() - point).count();
+}
+}  // namespace
+void ExplorationNode::publishZero() {
+  std::lock_guard<std::mutex> lock(command_mutex_);
+  previous_ = {};
+  command_pub_->publish(geometry_msgs::msg::Twist{});
+}
+void ExplorationNode::signalFault(const std::string& why) {
+  inhibited_ = true;
+  {
+    std::lock_guard<std::mutex> lock(sensor_mutex_);
+    fault_ = why;
+    fault_pending_ = true;
+    guidance_ = {};
+  }
+  wake_.notify_one();
+}
+bool ExplorationNode::inputReady(std::string& why) {
+  std::lock_guard<std::mutex> lock(sensor_mutex_);
+  const double sim = get_clock()->now().seconds();
+  if (!clock_started_ || sim <= 0 || age(clock_wall_) > cfg_.scan_timeout)
+    why = "仿真时钟未运行";
+  else if (!graph_ok_ || age(graph_wall_) > 2.5)
+    why = graph_reason_.empty() ? "等待 DDS 保护链发现" : graph_reason_;
+  else if (!guard_ok_ || age(guard_wall_) > 2.5)
+    why = "无法确认控制保护节点的超时和仿真时间参数";
+  else if (!odom_valid_ || age(odom_wall_) > cfg_.odom_timeout ||
+           sim - odom_stamp_ > cfg_.odom_timeout || odom_stamp_ - sim > cfg_.odom_timeout)
+    why = "里程计缺失、超时或坐标系不符";
+  else if (!live_scan_ || age(scan_arrival_) > cfg_.scan_timeout ||
+           age(scan_tf_wall_) > cfg_.scan_timeout || sim - live_scan_->stamp > cfg_.scan_timeout ||
+           live_scan_->stamp - sim > cfg_.scan_timeout)
+    why = "激光或扫描时刻的 TF 缺失或超时";
+  else if (!live_scan_->reliable || live_scan_->near_return)
+    why = "雷达数据异常或机器人过于接近障碍物";
+  else {
+    why.clear();
+    return true;
+  }
+  return false;
+}
+void ExplorationNode::controlTick() {
+  const auto wall = Steady::now();
+  const double sim = get_clock()->now().seconds();
+  bool reset = false;
+  {
+    std::lock_guard<std::mutex> lock(sensor_mutex_);
+    if (sim > clock_time_ + 1e-9) {
+      clock_time_ = sim;
+      clock_wall_ = wall;
+      clock_started_ = true;
+    } else if (sim + 1e-9 < clock_time_) {
+      clock_time_ = sim;
+      clock_wall_ = wall;
+      clock_started_ = false;
+      reset = true;
+      ++epoch_;
+      epoch_changed_ = true;
+      odom_valid_ = false;
+      odometry_.clear();
+      scans_.clear();
+      pending_core_scan_.reset();
+      live_scan_.reset();
+      guidance_ = {};
+    }
+  }
+  if (reset) {
+    wake_.notify_one();
+    if (claimed_)
+      signalFault("仿真时钟回退，需要停止并重新开始任务");
+  }
+  if (!claimed_)
+    return;
+  if (inhibited_) {
+    publishZero();
+    return;
+  }
+  std::string why;
+  if (!inputReady(why)) {
+    signalFault(why);
+    publishZero();
+    return;
+  }
+  Scan scan;
+  Pose pose;
+  double speed;
+  Guidance guide;
+  Steady::time_point guide_wall;
+  {
+    std::lock_guard<std::mutex> lock(sensor_mutex_);
+    if (!live_scan_) {
+      publishZero();
+      return;
+    }
+    scan = *live_scan_;
+    pose = odom_pose_;
+    speed = odom_speed_;
+    guide = guidance_;
+    guide_wall = guidance_wall_;
+  }
+  if (age(guide_wall) > std::max(1.5, 3 * cfg_.scan_timeout)) {
+    publishZero();
+    return;
+  }
+  // 工作线程持有地图的唯一写锁；不能等待它而延误控制保护链的停车消息。
+  std::unique_lock<std::mutex> manager_lock(manager_mutex_, std::try_to_lock);
+  if (!manager_lock || !manager_ || !manager_->grid()) {
+    publishZero();
+    return;
+  }
+  const double map_age = sim - manager_->lastScanStamp();
+  if (manager_->lastScanStamp() <= 0 || map_age < -cfg_.scan_timeout || map_age > cfg_.scan_timeout) {
+    publishZero();
+    return;
+  }
+  double dt = 1 / cfg_.control_frequency;
+  if (control_wall_.time_since_epoch().count())
+    dt = std::chrono::duration<double>(wall - control_wall_).count();
+  control_wall_ = wall;
+  bool emergency = false, safety_replan = false;
+  {
+    std::lock_guard<std::mutex> lock(command_mutex_);
+    if (inhibited_ || !claimed_)
+      return;
+    auto result = control(guide, pose, scan, body_, cfg_, previous_, dt, speed);
+    emergency = result.emergency;
+    safety_replan = guide.active && !emergency &&
+                    !safelyStoppable(*manager_->grid(), pose, cfg_, previous_, result.velocity, speed,
+                                     std::max(0., map_age));
+    previous_ = safety_replan ? Velocity{} : result.velocity;
+    geometry_msgs::msg::Twist command;
+    command.linear.x = previous_.linear;
+    command.angular.z = previous_.angular;
+    command_pub_->publish(command);
+  }
+  if (safety_replan) {
+    manager_->requestSafetyReplan(sim);
+    {
+      std::lock_guard<std::mutex> lock(sensor_mutex_);
+      guidance_ = {};
+      guidance_wall_ = Steady::now();
+    }
+    wake_.notify_one();
+  }
+  manager_lock.unlock();
+  if (emergency)
+    signalFault("激光障碍进入紧急制动范围");
+}
+void ExplorationNode::work() {
+  auto last_tick = Steady::now(), last_output = Steady::time_point{};
+  while (running_) {
+    std::optional<Scan> scan;
+    std::string fault;
+    bool reset = false;
+    {
+      std::unique_lock<std::mutex> lock(sensor_mutex_);
+      wake_.wait_for(lock, std::chrono::milliseconds(100), [this] {
+        return !running_ || pending_core_scan_ || fault_pending_ || epoch_changed_;
+      });
+      if (!running_)
+        break;
+      reset = epoch_changed_;
+      epoch_changed_ = false;
+      scan = std::move(pending_core_scan_);
+      pending_core_scan_.reset();
+      if (fault_pending_.exchange(false))
+        fault = fault_;
+    }
+    try {
+      std::lock_guard<std::mutex> lock(manager_mutex_);
+      if (!manager_) {
+        if (age(last_output) >= 1) {
+          std_msgs::msg::String waiting;
+          waiting.data = "state: INITIALIZING\nreason: 等待可解析的 robot_description 碰撞模型";
+          status_pub_->publish(waiting);
+          last_output = Steady::now();
+        }
+        continue;
+      }
+      if (reset) {
+        if (claimed_)
+          manager_->clockReset();
+        else if (!ae::terminal(manager_->state()))
+          manager_ = std::make_unique<Explorer>(cfg_, body_);
+      }
+      if (!fault.empty())
+        manager_->emergency(fault, fault.find("障碍") != std::string::npos);
+      if (scan)
+        manager_->ingest(*scan);
+      const auto wall = Steady::now();
+      if (std::chrono::duration<double>(wall - last_tick).count() >= .15) {
+        manager_->tick(get_clock()->now().seconds());
+        last_tick = wall;
+        {
+          std::lock_guard<std::mutex> sensor_lock(sensor_mutex_);
+          guidance_ = manager_->guidance();
+          guidance_wall_ = Steady::now();
+        }
+      }
+      if (age(last_output) >= 1) {
+        publishOutputs(*manager_);
+        last_output = Steady::now();
+      }
+      const auto state = manager_->state();
+      if (ae::terminal(state) && claimed_.exchange(false)) {
+        inhibited_ = true;
+        publishZero();
+        if (state == State::Error || state == State::Incomplete) {
+          try {
+            const auto dir = saveSnapshot(*manager_, "failure");
+            RCLCPP_WARN(get_logger(), "已保存异常现场: %s", dir.c_str());
+          } catch (const std::exception& e) {
+            RCLCPP_ERROR(get_logger(), "保存异常现场失败: %s", e.what());
+          }
+        }
+      }
+    } catch (const std::exception& e) {
+      if (running_) {
+        signalFault(std::string("探索线程异常: ") + e.what());
+        if (claimed_)
+          publishZero();
+      }
+      RCLCPP_ERROR(get_logger(), "探索线程异常: %s", e.what());
+    }
+  }
+}
+void ExplorationNode::start(const std::shared_ptr<Trigger::Request>,
+                            std::shared_ptr<Trigger::Response> response) {
+  std::string why;
+  if (!inputReady(why)) {
+    response->message = why;
+    return;
+  }
+  std::lock_guard<std::mutex> lock(manager_mutex_);
+  std::optional<Scan> scan;
+  {
+    std::lock_guard<std::mutex> guard(sensor_mutex_);
+    scan = live_scan_;
+  }
+  if (!claimed_ && !model_valid_ && !description_.empty()) {
+    try {
+      auto replacement = footprintFromUrdf(description_, base_frame_);
+      manager_ = std::make_unique<Explorer>(cfg_, replacement);
+      body_ = replacement;
+      model_valid_ = true;
+      if (scan)
+        manager_->ingest(*scan);
+    } catch (const std::exception& e) {
+      response->message = e.what();
+      return;
+    }
+  }
+  if (!scan || !model_valid_) {
+    response->message = "等待有效扫描和碰撞模型";
+    return;
+  }
+  if (!manager_) {
+    response->message = "尚未收到有效机器人碰撞模型";
+    return;
+  }
+  if (claimed_) {
+    response->message = "已有运行中的探索任务";
+    return;
+  }
+  if (manager_->state() == State::Completed || manager_->state() == State::Incomplete ||
+      manager_->state() == State::Error) {
+    manager_ = std::make_unique<Explorer>(cfg_, body_);
+    manager_->ingest(*scan);
+  }
+  if (!manager_->start(get_clock()->now().seconds(), why)) {
+    response->message = why;
+    return;
+  }
+  {
+    std::lock_guard<std::mutex> guard(sensor_mutex_);
+    guidance_ = {};
+    fault_pending_ = false;
+  }
+  claimed_ = true;
+  inhibited_ = false;
+  response->success = true;
+  response->message = "探索启动";
+}
+void ExplorationNode::pause(const std::shared_ptr<Trigger::Request>,
+                            std::shared_ptr<Trigger::Response> response) {
+  inhibited_ = true;
+  if (claimed_)
+    publishZero();
+  std::lock_guard<std::mutex> lock(manager_mutex_);
+  if (!manager_) {
+    response->message = "探索节点未初始化";
+    return;
+  }
+  response->success = manager_->pause(response->message);
+  // 重复暂停或急停中的暂停请求仍保持制动。
+}
+void ExplorationNode::resume(const std::shared_ptr<Trigger::Request>,
+                             std::shared_ptr<Trigger::Response> response) {
+  if (!inputReady(response->message))
+    return;
+  std::lock_guard<std::mutex> lock(manager_mutex_);
+  if (!manager_) {
+    response->message = "探索节点未初始化";
+    return;
+  }
+  if (!model_valid_) {
+    response->message = "当前碰撞模型无效";
+    return;
+  }
+  std::lock_guard<std::mutex> guard(sensor_mutex_);
+  if (!live_scan_ || fault_pending_ || epoch_changed_) {
+    response->message = "安全状态更新中";
+    return;
+  }
+  if (control({}, odom_pose_, *live_scan_, body_, cfg_, {}, 0, odom_speed_).emergency) {
+    response->message = "机器人仍处于激光紧停范围";
+    return;
+  }
+  response->success = manager_->resume(response->message);
+  if (response->success) {
+    guidance_ = {};
+    claimed_ = true;
+    inhibited_ = false;
+  }
+}
+void ExplorationNode::recover(const std::shared_ptr<Trigger::Request>,
+                              std::shared_ptr<Trigger::Response> response) {
+  if (!inputReady(response->message))
+    return;
+  std::lock_guard<std::mutex> lock(manager_mutex_);
+  if (claimed_ || !model_valid_ || !manager_) {
+    response->message = "已有活动任务或机器人碰撞模型无效";
+    return;
+  }
+  const auto state = manager_->state();
+  if (state != State::Idle && state != State::Error && state != State::Incomplete) {
+    response->message = "当前状态不允许替换探索任务";
+    return;
+  }
+  const auto path = get_parameter("recovery_directory").as_string();
+  if (path.empty()) {
+    response->message = "请设置 recovery_directory 指向完整故障快照";
+    return;
+  }
+  try {
+    const auto meta = YAML::LoadFile((std::filesystem::path(path) / "summary.yaml").string());
+    if (meta["fixed_frame"].as<std::string>() != fixed_frame_ ||
+        meta["base_frame"].as<std::string>() != base_frame_)
+      throw std::invalid_argument("快照坐标系与当前配置不一致");
+    std::optional<Scan> scan;
+    double speed;
+    {
+      std::lock_guard<std::mutex> guard(sensor_mutex_);
+      scan = live_scan_;
+      speed = odom_speed_;
+    }
+    if (!scan || control({}, scan->base, *scan, body_, cfg_, {}, 0, speed).emergency)
+      throw std::invalid_argument("当前激光或紧急停止检查未通过");
+    auto restored = Explorer::recover(cfg_, body_, path, *scan, get_clock()->now().seconds());
+    if (!inputReady(response->message))
+      return;
+    {
+      std::lock_guard<std::mutex> guard(sensor_mutex_);
+      if (!live_scan_ || fault_pending_ || epoch_changed_ ||
+          distance(live_scan_->base.p, scan->base.p) > cfg_.goal_position_tolerance ||
+          std::abs(wrap(live_scan_->base.yaw - scan->base.yaw)) > cfg_.goal_yaw_tolerance)
+        throw std::invalid_argument("恢复期间机器人位姿或安全状态发生变化");
+      guidance_ = {};
+    }
+    manager_ = std::move(restored);
+    claimed_ = true;
+    inhibited_ = false;
+    response->success = true;
+    response->message = "已恢复故障地图和 DFS 栈，开始安全重规划";
+  } catch (const std::exception& e) {
+    response->message = e.what();
+  }
+}
+void ExplorationNode::stop(const std::shared_ptr<Trigger::Request>,
+                           std::shared_ptr<Trigger::Response> response) {
+  inhibited_ = true;
+  if (claimed_)
+    publishZero();
+  claimed_ = false;
+  std::lock_guard<std::mutex> lock(manager_mutex_);
+  if (!manager_) {
+    response->message = "探索节点未初始化";
+    return;
+  }
+  manager_->stop();
+  response->success = true;
+  response->message = "任务已停止";
+}
+std::filesystem::path ExplorationNode::saveSnapshot(const Explorer& explorer,
+                                                    const std::string& prefix) {
+  const auto stamp = std::chrono::duration_cast<std::chrono::nanoseconds>(
+                         std::chrono::system_clock::now().time_since_epoch())
+                         .count();
+  const auto dir = std::filesystem::path(save_dir_) /
+                   (prefix + "-" + std::to_string(stamp) + "-" + std::to_string(getpid()));
+  std::filesystem::create_directories(save_dir_);
+  auto staging = dir;
+  staging += ".partial";
+  if (!std::filesystem::create_directory(staging))
+    throw std::runtime_error("保存目录重名");
+  try {
+    explorer.save(staging);
+    // 把 ROS 坐标系和算法快照一同原子提交，恢复时可验证使用的是同一坐标体系。
+    const auto summary_path = staging / "summary.yaml";
+    auto summary = YAML::LoadFile(summary_path.string());
+    summary["fixed_frame"] = fixed_frame_;
+    summary["base_frame"] = base_frame_;
+    // 附加诊断传感器各自的时间戳；它们是保存时最新值，未声称与故障扫描同步。
+    YAML::Node sensors;
+    sensors["note"] = "保存时最新传感器值；各时间戳可能不同，不能当作同一时刻位姿";
+    {
+      std::lock_guard<std::mutex> guard(sensor_mutex_);
+      sensors["odometry"]["stamp"] = odom_stamp_;
+      sensors["odometry"]["valid"] = odom_valid_;
+      sensors["odometry"]["x"] = odom_pose_.p.x;
+      sensors["odometry"]["y"] = odom_pose_.p.y;
+      sensors["odometry"]["yaw"] = odom_pose_.yaw;
+      sensors["odometry"]["linear_velocity"] = odom_speed_;
+      if (imu_) {
+        const auto& q = imu_->orientation;
+        sensors["imu"]["stamp"] = rclcpp::Time(imu_->header.stamp).seconds();
+        sensors["imu"]["frame_id"] = imu_->header.frame_id;
+        sensors["imu"]["orientation"]["x"] = q.x;
+        sensors["imu"]["orientation"]["y"] = q.y;
+        sensors["imu"]["orientation"]["z"] = q.z;
+        sensors["imu"]["orientation"]["w"] = q.w;
+        sensors["imu"]["orientation_covariance_0"] = imu_->orientation_covariance[0];
+        sensors["imu"]["angular_velocity_z"] = imu_->angular_velocity.z;
+      }
+    }
+    std::ofstream sensor_file(staging / "sensor_diagnostics.yaml");
+    sensor_file.exceptions(std::ios::failbit | std::ios::badbit);
+    sensor_file << sensors << '\n';
+    sensor_file.close();
+    std::ofstream output(summary_path);
+    output.exceptions(std::ios::failbit | std::ios::badbit);
+    output << summary << '\n';
+    output.close();
+    std::filesystem::rename(staging, dir);
+  } catch (...) {
+    std::filesystem::remove_all(staging);
+    throw;
+  }
+  return std::filesystem::absolute(dir);
+}
+void ExplorationNode::save(const std::shared_ptr<Trigger::Request>,
+                           std::shared_ptr<Trigger::Response> response) {
+  try {
+    std::lock_guard<std::mutex> lock(manager_mutex_);
+    if (!manager_ || !manager_->grid()) {
+      response->message = "尚无地图";
+      return;
+    }
+    response->message = saveSnapshot(*manager_, "manual").string();
+    response->success = true;
+  } catch (const std::exception& e) {
+    response->message = e.what();
+  }
+}
+}  // namespace ae

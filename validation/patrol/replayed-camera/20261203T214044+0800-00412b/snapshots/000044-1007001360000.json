@@ -1,0 +1,92 @@
+{
+  "source": "image_file",
+  "source_kind": "offline_replay",
+  "source_file": "runs/sim_20261203_135022_Pdqq/paired/1007001360000.png",
+  "backend": "npu",
+  "sequence": 44,
+  "stamp_ns": 1007001360000,
+  "epoch": 1,
+  "recorded_utc": "2026-12-03T13:40:47.350619+00:00",
+  "robot_pose": null,
+  "image_size": [
+    640,
+    480
+  ],
+  "metrics": {
+    "preprocess_ms": 8.52,
+    "inference_ms": 22.52,
+    "postprocess_ms": 4.79,
+    "detection_ms": 35.83,
+    "cpu_temp_c": 41.62,
+    "npu_temp_c": 41.62,
+    "npu_load_percent": 12.5,
+    "npu_core_percent": {
+      "Core0": 25,
+      "Core1": 0
+    },
+    "npu_load_source": "rknpu/debugfs",
+    "system_cpu_percent": 18.9,
+    "available_memory_mib": 2381.48,
+    "detection_fps": null,
+    "process_cpu_percent": 66.2,
+    "process_rss_mib": 121.86,
+    "local_arrival_to_result_ms": null,
+    "sim_header_to_result_ms": null,
+    "local_dropped": null
+  },
+  "detections": [
+    {
+      "class_id": 1,
+      "class": "chair",
+      "confidence": 0.97483,
+      "bbox_xyxy": [
+        290.17,
+        124.64,
+        374.75,
+        270.25
+      ],
+      "track_id": 53,
+      "object_id": "obj-000053",
+      "map_position": null,
+      "stamp_ns": 1007001360000
+    },
+    {
+      "class_id": 0,
+      "class": "table",
+      "confidence": 0.95541,
+      "bbox_xyxy": [
+        184.93,
+        155.29,
+        276.37,
+        267.32
+      ],
+      "track_id": 54,
+      "object_id": "obj-000054",
+      "map_position": null,
+      "stamp_ns": 1007001360000
+    }
+  ],
+  "counts": {
+    "visible": {
+      "chair": 1,
+      "table": 1
+    },
+    "recorded": {
+      "cardboard_box": 12,
+      "bottle": 8,
+      "chair": 18,
+      "table": 16
+    },
+    "map_anchored": {},
+    "frame_total": 2,
+    "cumulative_detections": {
+      "cardboard_box": 17,
+      "bottle": 8,
+      "chair": 28,
+      "table": 17
+    },
+    "active_tracks": 4,
+    "tracks_started": 54,
+    "whole_room_unique_counts": null
+  }
+}

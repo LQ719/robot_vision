@@ -1,0 +1,68 @@
+Panels:
+  - Class: rviz_common/Displays
+    Name: Displays
+Visualization Manager:
+  Class: ""
+  Global Options:
+    Background Color: 42; 42; 42
+    Fixed Frame: odom
+    Frame Rate: 20
+  Name: root
+  Displays:
+    - Class: rviz_default_plugins/Grid
+      Name: Grid
+      Enabled: true
+    - Class: rviz_default_plugins/RobotModel
+      Name: Robot
+      Enabled: true
+      Description Source: Topic
+      Description Topic:
+        Value: /robot_description
+        Durability Policy: Transient Local
+    - Class: rviz_default_plugins/LaserScan
+      Name: Laser
+      Enabled: true
+      Topic:
+        Value: /scan
+        Reliability Policy: Best Effort
+      Size (m): 0.03
+    - Class: rviz_default_plugins/Map
+      Name: Exploration map
+      Enabled: true
+      Topic:
+        Value: /exploration/map
+        Durability Policy: Transient Local
+    - Class: rviz_default_plugins/MarkerArray
+      Name: Topology
+      Enabled: true
+      Marker Topic:
+        Value: /exploration/topology
+    - Class: rviz_default_plugins/MarkerArray
+      Name: Frontiers
+      Enabled: true
+      Marker Topic:
+        Value: /exploration/frontiers
+    - Class: rviz_default_plugins/Path
+      Name: Planned path
+      Enabled: true
+      Color: 0; 255; 255
+      Topic:
+        Value: /exploration/global_path
+    - Class: rviz_default_plugins/Path
+      Name: Trajectory
+      Enabled: true
+      Color: 255; 255; 255
+      Topic:
+        Value: /exploration/trajectory
+    - Class: rviz_default_plugins/Pose
+      Name: Target
+      Enabled: true
+      Topic:
+        Value: /exploration/target
+  Tools:
+    - Class: rviz_default_plugins/Interact
+    - Class: rviz_default_plugins/MoveCamera
+  Views:
+    Current:
+      Class: rviz_default_plugins/Orbit
+      Distance: 12

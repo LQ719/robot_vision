@@ -1,0 +1,84 @@
+# 移动机器人动态节点 DFS 自主探索
+
+在 ROS 2 Humble 中运行的 C++17 功能包。机器人从单帧整圈雷达建立里程计栅格，从开口生成拓扑边，优先探索当前节点的顺时针分支。走到遮挡后再观察，实际到达父节点后弹栈。DFS 栈回到 N0 后检查全图前沿，最后回到 N0 的位置和朝向。N0 是启动后选定的第一个观察位置，可以与启动服务调用时的位置不同。
+
+[算法、状态与参数](docs/algorithm.md) · [原工程接口、部署和故障诊断](docs/interfaces.md) · [实验记录与已知限制](docs/experiments.md) · [本次回溯故障分析](docs/failure-analysis-20261204.md)
+
+## 在鲁班猫上编译与测试
+
+当前工作区为 `/home/cat/robot_vision/ros2_ws`。新机器使用 Ubuntu 22.04 ARM64 或 amd64、ROS 2 Humble、系统 Python 3、C++17 编译器、colcon 和 rosdep。完成 ROS 环境安装后，在工作区执行以下命令。已有依赖的板端可以直接构建。
+
+```bash
+cd ~/robot_vision/ros2_ws
+source /opt/ros/humble/setup.bash
+rosdep install --from-paths src --ignore-src -r -y
+MAKEFLAGS="-j2 -l2" colcon build --packages-select autonomous_exploration \
+  --cmake-args -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON
+source install/setup.bash
+colcon test --packages-select autonomous_exploration --event-handlers console_direct+
+colcon test-result --verbose
+```
+
+核心算法依赖 STL、yaml-cpp。ROS 外壳使用 rclcpp、TF2、urdf 和标准消息。RK3576 已原生编译，无需 NPU。内存紧张时可在构建命令前用 `taskset -c 0,1` 限制并行构建使用的 CPU。部署到另一块板时复制源码到目标工作区重新构建，PC 端运行原 Fortress 世界与桥即可。
+
+## 在原仿真中运行
+
+当前联调使用 DDS 域 20。在仿真电脑 WSL 中加载原工作区并启动仿真总入口。已经有仿真运行时直接保留当前进程。
+
+```bash
+cd ~/rk3576_robot/simulation_ws
+source /opt/ros/humble/setup.bash
+source install/setup.bash
+export ROS_DOMAIN_ID=20
+ros2 launch robot_bringup simulation.launch.py
+```
+
+该入口启动 Gazebo Fortress、机器人、`/sim_bridge`、`/control_guard`、`robot_state_publisher` 和 RViz2。在鲁班猫上的另一个终端加载板端工作区并启动探索节点。
+
+```bash
+cd ~/robot_vision/ros2_ws
+source /opt/ros/humble/setup.bash
+source install/setup.bash
+export ROS_DOMAIN_ID=20
+ros2 topic info /scan -v
+ros2 topic info /cmd_vel -v
+ros2 launch autonomous_exploration exploration.launch.py
+```
+
+默认只建图、显示状态，显式调用启动服务后才接管仿真底盘。先确认域内只有一个 `/autonomous_exploration` 节点，再启动新进程。带桌面的同机启动可加 `rviz:=true`。在仿真电脑单独运行 RViz 时，加载包内 `rviz/exploration.rviz`，固定系选 `odom`。已有手动驾驶程序结束发布速度后即可开始新任务。在另一个加载同一工作区并设置同一域的终端执行所需服务。
+
+```bash
+ros2 service call /exploration/start  std_srvs/srv/Trigger '{}'
+ros2 topic echo /exploration/status --field data
+ros2 service call /exploration/pause  std_srvs/srv/Trigger '{}'
+ros2 service call /exploration/resume std_srvs/srv/Trigger '{}'
+ros2 service call /exploration/save   std_srvs/srv/Trigger '{}'
+ros2 service call /exploration/stop   std_srvs/srv/Trigger '{}'
+```
+
+`save` 在响应中返回绝对目录。默认保存在启动目录的 `exploration_runs/` 下，包含三值地图、原始栅格证据 `map_odds.bin`、拓扑及 DFS 栈、轨迹、规划事件、故障扫描 `scan.csv` 和算法参数。`sensor_diagnostics.yaml` 是保存时最新的里程计与 IMU，时间戳可能与故障扫描不同。ERROR 或 INCOMPLETE 时节点停车并自动保存 `failure-*` 目录；保存完成后目录才可见。下一次调用 `start` 会建立新任务和新地图。
+
+如需继续原来的回溯或返航，可在机器人保持故障现场、传感器和保护链均有效时，显式指定完整快照：
+
+```bash
+ros2 param set /autonomous_exploration recovery_directory /故障快照的绝对路径
+ros2 service call /exploration/recover std_srvs/srv/Trigger '{}'
+```
+
+恢复会核对坐标系、外形与安全参数、原始栅格证据、拓扑栈、现场位姿和激光特征，然后重新规划；只有真实到达父节点才弹栈。如果当前地图不能提供安全路线，仍会停车并报告 ERROR。`resume` 是恢复暂停或紧停，`recover` 用于符合条件的回溯或返航故障快照。
+
+## 配置和调试
+
+从 `config/exploration.yaml` 复制一份实验配置，再使用 `params_file:=/绝对路径/实验.yaml` 启动。ROS 话题可通过参数或 remapping 指定。节点在启动时验证速度、加速度、证据权重、范围、地图大小及门限组合。碰撞模型和雷达外参在运行时读取。地图从 `map_cells` 按观测需要扩展至 `map_max_cells`；超过上限的观测会置位 `map_clipped` 并使任务不能报告完整成功。恢复旧快照时历史裁剪标记会保留，`last_scan_clipped` 只描述最新扫描。
+
+```bash
+ros2 run tf2_ros tf2_echo base_link laser_link
+ros2 topic hz /scan
+ros2 topic hz /odom
+ros2 param get /sim_bridge config_file
+ros2 param get /control_guard timeout_ms
+ros2 topic echo --once /exploration/status --field data
+```
+
+独立复测可在源码目录运行 `python3 test/record_sim.py 任务.jsonl`，记录状态、里程计速度与请求/受保护速度。测试程序只订阅相关话题。几何场景闭环和 ROS 安全测试的重放指令及指标定义见实验记录。
+

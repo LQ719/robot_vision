@@ -1,0 +1,73 @@
+UpdateCTestConfiguration  from :/home/cat/robot_vision/ros2_ws/build/autonomous_exploration/CTestConfiguration.ini
+Parse Config file:/home/cat/robot_vision/ros2_ws/build/autonomous_exploration/CTestConfiguration.ini
+   Site: lubancat
+   Build name: (empty)
+ Add coverage exclude regular expressions.
+Create new tag: 20261204-0351 - Experimental
+UpdateCTestConfiguration  from :/home/cat/robot_vision/ros2_ws/build/autonomous_exploration/CTestConfiguration.ini
+Parse Config file:/home/cat/robot_vision/ros2_ws/build/autonomous_exploration/CTestConfiguration.ini
+Test project /home/cat/robot_vision/ros2_ws/build/autonomous_exploration
+Constructing a list of tests
+Done constructing a list of tests
+Updating test list for fixtures
+Added 0 tests to meet fixture requirements
+Checking test dependency graph...
+Checking test dependency graph end
+test 1
+    Start 1: test_core
+
+1: Test command: /usr/bin/python3 "-u" "/opt/ros/humble/share/ament_cmake_test/cmake/run_test.py" "/home/cat/robot_vision/ros2_ws/build/autonomous_exploration/test_results/autonomous_exploration/test_core.gtest.xml" "--package-name" "autonomous_exploration" "--output-file" "/home/cat/robot_vision/ros2_ws/build/autonomous_exploration/ament_cmake_gtest/test_core.txt" "--command" "/home/cat/robot_vision/ros2_ws/build/autonomous_exploration/test_core" "--gtest_output=xml:/home/cat/robot_vision/ros2_ws/build/autonomous_exploration/test_results/autonomous_exploration/test_core.gtest.xml"
+1: Test timeout computed to be: 60
+1: -- run_test.py: invoking following command in '/home/cat/robot_vision/ros2_ws/build/autonomous_exploration':
+1:  - /home/cat/robot_vision/ros2_ws/build/autonomous_exploration/test_core --gtest_output=xml:/home/cat/robot_vision/ros2_ws/build/autonomous_exploration/test_results/autonomous_exploration/test_core.gtest.xml
+1: Running main() from /opt/ros/humble/src/gtest_vendor/src/gtest_main.cc
+1: [==========] Running 8 tests from 6 test suites.
+1: [----------] Global test environment set-up.
+1: [----------] 2 tests from Grid
+1: [ RUN      ] Grid.RayHitAndNoReturn
+1: [       OK ] Grid.RayHitAndNoReturn (0 ms)
+1: [ RUN      ] Grid.HitDominatesCrossingFreeRayWithinOneScan
+1: [       OK ] Grid.HitDominatesCrossingFreeRayWithinOneScan (0 ms)
+1: [----------] 2 tests from Grid (0 ms total)
+1: 
+1: [----------] 2 tests from Navigation
+1: [ RUN      ] Navigation.RejectUnknownAndCornerCut
+1: [       OK ] Navigation.RejectUnknownAndCornerCut (0 ms)
+1: [ RUN      ] Navigation.FindsDetourAroundWall
+1: [       OK ] Navigation.FindsDetourAroundWall (0 ms)
+1: [----------] 2 tests from Navigation (0 ms total)
+1: 
+1: [----------] 1 test from Frontier
+1: [ RUN      ] Frontier.ClustersAndRequiresReachableKnownView
+1: [       OK ] Frontier.ClustersAndRequiresReachableKnownView (1 ms)
+1: [----------] 1 test from Frontier (1 ms total)
+1: 
+1: [----------] 1 test from Topology
+1: [ RUN      ] Topology.MatchingPersistenceAndCycles
+1: [       OK ] Topology.MatchingPersistenceAndCycles (1 ms)
+1: [----------] 1 test from Topology (1 ms total)
+1: 
+1: [----------] 1 test from Control
+1: [ RUN      ] Control.StopsForObstacleAndInvalidScan
+1: [       OK ] Control.StopsForObstacleAndInvalidScan (0 ms)
+1: [----------] 1 test from Control (0 ms total)
+1: 
+1: [----------] 1 test from Explorer
+1: [ RUN      ] Explorer.StartPauseResumeAndStop
+1: [       OK ] Explorer.StartPauseResumeAndStop (1 ms)
+1: [----------] 1 test from Explorer (1 ms total)
+1: 
+1: [----------] Global test environment tear-down
+1: [==========] 8 tests from 6 test suites ran. (3 ms total)
+1: [  PASSED  ] 8 tests.
+1: -- run_test.py: return code 0
+1: -- run_test.py: inject classname prefix into gtest result file '/home/cat/robot_vision/ros2_ws/build/autonomous_exploration/test_results/autonomous_exploration/test_core.gtest.xml'
+1: -- run_test.py: verify result file '/home/cat/robot_vision/ros2_ws/build/autonomous_exploration/test_results/autonomous_exploration/test_core.gtest.xml'
+1/1 Test #1: test_core ........................   Passed    0.26 sec
+
+100% tests passed, 0 tests failed out of 1
+
+Label Time Summary:
+gtest    =   0.26 sec*proc (1 test)
+
+Total Test time (real) =   0.26 sec

@@ -1,0 +1,8 @@
+#!/usr/bin/env bash
+set -eo pipefail
+root=$(cd "$(dirname "$0")/.." && pwd)
+cd "$root"
+if [[ -z "${ROS_DISTRO:-}" && -f /opt/ros/humble/setup.bash ]]; then
+  source /opt/ros/humble/setup.bash
+fi
+exec "${VISION_PYTHON:-$root/.venv/bin/python}" -m vision "$@"

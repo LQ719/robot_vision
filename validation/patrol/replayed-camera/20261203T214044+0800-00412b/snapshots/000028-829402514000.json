@@ -1,0 +1,108 @@
+{
+  "source": "image_file",
+  "source_kind": "offline_replay",
+  "source_file": "runs/sim_20261203_135022_Pdqq/paired/829402514000.png",
+  "backend": "npu",
+  "sequence": 28,
+  "stamp_ns": 829402514000,
+  "epoch": 1,
+  "recorded_utc": "2026-12-03T13:40:46.534431+00:00",
+  "robot_pose": null,
+  "image_size": [
+    640,
+    480
+  ],
+  "metrics": {
+    "preprocess_ms": 8.52,
+    "inference_ms": 22.7,
+    "postprocess_ms": 5.39,
+    "detection_ms": 36.61,
+    "cpu_temp_c": 41.62,
+    "npu_temp_c": 41.62,
+    "npu_load_percent": 7.0,
+    "npu_core_percent": {
+      "Core0": 14,
+      "Core1": 0
+    },
+    "npu_load_source": "rknpu/debugfs",
+    "system_cpu_percent": 17.4,
+    "available_memory_mib": 2369.92,
+    "detection_fps": null,
+    "process_cpu_percent": 88.1,
+    "process_rss_mib": 133.99,
+    "local_arrival_to_result_ms": null,
+    "sim_header_to_result_ms": null,
+    "local_dropped": null
+  },
+  "detections": [
+    {
+      "class_id": 2,
+      "class": "cardboard_box",
+      "confidence": 0.95541,
+      "bbox_xyxy": [
+        342.29,
+        208.44,
+        395.32,
+        263.88
+      ],
+      "track_id": 30,
+      "object_id": "obj-000030",
+      "map_position": null,
+      "stamp_ns": 829402514000
+    },
+    {
+      "class_id": 4,
+      "class": "bottle",
+      "confidence": 0.90994,
+      "bbox_xyxy": [
+        362.09,
+        181.11,
+        373.25,
+        208.77
+      ],
+      "track_id": 31,
+      "object_id": "obj-000031",
+      "map_position": null,
+      "stamp_ns": 829402514000
+    },
+    {
+      "class_id": 1,
+      "class": "chair",
+      "confidence": 0.46602,
+      "bbox_xyxy": [
+        424.01,
+        95.06,
+        639.06,
+        480.0
+      ],
+      "track_id": 32,
+      "object_id": "obj-000032",
+      "map_position": null,
+      "stamp_ns": 829402514000
+    }
+  ],
+  "counts": {
+    "visible": {
+      "cardboard_box": 1,
+      "bottle": 1,
+      "chair": 1
+    },
+    "recorded": {
+      "cardboard_box": 10,
+      "bottle": 7,
+      "chair": 9,
+      "table": 6
+    },
+    "map_anchored": {},
+    "frame_total": 3,
+    "cumulative_detections": {
+      "cardboard_box": 13,
+      "bottle": 7,
+      "chair": 12,
+      "table": 6
+    },
+    "active_tracks": 5,
+    "tracks_started": 32,
+    "whole_room_unique_counts": null
+  }
+}

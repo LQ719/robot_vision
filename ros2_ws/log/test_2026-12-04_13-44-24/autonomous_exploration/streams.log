@@ -1,0 +1,55 @@
+[0.073s] Invoking command in '/home/cat/robot_vision/ros2_ws/build/autonomous_exploration': AMENT_PREFIX_PATH=/home/cat/robot_vision/ros2_ws/install/autonomous_exploration:${AMENT_PREFIX_PATH} CMAKE_PREFIX_PATH=/home/cat/robot_vision/ros2_ws/install/autonomous_exploration LD_LIBRARY_PATH=/home/cat/robot_vision/ros2_ws/install/autonomous_exploration/lib:${LD_LIBRARY_PATH} /usr/bin/ctest -C Release -D ExperimentalTest --no-compress-output -V --force-new-ctest-process -R ^test_(sdf_reference|reference)$
+[0.091s] UpdateCTestConfiguration  from :/home/cat/robot_vision/ros2_ws/build/autonomous_exploration/CTestConfiguration.ini
+[0.092s] Parse Config file:/home/cat/robot_vision/ros2_ws/build/autonomous_exploration/CTestConfiguration.ini
+[0.093s]    Site: lubancat
+[0.095s]    Build name: (empty)
+[0.096s]  Add coverage exclude regular expressions.
+[0.097s] Create new tag: 20261204-0544 - Experimental
+[0.099s] UpdateCTestConfiguration  from :/home/cat/robot_vision/ros2_ws/build/autonomous_exploration/CTestConfiguration.ini
+[0.100s] Parse Config file:/home/cat/robot_vision/ros2_ws/build/autonomous_exploration/CTestConfiguration.ini
+[0.101s] Test project /home/cat/robot_vision/ros2_ws/build/autonomous_exploration
+[0.102s] Constructing a list of tests
+[0.103s] Done constructing a list of tests
+[0.104s] Updating test list for fixtures
+[0.105s] Added 0 tests to meet fixture requirements
+[0.106s] Checking test dependency graph...
+[0.107s] Checking test dependency graph end
+[0.108s] test 1
+[0.108s]     Start 1: test_sdf_reference
+[0.109s] 
+[0.110s] 1: Test command: /usr/bin/python3 "-u" "/opt/ros/humble/share/ament_cmake_test/cmake/run_test.py" "/home/cat/robot_vision/ros2_ws/build/autonomous_exploration/test_results/autonomous_exploration/test_sdf_reference.xml" "--package-name" "autonomous_exploration" "--generate-result-on-success" "--command" "/usr/bin/python3" "/home/cat/robot_vision/ros2_ws/src/autonomous_exploration/test/test_sdf_reference.py"
+[0.111s] 1: Test timeout computed to be: 30
+[0.264s] 1: -- run_test.py: invoking following command in '/home/cat/robot_vision/ros2_ws/build/autonomous_exploration':
+[0.265s] 1:  - /usr/bin/python3 /home/cat/robot_vision/ros2_ws/src/autonomous_exploration/test/test_sdf_reference.py
+[0.701s] 1: ..
+[0.702s] 1: ----------------------------------------------------------------------
+[0.703s] 1: Ran 2 tests in 0.008s
+[0.705s] 1: 
+[0.706s] 1: OK
+[0.788s] 1: -- run_test.py: return code 0
+[0.789s] 1: -- run_test.py: generate result file '/home/cat/robot_vision/ros2_ws/build/autonomous_exploration/test_results/autonomous_exploration/test_sdf_reference.xml' with successful test
+[0.818s] 1/2 Test #1: test_sdf_reference ...............   Passed    0.73 sec
+[0.819s] test 2
+[0.821s]     Start 2: test_reference
+[0.822s] 
+[0.824s] 2: Test command: /usr/bin/python3 "-u" "/opt/ros/humble/share/ament_cmake_test/cmake/run_test.py" "/home/cat/robot_vision/ros2_ws/build/autonomous_exploration/test_results/autonomous_exploration/test_reference.xml" "--package-name" "autonomous_exploration" "--generate-result-on-success" "--command" "/usr/bin/python3" "/home/cat/robot_vision/ros2_ws/src/autonomous_exploration/test/test_reference.py"
+[0.825s] 2: Test timeout computed to be: 30
+[0.990s] 2: -- run_test.py: invoking following command in '/home/cat/robot_vision/ros2_ws/build/autonomous_exploration':
+[0.991s] 2:  - /usr/bin/python3 /home/cat/robot_vision/ros2_ws/src/autonomous_exploration/test/test_reference.py
+[1.479s] 2: ..
+[1.481s] 2: ----------------------------------------------------------------------
+[1.483s] 2: Ran 2 tests in 0.053s
+[1.484s] 2: 
+[1.486s] 2: OK
+[1.577s] 2: -- run_test.py: return code 0
+[1.578s] 2: -- run_test.py: generate result file '/home/cat/robot_vision/ros2_ws/build/autonomous_exploration/test_results/autonomous_exploration/test_reference.xml' with successful test
+[1.610s] 2/2 Test #2: test_reference ...................   Passed    0.79 sec
+[1.612s] 
+[1.620s] The following tests passed:
+[1.628s] 	test_sdf_reference
+[1.629s] 	test_reference
+[1.632s] 
+[1.637s] 100% tests passed, 0 tests failed out of 2
+[1.641s] 
+[1.643s] Total Test time (real) =   1.52 sec
+[1.646s] Invoked command in '/home/cat/robot_vision/ros2_ws/build/autonomous_exploration' returned '0': AMENT_PREFIX_PATH=/home/cat/robot_vision/ros2_ws/install/autonomous_exploration:${AMENT_PREFIX_PATH} CMAKE_PREFIX_PATH=/home/cat/robot_vision/ros2_ws/install/autonomous_exploration LD_LIBRARY_PATH=/home/cat/robot_vision/ros2_ws/install/autonomous_exploration/lib:${LD_LIBRARY_PATH} /usr/bin/ctest -C Release -D ExperimentalTest --no-compress-output -V --force-new-ctest-process -R ^test_(sdf_reference|reference)$

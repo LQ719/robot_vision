@@ -1,0 +1,95 @@
+{
+  "window_s": 6,
+  "observed": {
+    "/scan": {
+      "messages": 51,
+      "arrival_hz": 8.39,
+      "header_hz": 10.0,
+      "frame": "laser_link",
+      "beams": 360,
+      "min_m": 0.11999999731779099,
+      "max_m": 8.0,
+      "fov_deg": 359.0
+    },
+    "/odom": {
+      "messages": 150,
+      "arrival_hz": 24.94,
+      "header_hz": 29.99,
+      "frame": "odom",
+      "child": "base_link"
+    },
+    "/clock": {
+      "messages": 1262,
+      "arrival_hz": 210.39,
+      "header_hz": 253.5
+    },
+    "/tf_static": {
+      "messages": 1,
+      "arrival_hz": null,
+      "header_hz": null
+    },
+    "/tf": {
+      "messages": 257,
+      "arrival_hz": 42.95,
+      "header_hz": null
+    },
+    "/camera/camera_info": {
+      "messages": 50,
+      "arrival_hz": 8.26,
+      "header_hz": 10.0,
+      "optical_frame": "camera_optical_frame",
+      "wh": [
+        640,
+        480
+      ],
+      "intrinsics": [
+        554.2562866210938,
+        0.0,
+        320.0,
+        0.0,
+        554.2562484741211,
+        240.0,
+        0.0,
+        0.0,
+        1.0
+      ]
+    }
+  },
+  "dynamic_frame_pairs": [
+    [
+      "base_link",
+      "left_wheel_link"
+    ],
+    [
+      "base_link",
+      "right_wheel_link"
+    ],
+    [
+      "odom",
+      "base_link"
+    ]
+  ],
+  "static_frame_pairs": [
+    [
+      "base_link",
+      "camera_link"
+    ],
+    [
+      "base_link",
+      "caster_link"
+    ],
+    [
+      "base_link",
+      "imu_link"
+    ],
+    [
+      "base_link",
+      "laser_link"
+    ],
+    [
+      "camera_link",
+      "camera_optical_frame"
+    ]
+  ],
+  "subscribed_to_simulator_truth": false
+}

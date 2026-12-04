@@ -1,0 +1,2 @@
+[INFO] [1796272636.345506911] [robot_vision_capture]: 采集到 /home/cat/robot_vision/validation/pc-recording/capture/loopback，人工或实例掩膜标注后才进入数据集
+[INFO] [1796272637.353234864] [robot_vision_capture]: 图像输入 ('/vision_test_b46a4cdd/rgb', 'sensor_msgs/msg/Image')，发现的图像话题 ['/vision_test_b46a4cdd/preview', '/vision_test_b46a4cdd/relay', '/vision_test_b46a4cdd/rgb']

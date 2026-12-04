@@ -1,0 +1,110 @@
+{
+  "source": "archived_genuine_camera_frame",
+  "image": "runs/sim_20261203_135022_Pdqq/evidence/production-raw.png",
+  "weight": "/home/cat/robot_vision/gazebo-yolov8n-int8-gv4BtPdb/best.rknn",
+  "sha256": "52eb55bf79371f390b352bf893d9000e8f3cad85f9f0edbc6c04fb948cf94821",
+  "input": [
+    1,
+    640,
+    640,
+    3
+  ],
+  "dtype_enum": 2,
+  "format_enum": 1,
+  "output_shapes": [
+    [
+      1,
+      64,
+      80,
+      80
+    ],
+    [
+      1,
+      5,
+      80,
+      80
+    ],
+    [
+      1,
+      1,
+      80,
+      80
+    ],
+    [
+      1,
+      64,
+      40,
+      40
+    ],
+    [
+      1,
+      5,
+      40,
+      40
+    ],
+    [
+      1,
+      1,
+      40,
+      40
+    ],
+    [
+      1,
+      64,
+      20,
+      20
+    ],
+    [
+      1,
+      5,
+      20,
+      20
+    ],
+    [
+      1,
+      1,
+      20,
+      20
+    ]
+  ],
+  "actual_backend": "RK3576 NPU",
+  "sdk": "==============================================\nRKNN VERSION:\n  API: 2.1.0 (967d001cc8@2024-08-07T19:28:19)\n  DRV: 0.9.8\n==============================================",
+  "cold_inference_ms": 44.234485998458695,
+  "provisional_preprocessing": {
+    "letterbox_pad_rgb": [
+      114,
+      114,
+      114
+    ],
+    "confidence": 0.25,
+    "nms_iou": 0.45
+  },
+  "numeric_predictions": [
+    {
+      "class": "class_0",
+      "confidence": 0.97483,
+      "bbox_xyxy": [
+        141.41,
+        153.83,
+        240.9,
+        268.29
+      ],
+      "track_id": null,
+      "object_id": null,
+      "map_position": null
+    },
+    {
+      "class": "class_1",
+      "confidence": 0.96707,
+      "bbox_xyxy": [
+        253.82,
+        125.4,
+        338.18,
+        270.24
+      ],
+      "track_id": null,
+      "object_id": null,
+      "map_position": null
+    }
+  ]
+}

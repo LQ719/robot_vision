@@ -1,0 +1,362 @@
+// 独立二维传感器闭环。墙、真值位姿和碰撞检测只存在于测试程序。
+// 被测 Explorer 只收到按 360 束射线合成的扫描与带可控漂移的里程计。
+#include <gtest/gtest.h>
+#include "autonomous_exploration/explorer.hpp"
+#include <cstdlib>
+#include <fstream>
+#include <iomanip>
+#include <iostream>
+#include <queue>
+#include <sys/resource.h>
+#include <yaml-cpp/yaml.h>
+
+namespace {
+using namespace ae;
+struct Box {
+  double x0, y0, x1, y1;
+};
+struct Scene {
+  std::string name;
+  Box bounds;
+  Pose start;
+  std::vector<Box> objects;
+  double range, drift;
+};
+constexpr Footprint body{.32, .20};
+
+double separation(Point p, Box b) {
+  return std::hypot(std::max({b.x0 - p.x, 0., p.x - b.x1}), std::max({b.y0 - p.y, 0., p.y - b.y1}));
+}
+double clearance(const Scene& s, Point p) {
+  double d = std::min({p.x - s.bounds.x0, s.bounds.x1 - p.x, p.y - s.bounds.y0, s.bounds.y1 - p.y});
+  for (auto b : s.objects)
+    d = std::min(d, separation(p, b));
+  return d;
+}
+
+// slab 求射线与轴对齐长方体的首次相交距离，单位为米。
+double raycast(const Scene& s, Point p, double angle) {
+  const double x = std::cos(angle), y = std::sin(angle);
+  const auto interval = [](double v, double d, double lo, double hi) {
+    if (std::abs(d) < 1e-12)
+      return (lo <= v && v <= hi) ? std::pair{-infinity, infinity} : std::pair{infinity, -infinity};
+    double a = (lo - v) / d, b = (hi - v) / d;
+    return std::pair{std::min(a, b), std::max(a, b)};
+  };
+  auto intersect = [&](Box b) {
+    auto a = interval(p.x, x, b.x0, b.x1), c = interval(p.y, y, b.y0, b.y1);
+    return std::pair{std::max(a.first, c.first), std::min(a.second, c.second)};
+  };
+  double best = intersect(s.bounds).second;
+  for (Box b : s.objects) {
+    const auto hit = intersect(b);
+    if (hit.first >= 0 && hit.first <= hit.second)
+      best = std::min(best, hit.first);
+  }
+  return best;
+}
+
+Scan scanAt(const Scene& scene, Pose truth, Pose odom, double stamp) {
+  Scan scan;
+  scan.reliable = true;
+  scan.base = odom;
+  scan.stamp = stamp;
+  const Point sensor = transform(truth, {.06, 0}), sensor_odom = transform(odom, {.06, 0});
+  for (int i = 0; i < 360; ++i) {
+    const double local = -pi + 2 * pi * i / 360, angle = odom.yaw + local;
+    const double hit = raycast(scene, sensor, truth.yaw + local);
+    const double d = std::min(hit, scene.range);
+    scan.rays.push_back({sensor_odom, along(sensor_odom, angle, d), angle, d,
+                         hit <= scene.range ? Echo::Hit : Echo::Clear});
+  }
+  return scan;
+}
+
+struct Coverage {
+  int visible{}, mapped{}, hidden{}, inaccessible{};
+};
+Coverage evaluate(const Scene& s, const Grid& grid) {
+  // 评价栅格覆盖整个真值场景，即使被测地图尺寸不足，分母也不能缩小。
+  const double r = grid.resolution();
+  const Cell lo = grid.cell({s.bounds.x0, s.bounds.y0});
+  const int nx = static_cast<int>(std::ceil((s.bounds.x1 - grid.point(lo).x) / r)) + 1;
+  const int ny = static_cast<int>(std::ceil((s.bounds.y1 - grid.point(lo).y) / r)) + 1;
+  auto cell = [&](int i) { return Cell{lo.x + i % nx, lo.y + i / nx}; };
+  std::vector<char> reached(nx * ny);
+  const Cell spawn = grid.cell(s.start.p);
+  std::vector<int> queue{(spawn.y - lo.y) * nx + spawn.x - lo.x};
+  reached[queue[0]] = 1;
+  for (std::size_t k = 0; k < queue.size(); ++k) {
+    int x = queue[k] % nx, y = queue[k] / nx;
+    for (Cell o : std::array<Cell, 4>{{{1, 0}, {-1, 0}, {0, -1}, {0, 1}}}) {
+      int xx = x + o.x, yy = y + o.y;
+      if (xx < 0 || yy < 0 || xx >= nx || yy >= ny)
+        continue;
+      int n = yy * nx + xx;
+      if (reached[n] || clearance(s, grid.point(cell(n))) <= body.radius)
+        continue;
+      reached[n] = 1;
+      queue.push_back(n);
+    }
+  }
+  Coverage result;
+  for (int i = 0; i < nx * ny; ++i) {
+    Point p = grid.point(cell(i));
+    if (clearance(s, p) <= 0)
+      continue;
+    bool visible = reached[i];
+    if (!visible) {
+      ++result.inaccessible;
+      for (int id : queue) {
+        Point v = grid.point(cell(id));
+        double d = distance(p, v);
+        if (d <= s.range && raycast(s, v, bearing(v, p)) >= d) {
+          visible = true;
+          break;
+        }
+      }
+    }
+    if (visible) {
+      ++result.visible;
+      result.mapped += grid.at(cell(i)) == Space::Free;
+    } else
+      ++result.hidden;
+  }
+  return result;
+}
+
+const std::vector<Scene> scenes{
+    {"room", {-2, -1.6, 2, 1.6}, {{0, 0}, 0}, {}, 8, 0},
+    {"rooms", {-3, -2, 3, 2}, {{-1.8, -.9}, 0}, {{-.08, -2, .08, -.5}, {-.08, .5, .08, 2}}, 3, 0},
+    {"junction",
+     {-3, -2, 3, 2},
+     {{-2.35, 0}, 0},
+     {{-3, .60, -.55, 2}, {.55, .60, 3, 2}, {-3, -2, -.55, -.60}, {.55, -2, 3, -.60}},
+     2.5,
+     0},
+    {"ring", {-2.8, -2.1, 2.8, 2.1}, {{-1.95, -1.4}, 0}, {{-1.4, -.7, 1.4, .7}}, 2.7, 0},
+    {"furniture",
+     {-2.7, -2, 2.7, 2},
+     {{-1.9, -1.35}, .2},
+     {{-.65, -.5, .55, .35}, {.8, .7, 1.5, 1.45}, {-1.6, .3, -1.25, .65}, {1.35, -1.5, 1.7, -1.1}},
+     3.5,
+     0},
+    {"narrow",
+     {-2.5, -1.25, 2.5, 1.25},
+     {{-1.75, 0}, 0},
+     {{-.1, -1.25, .1, -.38}, {-.1, .38, .1, 1.25}},
+     2.4,
+     0},
+    {"sealed",
+     {-2.5, -1.25, 2.5, 1.25},
+     {{-1.75, 0}, 0},
+     {{-.1, -1.25, .1, -.11}, {-.1, .11, .1, 1.25}},
+     2.4,
+     0},
+    {"drift", {-3, -2, 3, 2}, {{-1.8, -.9}, 0}, {{-.08, -2, .08, -.5}, {-.08, .5, .08, 2}}, 3, .003},
+    {"open", {-2.2, -1.65, 2.2, 1.65}, {{0, 0}, 0}, {}, 1.6, 0},
+    {"bounded", {-5, -5, 5, 5}, {{0, 0}, 0}, {}, 8, 0}};
+
+class SceneTest : public testing::TestWithParam<Scene> {};
+TEST_P(SceneTest, SensorOnlyClosedLoop) {
+  const Scene scene = GetParam();
+  Config cfg;
+  cfg.map_cells = scene.name == "bounded" ? 96 : 256;
+  if (scene.name == "bounded")
+    cfg.map_max_cells = cfg.map_cells;  // 显式模拟达到地图上限的故障场景。
+  cfg.lidar_max_range = scene.range;
+  cfg.branch_range = std::min(cfg.branch_range, scene.range);
+  Explorer robot(cfg, body);
+  Pose truth = scene.start, odom = truth;
+  std::string why;
+  Velocity speed;
+  int collisions = 0;
+  robot.ingest(scanAt(scene, truth, odom, 1));
+  ASSERT_TRUE(robot.start(1, why)) << why;
+  const auto wall = std::chrono::steady_clock::now();
+  const auto cpu = std::clock();
+  State prev = robot.state();
+  int depth = 0;
+  double traveled = 0;
+  std::optional<Point> true_home;
+  Point last_scan_truth = truth.p;
+  for (int i = 1; i <= 24000 && !terminal(robot.state()); ++i) {
+    const double t = 1 + i * .05;
+    auto scan = scanAt(scene, truth, odom, t);
+    if (i % 2 == 0) {
+      last_scan_truth = truth.p;
+      robot.ingest(scan);
+    }
+    if (i % 3 == 0)
+      robot.tick(t);
+    if (!true_home && !robot.topology().nodes.empty())
+      true_home = last_scan_truth;
+    depth = std::max(depth, static_cast<int>(robot.topology().stack.size()));
+    if (std::getenv("AE_TRACE") && prev != robot.state()) {
+      std::cerr << t << " " << stateName(robot.state()) << " xy " << odom.p.x << " " << odom.p.y
+                << " target " << robot.target().x << " " << robot.target().y << " " << robot.reason()
+                << "\n";
+    }
+    prev = robot.state();
+    auto u = control(robot.guidance(), odom, scan, body, cfg, speed, .05, speed.linear);
+    if (u.emergency) {
+      robot.emergency("测试中的激光紧停", true);
+      break;
+    }
+    speed = u.velocity;
+    const double d = speed.linear * .05, turn = speed.angular * .05;
+    truth.p = along(truth.p, truth.yaw + turn / 2, d);
+    truth.yaw = wrap(truth.yaw + turn);
+    odom.p = along(odom.p, odom.yaw + turn / 2, d * (1 + scene.drift));
+    odom.yaw = wrap(odom.yaw + turn);
+    traveled += d;
+    if (clearance(scene, truth.p) < body.radius) {
+      ++collisions;
+      break;
+    }
+  }
+  auto end = std::chrono::steady_clock::now();
+  double wall_s = std::chrono::duration<double>(end - wall).count();
+  double cpu_pct = (std::clock() - cpu) * 100. / CLOCKS_PER_SEC / wall_s;
+  struct rusage usage {};
+  getrusage(RUSAGE_SELF, &usage);
+  if (const char* dir = std::getenv("AE_ARTIFACT_DIR"))
+    robot.save(std::filesystem::path(dir) / scene.name);
+  const auto cov = evaluate(scene, *robot.grid());
+  auto& stats = robot.statistics();
+  const auto& g = robot.topology();
+  const double fraction = static_cast<double>(cov.mapped) / cov.visible;
+  const double error = true_home ? distance(truth.p, *true_home) : -1;
+  std::cout << "METRIC " << std::setprecision(5) << scene.name << ',' << stateName(robot.state()) << ','
+            << stats.elapsed << ',' << traveled << ',' << stats.backtrack_distance << ','
+            << g.nodes.size() << ',' << g.paths.size() << ',' << g.matches << ',' << stats.backtracks
+            << ',' << stats.plans << ',' << stats.obstacle_stops << ',' << collisions << ','
+            << cov.mapped << ',' << cov.visible << ',' << cov.hidden << ',' << cov.inaccessible << ','
+            << error << ',' << cpu_pct << ',' << usage.ru_maxrss << ',' << stats.frontier_visits << ','
+            << depth << ',' << robot.reason() << "\n";
+  EXPECT_EQ(collisions, 0);
+  if (scene.name == "bounded" || scene.name == "sealed")
+    EXPECT_EQ(robot.state(), State::Incomplete) << robot.reason();
+  else {
+    EXPECT_EQ(robot.state(), State::Completed) << robot.reason();
+    EXPECT_GT(fraction, .90);
+  }
+  EXPECT_TRUE(stats.home_error.has_value());
+  EXPECT_LE(error, cfg.goal_position_tolerance + .04);
+  if (scene.name == "open") {
+    EXPECT_GT(stats.frontier_visits, 0);
+  }
+  if (scene.name == "ring") {
+    ASSERT_EQ(g.stack.size(), 1u);
+    EXPECT_EQ(g.stack.front().node, 0);
+  }
+  if (scene.name == "bounded") {
+    EXPECT_LT(fraction, .40);
+  }
+  if (scene.name == "rooms" || scene.name == "ring" || scene.name == "junction") {
+    EXPECT_GE(depth, 2);
+    EXPECT_GT(stats.backtracks, 0);
+  }
+}
+INSTANTIATE_TEST_SUITE_P(Indoor, SceneTest, testing::ValuesIn(scenes),
+                         [](const testing::TestParamInfo<Scene>& info) { return info.param.name; });
+}  // namespace
+
+TEST(Backtrack, AStuckRobotDoesNotPopAnUnconfirmedParent) {
+  const Scene scene = scenes[1];
+  Config cfg;
+  cfg.map_cells = 256;
+  cfg.lidar_max_range = scene.range;
+  Explorer robot(cfg, body);
+  Pose pose = scene.start;
+  Velocity previous;
+  auto scan = scanAt(scene, pose, pose, 1);
+  robot.ingest(scan);
+  std::string reason;
+  ASSERT_TRUE(robot.start(1, reason)) << reason;
+  int depth = 0, edge = -1, plans_before = 0;
+  for (int i = 1; i < 8000 && !terminal(robot.state()); ++i) {
+    double t = 1 + i * .1;
+    scan = scanAt(scene, pose, pose, t);
+    robot.ingest(scan);
+    robot.tick(t);
+    if (!depth && robot.state() == State::Backtracking && robot.topology().stack.size() > 1) {
+      depth = static_cast<int>(robot.topology().stack.size());
+      edge = robot.topology().stack.back().entered;
+      plans_before = robot.statistics().plans;
+    }
+    if (depth)
+      continue;  // 轮子在回溯途中卡住，里程计和扫描保持新鲜。
+    previous = control(robot.guidance(), pose, scan, body, cfg, previous, .1).velocity;
+    pose.p = along(pose.p, pose.yaw + previous.angular * .05, previous.linear * .1);
+    pose.yaw = wrap(pose.yaw + previous.angular * .1);
+  }
+  ASSERT_GT(depth, 1);
+  EXPECT_EQ(robot.state(), State::Error);
+  EXPECT_EQ(static_cast<int>(robot.topology().stack.size()), depth);
+  EXPECT_EQ(robot.topology().paths.at(edge).state, PathState::Exploring);
+  EXPECT_EQ(robot.statistics().plans - plans_before, cfg.max_path_retry - 1);
+  EXPECT_FALSE(robot.guidance().active);
+  const auto dir = std::filesystem::temp_directory_path() /
+                   ("exploration-stuck-" +
+                    std::to_string(std::chrono::steady_clock::now().time_since_epoch().count()));
+  robot.save(dir);
+  auto summary = YAML::LoadFile((dir / "summary.yaml").string());
+  EXPECT_EQ(summary["last_failure"]["motion"].as<std::string>(), "BACKTRACK");
+  EXPECT_EQ(summary["last_failure"]["stack_depth"].as<int>(), depth);
+  EXPECT_EQ(summary["dfs_stack"].size(), static_cast<std::size_t>(depth));
+  EXPECT_TRUE(summary["last_failure"]["goal_x"]);
+  EXPECT_TRUE(summary["last_failure"]["robot_y"]);
+  EXPECT_TRUE(std::filesystem::exists(dir / "map.pgm"));
+  EXPECT_TRUE(std::filesystem::exists(dir / "map_odds.bin"));
+  EXPECT_TRUE(std::filesystem::exists(dir / "topology.yaml"));
+  EXPECT_TRUE(std::filesystem::exists(dir / "scan.csv"));
+  const auto parameters = YAML::LoadFile((dir / "algorithm_parameters.yaml").string());
+  EXPECT_DOUBLE_EQ(parameters["safety_margin"].as<double>(), cfg.safety_margin);
+  YAML::Node event;
+  event["time"] = scan.stamp;
+  event["robot_x"] = pose.p.x;
+  event["robot_y"] = pose.p.y;
+  event["robot_yaw"] = pose.yaw;
+  event["goal_x"] = robot.target().x;
+  event["goal_y"] = robot.target().y;
+  event["selected_x"] = robot.target().x;
+  event["selected_y"] = robot.target().y;
+  event["motion"] = "BACKTRACK";
+  event["attempt"] = 1;
+  event["planned"] = false;
+  event["direct_failure"] = "历史事件";
+  event["final_failure"] = "历史原因";
+  event["safe_candidates"] = 0;
+  event["tested_candidates"] = 0;
+  event["used_tolerance"] = false;
+  const auto previous_events = summary["planning_events"].size();
+  summary["planning_events"].push_back(event);
+  {
+    std::ofstream out(dir / "summary.yaml");
+    out << summary;
+  }
+  Scan fresh = scan;
+  fresh.stamp += .1;
+  auto restored = Explorer::recover(cfg, body, dir, fresh, fresh.stamp + .01);
+  EXPECT_EQ(restored->state(), State::Planning);
+  EXPECT_EQ(static_cast<int>(restored->topology().stack.size()), depth);
+  EXPECT_EQ(restored->topology().paths.at(edge).state, PathState::Exploring);
+  EXPECT_NEAR(distance(restored->target(), robot.target()), 0, 1e-9);
+  const auto resaved = dir / "restored";
+  restored->save(resaved);
+  const auto resaved_summary = YAML::LoadFile((resaved / "summary.yaml").string());
+  ASSERT_EQ(resaved_summary["planning_events"].size(), previous_events + 1);
+  EXPECT_EQ(resaved_summary["planning_events"][previous_events]["final_failure"].as<std::string>(),
+            "历史原因");
+  Scan moved = fresh;
+  moved.base.p.x += cfg.goal_position_tolerance + .01;
+  EXPECT_THROW(Explorer::recover(cfg, body, dir, moved, moved.stamp + .01), std::invalid_argument);
+  EXPECT_THROW(Explorer::recover(cfg, body, dir, scan, scan.stamp + .01), std::invalid_argument);
+  {
+    std::ofstream corrupt(dir / "map_odds.bin", std::ios::binary | std::ios::app);
+    corrupt.put('x');
+  }
+  EXPECT_THROW(Explorer::recover(cfg, body, dir, fresh, fresh.stamp + .01), std::invalid_argument);
+  std::filesystem::remove_all(dir);
+}

@@ -1,0 +1,380 @@
+{
+  "board": "EmbedFire LubanCat-3",
+  "kernel": "6.1.99-rk3576",
+  "python": "3.10.12",
+  "npu_driver": "0.9.8",
+  "domain_id": 20,
+  "rmw": "rmw_fastrtps_cpp",
+  "ros_distro": "humble",
+  "discovery_s": 6.0,
+  "nodes": [
+    [
+      "_ros2cli_daemon_20_68b9b445025a48d4977fe6715e5d22a5",
+      "/"
+    ],
+    [
+      "robot_vision_viewer",
+      "/"
+    ],
+    [
+      "robot_vision_inspect",
+      "/"
+    ],
+    [
+      "_ros2cli_daemon_20_76a7f8751f814d62a367ab931ba09cbf",
+      "/"
+    ],
+    [
+      "robot_state_publisher",
+      "/"
+    ],
+    [
+      "control_guard",
+      "/"
+    ],
+    [
+      "sim_bridge",
+      "/"
+    ],
+    [
+      "rviz2",
+      "/"
+    ],
+    [
+      "transform_listener_impl_5de1cca34960",
+      "/"
+    ]
+  ],
+  "topics": [
+    {
+      "topic": "/camera/camera_info",
+      "types": [
+        "sensor_msgs/msg/CameraInfo"
+      ],
+      "publishers": [
+        {
+          "node": "sim_bridge",
+          "ns": "/",
+          "reliability": "BEST_EFFORT",
+          "durability": "VOLATILE"
+        }
+      ]
+    },
+    {
+      "topic": "/camera/image_raw",
+      "types": [
+        "sensor_msgs/msg/Image"
+      ],
+      "publishers": [
+        {
+          "node": "sim_bridge",
+          "ns": "/",
+          "reliability": "BEST_EFFORT",
+          "durability": "VOLATILE"
+        }
+      ]
+    },
+    {
+      "topic": "/clock",
+      "types": [
+        "rosgraph_msgs/msg/Clock"
+      ],
+      "publishers": [
+        {
+          "node": "sim_bridge",
+          "ns": "/",
+          "reliability": "BEST_EFFORT",
+          "durability": "VOLATILE"
+        }
+      ]
+    },
+    {
+      "topic": "/cmd_vel",
+      "types": [
+        "geometry_msgs/msg/Twist"
+      ],
+      "publishers": []
+    },
+    {
+      "topic": "/imu",
+      "types": [
+        "sensor_msgs/msg/Imu"
+      ],
+      "publishers": [
+        {
+          "node": "sim_bridge",
+          "ns": "/",
+          "reliability": "BEST_EFFORT",
+          "durability": "VOLATILE"
+        }
+      ]
+    },
+    {
+      "topic": "/joint_states",
+      "types": [
+        "sensor_msgs/msg/JointState"
+      ],
+      "publishers": [
+        {
+          "node": "sim_bridge",
+          "ns": "/",
+          "reliability": "RELIABLE",
+          "durability": "VOLATILE"
+        }
+      ]
+    },
+    {
+      "topic": "/odom",
+      "types": [
+        "nav_msgs/msg/Odometry"
+      ],
+      "publishers": [
+        {
+          "node": "sim_bridge",
+          "ns": "/",
+          "reliability": "RELIABLE",
+          "durability": "VOLATILE"
+        }
+      ]
+    },
+    {
+      "topic": "/parameter_events",
+      "types": [
+        "rcl_interfaces/msg/ParameterEvent"
+      ],
+      "publishers": [
+        {
+          "node": "_ros2cli_daemon_20_68b9b445025a48d4977fe6715e5d22a5",
+          "ns": "/",
+          "reliability": "RELIABLE",
+          "durability": "VOLATILE"
+        },
+        {
+          "node": "robot_vision_viewer",
+          "ns": "/",
+          "reliability": "RELIABLE",
+          "durability": "VOLATILE"
+        },
+        {
+          "node": "robot_vision_inspect",
+          "ns": "/",
+          "reliability": "RELIABLE",
+          "durability": "VOLATILE"
+        },
+        {
+          "node": "_ros2cli_daemon_20_76a7f8751f814d62a367ab931ba09cbf",
+          "ns": "/",
+          "reliability": "RELIABLE",
+          "durability": "VOLATILE"
+        },
+        {
+          "node": "robot_state_publisher",
+          "ns": "/",
+          "reliability": "RELIABLE",
+          "durability": "VOLATILE"
+        },
+        {
+          "node": "control_guard",
+          "ns": "/",
+          "reliability": "RELIABLE",
+          "durability": "VOLATILE"
+        },
+        {
+          "node": "sim_bridge",
+          "ns": "/",
+          "reliability": "RELIABLE",
+          "durability": "VOLATILE"
+        },
+        {
+          "node": "rviz2",
+          "ns": "/",
+          "reliability": "RELIABLE",
+          "durability": "VOLATILE"
+        }
+      ]
+    },
+    {
+      "topic": "/robot_description",
+      "types": [
+        "std_msgs/msg/String"
+      ],
+      "publishers": [
+        {
+          "node": "robot_state_publisher",
+          "ns": "/",
+          "reliability": "RELIABLE",
+          "durability": "TRANSIENT_LOCAL"
+        }
+      ]
+    },
+    {
+      "topic": "/rosout",
+      "types": [
+        "rcl_interfaces/msg/Log"
+      ],
+      "publishers": [
+        {
+          "node": "_ros2cli_daemon_20_68b9b445025a48d4977fe6715e5d22a5",
+          "ns": "/",
+          "reliability": "RELIABLE",
+          "durability": "TRANSIENT_LOCAL"
+        },
+        {
+          "node": "robot_vision_viewer",
+          "ns": "/",
+          "reliability": "RELIABLE",
+          "durability": "TRANSIENT_LOCAL"
+        },
+        {
+          "node": "robot_vision_inspect",
+          "ns": "/",
+          "reliability": "RELIABLE",
+          "durability": "TRANSIENT_LOCAL"
+        },
+        {
+          "node": "_ros2cli_daemon_20_76a7f8751f814d62a367ab931ba09cbf",
+          "ns": "/",
+          "reliability": "RELIABLE",
+          "durability": "TRANSIENT_LOCAL"
+        },
+        {
+          "node": "robot_state_publisher",
+          "ns": "/",
+          "reliability": "RELIABLE",
+          "durability": "TRANSIENT_LOCAL"
+        },
+        {
+          "node": "control_guard",
+          "ns": "/",
+          "reliability": "RELIABLE",
+          "durability": "TRANSIENT_LOCAL"
+        },
+        {
+          "node": "sim_bridge",
+          "ns": "/",
+          "reliability": "RELIABLE",
+          "durability": "TRANSIENT_LOCAL"
+        },
+        {
+          "node": "rviz2",
+          "ns": "/",
+          "reliability": "RELIABLE",
+          "durability": "TRANSIENT_LOCAL"
+        },
+        {
+          "node": "transform_listener_impl_5de1cca34960",
+          "ns": "/",
+          "reliability": "RELIABLE",
+          "durability": "TRANSIENT_LOCAL"
+        }
+      ]
+    },
+    {
+      "topic": "/scan",
+      "types": [
+        "sensor_msgs/msg/LaserScan"
+      ],
+      "publishers": [
+        {
+          "node": "sim_bridge",
+          "ns": "/",
+          "reliability": "BEST_EFFORT",
+          "durability": "VOLATILE"
+        }
+      ]
+    },
+    {
+      "topic": "/sim/cmd_vel_safe",
+      "types": [
+        "geometry_msgs/msg/Twist"
+      ],
+      "publishers": [
+        {
+          "node": "control_guard",
+          "ns": "/",
+          "reliability": "RELIABLE",
+          "durability": "VOLATILE"
+        }
+      ]
+    },
+    {
+      "topic": "/tf",
+      "types": [
+        "tf2_msgs/msg/TFMessage"
+      ],
+      "publishers": [
+        {
+          "node": "robot_state_publisher",
+          "ns": "/",
+          "reliability": "RELIABLE",
+          "durability": "VOLATILE"
+        },
+        {
+          "node": "sim_bridge",
+          "ns": "/",
+          "reliability": "RELIABLE",
+          "durability": "VOLATILE"
+        }
+      ]
+    },
+    {
+      "topic": "/tf_static",
+      "types": [
+        "tf2_msgs/msg/TFMessage"
+      ],
+      "publishers": [
+        {
+          "node": "robot_state_publisher",
+          "ns": "/",
+          "reliability": "RELIABLE",
+          "durability": "TRANSIENT_LOCAL"
+        }
+      ]
+    },
+    {
+      "topic": "/vision/detections",
+      "types": [
+        "std_msgs/msg/String"
+      ],
+      "publishers": []
+    },
+    {
+      "topic": "/vision/image_annotated",
+      "types": [
+        "sensor_msgs/msg/CompressedImage"
+      ],
+      "publishers": []
+    },
+    {
+      "topic": "/vision/objects",
+      "types": [
+        "std_msgs/msg/String"
+      ],
+      "publishers": []
+    }
+  ],
+  "actions": [],
+  "camera": {
+    "topic": "/camera/image_raw",
+    "received_frames": 41,
+    "size_wh": [
+      640,
+      480
+    ],
+    "encoding": "rgb8",
+    "frame_id": "camera_optical_frame",
+    "arrival_fps": 8.49,
+    "source_stamp_fps": 8.89,
+    "last_stamp_ns": 174901640000,
+    "saved_image": "validation/patrol/live-camera.png"
+  },
+  "camera_errors": [],
+  "image_candidates": [
+    "/camera/image_raw"
+  ],
+  "modules": {
+    "onnxruntime": true,
+    "rknnlite": true,
+    "cv2": true
+  }
+}

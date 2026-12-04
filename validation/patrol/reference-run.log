@@ -1,0 +1,8 @@
+W rknn-toolkit-lite2 version: 2.3.2
+W Query dynamic range failed. Ret code: RKNN_ERR_MODEL_INVALID. (If it is a static shape RKNN model, please ignore the above warning message.)
+8 张，/home/cat/robot_vision/validation/patrol/publisher-reference.json
+I RKNN: [22:09:13.214] RKNN Runtime Information, librknnrt version: 2.1.0 (967d001cc8@2024-08-07T19:28:19)
+I RKNN: [22:09:13.214] RKNN Driver Information, version: 0.9.8
+I RKNN: [22:09:13.215] RKNN Model Information, version: 6, toolkit version: 2.3.2(compiler version: 2.3.2 (e045de294f@2025-04-07T19:48:25)), target: RKNPU f2, target platform: rk3576, framework name: ONNX, framework layout: NCHW, model inference type: static_shape
+W RKNN: [22:09:13.215] RKNN Model version: 2.3.2 not match with rknn runtime version: 2.1.0
+W RKNN: [22:09:13.245] query RKNN_QUERY_INPUT_DYNAMIC_RANGE error, rknn model is static shape type, please export rknn with dynamic_shapes

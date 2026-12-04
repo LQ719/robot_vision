@@ -1,0 +1,51 @@
+Start testing: Dec 04 13:44 CST
+----------------------------------------------------------
+1/6 Testing: test_sdf_reference
+1/6 Test: test_sdf_reference
+Command: "/usr/bin/python3" "-u" "/opt/ros/humble/share/ament_cmake_test/cmake/run_test.py" "/home/cat/robot_vision/ros2_ws/build/autonomous_exploration/test_results/autonomous_exploration/test_sdf_reference.xml" "--package-name" "autonomous_exploration" "--generate-result-on-success" "--command" "/usr/bin/python3" "/home/cat/robot_vision/ros2_ws/src/autonomous_exploration/test/test_sdf_reference.py"
+Directory: /home/cat/robot_vision/ros2_ws/build/autonomous_exploration
+"test_sdf_reference" start time: Dec 04 13:44 CST
+Output:
+----------------------------------------------------------
+-- run_test.py: invoking following command in '/home/cat/robot_vision/ros2_ws/build/autonomous_exploration':
+ - /usr/bin/python3 /home/cat/robot_vision/ros2_ws/src/autonomous_exploration/test/test_sdf_reference.py
+..
+----------------------------------------------------------------------
+Ran 2 tests in 0.008s
+
+OK
+-- run_test.py: return code 0
+-- run_test.py: generate result file '/home/cat/robot_vision/ros2_ws/build/autonomous_exploration/test_results/autonomous_exploration/test_sdf_reference.xml' with successful test
+<end of output>
+Test time =   0.73 sec
+----------------------------------------------------------
+Test Passed.
+"test_sdf_reference" end time: Dec 04 13:44 CST
+"test_sdf_reference" time elapsed: 00:00:00
+----------------------------------------------------------
+
+2/6 Testing: test_reference
+2/6 Test: test_reference
+Command: "/usr/bin/python3" "-u" "/opt/ros/humble/share/ament_cmake_test/cmake/run_test.py" "/home/cat/robot_vision/ros2_ws/build/autonomous_exploration/test_results/autonomous_exploration/test_reference.xml" "--package-name" "autonomous_exploration" "--generate-result-on-success" "--command" "/usr/bin/python3" "/home/cat/robot_vision/ros2_ws/src/autonomous_exploration/test/test_reference.py"
+Directory: /home/cat/robot_vision/ros2_ws/build/autonomous_exploration
+"test_reference" start time: Dec 04 13:44 CST
+Output:
+----------------------------------------------------------
+-- run_test.py: invoking following command in '/home/cat/robot_vision/ros2_ws/build/autonomous_exploration':
+ - /usr/bin/python3 /home/cat/robot_vision/ros2_ws/src/autonomous_exploration/test/test_reference.py
+..
+----------------------------------------------------------------------
+Ran 2 tests in 0.053s
+
+OK
+-- run_test.py: return code 0
+-- run_test.py: generate result file '/home/cat/robot_vision/ros2_ws/build/autonomous_exploration/test_results/autonomous_exploration/test_reference.xml' with successful test
+<end of output>
+Test time =   0.79 sec
+----------------------------------------------------------
+Test Passed.
+"test_reference" end time: Dec 04 13:44 CST
+"test_reference" time elapsed: 00:00:00
+----------------------------------------------------------
+
+End testing: Dec 04 13:44 CST

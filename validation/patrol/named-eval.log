@@ -1,0 +1,153 @@
+W rknn-toolkit-lite2 version: 2.3.2
+W Query dynamic range failed. Ret code: RKNN_ERR_MODEL_INVALID. (If it is a static shape RKNN model, please ignore the above warning message.)
+{
+  "scope": "人工复核子集，未验证与训练集的图像独立性",
+  "images": 8,
+  "model_sha256": "52eb55bf79371f390b352bf893d9000e8f3cad85f9f0edbc6c04fb948cf94821",
+  "backend": "RK3576 NPU",
+  "labels_verified": true,
+  "class_order_source": "/home/cat/robot_vision/gazebo-yolov8n-int8-gv4BtPdb/data.yaml",
+  "nms_iou": 0.45,
+  "confidence": 0.25,
+  "ap_floor": 0.001,
+  "metrics_by_class": {
+    "table": {
+      "ground_truth": 6,
+      "tp": 6,
+      "fp": 1,
+      "fn": 0,
+      "precision": 0.8571428571428571,
+      "recall": 1.0,
+      "ap50": 1.0,
+      "ap50_95": 1.0
+    },
+    "chair": {
+      "ground_truth": 6,
+      "tp": 6,
+      "fp": 1,
+      "fn": 0,
+      "precision": 0.8571428571428571,
+      "recall": 1.0,
+      "ap50": 1.0,
+      "ap50_95": 1.0
+    },
+    "cardboard_box": {
+      "ground_truth": 0,
+      "tp": 0,
+      "fp": 0,
+      "fn": 0,
+      "precision": null,
+      "recall": null,
+      "ap50": null,
+      "ap50_95": null
+    },
+    "cabinet": {
+      "ground_truth": 0,
+      "tp": 0,
+      "fp": 0,
+      "fn": 0,
+      "precision": null,
+      "recall": null,
+      "ap50": null,
+      "ap50_95": null
+    },
+    "bottle": {
+      "ground_truth": 0,
+      "tp": 0,
+      "fp": 0,
+      "fn": 0,
+      "precision": null,
+      "recall": null,
+      "ap50": null,
+      "ap50_95": null
+    }
+  },
+  "map50": 1.0,
+  "map50_95": 1.0,
+  "class_agnostic_localization": {
+    "ground_truth": 12,
+    "tp": 12,
+    "fp": 2,
+    "fn": 0,
+    "precision": 0.8571428571428571,
+    "recall": 1.0,
+    "ap50": 1.0,
+    "ap50_95": 1.0
+  },
+  "failure_images": [
+    {
+      "file": "813202608000.png",
+      "false_positives": [
+        {
+          "class_id": 1,
+          "class": "chair",
+          "confidence": 0.4233,
+          "bbox_xyxy": [
+            361.22,
+            311.38,
+            637.3,
+            480.0
+          ],
+          "track_id": null,
+          "object_id": null,
+          "map_position": null
+        },
+        {
+          "class_id": 0,
+          "class": "table",
+          "confidence": 0.3845,
+          "bbox_xyxy": [
+            465.86,
+            416.17,
+            628.65,
+            479.48
+          ],
+          "track_id": null,
+          "object_id": null,
+          "map_position": null
+        }
+      ],
+      "false_negatives": []
+    }
+  ],
+  "examples_directory": "review-metrics-examples",
+  "offline_timing_ms": {
+    "preprocess_ms": {
+      "mean": 8.152,
+      "median": 8.305,
+      "p95": 9.04,
+      "min": 6.63,
+      "max": 9.31,
+      "samples": 8
+    },
+    "inference_ms": {
+      "mean": 31.491,
+      "median": 28.575,
+      "p95": 42.747,
+      "min": 22.03,
+      "max": 43.57,
+      "samples": 8
+    },
+    "postprocess_ms": {
+      "mean": 6.383,
+      "median": 5.565,
+      "p95": 10.371,
+      "min": 3.88,
+      "max": 11.39,
+      "samples": 8
+    },
+    "detection_ms": {
+      "mean": 46.021,
+      "median": 41.915,
+      "p95": 60.233,
+      "min": 34.82,
+      "max": 61.92,
+      "samples": 8
+    }
+  }
+}
+I RKNN: [21:40:42.552] RKNN Runtime Information, librknnrt version: 2.1.0 (967d001cc8@2024-08-07T19:28:19)
+I RKNN: [21:40:42.553] RKNN Driver Information, version: 0.9.8
+I RKNN: [21:40:42.553] RKNN Model Information, version: 6, toolkit version: 2.3.2(compiler version: 2.3.2 (e045de294f@2025-04-07T19:48:25)), target: RKNPU f2, target platform: rk3576, framework name: ONNX, framework layout: NCHW, model inference type: static_shape
+W RKNN: [21:40:42.553] RKNN Model version: 2.3.2 not match with rknn runtime version: 2.1.0
+W RKNN: [21:40:42.584] query RKNN_QUERY_INPUT_DYNAMIC_RANGE error, rknn model is static shape type, please export rknn with dynamic_shapes

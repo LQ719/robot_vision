@@ -1,0 +1,6 @@
+/home/cat/robot_vision/ros2_ws/src/autonomous_exploration/src/footprint.cpp: In function ‘tf2::Transform ae::{anonymous}::convert(const urdf::Pose&)’:
+/home/cat/robot_vision/ros2_ws/src/autonomous_exploration/src/footprint.cpp:10:79: error: converting to ‘tf2::Transform’ from initializer list would use explicit constructor ‘tf2::Transform::Transform(const tf2::Quaternion&, const tf2::Vector3&)’
+   10 |   q.normalize();return {q,tf2::Vector3(p.position.x,p.position.y,p.position.z)};
+      |                                                                               ^
+gmake[2]: *** [CMakeFiles/exploration_node.dir/build.make:132: CMakeFiles/exploration_node.dir/src/footprint.cpp.o] Error 1
+gmake[2]: *** Waiting for unfinished jobs....

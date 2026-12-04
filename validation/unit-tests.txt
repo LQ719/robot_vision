@@ -1,0 +1,25 @@
+test_native_simulator_buffer_timestamp_and_ownership (test_publisher.PublisherTests) ... ok
+test_group_split_and_leak_rejection (test_vision.DatasetTests) ... ok
+test_mask_visible_extent_and_unknown_id (test_vision.DatasetTests) ... ok
+test_metrics_empty_class_and_duplicate_prediction (test_vision.DatasetTests) ... ok
+test_aligned_depth_and_stamp_gate (test_vision.GeometryTests) ... ok
+test_grid_observation_stops_at_wall (test_vision.GeometryTests) ... ok
+test_localized_rgb_records_visited_cell (test_vision.GeometryTests) ... ok
+test_projection_and_invalid_depth (test_vision.GeometryTests) ... ok
+test_16bit_png_is_not_a_colour_image (test_vision.ImageTests) ... ok
+test_camera_selection (test_vision.ImageTests) ... ok
+test_depth_endian_and_rejection (test_vision.ImageTests) ... ok
+test_dfl_nms_non_square_and_clipping (test_vision.ImageTests) ... ok
+test_jpeg_keeps_rgb (test_vision.ImageTests) ... ok
+test_latest_drops_pending_and_wakes_on_close (test_vision.ImageTests) ... ok
+test_raw_channels_and_padding (test_vision.ImageTests) ... ok
+test_close_preserves_inventory_and_sessions (test_vision.TrackingTests) ... ok
+test_rgb_continuity_and_loss (test_vision.TrackingTests) ... ok
+test_tracking_off (test_vision.TrackingTests) ... ok
+test_two_instances_cannot_claim_one_record (test_vision.TrackingTests) ... ok
+test_unique_spatial_match_and_rewind (test_vision.TrackingTests) ... ok
+
+----------------------------------------------------------------------
+Ran 20 tests in 0.141s
+
+OK

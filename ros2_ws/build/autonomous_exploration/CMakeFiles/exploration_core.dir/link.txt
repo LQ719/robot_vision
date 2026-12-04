@@ -1,0 +1,2 @@
+/usr/bin/ar qc libexploration_core.a CMakeFiles/exploration_core.dir/src/types.cpp.o CMakeFiles/exploration_core.dir/src/sensors.cpp.o CMakeFiles/exploration_core.dir/src/grid.cpp.o CMakeFiles/exploration_core.dir/src/navigation.cpp.o CMakeFiles/exploration_core.dir/src/perception.cpp.o CMakeFiles/exploration_core.dir/src/topology.cpp.o CMakeFiles/exploration_core.dir/src/explorer.cpp.o CMakeFiles/exploration_core.dir/src/save.cpp.o CMakeFiles/exploration_core.dir/src/recovery.cpp.o
+/usr/bin/ranlib libexploration_core.a

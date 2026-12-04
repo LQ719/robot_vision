@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuites tests="2" failures="0" disabled="0" errors="0" time="0.007" timestamp="2026-12-04T14:44:32" name="AllTests">
+  <testsuite name="Footprint" tests="2" failures="0" disabled="0" errors="0" time="0.007" timestamp="2026-12-04T14:44:32">
+    <testcase name="IncludesFixedParentAndWheelProjection" status="run" result="completed" time="0.004" timestamp="2026-12-04T14:44:32" classname="autonomous_exploration.Footprint" />
+    <testcase name="MissingGeometryDeniesMotion" status="run" result="completed" time="0.003" timestamp="2026-12-04T14:44:32" classname="autonomous_exploration.Footprint" />
+  </testsuite>
+</testsuites>

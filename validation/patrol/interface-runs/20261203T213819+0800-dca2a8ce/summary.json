@@ -1,0 +1,350 @@
+{
+  "started_utc": "2026-12-03T13:38:20.820668+00:00",
+  "ended_utc": "2026-12-03T13:38:52.172742+00:00",
+  "reason": "operator_stop",
+  "mode": "manual",
+  "control_armed": false,
+  "stopped_verified": null,
+  "distance_m": null,
+  "final_pose": null,
+  "coverage": {
+    "frame": "odom",
+    "grid_m": 0.16,
+    "origin_xy": null,
+    "sampled_bounds_cells": null,
+    "grid_clipped": false,
+    "laser_known_free_m2": 0.0,
+    "camera_seen_free_m2": null,
+    "known_free_not_seen_m2": null,
+    "unknown_in_sampled_rectangle_m2": null,
+    "visited_center_cells": 0,
+    "laser_projected_camera_frames": 0,
+    "whole_room_coverage_fraction": null
+  },
+  "navigation": null,
+  "events": [
+    {
+      "event": "stop",
+      "reason": "operator_stop",
+      "monotonic": 43970.93536432
+    }
+  ],
+  "gazebo_verified": false,
+  "frames": 0,
+  "runtime_sdk": {
+    "native_input": [
+      1,
+      640,
+      640,
+      3
+    ],
+    "native_dtype_enum": 2,
+    "feed": "RGB uint8 NHWC; normalization embedded in RKNN",
+    "runtime": "==============================================\nRKNN VERSION:\n  API: 2.1.0 (967d001cc8@2024-08-07T19:28:19)\n  DRV: 0.9.8\n=============================================="
+  },
+  "endpoints": {
+    "/camera/camera_info": [
+      "sensor_msgs/msg/CameraInfo"
+    ],
+    "/clock": [
+      "rosgraph_msgs/msg/Clock"
+    ],
+    "/odom": [
+      "nav_msgs/msg/Odometry"
+    ],
+    "/parameter_events": [
+      "rcl_interfaces/msg/ParameterEvent"
+    ],
+    "/robot_vision/preview/compressed": [
+      "sensor_msgs/msg/CompressedImage"
+    ],
+    "/robot_vision/results": [
+      "std_msgs/msg/String"
+    ],
+    "/robot_vision/scene": [
+      "std_msgs/msg/String"
+    ],
+    "/rosout": [
+      "rcl_interfaces/msg/Log"
+    ],
+    "/scan": [
+      "sensor_msgs/msg/LaserScan"
+    ],
+    "/sim/cmd_vel_safe": [
+      "geometry_msgs/msg/Twist"
+    ],
+    "/tf": [
+      "tf2_msgs/msg/TFMessage"
+    ],
+    "/tf_static": [
+      "tf2_msgs/msg/TFMessage"
+    ],
+    "/vision/detections": [
+      "std_msgs/msg/String"
+    ],
+    "/vision/image_annotated": [
+      "sensor_msgs/msg/CompressedImage"
+    ],
+    "/vision/objects": [
+      "std_msgs/msg/String"
+    ],
+    "/vision/performance": [
+      "std_msgs/msg/String"
+    ],
+    "/vision/status": [
+      "std_msgs/msg/String"
+    ]
+  },
+  "run_id": "20261203T213819+0800-dca2a8ce",
+  "duration_wall_s": 31.352,
+  "detection_span_wall_s": 0,
+  "average_fps": null,
+  "total_detections": 0,
+  "per_class": {
+    "class_0": {
+      "detections": 0,
+      "continuous_tracks": 0,
+      "mean_confidence": null,
+      "first_seen_ns": null,
+      "last_seen_ns": null,
+      "supported_multiview_landmarks": 0,
+      "independent_observed_estimate": null
+    },
+    "class_1": {
+      "detections": 0,
+      "continuous_tracks": 0,
+      "mean_confidence": null,
+      "first_seen_ns": null,
+      "last_seen_ns": null,
+      "supported_multiview_landmarks": 0,
+      "independent_observed_estimate": null
+    },
+    "class_2": {
+      "detections": 0,
+      "continuous_tracks": 0,
+      "mean_confidence": null,
+      "first_seen_ns": null,
+      "last_seen_ns": null,
+      "supported_multiview_landmarks": 0,
+      "independent_observed_estimate": null
+    },
+    "class_3": {
+      "detections": 0,
+      "continuous_tracks": 0,
+      "mean_confidence": null,
+      "first_seen_ns": null,
+      "last_seen_ns": null,
+      "supported_multiview_landmarks": 0,
+      "independent_observed_estimate": null
+    },
+    "class_4": {
+      "detections": 0,
+      "continuous_tracks": 0,
+      "mean_confidence": null,
+      "first_seen_ns": null,
+      "last_seen_ns": null,
+      "supported_multiview_landmarks": 0,
+      "independent_observed_estimate": null
+    }
+  },
+  "frames_with_robot_pose": 0,
+  "performance": {
+    "inference_ms": {
+      "mean": null,
+      "median": null,
+      "p95": null,
+      "min": null,
+      "max": null,
+      "samples": 0
+    },
+    "preprocess_ms": {
+      "mean": null,
+      "median": null,
+      "p95": null,
+      "min": null,
+      "max": null,
+      "samples": 0
+    },
+    "postprocess_ms": {
+      "mean": null,
+      "median": null,
+      "p95": null,
+      "min": null,
+      "max": null,
+      "samples": 0
+    },
+    "detection_ms": {
+      "mean": null,
+      "median": null,
+      "p95": null,
+      "min": null,
+      "max": null,
+      "samples": 0
+    },
+    "local_arrival_to_result_ms": {
+      "mean": null,
+      "median": null,
+      "p95": null,
+      "min": null,
+      "max": null,
+      "samples": 0
+    },
+    "sim_header_to_result_ms": {
+      "mean": null,
+      "median": null,
+      "p95": null,
+      "min": null,
+      "max": null,
+      "samples": 0
+    },
+    "process_cpu_percent": {
+      "mean": null,
+      "median": null,
+      "p95": null,
+      "min": null,
+      "max": null,
+      "samples": 0
+    },
+    "process_rss_mib": {
+      "mean": null,
+      "median": null,
+      "p95": null,
+      "min": null,
+      "max": null,
+      "samples": 0
+    },
+    "cpu_temp_c": {
+      "mean": null,
+      "median": null,
+      "p95": null,
+      "min": null,
+      "max": null,
+      "samples": 0
+    },
+    "npu_temp_c": {
+      "mean": null,
+      "median": null,
+      "p95": null,
+      "min": null,
+      "max": null,
+      "samples": 0
+    },
+    "npu_load_percent": {
+      "mean": null,
+      "median": null,
+      "p95": null,
+      "min": null,
+      "max": null,
+      "samples": 0
+    }
+  },
+  "snapshot_count": 0,
+  "warning_or_error_records": 0,
+  "model_sha256": "52eb55bf79371f390b352bf893d9000e8f3cad85f9f0edbc6c04fb948cf94821",
+  "host_hash_matched": null,
+  "class_order_source": null,
+  "offline_review": {
+    "scope": "人工复核子集，未验证与训练集的图像独立性",
+    "images": 8,
+    "model_sha256": "52eb55bf79371f390b352bf893d9000e8f3cad85f9f0edbc6c04fb948cf94821",
+    "backend": "RK3576 NPU",
+    "labels_verified": false,
+    "class_order_source": null,
+    "nms_iou": 0.45,
+    "confidence": 0.25,
+    "ap_floor": 0.001,
+    "metrics_by_class": {},
+    "map50": null,
+    "map50_95": null,
+    "class_agnostic_localization": {
+      "ground_truth": 12,
+      "tp": 12,
+      "fp": 2,
+      "fn": 0,
+      "precision": 0.8571428571428571,
+      "recall": 1.0,
+      "ap50": 1.0,
+      "ap50_95": 1.0
+    },
+    "failure_images": [
+      {
+        "file": "813202608000.png",
+        "false_positives": [
+          {
+            "class_id": 1,
+            "class": "class_1",
+            "confidence": 0.4233,
+            "bbox_xyxy": [
+              361.22,
+              311.38,
+              637.3,
+              480.0
+            ],
+            "track_id": null,
+            "object_id": null,
+            "map_position": null
+          },
+          {
+            "class_id": 0,
+            "class": "class_0",
+            "confidence": 0.3845,
+            "bbox_xyxy": [
+              465.86,
+              416.17,
+              628.65,
+              479.48
+            ],
+            "track_id": null,
+            "object_id": null,
+            "map_position": null
+          }
+        ],
+        "false_negatives": []
+      }
+    ],
+    "examples_directory": "review-metrics-examples",
+    "offline_timing_ms": {
+      "preprocess_ms": {
+        "mean": 5.911,
+        "median": 5.6,
+        "p95": 6.839,
+        "min": 5.52,
+        "max": 7.2,
+        "samples": 8
+      },
+      "inference_ms": {
+        "mean": 21.002,
+        "median": 19.63,
+        "p95": 27.157,
+        "min": 18.72,
+        "max": 30.65,
+        "samples": 8
+      },
+      "postprocess_ms": {
+        "mean": 2.681,
+        "median": 2.65,
+        "p95": 3.699,
+        "min": 1.33,
+        "max": 3.93,
+        "samples": 8
+      },
+      "detection_ms": {
+        "mean": 29.596,
+        "median": 28.39,
+        "p95": 36.496,
+        "min": 26.71,
+        "max": 40.57,
+        "samples": 8
+      }
+    }
+  },
+  "user_supplied_independent_map50": {
+    "pytorch": 0.9938,
+    "host_rknn_simulator": 0.9879
+  },
+  "prior_coco": {
+    "fps": 9.51,
+    "median_inference_ms": 32.21
+  },
+  "unique_whole_room_counts": null
+}

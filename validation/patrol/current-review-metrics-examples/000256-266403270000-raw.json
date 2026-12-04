@@ -1,0 +1,117 @@
+{
+  "source": "image_file",
+  "source_kind": "offline_annotated_camera_sample",
+  "image": "datasets/patrol_review/visually_checked/images/000256-266403270000-raw.jpg",
+  "backend": "npu",
+  "metrics": {
+    "preprocess_ms": 8.47,
+    "inference_ms": 23.93,
+    "postprocess_ms": 8.93,
+    "detection_ms": 41.33,
+    "detection_fps": null
+  },
+  "detections": [
+    {
+      "class_id": 0,
+      "class": "table",
+      "confidence": 0.98252,
+      "bbox_xyxy": [
+        415.1,
+        148.39,
+        630.59,
+        270.21
+      ],
+      "track_id": null,
+      "object_id": null,
+      "map_position": null
+    },
+    {
+      "class_id": 2,
+      "class": "cardboard_box",
+      "confidence": 0.9593,
+      "bbox_xyxy": [
+        57.13,
+        207.11,
+        111.56,
+        265.52
+      ],
+      "track_id": null,
+      "object_id": null,
+      "map_position": null
+    },
+    {
+      "class_id": 4,
+      "class": "bottle",
+      "confidence": 0.92889,
+      "bbox_xyxy": [
+        80.26,
+        177.49,
+        91.93,
+        208.01
+      ],
+      "track_id": null,
+      "object_id": null,
+      "map_position": null
+    },
+    {
+      "class_id": 1,
+      "class": "chair",
+      "confidence": 0.48932,
+      "bbox_xyxy": [
+        443.95,
+        306.7,
+        620.05,
+        479.14
+      ],
+      "track_id": null,
+      "object_id": null,
+      "map_position": null
+    }
+  ],
+  "ground_truth": [
+    [
+      "table",
+      [
+        415.0,
+        148.9999992,
+        630.0,
+        269.99999760000003
+      ]
+    ],
+    [
+      "cardboard_box",
+      [
+        56.00000000000001,
+        206.99999760000003,
+        112.0,
+        265.9999992
+      ]
+    ],
+    [
+      "bottle",
+      [
+        80.0,
+        180.0000024,
+        92.0,
+        208.00000079999998
+      ]
+    ]
+  ],
+  "false_positives": [
+    {
+      "class_id": 1,
+      "class": "chair",
+      "confidence": 0.48932,
+      "bbox_xyxy": [
+        443.95,
+        306.7,
+        620.05,
+        479.14
+      ],
+      "track_id": null,
+      "object_id": null,
+      "map_position": null
+    }
+  ],
+  "false_negatives": []
+}

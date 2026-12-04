@@ -1,0 +1,74 @@
+{
+  "source": "image_file",
+  "source_kind": "offline_replay",
+  "source_file": "runs/sim_20261203_135022_Pdqq/paired/812602488000.png",
+  "backend": "npu",
+  "sequence": 4,
+  "stamp_ns": 812602488000,
+  "epoch": 1,
+  "recorded_utc": "2026-12-03T13:40:45.291324+00:00",
+  "robot_pose": null,
+  "image_size": [
+    640,
+    480
+  ],
+  "metrics": {
+    "preprocess_ms": 8.54,
+    "inference_ms": 28.15,
+    "postprocess_ms": 4.0,
+    "detection_ms": 40.68,
+    "cpu_temp_c": 42.54,
+    "npu_temp_c": 41.62,
+    "npu_load_percent": 0.0,
+    "npu_core_percent": {
+      "Core0": 0,
+      "Core1": 0
+    },
+    "npu_load_source": "rknpu/debugfs",
+    "system_cpu_percent": 17.6,
+    "available_memory_mib": 2406.76,
+    "detection_fps": null,
+    "process_cpu_percent": 40.7,
+    "process_rss_mib": 106.77,
+    "local_arrival_to_result_ms": null,
+    "sim_header_to_result_ms": null,
+    "local_dropped": null
+  },
+  "detections": [
+    {
+      "class_id": 1,
+      "class": "chair",
+      "confidence": 0.5165,
+      "bbox_xyxy": [
+        404.17,
+        308.95,
+        632.12,
+        480.0
+      ],
+      "track_id": 6,
+      "object_id": "obj-000006",
+      "map_position": null,
+      "stamp_ns": 812602488000
+    }
+  ],
+  "counts": {
+    "visible": {
+      "chair": 1
+    },
+    "recorded": {
+      "cardboard_box": 3,
+      "bottle": 3,
+      "chair": 2
+    },
+    "map_anchored": {},
+    "frame_total": 1,
+    "cumulative_detections": {
+      "cardboard_box": 3,
+      "bottle": 3,
+      "chair": 4
+    },
+    "active_tracks": 3,
+    "tracks_started": 8,
+    "whole_room_unique_counts": null
+  }
+}

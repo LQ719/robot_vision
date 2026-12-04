@@ -1,0 +1,7 @@
+test_core 5 0.0638909
+test_reference 5 0.153202
+test_ros_safety 4 5.22529
+test_footprint 4 0.0595421
+test_scenes 4 1.75503
+test_sdf_reference 3 0.246346
+---

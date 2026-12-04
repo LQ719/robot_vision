@@ -1,0 +1,55 @@
+{
+  "board": "EmbedFire LubanCat-3",
+  "kernel": "6.1.99-rk3576",
+  "python": "3.10.12",
+  "npu_driver": "0.9.8",
+  "domain_id": 20,
+  "rmw": "rmw_fastrtps_cpp",
+  "ros_distro": "humble",
+  "discovery_s": 8.0,
+  "nodes": [
+    [
+      "robot_vision_inspect",
+      "/"
+    ]
+  ],
+  "topics": [
+    {
+      "topic": "/parameter_events",
+      "types": [
+        "rcl_interfaces/msg/ParameterEvent"
+      ],
+      "publishers": [
+        {
+          "node": "robot_vision_inspect",
+          "ns": "/",
+          "reliability": "RELIABLE",
+          "durability": "VOLATILE"
+        }
+      ]
+    },
+    {
+      "topic": "/rosout",
+      "types": [
+        "rcl_interfaces/msg/Log"
+      ],
+      "publishers": [
+        {
+          "node": "robot_vision_inspect",
+          "ns": "/",
+          "reliability": "RELIABLE",
+          "durability": "TRANSIENT_LOCAL"
+        }
+      ]
+    }
+  ],
+  "actions": [],
+  "camera": null,
+  "camera_errors": [],
+  "image_candidates": [],
+  "modules": {
+    "onnxruntime": true,
+    "rknnlite": true,
+    "cv2": true
+  }
+}

@@ -1,0 +1,47 @@
+{
+  "source": "image_file",
+  "source_kind": "offline_annotated_camera_sample",
+  "image": "datasets/patrol_review/visually_checked/images/000279-269500556000-raw.jpg",
+  "backend": "npu",
+  "metrics": {
+    "preprocess_ms": 8.51,
+    "inference_ms": 25.37,
+    "postprocess_ms": 6.19,
+    "detection_ms": 40.07,
+    "detection_fps": null
+  },
+  "detections": [
+    {
+      "class_id": 1,
+      "class": "chair",
+      "confidence": 0.56699,
+      "bbox_xyxy": [
+        397.89,
+        1.74,
+        639.98,
+        480.0
+      ],
+      "track_id": null,
+      "object_id": null,
+      "map_position": null
+    }
+  ],
+  "ground_truth": [],
+  "false_positives": [
+    {
+      "class_id": 1,
+      "class": "chair",
+      "confidence": 0.56699,
+      "bbox_xyxy": [
+        397.89,
+        1.74,
+        639.98,
+        480.0
+      ],
+      "track_id": null,
+      "object_id": null,
+      "map_position": null
+    }
+  ],
+  "false_negatives": []
+}

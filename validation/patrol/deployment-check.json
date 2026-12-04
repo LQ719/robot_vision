@@ -1,0 +1,18 @@
+{
+  "pc": {
+    "file": "pc-viewer.tar.gz",
+    "bytes": 34353,
+    "sha256": "ec737e415fa2aff0d46c8baea7a462a56045134efdab0001a38939ecc84f33ca",
+    "entries": 22,
+    "extracted_launcher": "usage: __main__.py view [-h] [--config CONFIG] [--camera CAMERA] [--headless]"
+  },
+  "board": {
+    "file": "patrol-board.tar.gz",
+    "bytes": 3136079,
+    "sha256": "feaac73cc8c6a4a7326d3c2d5a78bc4d7c37633d2676edb5078ea702d754fc51",
+    "entries": 41,
+    "extracted_launcher": "usage: patrol.py [-h] [--config CONFIG] [--mode {auto,manual}]",
+    "extracted_npu_sample": "001513-1343802040000-raw.png",
+    "identical_detections": 4
+  }
+}

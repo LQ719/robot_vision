@@ -1,0 +1,75 @@
+[0.121s] Invoking command in '/home/cat/robot_vision/ros2_ws/build/autonomous_exploration': AMENT_PREFIX_PATH=/home/cat/robot_vision/ros2_ws/install/autonomous_exploration:${AMENT_PREFIX_PATH} CMAKE_PREFIX_PATH=/home/cat/robot_vision/ros2_ws/install/autonomous_exploration LD_LIBRARY_PATH=/home/cat/robot_vision/ros2_ws/install/autonomous_exploration/lib:${LD_LIBRARY_PATH} /usr/bin/ctest -C RelWithDebInfo -D ExperimentalTest --no-compress-output -V --force-new-ctest-process
+[0.151s] UpdateCTestConfiguration  from :/home/cat/robot_vision/ros2_ws/build/autonomous_exploration/CTestConfiguration.ini
+[0.154s] Parse Config file:/home/cat/robot_vision/ros2_ws/build/autonomous_exploration/CTestConfiguration.ini
+[0.157s]    Site: lubancat
+[0.162s]    Build name: (empty)
+[0.165s]  Add coverage exclude regular expressions.
+[0.168s] Create new tag: 20261204-0351 - Experimental
+[0.171s] UpdateCTestConfiguration  from :/home/cat/robot_vision/ros2_ws/build/autonomous_exploration/CTestConfiguration.ini
+[0.175s] Parse Config file:/home/cat/robot_vision/ros2_ws/build/autonomous_exploration/CTestConfiguration.ini
+[0.178s] Test project /home/cat/robot_vision/ros2_ws/build/autonomous_exploration
+[0.181s] Constructing a list of tests
+[0.184s] Done constructing a list of tests
+[0.185s] Updating test list for fixtures
+[0.187s] Added 0 tests to meet fixture requirements
+[0.188s] Checking test dependency graph...
+[0.189s] Checking test dependency graph end
+[0.191s] test 1
+[0.192s]     Start 1: test_core
+[0.194s] 
+[0.195s] 1: Test command: /usr/bin/python3 "-u" "/opt/ros/humble/share/ament_cmake_test/cmake/run_test.py" "/home/cat/robot_vision/ros2_ws/build/autonomous_exploration/test_results/autonomous_exploration/test_core.gtest.xml" "--package-name" "autonomous_exploration" "--output-file" "/home/cat/robot_vision/ros2_ws/build/autonomous_exploration/ament_cmake_gtest/test_core.txt" "--command" "/home/cat/robot_vision/ros2_ws/build/autonomous_exploration/test_core" "--gtest_output=xml:/home/cat/robot_vision/ros2_ws/build/autonomous_exploration/test_results/autonomous_exploration/test_core.gtest.xml"
+[0.197s] 1: Test timeout computed to be: 60
+[0.346s] 1: -- run_test.py: invoking following command in '/home/cat/robot_vision/ros2_ws/build/autonomous_exploration':
+[0.347s] 1:  - /home/cat/robot_vision/ros2_ws/build/autonomous_exploration/test_core --gtest_output=xml:/home/cat/robot_vision/ros2_ws/build/autonomous_exploration/test_results/autonomous_exploration/test_core.gtest.xml
+[0.352s] 1: Running main() from /opt/ros/humble/src/gtest_vendor/src/gtest_main.cc
+[0.354s] 1: [==========] Running 8 tests from 6 test suites.
+[0.356s] 1: [----------] Global test environment set-up.
+[0.357s] 1: [----------] 2 tests from Grid
+[0.358s] 1: [ RUN      ] Grid.RayHitAndNoReturn
+[0.359s] 1: [       OK ] Grid.RayHitAndNoReturn (0 ms)
+[0.360s] 1: [ RUN      ] Grid.HitDominatesCrossingFreeRayWithinOneScan
+[0.361s] 1: [       OK ] Grid.HitDominatesCrossingFreeRayWithinOneScan (0 ms)
+[0.362s] 1: [----------] 2 tests from Grid (0 ms total)
+[0.363s] 1: 
+[0.364s] 1: [----------] 2 tests from Navigation
+[0.365s] 1: [ RUN      ] Navigation.RejectUnknownAndCornerCut
+[0.365s] 1: [       OK ] Navigation.RejectUnknownAndCornerCut (0 ms)
+[0.366s] 1: [ RUN      ] Navigation.FindsDetourAroundWall
+[0.367s] 1: [       OK ] Navigation.FindsDetourAroundWall (0 ms)
+[0.368s] 1: [----------] 2 tests from Navigation (0 ms total)
+[0.369s] 1: 
+[0.370s] 1: [----------] 1 test from Frontier
+[0.371s] 1: [ RUN      ] Frontier.ClustersAndRequiresReachableKnownView
+[0.372s] 1: [       OK ] Frontier.ClustersAndRequiresReachableKnownView (1 ms)
+[0.372s] 1: [----------] 1 test from Frontier (1 ms total)
+[0.373s] 1: 
+[0.374s] 1: [----------] 1 test from Topology
+[0.375s] 1: [ RUN      ] Topology.MatchingPersistenceAndCycles
+[0.376s] 1: [       OK ] Topology.MatchingPersistenceAndCycles (1 ms)
+[0.377s] 1: [----------] 1 test from Topology (1 ms total)
+[0.378s] 1: 
+[0.378s] 1: [----------] 1 test from Control
+[0.380s] 1: [ RUN      ] Control.StopsForObstacleAndInvalidScan
+[0.380s] 1: [       OK ] Control.StopsForObstacleAndInvalidScan (0 ms)
+[0.381s] 1: [----------] 1 test from Control (0 ms total)
+[0.382s] 1: 
+[0.383s] 1: [----------] 1 test from Explorer
+[0.383s] 1: [ RUN      ] Explorer.StartPauseResumeAndStop
+[0.384s] 1: [       OK ] Explorer.StartPauseResumeAndStop (1 ms)
+[0.385s] 1: [----------] 1 test from Explorer (1 ms total)
+[0.386s] 1: 
+[0.386s] 1: [----------] Global test environment tear-down
+[0.387s] 1: [==========] 8 tests from 6 test suites ran. (3 ms total)
+[0.388s] 1: [  PASSED  ] 8 tests.
+[0.389s] 1: -- run_test.py: return code 0
+[0.390s] 1: -- run_test.py: inject classname prefix into gtest result file '/home/cat/robot_vision/ros2_ws/build/autonomous_exploration/test_results/autonomous_exploration/test_core.gtest.xml'
+[0.391s] 1: -- run_test.py: verify result file '/home/cat/robot_vision/ros2_ws/build/autonomous_exploration/test_results/autonomous_exploration/test_core.gtest.xml'
+[0.406s] 1/1 Test #1: test_core ........................   Passed    0.26 sec
+[0.407s] 
+[0.408s] 100% tests passed, 0 tests failed out of 1
+[0.408s] 
+[0.409s] Label Time Summary:
+[0.410s] gtest    =   0.26 sec*proc (1 test)
+[0.412s] 
+[0.415s] Total Test time (real) =   0.26 sec
+[0.416s] Invoked command in '/home/cat/robot_vision/ros2_ws/build/autonomous_exploration' returned '0': AMENT_PREFIX_PATH=/home/cat/robot_vision/ros2_ws/install/autonomous_exploration:${AMENT_PREFIX_PATH} CMAKE_PREFIX_PATH=/home/cat/robot_vision/ros2_ws/install/autonomous_exploration LD_LIBRARY_PATH=/home/cat/robot_vision/ros2_ws/install/autonomous_exploration/lib:${LD_LIBRARY_PATH} /usr/bin/ctest -C RelWithDebInfo -D ExperimentalTest --no-compress-output -V --force-new-ctest-process

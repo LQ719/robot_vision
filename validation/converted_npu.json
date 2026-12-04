@@ -1,0 +1,81 @@
+{
+  "source": "image_file",
+  "image": "assets/bus.jpg",
+  "image_size": [
+    640,
+    640
+  ],
+  "image_sha256": "fb4914d123d97c440cd127ef0e98d4bdc68cd88e2683657528928b4a34014e16",
+  "stamp_ns": null,
+  "backend": "npu",
+  "model": "yolov8n",
+  "model_sha256": "131cf9300116f3c32439067786ac9f69f67adcfc6bf113fa1d69758ff4b59079",
+  "repetitions": 30,
+  "warmup": 3,
+  "detections": [
+    {
+      "class": "person",
+      "confidence": 0.8695,
+      "bbox_xyxy": [
+        212.21,
+        240.66,
+        284.3,
+        506.37
+      ],
+      "track_id": null,
+      "object_id": null,
+      "map_position": null,
+      "stamp_ns": null
+    },
+    {
+      "class": "bus",
+      "confidence": 0.85775,
+      "bbox_xyxy": [
+        98.61,
+        137.74,
+        553.6,
+        464.09
+      ],
+      "track_id": null,
+      "object_id": null,
+      "map_position": null,
+      "stamp_ns": null
+    },
+    {
+      "class": "person",
+      "confidence": 0.85775,
+      "bbox_xyxy": [
+        109.6,
+        235.87,
+        224.56,
+        536.3
+      ],
+      "track_id": null,
+      "object_id": null,
+      "map_position": null,
+      "stamp_ns": null
+    },
+    {
+      "class": "person",
+      "confidence": 0.846,
+      "bbox_xyxy": [
+        476.21,
+        223.96,
+        560.68,
+        522.66
+      ],
+      "track_id": null,
+      "object_id": null,
+      "map_position": null,
+      "stamp_ns": null
+    }
+  ],
+  "metrics": {
+    "inference_ms": 25.08,
+    "inference_p95_ms": 28.3275,
+    "detection_ms": 36.595,
+    "detection_fps": 27.31,
+    "process_cpu_percent": 66.3,
+    "process_rss_mib": 163.09
+  }
+}
