@@ -61,8 +61,8 @@ partial_reason: ""
 home_error_m: 0.043681666994963432
 observable_free_coverage: ~
 collisions: ~
-process_peak_rss_kib: 17376
-process_cpu_percent_since_start: 99.99599284421177
+process_peak_rss_kib: 17384
+process_cpu_percent_since_start: 99.99710791265484
 last_scan_stamp: 503.30000000000001
 robot_pose:
   x: -3.4601509564269723

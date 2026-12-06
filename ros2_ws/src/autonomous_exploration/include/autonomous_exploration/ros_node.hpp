@@ -38,6 +38,8 @@ class ExplorationNode : public rclcpp::Node {
   void work();
   void publishOutputs(const Explorer&);
   void publishZero();
+  void beginSemanticSession(bool recovered);
+  void publishSemanticSession(bool active);
   void signalFault(const std::string&);
   bool inputReady(std::string& why);
   void start(const std::shared_ptr<Trigger::Request>, std::shared_ptr<Trigger::Response>);
@@ -54,13 +56,17 @@ class ExplorationNode : public rclcpp::Node {
       guard_node_, bridge_node_, save_dir_;
   std::shared_ptr<tf2_ros::Buffer> tf_;
   std::shared_ptr<tf2_ros::TransformListener> listener_;
-  rclcpp::CallbackGroup::SharedPtr control_group_, io_group_, admin_group_;
+  rclcpp::CallbackGroup::SharedPtr control_group_, io_group_, admin_group_, save_group_;
   rclcpp::Publisher<geometry_msgs::msg::Twist>::SharedPtr command_pub_;
   rclcpp::Publisher<nav_msgs::msg::OccupancyGrid>::SharedPtr map_pub_;
   rclcpp::Publisher<nav_msgs::msg::Path>::SharedPtr path_pub_, trajectory_pub_;
   rclcpp::Publisher<visualization_msgs::msg::MarkerArray>::SharedPtr topology_pub_, frontier_pub_;
   rclcpp::Publisher<geometry_msgs::msg::PoseStamped>::SharedPtr target_pub_;
   rclcpp::Publisher<std_msgs::msg::String>::SharedPtr status_pub_;
+  rclcpp::Publisher<std_msgs::msg::String>::SharedPtr semantic_pub_;
+  std::string semantic_id_;
+  int64_t semantic_start_ns_{}, semantic_end_ns_{};
+  bool semantic_recovered_{};
   rclcpp::Subscription<sensor_msgs::msg::LaserScan>::SharedPtr scan_sub_;
   rclcpp::Subscription<nav_msgs::msg::Odometry>::SharedPtr odom_sub_;
   rclcpp::Subscription<sensor_msgs::msg::Imu>::SharedPtr imu_sub_;

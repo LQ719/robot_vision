@@ -1,0 +1,238 @@
+#!/usr/bin/env python3
+import json
+import math
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+import numpy as np
+import yaml
+from PIL import Image
+
+pkg = Path(__file__).resolve().parents[1]
+sys.path[:0] = [str(pkg / "scripts"), str(pkg.parents[2])]
+from render_trajectory import publish_latest, room_layer  # noqa: E402
+from vision.semantic_fusion import fuse, stable_ids  # noqa: E402
+from vision.semantic_grid import OccupancySupport  # noqa: E402
+from vision.semantic_report import export_report, load_frames  # noqa: E402
+
+
+def exposures(objects, positions, start=1, ids=None, score=0.91):
+    frames = []
+    for i, y in enumerate(positions):
+        camera = np.array([0.0, y, 0.2])
+        boxes = []
+        for j, target in enumerate(objects):
+            delta = np.asarray(target) - camera
+            r = np.linalg.norm(delta)
+            pixel = 500 * 0.45 / r
+            boxes.append(
+                {
+                    "track_id": (ids or list(range(1, len(objects) + 1)))[j],
+                    "class": "chair",
+                    "confidence": score,
+                    "bbox_xyxy": [140.0, 140.0, 140.0 + pixel, 140.0 + pixel * 1.6],
+                    "angular_width": 0.45 / r,
+                    "ray": (delta / r).tolist(),
+                    "clipped": False,
+                }
+            )
+        frames.append(
+            dict(
+                stamp_ns=start + i,
+                segment="abc",
+                detections=boxes,
+                origin=camera.tolist(),
+                geometry="ok",
+                metrics={"wall_s": i * 0.2},
+            )
+        )
+    return frames
+
+
+class Association(unittest.TestCase):
+    def test_revisits_and_identical_neighbors(self):
+        obj = [(2.7, 0.0, 0.45), (2.7, 0.31, 0.45)]
+        a = exposures(obj, np.linspace(-1, 1, 14))
+        b = exposures(obj, np.linspace(1.1, -0.9, 14), 55, [45, 46])
+        found, unknown, raw = fuse(a + b)
+        self.assertEqual(raw, {"chair": 56})
+        self.assertEqual(len(found), 2)
+        self.assertFalse(unknown)
+        self.assertEqual(sorted(o["observations"] for o in found), [28, 28])
+        self.assertEqual(len({o["id"] for o in found}), 2)
+        self.assertTrue(all(min(math.dist(o["map_xy_m"], p[:2]) for p in obj) < 0.035 for o in found))
+        with tempfile.TemporaryDirectory() as root:
+            earlier = fuse(a)[0]
+            stable_ids(earlier, Path(root), 14)
+            stable_ids(found, Path(root), 68)
+            self.assertEqual([o["id"] for o in earlier], [o["id"] for o in found])
+
+    def test_unobservable_and_single_frame(self):
+        still = exposures([(3.0, 1.0, 0.5)], [0.0] * 12)
+        self.assertFalse(fuse(still)[0])
+        self.assertIsNone(fuse(still)[1][0]["map_xy_m"])
+        rays = exposures([(3.0, 1.0, 0.5)], np.linspace(-1.0, 1.0, 10))
+        for frame in rays:
+            frame["origin"] = None
+        self.assertFalse(fuse(rays)[0])
+        self.assertFalse(fuse(exposures([(3.0, 0, 0.45)], [0.0]))[0])
+        self.assertFalse(fuse(exposures([(3.0, 0, 0.45)], [-1, -0.5, 0, 0.5, 1], score=0.38))[0])
+
+    def test_separately_observed_same_class(self):
+        a = exposures([(2.4, 0.0, 0.45)], np.linspace(-0.8, 0.9, 12))
+        b = exposures([(2.4, 0.34, 0.45)], np.linspace(-0.9, 1.0, 12), 55, [6])
+        objects, _, _ = fuse(a + b)
+        self.assertEqual(len(objects), 2)
+        self.assertTrue(all(o["observations"] == 12 for o in objects))
+
+    def test_lidar_surface(self):
+        frames = exposures([(2.0, 0, 0.3)], np.linspace(-0.3, 0.3, 9))
+        for frame in frames:
+            d = frame["detections"][0]
+            d["clipped"], d["laser_xyz_m"] = True, [1.88, 0, 0.24]
+        objects, _, _ = fuse(frames)
+        self.assertEqual(len(objects), 1)
+        self.assertEqual(objects[0]["method"], "laser_surface")
+        self.assertEqual(objects[0]["map_xy_m"], [1.88, 0])
+
+    def test_timestamp_boundaries(self):
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "f.jsonl"
+            frames = exposures([(2.0, 0, 0.3)], [0, 0.3, 0.5])
+            path.write_text("".join(json.dumps(f) + "\n" for f in frames) + '{"stamp')
+            valid, errors = load_frames([path, path], 2, 3)
+            self.assertEqual([f["stamp_ns"] for f in valid], [2, 3])
+            self.assertEqual(errors["incomplete_json_line"], 2)
+
+
+class Report(unittest.TestCase):
+    def test_two_camera_confirmed_lidar_footprints(self):
+        centre_y = [-0.85, 0.85]
+        grid_origin = np.array([-0.5, -3.0])
+        cells = np.zeros((130, 130), dtype=np.int8)
+        intrinsics = np.array([[330.0, 0.0, 320.0], [0.0, 330.0, 240.0], [0.0, 0.0, 1.0]])
+        rotation = np.array([[0.0, 0.0, 1.0], [-1.0, 0.0, 0.0], [0.0, -1.0, 0.0]])
+        matrix = intrinsics @ rotation.T
+        footprints = []
+        for y in centre_y:
+            xy = np.array([[2.5 + x, y + dy] for x in (-0.48, 0.48) for dy in (-0.32, 0.32)])
+            footprints.append(xy)
+            for x_cell, y_cell in np.floor((xy - grid_origin) / 0.05).astype(int):
+                cells[y_cell, x_cell] = 100
+        grid = OccupancySupport(cells, [*grid_origin, 0.0], 0.05, 0.24)
+        frames = exposures([(2.5, y, 0.41) for y in centre_y], np.linspace(-0.65, 0.65, 15))
+        for f in frames:
+            origin = np.array(f["origin"])
+            f.update(
+                width=640,
+                height=480,
+                calibration={
+                    "K": intrinsics.ravel().tolist(),
+                    "rotation_map_from_optical": rotation.ravel().tolist(),
+                },
+            )
+            for det, xy in zip(f["detections"], footprints):
+                box3d = np.array([[x, y, z] for x, y in xy for z in (0.0, 0.82)])
+                uvz = (box3d - origin) @ matrix.T
+                uv = uvz[:, :2] / uvz[:, 2, None]
+                det["class"] = "table"
+                det["bbox_xyxy"] = np.r_[uv.min(axis=0), uv.max(axis=0)].tolist()
+                det["angular_width"] = np.ptp(uv[:, 0]) / 330.0
+        objects, _, _ = fuse(frames, grid)
+        self.assertEqual(len(objects), 2)
+        for obj in objects:
+            self.assertEqual(obj["method"], "multiview_lidar_footprint")
+            self.assertTrue(any(math.dist(obj["map_xy_m"], [2.5, y]) < 0.06 for y in centre_y))
+        self.assertEqual(fuse([], grid)[0], [])
+
+    def test_lidar_slice_only_constrains_observed_height(self):
+        cells = np.zeros((60, 60), dtype=np.int8)
+        cells[20, 20] = 100
+        grid = OccupancySupport(cells, [0.0, 0.0, 0.0], 0.05, 0.24)
+        self.assertGreater(grid.footprint(np.array([1.02, 1.02, 0.25]), 0.4, 0.5), 0)
+        self.assertEqual(grid.footprint(np.array([2.0, 2.0, 0.25]), 0.4, 0.5), 0)
+        self.assertEqual(grid.footprint(np.array([2.0, 2.0, 0.85]), 0.1, 0.2), 1)
+
+    def test_earlier_manual_report_cannot_replace_a_later_completion(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            early, late = root / "manual-89-7", root / "completed-100-7"
+            for folder in (early, late):
+                folder.mkdir()
+                (folder / "room-summary.png").touch()
+            latest = "latest-room-summary.png"
+            publish_latest(late / "room-summary.png", latest, late)
+            publish_latest(early / "room-summary.png", latest, early)
+            self.assertEqual((root / latest).resolve(), late / "room-summary.png")
+
+    def test_unavailable_stop_and_portable_reexport(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            snapshot = root / "failure-105-7"
+            snapshot.mkdir()
+            meta = dict(
+                semantic_session_id="100-7",
+                fixed_frame="exploration_imu_odom_abc",
+                semantic_start_ns=1,
+                semantic_cutoff_ns=30,
+                state="INCOMPLETE",
+                distance_m=2.0,
+            )
+            (snapshot / "summary.yaml").write_text(yaml.safe_dump(meta))
+            (snapshot / "map.yaml").write_text(
+                yaml.safe_dump(dict(image="map.pgm", origin=[-1.0, -2.0, 0.5], resolution=0.05))
+            )
+            Image.new("L", (145, 145), 254).save(snapshot / "map.pgm")
+            (snapshot / "trajectory_modes.csv").write_text("x_m,y_m,phase\n0,0,DFS\n.4,.5,HOME\n")
+            _, project, axes, yaw, *rest = room_layer(snapshot)
+            a, b = project(0.0, 0.0), project(math.cos(yaw), math.sin(yaw))
+            self.assertAlmostEqual(a[1], b[1])
+            self.assertAlmostEqual(b[0] - a[0], axes[2])
+            out = export_report(snapshot, True)
+            with Image.open(out) as image:
+                self.assertGreaterEqual(image.width, 1920)
+            self.assertTrue((root / "latest-room-summary.png").samefile(out))
+            self.assertEqual(
+                json.loads((snapshot / "objects.json").read_text())["vision_status"], "no_frames"
+            )
+            # A portable report rebuild uses the embedded raw detections and manifest.
+            frames = exposures([(2.0, 0, 0.5)], np.linspace(-1, 1, 9))
+            session = root / ".semantic-sessions" / "100-7"
+            session.mkdir(parents=True)
+            (session / "segment-abc.json").write_text(
+                json.dumps(
+                    dict(
+                        id="100-7",
+                        frame=meta["fixed_frame"],
+                        segment="abc",
+                        model={"classes": ["chair"]},
+                        error=None,
+                    )
+                )
+            )
+            (session / "closed-abc.json").write_text("{}")
+            (session / "frames-abc.jsonl").write_text("".join(json.dumps(f) + "\n" for f in frames))
+            export_report(snapshot)
+            first = json.loads((snapshot / "objects.json").read_text())
+            self.assertEqual(first["confirmed_total"], 1)
+            raw = snapshot / "detections.jsonl"
+            rows = [json.loads(line) for line in raw.read_text().splitlines()]
+            self.assertTrue(
+                all(
+                    (f["mission_id"], f["map_frame"]) == (first["mission_id"], first["map_frame"])
+                    for f in rows
+                )
+            )
+            session.rename(root / "archived-session")
+            export_report(snapshot)
+            self.assertEqual(json.loads((snapshot / "objects.json").read_text()), first)
+            rows[0]["map_frame"] = "another_room"
+            raw.write_text("".join(json.dumps(f) + "\n" for f in rows))
+            with self.assertRaisesRegex(ValueError, "地图坐标系"):
+                export_report(snapshot)
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -10,6 +10,8 @@ void Config::validate() const {
     throw std::invalid_argument(#name);
 #include "autonomous_exploration/config.def"
 #undef AE_PARAM
+  if (visual_station_radius < 0.5 || visual_station_limit < 1)
+    throw std::invalid_argument("无效的视觉覆盖半径或站点上限");
   for (double v : {map_resolution,        safety_margin,
                    lidar_max_range,       beam_fill_angle,
                    opening_jump,          node_min_distance,

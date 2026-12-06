@@ -2,7 +2,10 @@
 """Render a saved exploration map and its measured trajectory without a display."""
 import argparse
 import csv
+import fcntl
 import math
+import os
+import re
 import sys
 import tempfile
 from pathlib import Path
@@ -12,7 +15,7 @@ from PIL import Image, ImageDraw, ImageFont
 
 
 PHASE_COLORS = {"DFS": "#216da8", "BACKTRACK": "#db8728", "FRONTIER": "#a147a7",
-                "HOME": "#198979", "UNKNOWN": "#526079"}
+                "HOME": "#198979", "VISUAL": "#a67523", "UNKNOWN": "#526079"}
 
 
 def labels(state, resolution, distance):
@@ -25,7 +28,7 @@ def labels(state, resolution, distance):
             continue
         return (title, legend, f"房间探索轨迹  ·  {state}{suffix}",
                 {"DFS": "探索", "BACKTRACK": "回溯", "FRONTIER": "前沿补查", "HOME": "返航",
-                 "UNKNOWN": "里程计"}, "圆圈为起点，叉号为末次位置。",
+                 "VISUAL": "视觉补查", "UNKNOWN": "里程计"}, "圆圈为起点，叉号为末次位置。",
                 f"白色为已观测自由空间，黑色为障碍格，灰色为未知。每格 {resolution:g} 米。")
     try:
         title = ImageFont.truetype("DejaVuSans.ttf", 23)
@@ -34,11 +37,11 @@ def labels(state, resolution, distance):
         title = legend = ImageFont.load_default()
     return (title, legend, f"Room exploration  ·  {state}{suffix}",
             {"DFS": "DFS", "BACKTRACK": "Backtrack", "FRONTIER": "Frontier", "HOME": "Home",
-             "UNKNOWN": "Odometry"}, "Circle = start, cross = last pose.",
+             "VISUAL": "Survey", "UNKNOWN": "Odometry"}, "Circle = start, cross = last pose.",
             f"White: observed free space. Black: obstacle. Gray: unknown. Cell: {resolution:g} m.")
 
 
-def render(snapshot):
+def room_layer(snapshot, max_scale=3., max_edge=930, extra_xy=()):
     loader = getattr(yaml, "CSafeLoader", yaml.SafeLoader)
     meta = yaml.load((snapshot / "map.yaml").read_text(encoding="utf-8"), Loader=loader)
     report = yaml.load((snapshot / "summary.yaml").read_text(encoding="utf-8"), Loader=loader)
@@ -47,15 +50,18 @@ def render(snapshot):
     cos_yaw, sin_yaw = math.cos(yaw), math.sin(yaw)
     with Image.open(snapshot / meta["image"]) as source:
         grid = source.convert("L")
+    def cell(x, y):
+        dx, dy = x - ox, y - oy
+        return ((cos_yaw * dx + sin_yaw * dy) / resolution,
+                grid.height - (-sin_yaw * dx + cos_yaw * dy) / resolution)
+
     points, phases = [], []
     track_file = snapshot / "trajectory_modes.csv"
     if not track_file.exists():
         track_file = snapshot / "trajectory.csv"
     with track_file.open(newline="") as stream:
         for row in csv.DictReader(stream):
-            dx, dy = float(row["x_m"]) - ox, float(row["y_m"]) - oy
-            points.append(((cos_yaw * dx + sin_yaw * dy) / resolution,
-                           grid.height - (-sin_yaw * dx + cos_yaw * dy) / resolution))
+            points.append(cell(float(row["x_m"]), float(row["y_m"])))
             phase = row.get("phase")
             phases.append(phase if phase in PHASE_COLORS else "UNKNOWN")
 
@@ -64,12 +70,14 @@ def render(snapshot):
     bounds = ImageDraw.Draw(mask)
     if points:
         bounds.point(points, fill=255)
+    for xy in extra_xy:
+        bounds.point(cell(*xy), fill=255)
     left, top, right, bottom = mask.getbbox() or (0, 0, grid.width, grid.height)
     left, top = max(0, left - 7), max(0, top - 7)
     crop = grid.crop((left, top, min(grid.width, right + 7), min(grid.height, bottom + 7)))
     colors = {0: (39, 44, 49), 254: (250, 250, 245)}
     crop.putpalette([c for value in range(256) for c in colors.get(value, (178, 186, 194))])
-    scale = min(3., 930 / max(crop.size))
+    scale = min(max_scale, max_edge / max(crop.size))
     size = tuple(max(1, round(axis * scale)) for axis in crop.size)
     room = crop.resize(size, Image.NEAREST).convert("RGB")
     track = [((x - left) * room.width / crop.width, (y - top) * room.height / crop.height)
@@ -85,6 +93,17 @@ def render(snapshot):
         draw.line((x - 4, y - 4, x + 4, y + 4), fill="#bd4437", width=3)
         draw.line((x - 4, y + 4, x + 4, y - 4), fill="#bd4437", width=3)
 
+    px, py = room.width / (crop.width * resolution), room.height / (crop.height * resolution)
+    def project(x, y):
+        u, v = cell(x, y)
+        return (u - left) * px * resolution, (v - top) * py * resolution
+
+    axes = (ox + left * resolution, oy + (grid.height - top) * resolution, px, py)
+    return room, project, axes, yaw, resolution, phases, report
+
+
+def render(snapshot):
+    room, _, axes, yaw, resolution, phases, report = room_layer(snapshot)
     title, legend, heading, names, marks, map_key = labels(report["state"], resolution,
                                                           report.get("distance_m"))
     result = Image.new("RGB", (max(685, room.width + 66), room.height + 158), "white")
@@ -94,8 +113,7 @@ def render(snapshot):
     draw.text((14, 10), heading, font=title, fill="#233240")
     if abs(yaw) < 1e-9:
         # The saved occupancy grid origin and pixel scale define these local-frame metre ticks.
-        xmin, ymax = ox + left * resolution, oy + (grid.height - top) * resolution
-        px, py = room.width / (crop.width * resolution), room.height / (crop.height * resolution)
+        xmin, ymax, px, py = axes
         unit = 10 ** math.floor(math.log10(65 / min(px, py)))
         step = next(n * unit for n in (1, 2, 5, 10) if n * unit * min(px, py) >= 65)
         for i in range(math.ceil(xmin / step), math.floor((xmin + room.width / px) / step) + 1):
@@ -119,6 +137,28 @@ def render(snapshot):
     return result
 
 
+def publish_latest(output, link_name, tmp):
+    snapshot = output.parent
+    link = snapshot.parent / link_name
+    root = os.open(snapshot.parent, os.O_RDONLY | os.O_DIRECTORY)
+    try:
+        fcntl.flock(root, fcntl.LOCK_EX)
+        if link.exists() and not link.is_symlink():
+            print(f"已有同名文件，保留 {link}", file=sys.stderr)
+            return
+        if link.is_symlink() and link.exists():
+            pattern = r"(?:manual|failure|completed)-(\d+)-\d+"
+            current = re.fullmatch(pattern, link.readlink().parent.name)
+            incoming = re.fullmatch(pattern, snapshot.name)
+            if current and incoming and int(current[1]) > int(incoming[1]):
+                return
+        staged = Path(tmp) / link_name
+        staged.symlink_to(Path(snapshot.name) / output.name)
+        staged.replace(link)
+    finally:
+        os.close(root)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("snapshot", type=Path, help="directory containing map.yaml and trajectory.csv")
@@ -133,14 +173,18 @@ def main():
         if args.latest:
             latest = snapshot.parent / "latest-trajectory.png"
             try:
-                if latest.exists() and not latest.is_symlink():
-                    raise FileExistsError(latest)
-                link = Path(tmp) / "link"
-                link.symlink_to(Path(snapshot.name) / output.name)
-                link.replace(latest)
+                publish_latest(output, latest.name, tmp)
             except OSError as error:
                 print(f"最近轨迹图链接更新失败 ({latest}): {error}", file=sys.stderr)
     print(f"轨迹图已保存到 {output}", flush=True)
+    with (snapshot / "summary.yaml").open(encoding="utf-8") as stream:
+        meta = yaml.load(stream, Loader=getattr(yaml, "CSafeLoader", yaml.SafeLoader))
+    if meta.get("semantic_session_id"):
+        try:
+            from vision.semantic_report import export_report
+            print(f"房间语义总结已保存到 {export_report(snapshot, args.latest)}", flush=True)
+        except Exception as error:
+            print(f"语义报告导出失败，可用 render_semantic.py 重试: {error}", file=sys.stderr)
 
 
 if __name__ == "__main__":

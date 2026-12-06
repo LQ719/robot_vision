@@ -70,6 +70,74 @@ if("x${CMAKE_INSTALL_COMPONENT}x" STREQUAL "xUnspecifiedx" OR NOT CMAKE_INSTALL_
 endif()
 
 if("x${CMAKE_INSTALL_COMPONENT}x" STREQUAL "xUnspecifiedx" OR NOT CMAKE_INSTALL_COMPONENT)
+  file(INSTALL DESTINATION "${CMAKE_INSTALL_PREFIX}/lib/autonomous_exploration" TYPE PROGRAM FILES
+    "/home/cat/robot_vision/ros2_ws/src/autonomous_exploration/scripts/semantic_camera.py"
+    "/home/cat/robot_vision/ros2_ws/src/autonomous_exploration/scripts/semantic_map.py"
+    "/home/cat/robot_vision/ros2_ws/src/autonomous_exploration/scripts/render_semantic.py"
+    )
+endif()
+
+if("x${CMAKE_INSTALL_COMPONENT}x" STREQUAL "xUnspecifiedx" OR NOT CMAKE_INSTALL_COMPONENT)
+  file(INSTALL DESTINATION "${CMAKE_INSTALL_PREFIX}/lib/autonomous_exploration/vision" TYPE FILE FILES "/home/cat/robot_vision/ros2_ws/src/autonomous_exploration/../../../vision/__init__.py")
+endif()
+
+if("x${CMAKE_INSTALL_COMPONENT}x" STREQUAL "xUnspecifiedx" OR NOT CMAKE_INSTALL_COMPONENT)
+  file(INSTALL DESTINATION "${CMAKE_INSTALL_PREFIX}/lib/autonomous_exploration/vision" TYPE FILE FILES "/home/cat/robot_vision/ros2_ws/src/autonomous_exploration/../../../vision/detector.py")
+endif()
+
+if("x${CMAKE_INSTALL_COMPONENT}x" STREQUAL "xUnspecifiedx" OR NOT CMAKE_INSTALL_COMPONENT)
+  file(INSTALL DESTINATION "${CMAKE_INSTALL_PREFIX}/lib/autonomous_exploration/vision" TYPE FILE FILES "/home/cat/robot_vision/ros2_ws/src/autonomous_exploration/../../../vision/patrol_log.py")
+endif()
+
+if("x${CMAKE_INSTALL_COMPONENT}x" STREQUAL "xUnspecifiedx" OR NOT CMAKE_INSTALL_COMPONENT)
+  file(INSTALL DESTINATION "${CMAKE_INSTALL_PREFIX}/lib/autonomous_exploration/vision" TYPE FILE FILES "/home/cat/robot_vision/ros2_ws/src/autonomous_exploration/../../../vision/patrol_sensors.py")
+endif()
+
+if("x${CMAKE_INSTALL_COMPONENT}x" STREQUAL "xUnspecifiedx" OR NOT CMAKE_INSTALL_COMPONENT)
+  file(INSTALL DESTINATION "${CMAKE_INSTALL_PREFIX}/lib/autonomous_exploration/vision" TYPE FILE FILES "/home/cat/robot_vision/ros2_ws/src/autonomous_exploration/../../../vision/render.py")
+endif()
+
+if("x${CMAKE_INSTALL_COMPONENT}x" STREQUAL "xUnspecifiedx" OR NOT CMAKE_INSTALL_COMPONENT)
+  file(INSTALL DESTINATION "${CMAKE_INSTALL_PREFIX}/lib/autonomous_exploration/vision" TYPE FILE FILES "/home/cat/robot_vision/ros2_ws/src/autonomous_exploration/../../../vision/rosio.py")
+endif()
+
+if("x${CMAKE_INSTALL_COMPONENT}x" STREQUAL "xUnspecifiedx" OR NOT CMAKE_INSTALL_COMPONENT)
+  file(INSTALL DESTINATION "${CMAKE_INSTALL_PREFIX}/lib/autonomous_exploration/vision" TYPE FILE FILES "/home/cat/robot_vision/ros2_ws/src/autonomous_exploration/../../../vision/scene.py")
+endif()
+
+if("x${CMAKE_INSTALL_COMPONENT}x" STREQUAL "xUnspecifiedx" OR NOT CMAKE_INSTALL_COMPONENT)
+  file(INSTALL DESTINATION "${CMAKE_INSTALL_PREFIX}/lib/autonomous_exploration/vision" TYPE FILE FILES "/home/cat/robot_vision/ros2_ws/src/autonomous_exploration/../../../vision/settings.py")
+endif()
+
+if("x${CMAKE_INSTALL_COMPONENT}x" STREQUAL "xUnspecifiedx" OR NOT CMAKE_INSTALL_COMPONENT)
+  file(INSTALL DESTINATION "${CMAKE_INSTALL_PREFIX}/lib/autonomous_exploration/vision" TYPE FILE FILES "/home/cat/robot_vision/ros2_ws/src/autonomous_exploration/../../../vision/spatial.py")
+endif()
+
+if("x${CMAKE_INSTALL_COMPONENT}x" STREQUAL "xUnspecifiedx" OR NOT CMAKE_INSTALL_COMPONENT)
+  file(INSTALL DESTINATION "${CMAKE_INSTALL_PREFIX}/lib/autonomous_exploration/vision" TYPE FILE FILES "/home/cat/robot_vision/ros2_ws/src/autonomous_exploration/../../../vision/semantic_footprints.py")
+endif()
+
+if("x${CMAKE_INSTALL_COMPONENT}x" STREQUAL "xUnspecifiedx" OR NOT CMAKE_INSTALL_COMPONENT)
+  file(INSTALL DESTINATION "${CMAKE_INSTALL_PREFIX}/lib/autonomous_exploration/vision" TYPE FILE FILES "/home/cat/robot_vision/ros2_ws/src/autonomous_exploration/../../../vision/semantic_fusion.py")
+endif()
+
+if("x${CMAKE_INSTALL_COMPONENT}x" STREQUAL "xUnspecifiedx" OR NOT CMAKE_INSTALL_COMPONENT)
+  file(INSTALL DESTINATION "${CMAKE_INSTALL_PREFIX}/lib/autonomous_exploration/vision" TYPE FILE FILES "/home/cat/robot_vision/ros2_ws/src/autonomous_exploration/../../../vision/semantic_grid.py")
+endif()
+
+if("x${CMAKE_INSTALL_COMPONENT}x" STREQUAL "xUnspecifiedx" OR NOT CMAKE_INSTALL_COMPONENT)
+  file(INSTALL DESTINATION "${CMAKE_INSTALL_PREFIX}/lib/autonomous_exploration/vision" TYPE FILE FILES "/home/cat/robot_vision/ros2_ws/src/autonomous_exploration/../../../vision/semantic_report.py")
+endif()
+
+if("x${CMAKE_INSTALL_COMPONENT}x" STREQUAL "xUnspecifiedx" OR NOT CMAKE_INSTALL_COMPONENT)
+  file(INSTALL DESTINATION "${CMAKE_INSTALL_PREFIX}/share/autonomous_exploration/environment" TYPE FILE FILES "/home/cat/robot_vision/ros2_ws/build/autonomous_exploration/ament_cmake_environment_hooks/semantic_python.dsv")
+endif()
+
+if("x${CMAKE_INSTALL_COMPONENT}x" STREQUAL "xUnspecifiedx" OR NOT CMAKE_INSTALL_COMPONENT)
+  file(INSTALL DESTINATION "${CMAKE_INSTALL_PREFIX}/share/autonomous_exploration/models" TYPE DIRECTORY FILES "/home/cat/robot_vision/ros2_ws/src/autonomous_exploration/../../../models/" FILES_MATCHING REGEX "/[^/]*\\.json$" REGEX "/[^/]*\\.rknn$" REGEX "/[^/]*\\.onnx$" REGEX "/[^/]*\\.py$" REGEX "/LICENSE[^/]*$" REGEX "/\\_\\_pycache\\_\\_$" EXCLUDE)
+endif()
+
+if("x${CMAKE_INSTALL_COMPONENT}x" STREQUAL "xUnspecifiedx" OR NOT CMAKE_INSTALL_COMPONENT)
   file(INSTALL DESTINATION "${CMAKE_INSTALL_PREFIX}/lib" TYPE STATIC_LIBRARY FILES "/home/cat/robot_vision/ros2_ws/build/autonomous_exploration/libexploration_core.a")
 endif()
 

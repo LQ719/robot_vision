@@ -48,6 +48,12 @@ Visualization Manager:
       Color: 0; 255; 255
       Topic:
         Value: /exploration/global_path
+    - Class: rviz_default_plugins/MarkerArray
+      Name: Semantic objects
+      Enabled: true
+      Marker Topic:
+        Value: /exploration/semantic_markers
+        Durability Policy: Transient Local
     - Class: rviz_default_plugins/Path
       Name: Trajectory (single color)
       Enabled: false

@@ -35,6 +35,7 @@ ExplorationNode::ExplorationNode(const rclcpp::NodeOptions& options)
   control_group_ = create_callback_group(rclcpp::CallbackGroupType::MutuallyExclusive);
   io_group_ = create_callback_group(rclcpp::CallbackGroupType::Reentrant);
   admin_group_ = create_callback_group(rclcpp::CallbackGroupType::MutuallyExclusive);
+  save_group_ = create_callback_group(rclcpp::CallbackGroupType::MutuallyExclusive);
   tf_ = std::make_shared<tf2_ros::Buffer>(get_clock());
   listener_ = std::make_shared<tf2_ros::TransformListener>(*tf_);
   command_pub_ = create_publisher<geometry_msgs::msg::Twist>(command_topic_, rclcpp::QoS(1).reliable());
@@ -47,6 +48,9 @@ ExplorationNode::ExplorationNode(const rclcpp::NodeOptions& options)
   target_pub_ = create_publisher<geometry_msgs::msg::PoseStamped>("/exploration/target", 1);
   status_pub_ = create_publisher<std_msgs::msg::String>("/exploration/status",
                                                         rclcpp::QoS(1).reliable().transient_local());
+  if (declare_parameter<bool>("room_semantics", false, startup_only))
+    semantic_pub_ = create_publisher<std_msgs::msg::String>(
+        "/exploration/semantic_mission", rclcpp::QoS(1).reliable().transient_local());
   rclcpp::SubscriptionOptions io;
   io.callback_group = io_group_;
   scan_sub_ = create_subscription<sensor_msgs::msg::LaserScan>(
@@ -89,7 +93,10 @@ ExplorationNode::ExplorationNode(const rclcpp::NodeOptions& options)
   service("/exploration/resume", &ExplorationNode::resume);
   service("/exploration/recover", &ExplorationNode::recover);
   service("/exploration/stop", &ExplorationNode::stop);
-  service("/exploration/save", &ExplorationNode::save);
+  // A manual report can take seconds. The graph watchdog and stop service must keep running.
+  services_.push_back(create_service<Trigger>(
+      "/exploration/save", std::bind(&ExplorationNode::save, this, std::placeholders::_1,
+                                     std::placeholders::_2), rmw_qos_profile_services_default, save_group_));
   guard_client_ = std::make_shared<rclcpp::AsyncParametersClient>(this, guard_node_);
   scan_timer_ = create_wall_timer(std::chrono::milliseconds(20),
                                   std::bind(&ExplorationNode::processScan, this), io_group_);

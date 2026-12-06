@@ -1,0 +1,190 @@
+[0.000000] (-) TimerEvent: {}
+[0.000599] (autonomous_exploration) JobQueued: {'identifier': 'autonomous_exploration', 'dependencies': OrderedDict()}
+[0.001244] (autonomous_exploration) JobStarted: {'identifier': 'autonomous_exploration'}
+[0.021303] (autonomous_exploration) JobProgress: {'identifier': 'autonomous_exploration', 'progress': 'cmake'}
+[0.024662] (autonomous_exploration) JobProgress: {'identifier': 'autonomous_exploration', 'progress': 'build'}
+[0.027215] (autonomous_exploration) Command: {'cmd': ['/usr/bin/cmake', '--build', '/home/cat/robot_vision/ros2_ws/build/autonomous_exploration'], 'cwd': '/home/cat/robot_vision/ros2_ws/build/autonomous_exploration', 'env': OrderedDict([('LESSOPEN', '| /usr/bin/lesspipe %s'), ('VSCODE_CWD', '/home/cat'), ('UMS_MOUNTPOINT', '/mnt/ums'), ('VSCODE_ESM_ENTRYPOINT', 'vs/workbench/api/node/extensionHostProcess'), ('HTTPS_PROXY', 'http://127.0.0.1:17890'), ('CODEX_CI', '1'), ('GST_V4L2_PREFERRED_FOURCC', 'NV12:YU12:NV16:YUY2'), ('no_proxy', 'localhost,127.0.0.1,::1'), ('USER', 'cat'), ('SSH_CLIENT', '192.168.137.1 50259 22'), ('CODEX_INTERNAL_ORIGINATOR_OVERRIDE', 'codex_vscode'), ('VSCODE_NLS_CONFIG', '{"userLocale":"zh-cn","osLocale":"zh-cn","resolvedLanguage":"zh-cn","defaultMessagesFile":"/home/cat/.vscode-server/cli/servers/Stable-fd90a6deb021003d28f232fd2199a70348aa3d28/server/out/nls.messages.json","languagePack":{"translationsConfigFile":"/home/cat/.vscode-server/data/clp/49bb8f6f72a3b86e98e4f7601a30d175.zh-cn/tcf.json","messagesFile":"/home/cat/.vscode-server/data/clp/49bb8f6f72a3b86e98e4f7601a30d175.zh-cn/a7fcf374f42155c6c4da7ff8832938aa35b7c6008c21d2f83526458f1b2d78cc/nls.messages.json","corruptMarkerFile":"/home/cat/.vscode-server/data/clp/49bb8f6f72a3b86e98e4f7601a30d175.zh-cn/corrupted.info"},"locale":"zh-cn","availableLanguages":{"*":"zh-cn"},"_languagePackId":"49bb8f6f72a3b86e98e4f7601a30d175.zh-cn","_languagePackSupport":true,"_translationsConfigFile":"/home/cat/.vscode-server/data/clp/49bb8f6f72a3b86e98e4f7601a30d175.zh-cn/tcf.json","_cacheRoot":"/home/cat/.vscode-server/data/clp/49bb8f6f72a3b86e98e4f7601a30d175.zh-cn","_resolvedLanguagePackCoreLocation":"/home/cat/.vscode-server/data/clp/49bb8f6f72a3b86e98e4f7601a30d175.zh-cn/a7fcf374f42155c6c4da7ff8832938aa35b7c6008c21d2f83526458f1b2d78cc","_corruptedFile":"/home/cat/.vscode-server/data/clp/49bb8f6f72a3b86e98e4f7601a30d175.zh-cn/corrupted.info"}'), ('WESTON_FREEZE_DISPLAY', '/tmp/.freeze_weston'), ('VSCODE_HANDLES_UNCAUGHT_ERRORS', 'true'), ('XDG_SESSION_TYPE', 'tty'), ('WESTON_DISABLE_ATOMIC', '1'), ('SHLVL', '1'), ('USB_FUNCS', 'rndis'), ('LD_LIBRARY_PATH', '/opt/ros/humble/lib/aarch64-linux-gnu:/opt/ros/humble/lib'), ('BROWSER', '/home/cat/.vscode-server/cli/servers/Stable-fd90a6deb021003d28f232fd2199a70348aa3d28/server/bin/helpers/browser.sh'), ('MOTD_SHOWN', 'pam'), ('HOME', '/home/cat'), ('NO_PROXY', 'localhost,127.0.0.1,::1'), ('VSCODE_RECONNECTION_GRACE_TIME', '10800000'), ('VSCODE_IPC_HOOK_CLI', '/run/user/1000/vscode-ipc-b7661508-2026-499b-a064-5cbc2ca22294.sock'), ('GST_INSPECT_NO_COLORS', '1'), ('ROS_PYTHON_VERSION', '3'), ('COGL_DRIVER', 'gles2'), ('PLAYBIN2_PREFERRED_VIDEOSINK', 'xvimagesink'), ('PAGER', 'cat'), ('LC_CTYPE', 'C.UTF-8'), ('GST_VIDEO_DECODER_QOS', '0'), ('MAKEFLAGS', '-j2'), ('NO_COLOR', '1'), ('DBUS_SESSION_BUS_ADDRESS', 'unix:path=/run/user/1000/bus'), ('COLORTERM', ''), ('QTWEBENGINE_CHROMIUM_FLAGS', '--no-sandbox --disable-es3-gl-context --ignore-gpu-blacklist --ignore-gpu-blocklist --enable-accelerated-video-decode'), ('https_proxy', 'http://127.0.0.1:17890'), ('CODEX_PERMISSION_PROFILE', ':danger-full-access'), ('CODEX_TOOL_CALL_ID', 'exec-fcf00cc4-c0b0-4cff-af8a-3f176300af1a'), ('GST_V4L2SRC_MAX_RESOLUTION', '3840x2160'), ('ROS_DISTRO', 'humble'), ('GTK_IM_MODULE', 'ibus'), ('LOGNAME', 'cat'), ('VSCODE_HANDLES_SIGPIPE', 'true'), ('http_proxy', 'http://127.0.0.1:17890'), ('_', '/usr/bin/colcon'), ('ROS_VERSION', '2'), ('WESTON_DRM_MIN_BUFFERS', '2'), ('XDG_SESSION_CLASS', 'user'), ('CODEX_APPLY_PATCH_PRESERVE_LINE_ENDINGS', '1'), ('RUST_LOG', 'warn'), ('WESTON_DRM_KEEP_RATIO', '1'), ('TERM', 'dumb'), ('GST_GL_API', 'gles2'), ('XDG_SESSION_ID', 'c2'), ('VSCODE_CLI_REQUIRE_TOKEN', '89f5b609-2b1b-4253-be59-60feb47a6276'), ('GST_VIDEO_CONVERT_PREFERRED_FORMAT', 'NV12:NV16:I420:YUY2'), ('GST_V4L2SRC_RK_DEVICES', '_mainpath:_selfpath:_bypass:_scale'), ('ROS_LOCALHOST_ONLY', '0'), ('XSERVER_FREEZE_DISPLAY', '/tmp/.freeze_xserver'), ('PATH', '/home/cat/.codex/tmp/arg0-linux/codex-arg0waQOBg:/home/cat/.vscode-server/cli/servers/Stable-fd90a6deb021003d28f232fd2199a70348aa3d28/server/bin/remote-cli:/opt/ros/humble/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/usr/games:/usr/local/games:/snap/bin:/home/cat/.vscode-server/extensions/openai.chatgpt-26.1201.41126-linux-arm64/bin/linux-aarch64'), ('CODEX_VERSION', '0.174.0-alpha.17'), ('CODEX_SESSION_ID', '01a24943-aa09-7d10-b85f-1cd700cd89ca'), ('VSCODE_AGENT_FOLDER', '/home/cat/.vscode-server'), ('XDG_RUNTIME_DIR', '/run/user/1000'), ('GST_GL_PLATFORM', 'egl'), ('WL_OUTPUT_VERSION', '3'), ('GST_DEBUG_NO_COLOR', '1'), ('GST_V4L2SRC_DEFAULT_DEVICE', '/dev/video-camera0'), ('ADBD_SHELL', '/bin/bash'), ('DISPLAY', ':0'), ('LANG', 'C.UTF-8'), ('XMODIFIERS', '@im=ibus'), ('GH_PAGER', 'cat'), ('LS_COLORS', ''), ('GST_V4L2_USE_LIBV4L2', '1'), ('UMS_SIZE', '256M'), ('AMENT_PREFIX_PATH', '/opt/ros/humble'), ('SHELL', '/bin/bash'), ('UMS_RO', '0'), ('ELECTRON_RUN_AS_NODE', '1'), ('LESSCLOSE', '/usr/bin/lesspipe %s %s'), ('CODEX_THREAD_ID', '01a24943-aa09-7d10-b85f-1cd700cd89ca'), ('UMS_FSTYPE', 'vfat'), ('GIT_PAGER', 'cat'), ('QT_IM_MODULE', 'ibus'), ('PWD', '/home/cat/robot_vision/ros2_ws/build/autonomous_exploration'), ('LC_ALL', 'C.UTF-8'), ('SSH_CONNECTION', '192.168.137.1 50259 192.168.137.229 22'), ('AUTOVIDEOSINK_PREFERRED', 'xvimagesink'), ('WESTON_DRM_MIRROR', '1'), ('ADB_TCP_PORT', '5555'), ('PYTHONPATH', '/opt/ros/humble/lib/python3.10/site-packages:/opt/ros/humble/local/lib/python3.10/dist-packages'), ('HTTP_PROXY', 'http://127.0.0.1:17890'), ('UMS_MOUNT', '0'), ('COLCON', '1'), ('PULSE_HOME', '/userdata/.pulse'), ('UMS_FILE', '/ums_shared.img'), ('CMAKE_PREFIX_PATH', '/opt/ros/humble')]), 'shell': False}
+[0.099231] (-) TimerEvent: {}
+[0.107735] (autonomous_exploration) StdoutLine: {'line': b'-- Found ament_cmake: 1.3.15 (/opt/ros/humble/share/ament_cmake/cmake)\n'}
+[0.199423] (-) TimerEvent: {}
+[0.299921] (-) TimerEvent: {}
+[0.400518] (-) TimerEvent: {}
+[0.501014] (-) TimerEvent: {}
+[0.513600] (autonomous_exploration) StdoutLine: {'line': b'-- Found ament_index_cpp: 1.4.1 (/opt/ros/humble/share/ament_index_cpp/cmake)\n'}
+[0.515622] (autonomous_exploration) StdoutLine: {'line': b'-- Found yaml_cpp_vendor: 8.0.2 (/opt/ros/humble/share/yaml_cpp_vendor/cmake)\n'}
+[0.518944] (autonomous_exploration) StdoutLine: {'line': b'-- Found rclcpp: 16.0.23 (/opt/ros/humble/share/rclcpp/cmake)\n'}
+[0.589490] (autonomous_exploration) StdoutLine: {'line': b'-- Found rosidl_generator_c: 3.1.10 (/opt/ros/humble/share/rosidl_generator_c/cmake)\n'}
+[0.596250] (autonomous_exploration) StdoutLine: {'line': b'-- Found rosidl_adapter: 3.1.10 (/opt/ros/humble/share/rosidl_adapter/cmake)\n'}
+[0.601139] (-) TimerEvent: {}
+[0.611929] (autonomous_exploration) StdoutLine: {'line': b'-- Found rosidl_generator_cpp: 3.1.10 (/opt/ros/humble/share/rosidl_generator_cpp/cmake)\n'}
+[0.645516] (autonomous_exploration) StdoutLine: {'line': b'-- Using all available rosidl_typesupport_c: rosidl_typesupport_fastrtps_c;rosidl_typesupport_introspection_c\n'}
+[0.687842] (autonomous_exploration) StdoutLine: {'line': b'-- Using all available rosidl_typesupport_cpp: rosidl_typesupport_fastrtps_cpp;rosidl_typesupport_introspection_cpp\n'}
+[0.701373] (-) TimerEvent: {}
+[0.801868] (-) TimerEvent: {}
+[0.803468] (autonomous_exploration) StdoutLine: {'line': b'-- Found rmw_implementation_cmake: 6.1.4 (/opt/ros/humble/share/rmw_implementation_cmake/cmake)\n'}
+[0.807597] (autonomous_exploration) StdoutLine: {'line': b'-- Found rmw_fastrtps_cpp: 6.2.11 (/opt/ros/humble/share/rmw_fastrtps_cpp/cmake)\n'}
+[0.902086] (-) TimerEvent: {}
+[1.002662] (-) TimerEvent: {}
+[1.018179] (autonomous_exploration) StdoutLine: {'line': b"-- Using RMW implementation 'rmw_fastrtps_cpp' as default\n"}
+[1.102977] (-) TimerEvent: {}
+[1.188500] (autonomous_exploration) StdoutLine: {'line': b'-- Found sensor_msgs: 4.9.2 (/opt/ros/humble/share/sensor_msgs/cmake)\n'}
+[1.203083] (-) TimerEvent: {}
+[1.288400] (autonomous_exploration) StdoutLine: {'line': b'-- Found nav_msgs: 4.9.2 (/opt/ros/humble/share/nav_msgs/cmake)\n'}
+[1.303254] (-) TimerEvent: {}
+[1.341472] (autonomous_exploration) StdoutLine: {'line': b'-- Found visualization_msgs: 4.9.2 (/opt/ros/humble/share/visualization_msgs/cmake)\n'}
+[1.403405] (-) TimerEvent: {}
+[1.409755] (autonomous_exploration) StdoutLine: {'line': b'-- Found std_srvs: 4.9.2 (/opt/ros/humble/share/std_srvs/cmake)\n'}
+[1.441870] (autonomous_exploration) StdoutLine: {'line': b'-- Found tf2: 0.25.24 (/opt/ros/humble/share/tf2/cmake)\n'}
+[1.454750] (autonomous_exploration) StdoutLine: {'line': b'-- Found tf2_ros: 0.25.24 (/opt/ros/humble/share/tf2_ros/cmake)\n'}
+[1.503686] (-) TimerEvent: {}
+[1.604227] (-) TimerEvent: {}
+[1.704721] (-) TimerEvent: {}
+[1.713645] (autonomous_exploration) StdoutLine: {'line': b'-- Found tf2_geometry_msgs: 0.25.24 (/opt/ros/humble/share/tf2_geometry_msgs/cmake)\n'}
+[1.725621] (autonomous_exploration) StdoutLine: {'line': b'-- Found eigen3_cmake_module: 0.1.1 (/opt/ros/humble/share/eigen3_cmake_module/cmake)\n'}
+[1.729847] (autonomous_exploration) StdoutLine: {'line': b'-- Ensuring Eigen3 include directory is part of orocos-kdl CMake target\n'}
+[1.734163] (autonomous_exploration) StdoutLine: {'line': b'-- Found urdf: 2.6.1 (/opt/ros/humble/share/urdf/cmake)\n'}
+[1.786590] (autonomous_exploration) StdoutLine: {'line': b'-- Found ament_cmake_gtest: 1.3.15 (/opt/ros/humble/share/ament_cmake_gtest/cmake)\n'}
+[1.805023] (-) TimerEvent: {}
+[1.905618] (-) TimerEvent: {}
+[1.975327] (autonomous_exploration) StdoutLine: {'line': b"-- Found gtest sources under '/opt/ros/humble/src/gtest_vendor': C++ tests using 'Google Test' will be built\n"}
+[2.005943] (-) TimerEvent: {}
+[2.106673] (-) TimerEvent: {}
+[2.207570] (-) TimerEvent: {}
+[2.243947] (autonomous_exploration) StdoutLine: {'line': b'-- Configuring done\n'}
+[2.307948] (-) TimerEvent: {}
+[2.370436] (autonomous_exploration) StdoutLine: {'line': b'-- Generating done\n'}
+[2.402369] (autonomous_exploration) StdoutLine: {'line': b'-- Build files have been written to: /home/cat/robot_vision/ros2_ws/build/autonomous_exploration\n'}
+[2.407982] (-) TimerEvent: {}
+[2.507724] (autonomous_exploration) StdoutLine: {'line': b'Consolidate compiler generated dependencies of target gtest_main\n'}
+[2.508667] (-) TimerEvent: {}
+[2.526089] (autonomous_exploration) StdoutLine: {'line': b'Consolidate compiler generated dependencies of target exploration_core\n'}
+[2.569910] (autonomous_exploration) StdoutLine: {'line': b'[  5%] Built target gtest_main\n'}
+[2.584705] (autonomous_exploration) StdoutLine: {'line': b'[ 35%] Built target exploration_core\n'}
+[2.608896] (-) TimerEvent: {}
+[2.617745] (autonomous_exploration) StdoutLine: {'line': b'Consolidate compiler generated dependencies of target gtest\n'}
+[2.649194] (autonomous_exploration) StdoutLine: {'line': b'[ 41%] Built target gtest\n'}
+[2.690046] (autonomous_exploration) StdoutLine: {'line': b'Consolidate compiler generated dependencies of target exploration_node\n'}
+[2.696597] (autonomous_exploration) StdoutLine: {'line': b'Consolidate compiler generated dependencies of target replay_braking\n'}
+[2.709100] (-) TimerEvent: {}
+[2.743937] (autonomous_exploration) StdoutLine: {'line': b'[ 47%] Built target replay_braking\n'}
+[2.761888] (autonomous_exploration) StdoutLine: {'line': b'[ 67%] Built target exploration_node\n'}
+[2.795052] (autonomous_exploration) StdoutLine: {'line': b'Consolidate compiler generated dependencies of target room_replay\n'}
+[2.809422] (-) TimerEvent: {}
+[2.812605] (autonomous_exploration) StdoutLine: {'line': b'Consolidate compiler generated dependencies of target test_saved_stack\n'}
+[2.842638] (autonomous_exploration) StdoutLine: {'line': b'[ 73%] Built target room_replay\n'}
+[2.850913] (autonomous_exploration) StdoutLine: {'line': b'[ 79%] Built target test_saved_stack\n'}
+[2.896264] (autonomous_exploration) StdoutLine: {'line': b'Consolidate compiler generated dependencies of target test_core\n'}
+[2.902814] (autonomous_exploration) StdoutLine: {'line': b'Consolidate compiler generated dependencies of target test_footprint\n'}
+[2.909616] (-) TimerEvent: {}
+[2.947626] (autonomous_exploration) StdoutLine: {'line': b'[ 85%] Built target test_core\n'}
+[2.952301] (autonomous_exploration) StdoutLine: {'line': b'[ 94%] Built target test_footprint\n'}
+[3.006013] (autonomous_exploration) StdoutLine: {'line': b'Consolidate compiler generated dependencies of target test_scenes\n'}
+[3.009801] (-) TimerEvent: {}
+[3.047692] (autonomous_exploration) StdoutLine: {'line': b'[100%] Built target test_scenes\n'}
+[3.095203] (autonomous_exploration) CommandEnded: {'returncode': 0}
+[3.099095] (autonomous_exploration) JobProgress: {'identifier': 'autonomous_exploration', 'progress': 'install'}
+[3.110047] (-) TimerEvent: {}
+[3.125336] (autonomous_exploration) Command: {'cmd': ['/usr/bin/cmake', '--install', '/home/cat/robot_vision/ros2_ws/build/autonomous_exploration'], 'cwd': '/home/cat/robot_vision/ros2_ws/build/autonomous_exploration', 'env': OrderedDict([('LESSOPEN', '| /usr/bin/lesspipe %s'), ('VSCODE_CWD', '/home/cat'), ('UMS_MOUNTPOINT', '/mnt/ums'), ('VSCODE_ESM_ENTRYPOINT', 'vs/workbench/api/node/extensionHostProcess'), ('HTTPS_PROXY', 'http://127.0.0.1:17890'), ('CODEX_CI', '1'), ('GST_V4L2_PREFERRED_FOURCC', 'NV12:YU12:NV16:YUY2'), ('no_proxy', 'localhost,127.0.0.1,::1'), ('USER', 'cat'), ('SSH_CLIENT', '192.168.137.1 50259 22'), ('CODEX_INTERNAL_ORIGINATOR_OVERRIDE', 'codex_vscode'), ('VSCODE_NLS_CONFIG', '{"userLocale":"zh-cn","osLocale":"zh-cn","resolvedLanguage":"zh-cn","defaultMessagesFile":"/home/cat/.vscode-server/cli/servers/Stable-fd90a6deb021003d28f232fd2199a70348aa3d28/server/out/nls.messages.json","languagePack":{"translationsConfigFile":"/home/cat/.vscode-server/data/clp/49bb8f6f72a3b86e98e4f7601a30d175.zh-cn/tcf.json","messagesFile":"/home/cat/.vscode-server/data/clp/49bb8f6f72a3b86e98e4f7601a30d175.zh-cn/a7fcf374f42155c6c4da7ff8832938aa35b7c6008c21d2f83526458f1b2d78cc/nls.messages.json","corruptMarkerFile":"/home/cat/.vscode-server/data/clp/49bb8f6f72a3b86e98e4f7601a30d175.zh-cn/corrupted.info"},"locale":"zh-cn","availableLanguages":{"*":"zh-cn"},"_languagePackId":"49bb8f6f72a3b86e98e4f7601a30d175.zh-cn","_languagePackSupport":true,"_translationsConfigFile":"/home/cat/.vscode-server/data/clp/49bb8f6f72a3b86e98e4f7601a30d175.zh-cn/tcf.json","_cacheRoot":"/home/cat/.vscode-server/data/clp/49bb8f6f72a3b86e98e4f7601a30d175.zh-cn","_resolvedLanguagePackCoreLocation":"/home/cat/.vscode-server/data/clp/49bb8f6f72a3b86e98e4f7601a30d175.zh-cn/a7fcf374f42155c6c4da7ff8832938aa35b7c6008c21d2f83526458f1b2d78cc","_corruptedFile":"/home/cat/.vscode-server/data/clp/49bb8f6f72a3b86e98e4f7601a30d175.zh-cn/corrupted.info"}'), ('WESTON_FREEZE_DISPLAY', '/tmp/.freeze_weston'), ('VSCODE_HANDLES_UNCAUGHT_ERRORS', 'true'), ('XDG_SESSION_TYPE', 'tty'), ('WESTON_DISABLE_ATOMIC', '1'), ('SHLVL', '1'), ('USB_FUNCS', 'rndis'), ('LD_LIBRARY_PATH', '/opt/ros/humble/lib/aarch64-linux-gnu:/opt/ros/humble/lib'), ('BROWSER', '/home/cat/.vscode-server/cli/servers/Stable-fd90a6deb021003d28f232fd2199a70348aa3d28/server/bin/helpers/browser.sh'), ('MOTD_SHOWN', 'pam'), ('HOME', '/home/cat'), ('NO_PROXY', 'localhost,127.0.0.1,::1'), ('VSCODE_RECONNECTION_GRACE_TIME', '10800000'), ('VSCODE_IPC_HOOK_CLI', '/run/user/1000/vscode-ipc-b7661508-2026-499b-a064-5cbc2ca22294.sock'), ('GST_INSPECT_NO_COLORS', '1'), ('ROS_PYTHON_VERSION', '3'), ('COGL_DRIVER', 'gles2'), ('PLAYBIN2_PREFERRED_VIDEOSINK', 'xvimagesink'), ('PAGER', 'cat'), ('LC_CTYPE', 'C.UTF-8'), ('GST_VIDEO_DECODER_QOS', '0'), ('MAKEFLAGS', '-j2'), ('NO_COLOR', '1'), ('DBUS_SESSION_BUS_ADDRESS', 'unix:path=/run/user/1000/bus'), ('COLORTERM', ''), ('QTWEBENGINE_CHROMIUM_FLAGS', '--no-sandbox --disable-es3-gl-context --ignore-gpu-blacklist --ignore-gpu-blocklist --enable-accelerated-video-decode'), ('https_proxy', 'http://127.0.0.1:17890'), ('CODEX_PERMISSION_PROFILE', ':danger-full-access'), ('CODEX_TOOL_CALL_ID', 'exec-fcf00cc4-c0b0-4cff-af8a-3f176300af1a'), ('GST_V4L2SRC_MAX_RESOLUTION', '3840x2160'), ('ROS_DISTRO', 'humble'), ('GTK_IM_MODULE', 'ibus'), ('LOGNAME', 'cat'), ('VSCODE_HANDLES_SIGPIPE', 'true'), ('http_proxy', 'http://127.0.0.1:17890'), ('_', '/usr/bin/colcon'), ('ROS_VERSION', '2'), ('WESTON_DRM_MIN_BUFFERS', '2'), ('XDG_SESSION_CLASS', 'user'), ('CODEX_APPLY_PATCH_PRESERVE_LINE_ENDINGS', '1'), ('RUST_LOG', 'warn'), ('WESTON_DRM_KEEP_RATIO', '1'), ('TERM', 'dumb'), ('GST_GL_API', 'gles2'), ('XDG_SESSION_ID', 'c2'), ('VSCODE_CLI_REQUIRE_TOKEN', '89f5b609-2b1b-4253-be59-60feb47a6276'), ('GST_VIDEO_CONVERT_PREFERRED_FORMAT', 'NV12:NV16:I420:YUY2'), ('GST_V4L2SRC_RK_DEVICES', '_mainpath:_selfpath:_bypass:_scale'), ('ROS_LOCALHOST_ONLY', '0'), ('XSERVER_FREEZE_DISPLAY', '/tmp/.freeze_xserver'), ('PATH', '/home/cat/.codex/tmp/arg0-linux/codex-arg0waQOBg:/home/cat/.vscode-server/cli/servers/Stable-fd90a6deb021003d28f232fd2199a70348aa3d28/server/bin/remote-cli:/opt/ros/humble/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/usr/games:/usr/local/games:/snap/bin:/home/cat/.vscode-server/extensions/openai.chatgpt-26.1201.41126-linux-arm64/bin/linux-aarch64'), ('CODEX_VERSION', '0.174.0-alpha.17'), ('CODEX_SESSION_ID', '01a24943-aa09-7d10-b85f-1cd700cd89ca'), ('VSCODE_AGENT_FOLDER', '/home/cat/.vscode-server'), ('XDG_RUNTIME_DIR', '/run/user/1000'), ('GST_GL_PLATFORM', 'egl'), ('WL_OUTPUT_VERSION', '3'), ('GST_DEBUG_NO_COLOR', '1'), ('GST_V4L2SRC_DEFAULT_DEVICE', '/dev/video-camera0'), ('ADBD_SHELL', '/bin/bash'), ('DISPLAY', ':0'), ('LANG', 'C.UTF-8'), ('XMODIFIERS', '@im=ibus'), ('GH_PAGER', 'cat'), ('LS_COLORS', ''), ('GST_V4L2_USE_LIBV4L2', '1'), ('UMS_SIZE', '256M'), ('AMENT_PREFIX_PATH', '/opt/ros/humble'), ('SHELL', '/bin/bash'), ('UMS_RO', '0'), ('ELECTRON_RUN_AS_NODE', '1'), ('LESSCLOSE', '/usr/bin/lesspipe %s %s'), ('CODEX_THREAD_ID', '01a24943-aa09-7d10-b85f-1cd700cd89ca'), ('UMS_FSTYPE', 'vfat'), ('GIT_PAGER', 'cat'), ('QT_IM_MODULE', 'ibus'), ('PWD', '/home/cat/robot_vision/ros2_ws/build/autonomous_exploration'), ('LC_ALL', 'C.UTF-8'), ('SSH_CONNECTION', '192.168.137.1 50259 192.168.137.229 22'), ('AUTOVIDEOSINK_PREFERRED', 'xvimagesink'), ('WESTON_DRM_MIRROR', '1'), ('ADB_TCP_PORT', '5555'), ('PYTHONPATH', '/opt/ros/humble/lib/python3.10/site-packages:/opt/ros/humble/local/lib/python3.10/dist-packages'), ('HTTP_PROXY', 'http://127.0.0.1:17890'), ('UMS_MOUNT', '0'), ('COLCON', '1'), ('PULSE_HOME', '/userdata/.pulse'), ('UMS_FILE', '/ums_shared.img'), ('CMAKE_PREFIX_PATH', '/opt/ros/humble')]), 'shell': False}
+[3.147363] (autonomous_exploration) StdoutLine: {'line': b'-- Install configuration: "Release"\n'}
+[3.148150] (autonomous_exploration) StdoutLine: {'line': b'-- Up-to-date: /home/cat/robot_vision/ros2_ws/install/autonomous_exploration/lib/autonomous_exploration/exploration_node\n'}
+[3.153530] (autonomous_exploration) StdoutLine: {'line': b'-- Up-to-date: /home/cat/robot_vision/ros2_ws/install/autonomous_exploration/lib/autonomous_exploration/imu_odometry.py\n'}
+[3.154797] (autonomous_exploration) StdoutLine: {'line': b'-- Up-to-date: /home/cat/robot_vision/ros2_ws/install/autonomous_exploration/lib/autonomous_exploration/render_trajectory.py\n'}
+[3.155757] (autonomous_exploration) StdoutLine: {'line': b'-- Up-to-date: /home/cat/robot_vision/ros2_ws/install/autonomous_exploration/lib/autonomous_exploration/semantic_camera.py\n'}
+[3.156650] (autonomous_exploration) StdoutLine: {'line': b'-- Installing: /home/cat/robot_vision/ros2_ws/install/autonomous_exploration/lib/autonomous_exploration/semantic_map.py\n'}
+[3.157606] (autonomous_exploration) StdoutLine: {'line': b'-- Up-to-date: /home/cat/robot_vision/ros2_ws/install/autonomous_exploration/lib/autonomous_exploration/render_semantic.py\n'}
+[3.158432] (autonomous_exploration) StdoutLine: {'line': b'-- Up-to-date: /home/cat/robot_vision/ros2_ws/install/autonomous_exploration/lib/autonomous_exploration/vision\n'}
+[3.159500] (autonomous_exploration) StdoutLine: {'line': b'-- Up-to-date: /home/cat/robot_vision/ros2_ws/install/autonomous_exploration/lib/autonomous_exploration/vision/patrol_model.py\n'}
+[3.160662] (autonomous_exploration) StdoutLine: {'line': b'-- Up-to-date: /home/cat/robot_vision/ros2_ws/install/autonomous_exploration/lib/autonomous_exploration/vision/detector.py\n'}
+[3.162093] (autonomous_exploration) StdoutLine: {'line': b'-- Up-to-date: /home/cat/robot_vision/ros2_ws/install/autonomous_exploration/lib/autonomous_exploration/vision/rosio.py\n'}
+[3.172700] (autonomous_exploration) StdoutLine: {'line': b'-- Up-to-date: /home/cat/robot_vision/ros2_ws/install/autonomous_exploration/lib/autonomous_exploration/vision/settings.py\n'}
+[3.174186] (autonomous_exploration) StdoutLine: {'line': b'-- Up-to-date: /home/cat/robot_vision/ros2_ws/install/autonomous_exploration/lib/autonomous_exploration/vision/capture.py\n'}
+[3.175872] (autonomous_exploration) StdoutLine: {'line': b'-- Installing: /home/cat/robot_vision/ros2_ws/install/autonomous_exploration/lib/autonomous_exploration/vision/semantic_report.py\n'}
+[3.177830] (autonomous_exploration) StdoutLine: {'line': b'-- Up-to-date: /home/cat/robot_vision/ros2_ws/install/autonomous_exploration/lib/autonomous_exploration/vision/live.py\n'}
+[3.179480] (autonomous_exploration) StdoutLine: {'line': b'-- Up-to-date: /home/cat/robot_vision/ros2_ws/install/autonomous_exploration/lib/autonomous_exploration/vision/__init__.py\n'}
+[3.180751] (autonomous_exploration) StdoutLine: {'line': b'-- Up-to-date: /home/cat/robot_vision/ros2_ws/install/autonomous_exploration/lib/autonomous_exploration/vision/__main__.py\n'}
+[3.182290] (autonomous_exploration) StdoutLine: {'line': b'-- Up-to-date: /home/cat/robot_vision/ros2_ws/install/autonomous_exploration/lib/autonomous_exploration/vision/inspect_ros.py\n'}
+[3.187356] (autonomous_exploration) StdoutLine: {'line': b'-- Up-to-date: /home/cat/robot_vision/ros2_ws/install/autonomous_exploration/lib/autonomous_exploration/vision/viewer.py\n'}
+[3.188338] (autonomous_exploration) StdoutLine: {'line': b'-- Up-to-date: /home/cat/robot_vision/ros2_ws/install/autonomous_exploration/lib/autonomous_exploration/vision/patrol_survey.py\n'}
+[3.192669] (autonomous_exploration) StdoutLine: {'line': b'-- Installing: /home/cat/robot_vision/ros2_ws/install/autonomous_exploration/lib/autonomous_exploration/vision/semantic_grid.py\n'}
+[3.194509] (autonomous_exploration) StdoutLine: {'line': b'-- Up-to-date: /home/cat/robot_vision/ros2_ws/install/autonomous_exploration/lib/autonomous_exploration/vision/spatial.py\n'}
+[3.196362] (autonomous_exploration) StdoutLine: {'line': b'-- Up-to-date: /home/cat/robot_vision/ros2_ws/install/autonomous_exploration/lib/autonomous_exploration/vision/patrol_sensors.py\n'}
+[3.198058] (autonomous_exploration) StdoutLine: {'line': b'-- Up-to-date: /home/cat/robot_vision/ros2_ws/install/autonomous_exploration/lib/autonomous_exploration/vision/render.py\n'}
+[3.200514] (autonomous_exploration) StdoutLine: {'line': b'-- Up-to-date: /home/cat/robot_vision/ros2_ws/install/autonomous_exploration/lib/autonomous_exploration/vision/patrol_grid.py\n'}
+[3.202904] (autonomous_exploration) StdoutLine: {'line': b'-- Installing: /home/cat/robot_vision/ros2_ws/install/autonomous_exploration/lib/autonomous_exploration/vision/semantic_fusion.py\n'}
+[3.204350] (autonomous_exploration) StdoutLine: {'line': b'-- Up-to-date: /home/cat/robot_vision/ros2_ws/install/autonomous_exploration/lib/autonomous_exploration/vision/simulator.py\n'}
+[3.206220] (autonomous_exploration) StdoutLine: {'line': b'-- Up-to-date: /home/cat/robot_vision/ros2_ws/install/autonomous_exploration/lib/autonomous_exploration/vision/patrol_motion.py\n'}
+[3.207928] (autonomous_exploration) StdoutLine: {'line': b'-- Up-to-date: /home/cat/robot_vision/ros2_ws/install/autonomous_exploration/lib/autonomous_exploration/vision/scene.py\n'}
+[3.209921] (autonomous_exploration) StdoutLine: {'line': b'-- Up-to-date: /home/cat/robot_vision/ros2_ws/install/autonomous_exploration/lib/autonomous_exploration/vision/patrol.py\n'}
+[3.211986] (-) TimerEvent: {}
+[3.213068] (autonomous_exploration) StdoutLine: {'line': b'-- Up-to-date: /home/cat/robot_vision/ros2_ws/install/autonomous_exploration/lib/autonomous_exploration/vision/patrol_log.py\n'}
+[3.219843] (autonomous_exploration) StdoutLine: {'line': b'-- Up-to-date: /home/cat/robot_vision/ros2_ws/install/autonomous_exploration/lib/autonomous_exploration/vision/patrol_report.py\n'}
+[3.220796] (autonomous_exploration) StdoutLine: {'line': b'-- Up-to-date: /home/cat/robot_vision/ros2_ws/install/autonomous_exploration/share/autonomous_exploration/models\n'}
+[3.221877] (autonomous_exploration) StdoutLine: {'line': b'-- Up-to-date: /home/cat/robot_vision/ros2_ws/install/autonomous_exploration/share/autonomous_exploration/models/yolov8n-rk3576.rknn\n'}
+[3.223294] (autonomous_exploration) StdoutLine: {'line': b'-- Up-to-date: /home/cat/robot_vision/ros2_ws/install/autonomous_exploration/share/autonomous_exploration/models/LICENSE.yolov8\n'}
+[3.224729] (autonomous_exploration) StdoutLine: {'line': b'-- Up-to-date: /home/cat/robot_vision/ros2_ws/install/autonomous_exploration/share/autonomous_exploration/models/indoor-rk3576\n'}
+[3.226509] (autonomous_exploration) StdoutLine: {'line': b'-- Up-to-date: /home/cat/robot_vision/ros2_ws/install/autonomous_exploration/share/autonomous_exploration/models/indoor-rk3576/model.json\n'}
+[3.228263] (autonomous_exploration) StdoutLine: {'line': b'-- Up-to-date: /home/cat/robot_vision/ros2_ws/install/autonomous_exploration/share/autonomous_exploration/models/indoor-rk3576/52eb55bf79371f390b352bf893d9000e8f3cad85f9f0edbc6c04fb948cf94821.rknn\n'}
+[3.231231] (autonomous_exploration) StdoutLine: {'line': b'-- Up-to-date: /home/cat/robot_vision/ros2_ws/install/autonomous_exploration/share/autonomous_exploration/models/indoor-rk3576/release_decoder_6f60caf503088107ac14c48c01820f8c55a65c34772240bf610948f9814fa0c0.py\n'}
+[3.233932] (autonomous_exploration) StdoutLine: {'line': b'-- Up-to-date: /home/cat/robot_vision/ros2_ws/install/autonomous_exploration/share/autonomous_exploration/models/yolov8n.onnx\n'}
+[3.235361] (autonomous_exploration) StdoutLine: {'line': b'-- Up-to-date: /home/cat/robot_vision/ros2_ws/install/autonomous_exploration/share/autonomous_exploration/models/coco.json\n'}
+[3.237408] (autonomous_exploration) StdoutLine: {'line': b'-- Up-to-date: /home/cat/robot_vision/ros2_ws/install/autonomous_exploration/lib/libexploration_core.a\n'}
+[3.239341] (autonomous_exploration) StdoutLine: {'line': b'-- Up-to-date: /home/cat/robot_vision/ros2_ws/install/autonomous_exploration/include\n'}
+[3.240622] (autonomous_exploration) StdoutLine: {'line': b'-- Up-to-date: /home/cat/robot_vision/ros2_ws/install/autonomous_exploration/include/autonomous_exploration\n'}
+[3.241715] (autonomous_exploration) StdoutLine: {'line': b'-- Up-to-date: /home/cat/robot_vision/ros2_ws/install/autonomous_exploration/include/autonomous_exploration/grid.hpp\n'}
+[3.244616] (autonomous_exploration) StdoutLine: {'line': b'-- Up-to-date: /home/cat/robot_vision/ros2_ws/install/autonomous_exploration/include/autonomous_exploration/ros_node.hpp\n'}
+[3.248740] (autonomous_exploration) StdoutLine: {'line': b'-- Up-to-date: /home/cat/robot_vision/ros2_ws/install/autonomous_exploration/include/autonomous_exploration/config.def\n'}
+[3.253027] (autonomous_exploration) StdoutLine: {'line': b'-- Up-to-date: /home/cat/robot_vision/ros2_ws/install/autonomous_exploration/include/autonomous_exploration/explorer.hpp\n'}
+[3.255492] (autonomous_exploration) StdoutLine: {'line': b'-- Up-to-date: /home/cat/robot_vision/ros2_ws/install/autonomous_exploration/include/autonomous_exploration/perception.hpp\n'}
+[3.272631] (autonomous_exploration) StdoutLine: {'line': b'-- Up-to-date: /home/cat/robot_vision/ros2_ws/install/autonomous_exploration/include/autonomous_exploration/navigation.hpp\n'}
+[3.276649] (autonomous_exploration) StdoutLine: {'line': b'-- Up-to-date: /home/cat/robot_vision/ros2_ws/install/autonomous_exploration/include/autonomous_exploration/types.hpp\n'}
+[3.278736] (autonomous_exploration) StdoutLine: {'line': b'-- Up-to-date: /home/cat/robot_vision/ros2_ws/install/autonomous_exploration/include/autonomous_exploration/topology.hpp\n'}
+[3.287011] (autonomous_exploration) StdoutLine: {'line': b'-- Up-to-date: /home/cat/robot_vision/ros2_ws/install/autonomous_exploration/include/autonomous_exploration/footprint.hpp\n'}
+[3.296491] (autonomous_exploration) StdoutLine: {'line': b'-- Up-to-date: /home/cat/robot_vision/ros2_ws/install/autonomous_exploration/include/autonomous_exploration/sensors.hpp\n'}
+[3.301554] (autonomous_exploration) StdoutLine: {'line': b'-- Up-to-date: /home/cat/robot_vision/ros2_ws/install/autonomous_exploration/share/autonomous_exploration/README.md\n'}
+[3.307747] (autonomous_exploration) StdoutLine: {'line': b'-- Up-to-date: /home/cat/robot_vision/ros2_ws/install/autonomous_exploration/share/autonomous_exploration/config\n'}
+[3.309092] (autonomous_exploration) StdoutLine: {'line': b'-- Up-to-date: /home/cat/robot_vision/ros2_ws/install/autonomous_exploration/share/autonomous_exploration/config/semantics.yaml\n'}
+[3.315550] (-) TimerEvent: {}
+[3.316019] (autonomous_exploration) StdoutLine: {'line': b'-- Up-to-date: /home/cat/robot_vision/ros2_ws/install/autonomous_exploration/share/autonomous_exploration/config/exploration.yaml\n'}
+[3.318140] (autonomous_exploration) StdoutLine: {'line': b'-- Up-to-date: /home/cat/robot_vision/ros2_ws/install/autonomous_exploration/share/autonomous_exploration/launch\n'}
+[3.322265] (autonomous_exploration) StdoutLine: {'line': b'-- Up-to-date: /home/cat/robot_vision/ros2_ws/install/autonomous_exploration/share/autonomous_exploration/launch/exploration.launch.py\n'}
+[3.323809] (autonomous_exploration) StdoutLine: {'line': b'-- Up-to-date: /home/cat/robot_vision/ros2_ws/install/autonomous_exploration/share/autonomous_exploration/launch/exploration_imu.launch.py\n'}
+[3.327448] (autonomous_exploration) StdoutLine: {'line': b'-- Up-to-date: /home/cat/robot_vision/ros2_ws/install/autonomous_exploration/share/autonomous_exploration/rviz\n'}
+[3.330907] (autonomous_exploration) StdoutLine: {'line': b'-- Installing: /home/cat/robot_vision/ros2_ws/install/autonomous_exploration/share/autonomous_exploration/rviz/exploration.rviz\n'}
+[3.337173] (autonomous_exploration) StdoutLine: {'line': b'-- Up-to-date: /home/cat/robot_vision/ros2_ws/install/autonomous_exploration/share/autonomous_exploration/docs\n'}
+[3.351338] (autonomous_exploration) StdoutLine: {'line': b'-- Up-to-date: /home/cat/robot_vision/ros2_ws/install/autonomous_exploration/share/autonomous_exploration/docs/validation\n'}
+[3.355995] (autonomous_exploration) StdoutLine: {'line': b'-- Up-to-date: /home/cat/robot_vision/ros2_ws/install/autonomous_exploration/share/autonomous_exploration/docs/validation/room-trajectories.png\n'}
+[3.358281] (autonomous_exploration) StdoutLine: {'line': b'-- Up-to-date: /home/cat/robot_vision/ros2_ws/install/autonomous_exploration/share/autonomous_exploration/docs/validation/parameter-comparison.csv\n'}
+[3.362271] (autonomous_exploration) StdoutLine: {'line': b'-- Up-to-date: /home/cat/robot_vision/ros2_ws/install/autonomous_exploration/share/autonomous_exploration/docs/validation/room-comparison.csv\n'}
+[3.369650] (autonomous_exploration) StdoutLine: {'line': b'-- Up-to-date: /home/cat/robot_vision/ros2_ws/install/autonomous_exploration/share/autonomous_exploration/docs/validation/scene-comparison.csv\n'}
+[3.372756] (autonomous_exploration) StdoutLine: {'line': b'-- Up-to-date: /home/cat/robot_vision/ros2_ws/install/autonomous_exploration/share/autonomous_exploration/docs/validation/braking-comparison.csv\n'}
+[3.375305] (autonomous_exploration) StdoutLine: {'line': b'-- Up-to-date: /home/cat/robot_vision/ros2_ws/install/autonomous_exploration/share/autonomous_exploration/docs/experiments.md\n'}
+[3.381231] (autonomous_exploration) StdoutLine: {'line': b'-- Up-to-date: /home/cat/robot_vision/ros2_ws/install/autonomous_exploration/share/autonomous_exploration/docs/scene-metrics.csv\n'}
+[3.386027] (autonomous_exploration) StdoutLine: {'line': b'-- Up-to-date: /home/cat/robot_vision/ros2_ws/install/autonomous_exploration/share/autonomous_exploration/docs/interfaces.md\n'}
+[3.389198] (autonomous_exploration) StdoutLine: {'line': b'-- Up-to-date: /home/cat/robot_vision/ros2_ws/install/autonomous_exploration/share/autonomous_exploration/docs/failure-analysis-20261204.md\n'}
+[3.395653] (autonomous_exploration) StdoutLine: {'line': b'-- Up-to-date: /home/cat/robot_vision/ros2_ws/install/autonomous_exploration/share/autonomous_exploration/docs/dfs-validation.md\n'}
+[3.396658] (autonomous_exploration) StdoutLine: {'line': b'-- Up-to-date: /home/cat/robot_vision/ros2_ws/install/autonomous_exploration/share/autonomous_exploration/docs/algorithm.md\n'}
+[3.398330] (autonomous_exploration) StdoutLine: {'line': b'-- Up-to-date: /home/cat/robot_vision/ros2_ws/install/autonomous_exploration/share/autonomous_exploration/environment/library_path.sh\n'}
+[3.400773] (autonomous_exploration) StdoutLine: {'line': b'-- Installing: /home/cat/robot_vision/ros2_ws/install/autonomous_exploration/share/autonomous_exploration/environment/library_path.dsv\n'}
+[3.402895] (autonomous_exploration) StdoutLine: {'line': b'-- Up-to-date: /home/cat/robot_vision/ros2_ws/install/autonomous_exploration/share/ament_index/resource_index/package_run_dependencies/autonomous_exploration\n'}
+[3.405552] (autonomous_exploration) StdoutLine: {'line': b'-- Up-to-date: /home/cat/robot_vision/ros2_ws/install/autonomous_exploration/share/ament_index/resource_index/parent_prefix_path/autonomous_exploration\n'}
+[3.408758] (autonomous_exploration) StdoutLine: {'line': b'-- Up-to-date: /home/cat/robot_vision/ros2_ws/install/autonomous_exploration/share/autonomous_exploration/environment/ament_prefix_path.sh\n'}
+[3.415827] (-) TimerEvent: {}
+[3.416058] (autonomous_exploration) StdoutLine: {'line': b'-- Installing: /home/cat/robot_vision/ros2_ws/install/autonomous_exploration/share/autonomous_exploration/environment/ament_prefix_path.dsv\n'}
+[3.423559] (autonomous_exploration) StdoutLine: {'line': b'-- Up-to-date: /home/cat/robot_vision/ros2_ws/install/autonomous_exploration/share/autonomous_exploration/environment/path.sh\n'}
+[3.424409] (autonomous_exploration) StdoutLine: {'line': b'-- Installing: /home/cat/robot_vision/ros2_ws/install/autonomous_exploration/share/autonomous_exploration/environment/path.dsv\n'}
+[3.426623] (autonomous_exploration) StdoutLine: {'line': b'-- Up-to-date: /home/cat/robot_vision/ros2_ws/install/autonomous_exploration/share/autonomous_exploration/local_setup.bash\n'}
+[3.429964] (autonomous_exploration) StdoutLine: {'line': b'-- Up-to-date: /home/cat/robot_vision/ros2_ws/install/autonomous_exploration/share/autonomous_exploration/local_setup.sh\n'}
+[3.431493] (autonomous_exploration) StdoutLine: {'line': b'-- Up-to-date: /home/cat/robot_vision/ros2_ws/install/autonomous_exploration/share/autonomous_exploration/local_setup.zsh\n'}
+[3.434951] (autonomous_exploration) StdoutLine: {'line': b'-- Installing: /home/cat/robot_vision/ros2_ws/install/autonomous_exploration/share/autonomous_exploration/local_setup.dsv\n'}
+[3.437197] (autonomous_exploration) StdoutLine: {'line': b'-- Installing: /home/cat/robot_vision/ros2_ws/install/autonomous_exploration/share/autonomous_exploration/package.dsv\n'}
+[3.441187] (autonomous_exploration) StdoutLine: {'line': b'-- Up-to-date: /home/cat/robot_vision/ros2_ws/install/autonomous_exploration/share/ament_index/resource_index/packages/autonomous_exploration\n'}
+[3.442491] (autonomous_exploration) StdoutLine: {'line': b'-- Up-to-date: /home/cat/robot_vision/ros2_ws/install/autonomous_exploration/share/autonomous_exploration/cmake/exploration_targetsExport.cmake\n'}
+[3.443987] (autonomous_exploration) StdoutLine: {'line': b'-- Up-to-date: /home/cat/robot_vision/ros2_ws/install/autonomous_exploration/share/autonomous_exploration/cmake/exploration_targetsExport-release.cmake\n'}
+[3.446081] (autonomous_exploration) StdoutLine: {'line': b'-- Up-to-date: /home/cat/robot_vision/ros2_ws/install/autonomous_exploration/share/autonomous_exploration/cmake/ament_cmake_export_targets-extras.cmake\n'}
+[3.448879] (autonomous_exploration) StdoutLine: {'line': b'-- Up-to-date: /home/cat/robot_vision/ros2_ws/install/autonomous_exploration/share/autonomous_exploration/cmake/ament_cmake_export_dependencies-extras.cmake\n'}
+[3.450132] (autonomous_exploration) StdoutLine: {'line': b'-- Up-to-date: /home/cat/robot_vision/ros2_ws/install/autonomous_exploration/share/autonomous_exploration/cmake/autonomous_explorationConfig.cmake\n'}
+[3.452152] (autonomous_exploration) StdoutLine: {'line': b'-- Up-to-date: /home/cat/robot_vision/ros2_ws/install/autonomous_exploration/share/autonomous_exploration/cmake/autonomous_explorationConfig-version.cmake\n'}
+[3.454257] (autonomous_exploration) StdoutLine: {'line': b'-- Up-to-date: /home/cat/robot_vision/ros2_ws/install/autonomous_exploration/share/autonomous_exploration/package.xml\n'}
+[3.455463] (autonomous_exploration) CommandEnded: {'returncode': 0}
+[3.460229] (autonomous_exploration) JobEnded: {'identifier': 'autonomous_exploration', 'rc': 0}
+[3.462097] (-) EventReactorShutdown: {}

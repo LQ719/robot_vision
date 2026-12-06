@@ -44,6 +44,39 @@ void renderTrajectory(const std::filesystem::path& dir) {
     throw std::runtime_error("轨迹图导出失败，可在已保存的目录重新运行 render_trajectory.py");
 }
 }  // namespace
+void ExplorationNode::beginSemanticSession(bool recovered) {
+  if (!semantic_pub_)
+    return;
+  semantic_start_ns_ = get_clock()->now().nanoseconds();
+  semantic_end_ns_ = 0;
+  const auto wall_ns = std::chrono::duration_cast<std::chrono::nanoseconds>(
+      std::chrono::system_clock::now().time_since_epoch()).count();
+  semantic_id_ = std::to_string(wall_ns) + "-" + std::to_string(getpid());
+  semantic_recovered_ = recovered;
+  publishSemanticSession(true);
+}
+
+void ExplorationNode::publishSemanticSession(bool active) {
+  if (!semantic_pub_ || semantic_id_.empty() || !rclcpp::ok(get_node_base_interface()->get_context()))
+    return;
+  try {
+    YAML::Node event;
+    event["id"] = semantic_id_;
+    event["directory"] = std::filesystem::absolute(
+        std::filesystem::path(save_dir_) / ".semantic-sessions" / semantic_id_).string();
+    event["frame"] = fixed_frame_;
+    event["start_ns"] = semantic_start_ns_;
+    if (!active)
+      event["end_ns"] = semantic_end_ns_;
+    event["active"] = active;
+    std_msgs::msg::String message;
+    message.data = YAML::Dump(event);
+    semantic_pub_->publish(message);
+  } catch (const std::exception& e) {
+    RCLCPP_WARN(get_logger(), "语义任务通知失败: %s", e.what());
+  }
+}
+
 void ExplorationNode::publishZero() {
   std::lock_guard<std::mutex> lock(command_mutex_);
   previous_ = {};
@@ -69,9 +102,12 @@ bool ExplorationNode::inputReady(std::string& why) {
   else if (!guard_ok_ || age(guard_wall_) > 2.5)
     why = "无法确认控制保护节点的超时和仿真时间参数";
   else if (!odom_valid_ || age(odom_wall_) > cfg_.odom_timeout ||
-           sim - odom_stamp_ > cfg_.odom_timeout || odom_stamp_ - sim > cfg_.odom_timeout)
-    why = "里程计缺失、超时或坐标系不符";
-  else if (!live_scan_ || age(scan_arrival_) > cfg_.scan_timeout ||
+           sim - odom_stamp_ > cfg_.odom_timeout || odom_stamp_ - sim > cfg_.odom_timeout) {
+    std::ostringstream details;
+    details << "里程计缺失、超时或坐标系不符 (valid=" << odom_valid_ << ", wall_age_s="
+            << age(odom_wall_) << ", sensor_age_s=" << sim - odom_stamp_ << ")";
+    why = details.str();
+  } else if (!live_scan_ || age(scan_arrival_) > cfg_.scan_timeout ||
            age(scan_tf_wall_) > cfg_.scan_timeout || sim - live_scan_->stamp > cfg_.scan_timeout ||
            live_scan_->stamp - sim > cfg_.scan_timeout)
     why = "激光或扫描时刻的 TF 缺失或超时";
@@ -331,6 +367,7 @@ void ExplorationNode::start(const std::shared_ptr<Trigger::Request>,
   inhibited_ = false;
   response->success = true;
   response->message = "探索启动";
+  beginSemanticSession(false);
 }
 void ExplorationNode::pause(const std::shared_ptr<Trigger::Request>,
                             std::shared_ptr<Trigger::Response> response) {
@@ -423,6 +460,7 @@ void ExplorationNode::recover(const std::shared_ptr<Trigger::Request>,
     inhibited_ = false;
     response->success = true;
     response->message = "已恢复故障地图和 DFS 栈，开始安全重规划";
+    beginSemanticSession(true);
   } catch (const std::exception& e) {
     response->message = e.what();
   }
@@ -454,6 +492,9 @@ std::filesystem::path ExplorationNode::saveFinalSnapshot() {
   try {
     if (!terminal(manager_->state()))
       manager_->stop();
+    if (!semantic_id_.empty())
+      semantic_end_ns_ = get_clock()->now().nanoseconds();
+    publishSemanticSession(false);
     const auto dir = saveSnapshot(*manager_,
                                   manager_->state() == State::Completed ? "completed" : "failure");
     RCLCPP_INFO(get_logger(), "已保存任务结果: %s", dir.c_str());
@@ -484,6 +525,12 @@ std::filesystem::path ExplorationNode::saveSnapshot(const Explorer& explorer,
     auto summary = YAML::LoadFile(summary_path.string());
     summary["fixed_frame"] = fixed_frame_;
     summary["base_frame"] = base_frame_;
+    if (!semantic_id_.empty()) {
+      summary["semantic_session_id"] = semantic_id_;
+      summary["semantic_start_ns"] = semantic_start_ns_;
+      summary["semantic_recovered_segment"] = semantic_recovered_;
+      summary["semantic_cutoff_ns"] = semantic_end_ns_ ? semantic_end_ns_ : get_clock()->now().nanoseconds();
+    }
     // 附加诊断传感器各自的时间戳；它们是保存时最新值，未声称与故障扫描同步。
     YAML::Node sensors;
     sensors["note"] = "保存时最新传感器值；各时间戳可能不同，不能当作同一时刻位姿";

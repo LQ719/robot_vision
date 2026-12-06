@@ -17,6 +17,8 @@ file(REMOVE_RECURSE
   "CMakeFiles/exploration_core.dir/src/topology.cpp.o.d"
   "CMakeFiles/exploration_core.dir/src/types.cpp.o"
   "CMakeFiles/exploration_core.dir/src/types.cpp.o.d"
+  "CMakeFiles/exploration_core.dir/src/visual_survey.cpp.o"
+  "CMakeFiles/exploration_core.dir/src/visual_survey.cpp.o.d"
   "libexploration_core.a"
   "libexploration_core.pdb"
 )

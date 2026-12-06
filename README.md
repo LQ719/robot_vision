@@ -1,5 +1,7 @@
 # 鲁班猫 3 机器人视觉
 
+默认探索入口支持异步 YOLO 识别、跨视角物体计数、RViz 语义标记和返航后的房间总结图。[运行、图片位置与板端实测](ros2_ws/src/autonomous_exploration/docs/room-semantics.md)
+
 ROS 2 工作区中的 C++17 自主探索包使用 360° 激光、轮式里程计、动态拓扑 DFS 和 A*。原 Fortress 房间与独立二维场景的测试数据可在包内查阅。[自主探索构建与运行](ros2_ws/src/autonomous_exploration/README.md) · [探索实验记录](ros2_ws/src/autonomous_exploration/docs/experiments.md)
 
 已增加面向 Gazebo 五类迁移模型的独立巡检入口，支持 RK3576 真机推理、PC 预览、受保护运动、位姿与激光关联、逐帧日志和中文报告。[自动巡检、手动模式与回退命令](docs/patrol.md)

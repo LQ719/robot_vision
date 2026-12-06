@@ -77,6 +77,10 @@ void Explorer::save(const std::filesystem::path& dir) const {
   report["backtrack_distance_m"] = stats_.backtrack_distance;
   report["dfs_distance_m"] = stats_.dfs_distance;
   report["frontier_distance_m"] = stats_.frontier_distance;
+  report["visual_distance_m"] = stats_.visual_distance;
+  report["visual_stations_completed"] = stats_.visual_stations;
+  report["visual_stations_skipped"] = stats_.visual_skipped;
+  report["visual_survey_started"] = visual_started_;
   report["home_distance_m"] = stats_.home_distance;
   report["unclassified_distance_m"] = stats_.unclassified_distance;
   report["phase_history_complete"] = stats_.complete_history;

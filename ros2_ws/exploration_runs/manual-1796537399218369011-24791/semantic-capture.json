@@ -1,0 +1,28 @@
+{
+  "segments": [
+    {
+      "id": "1796537084101988301-24791",
+      "directory": "/home/cat/robot_vision/ros2_ws/exploration_runs/.semantic-sessions/1796537084101988301-24791",
+      "frame": "exploration_imu_odom_3a494226369e",
+      "start_ns": 11565005872000,
+      "active": true,
+      "segment": "4a6bdc350130",
+      "model": {
+        "profile": "indoor",
+        "backend": "npu",
+        "classes": [
+          "table",
+          "chair",
+          "cardboard_box",
+          "cabinet",
+          "bottle"
+        ],
+        "confidence_threshold": 0.35,
+        "name": "Gazebo indoor YOLOv8n INT8",
+        "sha256": "52eb55bf79371f390b352bf893d9000e8f3cad85f9f0edbc6c04fb948cf94821"
+      },
+      "error": null
+    }
+  ],
+  "errors": {}
+}

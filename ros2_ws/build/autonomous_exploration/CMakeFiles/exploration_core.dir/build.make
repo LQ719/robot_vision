@@ -167,10 +167,24 @@ CMakeFiles/exploration_core.dir/src/explorer.cpp.s: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Compiling CXX source to assembly CMakeFiles/exploration_core.dir/src/explorer.cpp.s"
 	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S /home/cat/robot_vision/ros2_ws/src/autonomous_exploration/src/explorer.cpp -o CMakeFiles/exploration_core.dir/src/explorer.cpp.s
 
+CMakeFiles/exploration_core.dir/src/visual_survey.cpp.o: CMakeFiles/exploration_core.dir/flags.make
+CMakeFiles/exploration_core.dir/src/visual_survey.cpp.o: /home/cat/robot_vision/ros2_ws/src/autonomous_exploration/src/visual_survey.cpp
+CMakeFiles/exploration_core.dir/src/visual_survey.cpp.o: CMakeFiles/exploration_core.dir/compiler_depend.ts
+	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green --progress-dir=/home/cat/robot_vision/ros2_ws/build/autonomous_exploration/CMakeFiles --progress-num=$(CMAKE_PROGRESS_8) "Building CXX object CMakeFiles/exploration_core.dir/src/visual_survey.cpp.o"
+	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/exploration_core.dir/src/visual_survey.cpp.o -MF CMakeFiles/exploration_core.dir/src/visual_survey.cpp.o.d -o CMakeFiles/exploration_core.dir/src/visual_survey.cpp.o -c /home/cat/robot_vision/ros2_ws/src/autonomous_exploration/src/visual_survey.cpp
+
+CMakeFiles/exploration_core.dir/src/visual_survey.cpp.i: cmake_force
+	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Preprocessing CXX source to CMakeFiles/exploration_core.dir/src/visual_survey.cpp.i"
+	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -E /home/cat/robot_vision/ros2_ws/src/autonomous_exploration/src/visual_survey.cpp > CMakeFiles/exploration_core.dir/src/visual_survey.cpp.i
+
+CMakeFiles/exploration_core.dir/src/visual_survey.cpp.s: cmake_force
+	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Compiling CXX source to assembly CMakeFiles/exploration_core.dir/src/visual_survey.cpp.s"
+	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S /home/cat/robot_vision/ros2_ws/src/autonomous_exploration/src/visual_survey.cpp -o CMakeFiles/exploration_core.dir/src/visual_survey.cpp.s
+
 CMakeFiles/exploration_core.dir/src/save.cpp.o: CMakeFiles/exploration_core.dir/flags.make
 CMakeFiles/exploration_core.dir/src/save.cpp.o: /home/cat/robot_vision/ros2_ws/src/autonomous_exploration/src/save.cpp
 CMakeFiles/exploration_core.dir/src/save.cpp.o: CMakeFiles/exploration_core.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green --progress-dir=/home/cat/robot_vision/ros2_ws/build/autonomous_exploration/CMakeFiles --progress-num=$(CMAKE_PROGRESS_8) "Building CXX object CMakeFiles/exploration_core.dir/src/save.cpp.o"
+	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green --progress-dir=/home/cat/robot_vision/ros2_ws/build/autonomous_exploration/CMakeFiles --progress-num=$(CMAKE_PROGRESS_9) "Building CXX object CMakeFiles/exploration_core.dir/src/save.cpp.o"
 	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/exploration_core.dir/src/save.cpp.o -MF CMakeFiles/exploration_core.dir/src/save.cpp.o.d -o CMakeFiles/exploration_core.dir/src/save.cpp.o -c /home/cat/robot_vision/ros2_ws/src/autonomous_exploration/src/save.cpp
 
 CMakeFiles/exploration_core.dir/src/save.cpp.i: cmake_force
@@ -184,7 +198,7 @@ CMakeFiles/exploration_core.dir/src/save.cpp.s: cmake_force
 CMakeFiles/exploration_core.dir/src/recovery.cpp.o: CMakeFiles/exploration_core.dir/flags.make
 CMakeFiles/exploration_core.dir/src/recovery.cpp.o: /home/cat/robot_vision/ros2_ws/src/autonomous_exploration/src/recovery.cpp
 CMakeFiles/exploration_core.dir/src/recovery.cpp.o: CMakeFiles/exploration_core.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green --progress-dir=/home/cat/robot_vision/ros2_ws/build/autonomous_exploration/CMakeFiles --progress-num=$(CMAKE_PROGRESS_9) "Building CXX object CMakeFiles/exploration_core.dir/src/recovery.cpp.o"
+	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green --progress-dir=/home/cat/robot_vision/ros2_ws/build/autonomous_exploration/CMakeFiles --progress-num=$(CMAKE_PROGRESS_10) "Building CXX object CMakeFiles/exploration_core.dir/src/recovery.cpp.o"
 	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/exploration_core.dir/src/recovery.cpp.o -MF CMakeFiles/exploration_core.dir/src/recovery.cpp.o.d -o CMakeFiles/exploration_core.dir/src/recovery.cpp.o -c /home/cat/robot_vision/ros2_ws/src/autonomous_exploration/src/recovery.cpp
 
 CMakeFiles/exploration_core.dir/src/recovery.cpp.i: cmake_force
@@ -204,6 +218,7 @@ exploration_core_OBJECTS = \
 "CMakeFiles/exploration_core.dir/src/perception.cpp.o" \
 "CMakeFiles/exploration_core.dir/src/topology.cpp.o" \
 "CMakeFiles/exploration_core.dir/src/explorer.cpp.o" \
+"CMakeFiles/exploration_core.dir/src/visual_survey.cpp.o" \
 "CMakeFiles/exploration_core.dir/src/save.cpp.o" \
 "CMakeFiles/exploration_core.dir/src/recovery.cpp.o"
 
@@ -217,11 +232,12 @@ libexploration_core.a: CMakeFiles/exploration_core.dir/src/navigation.cpp.o
 libexploration_core.a: CMakeFiles/exploration_core.dir/src/perception.cpp.o
 libexploration_core.a: CMakeFiles/exploration_core.dir/src/topology.cpp.o
 libexploration_core.a: CMakeFiles/exploration_core.dir/src/explorer.cpp.o
+libexploration_core.a: CMakeFiles/exploration_core.dir/src/visual_survey.cpp.o
 libexploration_core.a: CMakeFiles/exploration_core.dir/src/save.cpp.o
 libexploration_core.a: CMakeFiles/exploration_core.dir/src/recovery.cpp.o
 libexploration_core.a: CMakeFiles/exploration_core.dir/build.make
 libexploration_core.a: CMakeFiles/exploration_core.dir/link.txt
-	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green --bold --progress-dir=/home/cat/robot_vision/ros2_ws/build/autonomous_exploration/CMakeFiles --progress-num=$(CMAKE_PROGRESS_10) "Linking CXX static library libexploration_core.a"
+	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green --bold --progress-dir=/home/cat/robot_vision/ros2_ws/build/autonomous_exploration/CMakeFiles --progress-num=$(CMAKE_PROGRESS_11) "Linking CXX static library libexploration_core.a"
 	$(CMAKE_COMMAND) -P CMakeFiles/exploration_core.dir/cmake_clean_target.cmake
 	$(CMAKE_COMMAND) -E cmake_link_script CMakeFiles/exploration_core.dir/link.txt --verbose=$(VERBOSE)
 

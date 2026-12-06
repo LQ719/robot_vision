@@ -159,7 +159,7 @@ void ExplorationNode::publishOutputs(const Explorer& explorer) {
   const auto& phases = explorer.trajectoryPhases();
   const Point legend = explorer.homePose() ? explorer.homePose()->p : explorer.robotPose().p;
   for (const auto phase : {TravelPhase::Dfs, TravelPhase::Backtrack, TravelPhase::Frontier,
-                           TravelPhase::Home, TravelPhase::Unknown}) {
+                           TravelPhase::Home, TravelPhase::Visual, TravelPhase::Unknown}) {
     auto line = marker("travel", static_cast<int>(phase), visualization_msgs::msg::Marker::LINE_LIST);
     line.scale.x = .035;
     switch (phase) {
@@ -178,6 +178,11 @@ void ExplorationNode::publishOutputs(const Explorer& explorer) {
       case TravelPhase::Home:
         line.color.g = 1;
         line.color.b = .55;
+        break;
+      case TravelPhase::Visual:
+        line.color.r = .76;
+        line.color.g = .51;
+        line.color.b = .13;
         break;
       default:
         line.color.r = line.color.g = line.color.b = .6;

@@ -6,6 +6,8 @@
 
 ## 在鲁班猫上编译与测试
 
+默认 launch 同时启动 RK3576 视觉推理。图像和 JSON 与导航快照保存在同一运行目录。[语义建图部署、测试与结果说明](docs/room-semantics.md)
+
 当前工作区为 `/home/cat/robot_vision/ros2_ws`。新机器使用 Ubuntu 22.04 ARM64 或 amd64、ROS 2 Humble、系统 Python 3、C++17 编译器、colcon 和 rosdep。完成 ROS 环境安装后，在工作区执行以下命令。已有依赖的板端可以直接构建。
 
 ```bash

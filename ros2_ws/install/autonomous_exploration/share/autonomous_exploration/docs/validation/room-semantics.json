@@ -1,0 +1,793 @@
+{
+  "date": "2026-12-06",
+  "scope": "Gazebo Fortress RGB, planar laser, IMU and wheel encoder streams; ROS2 Humble navigation and RKNN inference execute on physical LubanCat-3 RK3576. No physical room trial.",
+  "scene_sha256": "a4a02dcfb2c58ebd2ca0dee6cd81fdd1acfb036ccb0eb6a6b284d04848edea59",
+  "truth_counts": {
+    "table": 2,
+    "chair": 2,
+    "bottle": 2,
+    "cabinet": 1,
+    "cardboard_box": 3
+  },
+  "matching_gate_m": 0.65,
+  "methodology": "Offline same-class one-to-one matching after registration of the first measured scan to the fixed independent reference. Within-gate distance is measured from mapped representative point to the instance origin.",
+  "indoor_model": {
+    "profile": "indoor",
+    "backend": "npu",
+    "classes": [
+      "table",
+      "chair",
+      "cardboard_box",
+      "cabinet",
+      "bottle"
+    ],
+    "confidence_threshold": 0.35,
+    "name": "Gazebo indoor YOLOv8n INT8",
+    "sha256": "52eb55bf79371f390b352bf893d9000e8f3cad85f9f0edbc6c04fb948cf94821",
+    "runtime": "==============================================\nRKNN VERSION:\n  API: 2.1.0 (967d001cc8@2024-08-07T19:28:19)\n  DRV: 0.9.8\n=============================================="
+  },
+  "runs": [
+    {
+      "stage": "captured_hil_reexport",
+      "snapshot": "completed-1796538248450244864-24791",
+      "mission": "1796537084101988301-24791",
+      "map_frame": "exploration_imu_odom_3a494226369e",
+      "navigation": {
+        "state": "COMPLETED",
+        "returned_home": true,
+        "distance_m": 102.55184869772755,
+        "elapsed_sim_s": 1086.1205140000002,
+        "home_error_m": 0.031782273805077345,
+        "reason": "所有可达分支和有效前沿已处理，已到达返航位姿"
+      },
+      "odom_guard_resumes": 1,
+      "frames": 5679,
+      "capture_gaps_sensor_s": {
+        "start_to_first": 0.097,
+        "last_to_end": 0.197,
+        "largest_between_frames": 0.6
+      },
+      "geometry_frames": {
+        "ok": 5194,
+        "no_camera_tf_at_image_stamp": 462,
+        "no_synchronized_laser_tf": 23
+      },
+      "vision_errors": [
+        {},
+        []
+      ],
+      "performance": {
+        "inference_ms": {
+          "median": 42.65,
+          "p95": 66.55,
+          "max": 144.5
+        },
+        "detection_ms": {
+          "median": 75.08,
+          "p95": 105.0,
+          "max": 284.36
+        },
+        "cpu_percent": {
+          "median": 98.9,
+          "p95": 110.0,
+          "max": 144.6
+        },
+        "rss_mib": {
+          "median": 177.48,
+          "p95": 196.98,
+          "max": 198.58
+        },
+        "npu_load_percent": {
+          "median": 3.0,
+          "p95": 4.0,
+          "max": 4.5
+        },
+        "processed_wall_fps": 4.88
+      },
+      "class_inventory": {
+        "table": {
+          "detections_2d": 1204,
+          "confirmed": 2
+        },
+        "chair": {
+          "detections_2d": 1472,
+          "confirmed": 2
+        },
+        "cardboard_box": {
+          "detections_2d": 1145,
+          "confirmed": 3
+        },
+        "cabinet": {
+          "detections_2d": 878,
+          "confirmed": 1
+        },
+        "bottle": {
+          "detections_2d": 457,
+          "confirmed": 1
+        }
+      },
+      "per_instance": [
+        {
+          "id": "OBJ-0002",
+          "instance": "hall_bottle",
+          "label": "bottle",
+          "error_m": 0.021,
+          "observation_frames": 448,
+          "image_tracks": 13,
+          "observation_span_s": 1086.1
+        },
+        {
+          "id": "OBJ-0009",
+          "instance": "parts_cabinet",
+          "label": "cabinet",
+          "error_m": 0.552,
+          "observation_frames": 115,
+          "image_tracks": 3,
+          "observation_span_s": 88.9
+        },
+        {
+          "id": "OBJ-0001",
+          "instance": "hall_crate",
+          "label": "cardboard_box",
+          "error_m": 0.01,
+          "observation_frames": 565,
+          "image_tracks": 12,
+          "observation_span_s": 1086.1
+        },
+        {
+          "id": "OBJ-0007",
+          "instance": "south_crate",
+          "label": "cardboard_box",
+          "error_m": 0.032,
+          "observation_frames": 234,
+          "image_tracks": 6,
+          "observation_span_s": 461.9
+        },
+        {
+          "id": "OBJ-0010",
+          "instance": "east_crate",
+          "label": "cardboard_box",
+          "error_m": 0.097,
+          "observation_frames": 159,
+          "image_tracks": 4,
+          "observation_span_s": 246.8
+        },
+        {
+          "id": "OBJ-0003",
+          "instance": "assembly_chair",
+          "label": "chair",
+          "error_m": 0.039,
+          "observation_frames": 196,
+          "image_tracks": 3,
+          "observation_span_s": 120.6
+        },
+        {
+          "id": "OBJ-0005",
+          "instance": "south_chair",
+          "label": "chair",
+          "error_m": 0.167,
+          "observation_frames": 606,
+          "image_tracks": 12,
+          "observation_span_s": 1064.3
+        },
+        {
+          "id": "OBJ-0004",
+          "instance": "assembly_table",
+          "label": "table",
+          "error_m": 0.101,
+          "observation_frames": 214,
+          "image_tracks": 4,
+          "observation_span_s": 131.1
+        },
+        {
+          "id": "OBJ-0006",
+          "instance": "south_table",
+          "label": "table",
+          "error_m": 0.076,
+          "observation_frames": 509,
+          "image_tracks": 9,
+          "observation_span_s": 986.8
+        }
+      ],
+      "missed": [
+        "table_bottle"
+      ],
+      "unmatched_reports": [],
+      "geometry_registration": {
+        "transform_world_from_map_xy_yaw": [
+          -3.470309752707714,
+          0.02270438604684489,
+          0.0006426383506278851
+        ],
+        "scan_median_p90_m": [
+          0.0238,
+          0.0366
+        ]
+      },
+      "metrics": {
+        "matched": 9,
+        "false_positive": 0,
+        "within_gate_of_already_matched_instance": 0,
+        "missed": 1,
+        "precision": 1.0,
+        "recall": 0.9,
+        "matched_error_median_p95_max_m": [
+          0.076,
+          0.398,
+          0.552
+        ]
+      },
+      "png_size": [
+        1950,
+        1335
+      ],
+      "evidence_photos": 9,
+      "report_sha256": "b23500819b1878f627efa3c46a78795e71210a8ff78dde3a6daf4b3f4ba059e3"
+    },
+    {
+      "stage": "captured_hil_reexport",
+      "snapshot": "completed-1796539252011395871-37452",
+      "mission": "1796538352260014502-37452",
+      "map_frame": "exploration_imu_odom_e624fc311198",
+      "navigation": {
+        "state": "COMPLETED",
+        "returned_home": true,
+        "distance_m": 91.78125488045393,
+        "elapsed_sim_s": 890.6014180000002,
+        "home_error_m": 0.05076097976241569,
+        "reason": "所有可达分支和有效前沿已处理，已到达返航位姿"
+      },
+      "odom_guard_resumes": 1,
+      "frames": 4403,
+      "capture_gaps_sensor_s": {
+        "start_to_first": 0.02,
+        "last_to_end": 0.393,
+        "largest_between_frames": 0.5
+      },
+      "geometry_frames": {
+        "ok": 4399,
+        "no_synchronized_laser_tf": 4
+      },
+      "vision_errors": [
+        {},
+        []
+      ],
+      "performance": {
+        "inference_ms": {
+          "median": 44.1,
+          "p95": 65.76,
+          "max": 135.83
+        },
+        "detection_ms": {
+          "median": 80.19,
+          "p95": 108.93,
+          "max": 244.1
+        },
+        "cpu_percent": {
+          "median": 103.5,
+          "p95": 113.4,
+          "max": 133.1
+        },
+        "rss_mib": {
+          "median": 185.03,
+          "p95": 200.85,
+          "max": 200.85
+        },
+        "npu_load_percent": {
+          "median": 3.0,
+          "p95": 3.5,
+          "max": 4.5
+        },
+        "processed_wall_fps": 4.89
+      },
+      "class_inventory": {
+        "table": {
+          "detections_2d": 833,
+          "confirmed": 2
+        },
+        "chair": {
+          "detections_2d": 1302,
+          "confirmed": 2
+        },
+        "cardboard_box": {
+          "detections_2d": 1119,
+          "confirmed": 3
+        },
+        "cabinet": {
+          "detections_2d": 149,
+          "confirmed": 1
+        },
+        "bottle": {
+          "detections_2d": 665,
+          "confirmed": 1
+        }
+      },
+      "per_instance": [
+        {
+          "id": "OBJ-0004",
+          "instance": "hall_bottle",
+          "label": "bottle",
+          "error_m": 0.02,
+          "observation_frames": 665,
+          "image_tracks": 13,
+          "observation_span_s": 890.5
+        },
+        {
+          "id": "OBJ-0009",
+          "instance": "parts_cabinet",
+          "label": "cabinet",
+          "error_m": 0.043,
+          "observation_frames": 145,
+          "image_tracks": 6,
+          "observation_span_s": 372.6
+        },
+        {
+          "id": "OBJ-0002",
+          "instance": "hall_crate",
+          "label": "cardboard_box",
+          "error_m": 0.017,
+          "observation_frames": 696,
+          "image_tracks": 13,
+          "observation_span_s": 890.5
+        },
+        {
+          "id": "OBJ-0006",
+          "instance": "south_crate",
+          "label": "cardboard_box",
+          "error_m": 0.205,
+          "observation_frames": 148,
+          "image_tracks": 4,
+          "observation_span_s": 536.6
+        },
+        {
+          "id": "OBJ-0007",
+          "instance": "east_crate",
+          "label": "cardboard_box",
+          "error_m": 0.011,
+          "observation_frames": 135,
+          "image_tracks": 3,
+          "observation_span_s": 141.2
+        },
+        {
+          "id": "OBJ-0001",
+          "instance": "assembly_chair",
+          "label": "chair",
+          "error_m": 0.105,
+          "observation_frames": 211,
+          "image_tracks": 3,
+          "observation_span_s": 363.6
+        },
+        {
+          "id": "OBJ-0003",
+          "instance": "south_chair",
+          "label": "chair",
+          "error_m": 0.166,
+          "observation_frames": 509,
+          "image_tracks": 9,
+          "observation_span_s": 852.0
+        },
+        {
+          "id": "OBJ-0005",
+          "instance": "south_table",
+          "label": "table",
+          "error_m": 0.04,
+          "observation_frames": 391,
+          "image_tracks": 8,
+          "observation_span_s": 890.5
+        },
+        {
+          "id": "OBJ-0008",
+          "instance": "assembly_table",
+          "label": "table",
+          "error_m": 0.02,
+          "observation_frames": 336,
+          "image_tracks": 4,
+          "observation_span_s": 364.0
+        }
+      ],
+      "missed": [
+        "table_bottle"
+      ],
+      "unmatched_reports": [],
+      "geometry_registration": {
+        "transform_world_from_map_xy_yaw": [
+          -3.4397318331694424,
+          0.03292727636800599,
+          -5.7939387926005956e-05
+        ],
+        "scan_median_p90_m": [
+          0.0238,
+          0.0346
+        ]
+      },
+      "metrics": {
+        "matched": 9,
+        "false_positive": 0,
+        "within_gate_of_already_matched_instance": 0,
+        "missed": 1,
+        "precision": 1.0,
+        "recall": 0.9,
+        "matched_error_median_p95_max_m": [
+          0.04,
+          0.189,
+          0.205
+        ]
+      },
+      "png_size": [
+        1950,
+        1335
+      ],
+      "evidence_photos": 9,
+      "report_sha256": "537b98dfccda80e5fc3244f3300fc86c312438453baa49eee0169395fec371b6"
+    },
+    {
+      "stage": "independent_live_hil_automatic_export",
+      "snapshot": "completed-1796540841074673817-53292",
+      "mission": "1796540158285636919-53292",
+      "map_frame": "exploration_imu_odom_93603d847c9c",
+      "navigation": {
+        "state": "COMPLETED",
+        "returned_home": true,
+        "distance_m": 68.63722618247681,
+        "elapsed_sim_s": 651.2602260000003,
+        "home_error_m": 0.04565447007900374,
+        "reason": "所有可达分支和有效前沿已处理，已到达返航位姿"
+      },
+      "odom_guard_resumes": 0,
+      "frames": 3248,
+      "capture_gaps_sensor_s": {
+        "start_to_first": 0.0,
+        "last_to_end": 0.167,
+        "largest_between_frames": 2.4
+      },
+      "geometry_frames": {
+        "ok": 3245,
+        "no_synchronized_laser_tf": 3
+      },
+      "vision_errors": [
+        {},
+        []
+      ],
+      "performance": {
+        "inference_ms": {
+          "median": 38.31,
+          "p95": 74.76,
+          "max": 144.12
+        },
+        "detection_ms": {
+          "median": 63.87,
+          "p95": 106.27,
+          "max": 288.16
+        },
+        "cpu_percent": {
+          "median": 70.7,
+          "p95": 94.63,
+          "max": 125.9
+        },
+        "rss_mib": {
+          "median": 171.32,
+          "p95": 171.4,
+          "max": 172.43
+        },
+        "npu_load_percent": {
+          "median": 3.5,
+          "p95": 4.0,
+          "max": 5.0
+        },
+        "processed_wall_fps": 4.76
+      },
+      "class_inventory": {
+        "table": {
+          "detections_2d": 316,
+          "confirmed": 2
+        },
+        "chair": {
+          "detections_2d": 624,
+          "confirmed": 1
+        },
+        "cardboard_box": {
+          "detections_2d": 631,
+          "confirmed": 3
+        },
+        "cabinet": {
+          "detections_2d": 295,
+          "confirmed": 1
+        },
+        "bottle": {
+          "detections_2d": 212,
+          "confirmed": 1
+        }
+      },
+      "per_instance": [
+        {
+          "id": "OBJ-0003",
+          "instance": "hall_bottle",
+          "label": "bottle",
+          "error_m": 0.004,
+          "observation_frames": 201,
+          "image_tracks": 5,
+          "observation_span_s": 543.3
+        },
+        {
+          "id": "OBJ-0001",
+          "instance": "parts_cabinet",
+          "label": "cabinet",
+          "error_m": 0.04,
+          "observation_frames": 251,
+          "image_tracks": 8,
+          "observation_span_s": 629.7
+        },
+        {
+          "id": "OBJ-0002",
+          "instance": "hall_crate",
+          "label": "cardboard_box",
+          "error_m": 0.026,
+          "observation_frames": 210,
+          "image_tracks": 5,
+          "observation_span_s": 271.6
+        },
+        {
+          "id": "OBJ-0004",
+          "instance": "east_crate",
+          "label": "cardboard_box",
+          "error_m": 0.024,
+          "observation_frames": 97,
+          "image_tracks": 4,
+          "observation_span_s": 569.5
+        },
+        {
+          "id": "OBJ-0005",
+          "instance": "south_crate",
+          "label": "cardboard_box",
+          "error_m": 0.099,
+          "observation_frames": 170,
+          "image_tracks": 3,
+          "observation_span_s": 182.4
+        },
+        {
+          "id": "OBJ-0007",
+          "instance": "south_chair",
+          "label": "chair",
+          "error_m": 0.031,
+          "observation_frames": 259,
+          "image_tracks": 3,
+          "observation_span_s": 144.3
+        },
+        {
+          "id": "OBJ-0006",
+          "instance": "south_table",
+          "label": "table",
+          "error_m": 0.01,
+          "observation_frames": 172,
+          "image_tracks": 3,
+          "observation_span_s": 143.6
+        },
+        {
+          "id": "OBJ-0008",
+          "instance": "assembly_table",
+          "label": "table",
+          "error_m": 0.018,
+          "observation_frames": 34,
+          "image_tracks": 2,
+          "observation_span_s": 21.3
+        }
+      ],
+      "missed": [
+        "table_bottle",
+        "assembly_chair"
+      ],
+      "unmatched_reports": [],
+      "geometry_registration": {
+        "transform_world_from_map_xy_yaw": [
+          3.8010424784186756,
+          2.7443381338058117,
+          -4.859564344346954e-05
+        ],
+        "scan_median_p90_m": [
+          0.0245,
+          0.0326
+        ]
+      },
+      "metrics": {
+        "matched": 8,
+        "false_positive": 0,
+        "within_gate_of_already_matched_instance": 0,
+        "missed": 2,
+        "precision": 1.0,
+        "recall": 0.8,
+        "matched_error_median_p95_max_m": [
+          0.025,
+          0.078,
+          0.099
+        ]
+      },
+      "png_size": [
+        1950,
+        1335
+      ],
+      "evidence_photos": 8,
+      "report_sha256": "3eb4a533c2c5aec03cc5e624e2ce777c2bc94c70f7b48aababcf44c8e680e2bf",
+      "offline_image_probes": {
+        "table_bottle": {
+          "world_xyz_m": [
+            -2.099999999778062,
+            3.550000000281513,
+            0.9
+          ],
+          "calibrated_frames": 3248,
+          "in_frustum": 357,
+          "inside_box": 0,
+          "inside_full_box": 0
+        },
+        "assembly_chair": {
+          "world_xyz_m": [
+            -2.4,
+            2.75,
+            0.46
+          ],
+          "calibrated_frames": 3248,
+          "in_frustum": 401,
+          "inside_box": 11,
+          "inside_full_box": 0
+        }
+      }
+    }
+  ],
+  "calibration_run_before_furniture_supports": {
+    "mission_id": "1796538352260014502-37452",
+    "matched": 6,
+    "false_positive": 1,
+    "missed": 4,
+    "unmatched_truth": [
+      "table_bottle",
+      "parts_cabinet",
+      "assembly_table",
+      "south_table"
+    ],
+    "unmatched_reports": [
+      {
+        "id": "OBJ-0005",
+        "label": "table",
+        "world_xy": [
+          0.01,
+          -2.737
+        ],
+        "duplicate_candidates": []
+      }
+    ]
+  },
+  "other_attempts": [
+    {
+      "mission": "1796539513434895051-47398",
+      "frames": 2755,
+      "state": "launcher terminated with exit 143 during frontier exploration, no navigation terminal snapshot, excluded from accuracy totals"
+    }
+  ],
+  "final_run_independent_process_sampling": {
+    "navigator": {
+      "samples": 222,
+      "cpu_percent_1core_median": 45.05,
+      "cpu_percent_1core_p95": 49.28,
+      "peak_rss_mib": 34.95
+    },
+    "vision": {
+      "samples": 222,
+      "cpu_percent_1core_median": 72.25,
+      "cpu_percent_1core_p95": 79.59,
+      "peak_rss_mib": 172.43
+    },
+    "semantic_map": {
+      "samples": 222,
+      "cpu_percent_1core_median": 0.7,
+      "cpu_percent_1core_p95": 15.8,
+      "peak_rss_mib": 79.63
+    },
+    "localization": {
+      "samples": 222,
+      "cpu_percent_1core_median": 77.1,
+      "cpu_percent_1core_p95": 79.7,
+      "peak_rss_mib": 57.34
+    }
+  },
+  "process_sampling_definition": "Board RSS and CPU at approximately 3 s of wall time. 100 percent CPU means one logical CPU. Pipeline FPS is computed from acquired wall times; RKNN call latency excludes preprocessing, decoding and NMS.",
+  "coco_board_still_images": [
+    {
+      "backend": "npu",
+      "weights_sha256": "dcd13f14741074625ffbedd7829eaceede3d3faab6cd6a333be616829ac2d197",
+      "confidence_threshold": 0.35,
+      "measured_samples": [
+        {
+          "image": "meeting.jpg",
+          "inference_ms_median": 24.805,
+          "detections_by_class": {
+            "laptop": 3,
+            "bottle": 1,
+            "chair": 2,
+            "clock": 1
+          }
+        },
+        {
+          "image": "table.jpg",
+          "inference_ms_median": 22.375,
+          "detections_by_class": {
+            "dining table": 1
+          }
+        }
+      ]
+    },
+    {
+      "backend": "cpu",
+      "weights_sha256": "0c8716701f471067932b797eeb67c8e5db47c693c2557c881d7679ec12e21bc5",
+      "confidence_threshold": 0.35,
+      "measured_samples": [
+        {
+          "image": "meeting.jpg",
+          "inference_ms_median": 582.03,
+          "detections_by_class": {
+            "laptop": 3,
+            "bottle": 1,
+            "chair": 3,
+            "clock": 1
+          }
+        },
+        {
+          "image": "table.jpg",
+          "inference_ms_median": 581.29,
+          "detections_by_class": {
+            "dining table": 1
+          }
+        }
+      ]
+    }
+  ],
+  "independent_sensor_observer": {
+    "count": {
+      "/odom": 19076,
+      "/imu": 31798,
+      "/exploration/imu_odom": 19075,
+      "/scan": 6359
+    },
+    "max_wall_gap_s": {
+      "/imu": 0.20525586399890017,
+      "/odom": 0.2196780039994337,
+      "/exploration/imu_odom": 0.22324244800256565,
+      "/scan": 0.28338895100023365
+    },
+    "events_over_220ms": 27
+  },
+  "interrupt_verification": [
+    {
+      "trigger": "stop_service",
+      "mission": "1796541033676826968-60741",
+      "snapshot": "failure-1796541037656814700-60741",
+      "frames": 20,
+      "state": "INCOMPLETE",
+      "confirmed": 0,
+      "png_dimensions": [
+        1950,
+        1335
+      ],
+      "dense_map_saved": true
+    },
+    {
+      "trigger": "launch_SIGINT",
+      "mission": "1796541040069325654-60741",
+      "snapshot": "failure-1796541044272393363-60741",
+      "frames": 21,
+      "state": "INCOMPLETE",
+      "confirmed": 0,
+      "png_dimensions": [
+        1950,
+        1335
+      ],
+      "dense_map_saved": true
+    }
+  ],
+  "regression_tests": {
+    "colcon": "Summary: 54 tests, 0 errors, 0 failures, 0 skipped",
+    "ctest": "11/11 test programs passed",
+    "semantic_unit_cases": 9,
+    "project_python_unit_cases": 34,
+    "isolated_ros_jpeg_without_calibration": "no_synchronized_rectified_camera_info ['laptop', 'laptop', 'bottle', 'chair', 'chair', 'laptop', 'clock', 'chair']"
+  }
+}

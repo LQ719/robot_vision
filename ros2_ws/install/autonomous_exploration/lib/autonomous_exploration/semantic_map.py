@@ -1,0 +1,118 @@
+#!/usr/bin/env python3
+"""Publish confirmed passive landmarks in the active exploration frame for RViz."""
+
+import json
+import math
+import os
+from pathlib import Path
+
+import rclpy
+import yaml
+import numpy as np
+from nav_msgs.msg import OccupancyGrid
+from rclpy.executors import ExternalShutdownException
+from rclpy.node import Node
+from rclpy.qos import DurabilityPolicy, QoSProfile
+from std_msgs.msg import String
+from visualization_msgs.msg import Marker, MarkerArray
+
+from vision.semantic_fusion import fuse, stable_ids
+from vision.semantic_grid import OccupancySupport
+from vision.semantic_report import COLORS, load_frames
+
+
+class SemanticMap(Node):
+    def __init__(self):
+        super().__init__("exploration_semantic_map")
+        qos = QoSProfile(depth=1, durability=DurabilityPolicy.TRANSIENT_LOCAL)
+        self.markers = self.create_publisher(MarkerArray, "/exploration/semantic_markers", qos)
+        self.objects = self.create_publisher(String, "/exploration/semantic_objects", qos)
+        self.event = None
+        self.grid = None
+        self.final = False
+        self.create_subscription(String, "/exploration/semantic_mission", self.mission, qos)
+        self.create_subscription(
+            OccupancyGrid, "/exploration/map", lambda msg: setattr(self, "grid", msg), qos
+        )
+        self.create_timer(25.0, self.refresh)
+
+    def mission(self, msg):
+        event = yaml.safe_load(msg.data)
+        if not self.event or event["id"] != self.event["id"]:
+            self.publish(event, [], [])
+        self.event = event
+        self.final = False
+
+    def publish(self, event, objects, classes):
+        frame = event["frame"]
+        msg = MarkerArray(markers=[Marker(action=Marker.DELETEALL)])
+        for obj in objects:
+            ident = int(obj["id"][4:])
+            cls = obj["class"]
+            color = COLORS[classes.index(cls) % len(COLORS)].lstrip("#")
+            for kind, ns, z in ((Marker.SPHERE, "objects", 0.13), (Marker.TEXT_VIEW_FACING, "labels", 0.36)):
+                m = Marker(ns=ns, id=ident, type=kind, action=Marker.ADD)
+                # Landmarks already use the fixed map frame. Zero is RViz's latest display transform.
+                m.header.frame_id = frame
+                m.pose.position.x, m.pose.position.y = obj["map_xy_m"]
+                m.pose.position.z, m.pose.orientation.w = z, 1.0
+                m.scale.x = m.scale.y = m.scale.z = 0.18
+                m.color.r, m.color.g, m.color.b = [int(color[i : i + 2], 16) / 255.0 for i in (0, 2, 4)]
+                m.color.a, m.text = 1.0, f"{cls} {obj['id']}"
+                msg.markers.append(m)
+        self.markers.publish(msg)
+        self.objects.publish(
+            String(
+                data=json.dumps(
+                    dict(mission_id=event["id"], frame=frame, objects=objects),
+                    ensure_ascii=False,
+                    allow_nan=False,
+                )
+            )
+        )
+
+    def refresh(self):
+        if not self.event or self.final:
+            return
+        event = self.event
+        directory = Path(event["directory"])
+        try:
+            segs = [json.loads(p.read_text()) for p in sorted(directory.glob("segment-*.json"))]
+            if not segs or any(s["frame"] != event["frame"] or s["id"] != event["id"] for s in segs):
+                return
+            classes = list(dict.fromkeys(k for s in segs for k in s["model"]["classes"]))
+            frames, _ = load_frames(
+                sorted(directory.glob("frames-*.jsonl")), event["start_ns"], event.get("end_ns", 2**63 - 1)
+            )
+            grid = None
+            scans = sorted(directory.glob("scan-*.json"))
+            m = self.grid
+            if m and m.header.frame_id == event["frame"] and scans:
+                info = m.info
+                p, q = info.origin.position, info.origin.orientation
+                cells = np.asarray(m.data).reshape(info.height, info.width)
+                z = json.loads(scans[0].read_text())["origin"][2]
+                grid = OccupancySupport(cells, [p.x, p.y, 2 * math.atan2(q.z, q.w)], info.resolution, z)
+            objects, _, _ = fuse(frames, grid)
+            stable_ids(objects, directory, frames[-1]["stamp_ns"] if frames else event["start_ns"])
+            self.publish(event, objects, classes)
+            self.final = not event["active"] and len(list(directory.glob("closed-*.json"))) == len(segs)
+        except (ValueError, OSError) as error:
+            self.get_logger().error(str(error))
+
+
+def main():
+    os.nice(5)
+    rclpy.init()
+    node = SemanticMap()
+    try:
+        rclpy.spin(node)
+    except (KeyboardInterrupt, ExternalShutdownException):
+        pass
+    finally:
+        node.destroy_node()
+        rclpy.try_shutdown()
+
+
+if __name__ == "__main__":
+    main()

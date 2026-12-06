@@ -1,0 +1,18 @@
+note: 保存时最新传感器值；各时间戳可能不同，不能当作同一时刻位姿
+odometry:
+  stamp: 15196.90544
+  valid: true
+  x: -0.045138310599515181
+  y: 0.0068456960505373695
+  yaw: 1.8548955804945899
+  linear_velocity: 0
+imu:
+  stamp: 15196.92211
+  frame_id: imu_link
+  orientation:
+    x: -9.6046913410424747e-08
+    y: 7.2072712004033479e-08
+    z: 0.80009153403573263
+    w: 0.59987793522043598
+  orientation_covariance_0: 0
+  angular_velocity_z: -0.0026317166273161991

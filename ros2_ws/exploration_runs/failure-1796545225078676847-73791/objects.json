@@ -1,0 +1,56 @@
+{
+  "schema_version": 1,
+  "mission_id": "1796545198852461355-73791",
+  "map_frame": "exploration_imu_odom_ec72d3fd5a73",
+  "units": "metres",
+  "position_reference": "visible box centre, isolated lidar surface, or centre of measured furniture supports according to method",
+  "uncertainty_basis": "geometric error scale in metres. Occlusion, calibration bias and odometry drift can add error.",
+  "scope": "current_exploration",
+  "navigation": {
+    "state": "INCOMPLETE",
+    "returned_home": false,
+    "distance_m": 2.0929263742715833,
+    "elapsed_sim_s": 26.098551999999472,
+    "home_error_m": null,
+    "reason": "用户停止任务"
+  },
+  "vision_status": "no_frames",
+  "models": [
+    {
+      "profile": "indoor",
+      "backend": "npu",
+      "classes": [],
+      "confidence_threshold": 0.35,
+      "min_confidence_by_class": {
+        "cabinet": 0.6,
+        "chair": 0.75,
+        "table": 0.7
+      },
+      "detail_classes": [
+        "bottle"
+      ]
+    }
+  ],
+  "frames": 0,
+  "sensor_stamp_ns": [],
+  "sampling_gaps_s": null,
+  "geometry_frames": {},
+  "errors": {},
+  "detector_errors": [
+    "[Errno 2] No such file or directory: '/home/cat/robot_vision/ros2_ws/src/autonomous_exploration/models/indoor-rk3576/model.json'"
+  ],
+  "performance": {
+    "inference_ms": null,
+    "detection_ms": null,
+    "cpu_percent": null,
+    "rss_mib": null,
+    "npu_load_percent": null,
+    "processed_wall_fps": null
+  },
+  "confirmed_total": 0,
+  "confirmed_classes": 0,
+  "per_class": {},
+  "objects": [],
+  "unlocalized_tracks": [],
+  "detections_file": "detections.jsonl"
+}

@@ -1,0 +1,34 @@
+{
+  "segments": [
+    {
+      "id": "1796545198852461355-73791",
+      "directory": "/home/cat/robot_vision/ros2_ws/exploration_runs/.semantic-sessions/1796545198852461355-73791",
+      "frame": "exploration_imu_odom_ec72d3fd5a73",
+      "start_ns": 19420716700000,
+      "active": true,
+      "segment": "893554401dac",
+      "model": {
+        "profile": "indoor",
+        "backend": "npu",
+        "classes": [],
+        "confidence_threshold": 0.35,
+        "min_confidence_by_class": {
+          "cabinet": 0.6,
+          "chair": 0.75,
+          "table": 0.7
+        },
+        "detail_classes": [
+          "bottle"
+        ]
+      },
+      "error": "[Errno 2] No such file or directory: '/home/cat/robot_vision/ros2_ws/src/autonomous_exploration/models/indoor-rk3576/model.json'"
+    }
+  ],
+  "errors": {},
+  "identities": {
+    "next": 1,
+    "stamp": 19420716700000,
+    "entries": {}
+  },
+  "laser_height_m": null
+}

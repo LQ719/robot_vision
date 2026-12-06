@@ -1,4 +1,5 @@
 """隔离 DDS 域的 ROS 节点联测。测试进程内合成 /clock、里程计、激光、URDF 与速度保护端点。"""
+import json
 import math
 import os
 from pathlib import Path
@@ -77,7 +78,9 @@ class RosSafety(unittest.TestCase):
         self.seq = 0
         self.bridge.create_timer(.025, self.sensors)
         self.log = tempfile.TemporaryFile(mode="w+")
+        self.semantics = self._testMethodName != "test_completed_snapshot"
         self.proc = subprocess.Popen([BINARY, "--ros-args", "--params-file", PARAMS,
+                                      "-p", "room_semantics:=" + str(self.semantics).lower(),
                                       "-p", "map_cells:=128", "-p", "save_directory:=" + self.temp.name],
                                      stdout=self.log, stderr=subprocess.STDOUT)
         self.addCleanup(self.shutdown)
@@ -156,6 +159,14 @@ class RosSafety(unittest.TestCase):
             self.assertEqual(png.format, "PNG")
             self.assertGreater(png.height, 107)
             png.verify()
+        if self.semantics:
+            report = json.loads((snapshot / "objects.json").read_text())
+            self.assertEqual(report["vision_status"], "no_frames")
+            self.assertEqual(report["confirmed_total"], 0)
+            self.assertEqual(report["map_frame"], "odom")
+            with Image.open(snapshot / "room-summary.png") as semantic:
+                self.assertGreaterEqual(semantic.width, 1920)
+                semantic.verify()
         return image
 
     def test_completed_snapshot(self):
@@ -228,6 +239,8 @@ class RosSafety(unittest.TestCase):
         self.call("start")
         self.call("stop")
         self.assertEqual(len(list(Path(self.temp.name).glob("failure-*/trajectory-map.png"))), 2)
+        self.assertEqual(len({json.loads(f.read_text())["mission_id"]
+                              for f in Path(self.temp.name).glob("failure-*/objects.json")}), 2)
 
 
 if __name__ == "__main__":

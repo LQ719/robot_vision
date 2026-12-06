@@ -26,6 +26,8 @@ const char* stateName(State s) {
       return "CHECKING_FRONTIER";
     case State::ExploringFrontier:
       return "EXPLORING_FRONTIER";
+    case State::VisualSurvey:
+      return "VISUAL_SURVEY";
     case State::ReturningHome:
       return "RETURNING_HOME";
     case State::Paused:
@@ -70,6 +72,8 @@ const char* Explorer::motionName(Motion motion) {
       return "FAILED_RETURN";
     case Motion::Home:
       return "HOME";
+    case Motion::Visual:
+      return "VISUAL";
   }
   return "UNKNOWN";
 }
@@ -122,6 +126,8 @@ const char* phaseName(TravelPhase phase) {
       return "FRONTIER";
     case TravelPhase::Home:
       return "HOME";
+    case TravelPhase::Visual:
+      return "VISUAL";
     default:
       return "UNKNOWN";
   }
@@ -163,6 +169,9 @@ void Explorer::recordTravel(bool force) {
       break;
     case TravelPhase::Home:
       stats_.home_distance += d;
+      break;
+    case TravelPhase::Visual:
+      stats_.visual_distance += d;
       break;
     default:
       stats_.unclassified_distance += d;
@@ -243,6 +252,12 @@ bool Explorer::resume(std::string& why) {
   last_progress_ = last_tick_ = scan_.stamp;
   reason_.clear();
   why.clear();
+  if (visual_turning_ && motion_ == Motion::Visual) {
+    visual_yaw_ = scan_.base.yaw;
+    visual_stamp_ = scan_.stamp;
+    visual_progress_ = last_tick_;
+    return true;
+  }
   // 暂停期间地图或障碍物可能已变化。保留目标、边和栈，重新验证整条路径。
   if (motion_ != Motion::None && state_ != State::NodeMatching && state_ != State::DetectingPaths) {
     if (reobserving_ || view_arrival_stamp_ >= 0) {
@@ -312,6 +327,10 @@ void Explorer::requestSafetyReplan(const BrakingEvent& event) {
   if (braking_events_.size() >= 128)
     braking_events_.erase(braking_events_.begin());
   braking_events_.push_back(event);
+  if (motion_ == Motion::Visual && visual_turning_) {
+    failed(event.time, event.reason);
+    return;
+  }
   retryRoute(event.time, "制动扫掠区域不满足完整安全足迹，" + event.reason);
 }
 
@@ -350,6 +369,8 @@ void Explorer::dispatch(Point goal, Motion purpose, double now) {
     phase_ = TravelPhase::Home;
   if (purpose == Motion::Frontier)
     phase_ = TravelPhase::Frontier;
+  if (purpose == Motion::Visual)
+    phase_ = TravelPhase::Visual;
   plan_attempts_ = 0;
   retry_at_ = now;
   guidance_ = {};
@@ -429,6 +450,9 @@ void Explorer::planTick(double now) {
       break;
     case Motion::Frontier:
       transition(State::ExploringFrontier);
+      break;
+    case Motion::Visual:
+      transition(State::VisualSurvey);
       break;
     case Motion::Home:
       transition(State::ReturningHome);
@@ -584,6 +608,15 @@ void Explorer::reached(double now) {
   guidance_ = {};
   route_.clear();
   arrival_stamp_ = scan_.stamp;
+  if (motion_ == Motion::Visual) {
+    visual_turning_ = true;
+    visual_swept_ = 0;
+    visual_yaw_ = scan_.base.yaw;
+    visual_stamp_ = scan_.stamp;
+    visual_progress_ = now;
+    transition(State::VisualSurvey);
+    return;
+  }
   if (motion_ == Motion::Branch || motion_ == Motion::Frontier) {
     transition(State::NodeMatching);
     return;
@@ -625,6 +658,11 @@ void Explorer::reached(double now) {
 void Explorer::failed(double now, const std::string& why) {
   recordTravel(true);
   recordFailure(now, why);
+  if (motion_ == Motion::Visual) {
+    ++stats_.visual_skipped;
+    nextVisualStation(now);
+    return;
+  }
   if ((motion_ == Motion::Branch || motion_ == Motion::Frontier) &&
       (max_known_on_goal_ - known_at_departure_) * std::pow(grid_->resolution(), 2) <
           cfg_.min_gain_area)
@@ -931,6 +969,13 @@ void Explorer::checkFrontiers(double now) {
   // 均会进入不完整报告。全局转场后当前 DFS 根可以是任一已实际到达的视点。
   if (++frontier_confirmed_ < cfg_.frontier_confirmations)
     return;
+  if (!final_home_check_ && cfg_.visual_survey && !visual_started_) {
+    // Surveying can expose a new opening. Re-evaluate unresolved frontiers at home
+    // on fresh scans instead of carrying a pre-survey classification to the report.
+    active_path_ = -1;
+    surveyOrHome(now);
+    return;
+  }
   if (pending || graph_.stack.size() != 1)
     partial_reason_ += " 存在未确认完成的拓扑分支。";
   if (unresolved)
@@ -964,7 +1009,7 @@ void Explorer::tick(double now) {
     last_map_progress_ = now;
   }
   if (now - last_map_progress_ > cfg_.mission_stall_timeout && !returning() && !final_home_check_ &&
-      motion_ != Motion::Home) {
+      motion_ != Motion::Home && motion_ != Motion::Visual) {
     partial_reason_ = "地图和拓扑长期无进展，仍有未解决的任务。";
     if (graph_.nodes.empty())
       finish(State::Incomplete, partial_reason_);
@@ -1029,6 +1074,9 @@ void Explorer::tick(double now) {
       break;
     case State::CheckingFrontier:
       checkFrontiers(now);
+      break;
+    case State::VisualSurvey:
+      visualTick(now);
       break;
     default:
       break;

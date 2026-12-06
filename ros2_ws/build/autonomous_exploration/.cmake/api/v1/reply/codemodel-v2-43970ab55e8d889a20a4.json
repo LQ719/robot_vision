@@ -1,0 +1,193 @@
+{
+	"configurations" : 
+	[
+		{
+			"directories" : 
+			[
+				{
+					"build" : ".",
+					"childIndexes" : 
+					[
+						1
+					],
+					"hasInstallRule" : true,
+					"jsonFile" : "directory-.-Release-9a2877583a0b4988827b.json",
+					"minimumCMakeVersion" : 
+					{
+						"string" : "3.12"
+					},
+					"projectIndex" : 0,
+					"source" : ".",
+					"targetIndexes" : 
+					[
+						0,
+						1,
+						2,
+						5,
+						6,
+						7,
+						8,
+						9,
+						10,
+						11
+					]
+				},
+				{
+					"build" : "gtest",
+					"jsonFile" : "directory-gtest-Release-a2408fe1a73b92c5e636.json",
+					"minimumCMakeVersion" : 
+					{
+						"string" : "3.8"
+					},
+					"parentIndex" : 0,
+					"projectIndex" : 1,
+					"source" : "/opt/ros/humble/src/gtest_vendor",
+					"targetIndexes" : 
+					[
+						3,
+						4
+					]
+				}
+			],
+			"name" : "Release",
+			"projects" : 
+			[
+				{
+					"childIndexes" : 
+					[
+						1
+					],
+					"directoryIndexes" : 
+					[
+						0
+					],
+					"name" : "autonomous_exploration",
+					"targetIndexes" : 
+					[
+						0,
+						1,
+						2,
+						5,
+						6,
+						7,
+						8,
+						9,
+						10,
+						11
+					]
+				},
+				{
+					"directoryIndexes" : 
+					[
+						1
+					],
+					"name" : "gtest",
+					"parentIndex" : 0,
+					"targetIndexes" : 
+					[
+						3,
+						4
+					]
+				}
+			],
+			"targets" : 
+			[
+				{
+					"directoryIndex" : 0,
+					"id" : "autonomous_exploration_uninstall::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-autonomous_exploration_uninstall-Release-df8fc34d6fd0aee698ad.json",
+					"name" : "autonomous_exploration_uninstall",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 0,
+					"id" : "exploration_core::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-exploration_core-Release-b4a76120277f9b1a515d.json",
+					"name" : "exploration_core",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 0,
+					"id" : "exploration_node::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-exploration_node-Release-880513eadb281b4ec1f5.json",
+					"name" : "exploration_node",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 1,
+					"id" : "gtest::@0af4add9fe94340e763e",
+					"jsonFile" : "target-gtest-Release-675fd04cd69d6265da0d.json",
+					"name" : "gtest",
+					"projectIndex" : 1
+				},
+				{
+					"directoryIndex" : 1,
+					"id" : "gtest_main::@0af4add9fe94340e763e",
+					"jsonFile" : "target-gtest_main-Release-8b2f7562fb0350536d98.json",
+					"name" : "gtest_main",
+					"projectIndex" : 1
+				},
+				{
+					"directoryIndex" : 0,
+					"id" : "replay_braking::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-replay_braking-Release-8f3d617cd8be1924b0dd.json",
+					"name" : "replay_braking",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 0,
+					"id" : "room_replay::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-room_replay-Release-81dc0bd36fe211ce9b67.json",
+					"name" : "room_replay",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 0,
+					"id" : "test_core::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-test_core-Release-626b4b7f423050d5f552.json",
+					"name" : "test_core",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 0,
+					"id" : "test_footprint::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-test_footprint-Release-50982812376aa7f9ccd2.json",
+					"name" : "test_footprint",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 0,
+					"id" : "test_saved_stack::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-test_saved_stack-Release-9891e3feea5c0ac8b7a5.json",
+					"name" : "test_saved_stack",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 0,
+					"id" : "test_scenes::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-test_scenes-Release-9968b0a331d1c4e3eacb.json",
+					"name" : "test_scenes",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 0,
+					"id" : "uninstall::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-uninstall-Release-0dd0f5a8f1c0c88ff1d2.json",
+					"name" : "uninstall",
+					"projectIndex" : 0
+				}
+			]
+		}
+	],
+	"kind" : "codemodel",
+	"paths" : 
+	{
+		"build" : "/home/cat/robot_vision/ros2_ws/build/autonomous_exploration",
+		"source" : "/home/cat/robot_vision/ros2_ws/src/autonomous_exploration"
+	},
+	"version" : 
+	{
+		"major" : 2,
+		"minor" : 3
+	}
+}

@@ -19,6 +19,7 @@ enum class State {
   Backtracking,
   CheckingFrontier,
   ExploringFrontier,
+  VisualSurvey,
   ReturningHome,
   Paused,
   Completed,
@@ -28,13 +29,15 @@ enum class State {
 };
 const char* stateName(State);
 bool terminal(State);
-enum class TravelPhase { Unknown, Dfs, Backtrack, Frontier, Home };
+enum class TravelPhase { Unknown, Dfs, Backtrack, Frontier, Home, Visual };
 const char* phaseName(TravelPhase);
 struct Statistics {
   double start_time{}, elapsed{}, distance{}, backtrack_distance{};
   double dfs_distance{}, frontier_distance{}, home_distance{}, repeated_failure_distance{},
       unclassified_distance{};
   bool complete_history{true};
+  double visual_distance{};
+  int visual_stations{}, visual_skipped{};
   int planning_failures{};
   std::optional<double> home_error;
   int backtracks{}, plans{}, obstacle_stops{}, failed_goals{}, frontier_visits{}, emergencies{};
@@ -111,7 +114,7 @@ class Explorer {
   double lastScanStamp() const { return scan_.stamp; }
 
  private:
-  enum class Motion { None, Initial, Branch, Frontier, Backtrack, LoopReturn, FailedReturn, Home };
+  enum class Motion { None, Initial, Branch, Frontier, Backtrack, LoopReturn, FailedReturn, Home, Visual };
   static const char* motionName(Motion);
   struct Visit {
     Point boundary, view;
@@ -135,6 +138,12 @@ class Explorer {
   void matchNode(double);
   int matchObservation(const Signature&);
   void checkFrontiers(double);
+  void surveyOrHome(double now);
+  void nextVisualStation(double now);
+  void visualTick(double now);
+  std::vector<Point> visual_pending_;
+  bool visual_started_{}, visual_turning_{};
+  double visual_yaw_{}, visual_swept_{}, visual_progress_{}, visual_stamp_{};
   void finishHome();
   void transition(State);
   void recordTravel(bool force = false);

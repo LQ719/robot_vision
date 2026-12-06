@@ -690,6 +690,30 @@ src/types.cpp.s:
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/exploration_core.dir/build.make CMakeFiles/exploration_core.dir/src/types.cpp.s
 .PHONY : src/types.cpp.s
 
+src/visual_survey.o: src/visual_survey.cpp.o
+.PHONY : src/visual_survey.o
+
+# target to build an object file
+src/visual_survey.cpp.o:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/exploration_core.dir/build.make CMakeFiles/exploration_core.dir/src/visual_survey.cpp.o
+.PHONY : src/visual_survey.cpp.o
+
+src/visual_survey.i: src/visual_survey.cpp.i
+.PHONY : src/visual_survey.i
+
+# target to preprocess a source file
+src/visual_survey.cpp.i:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/exploration_core.dir/build.make CMakeFiles/exploration_core.dir/src/visual_survey.cpp.i
+.PHONY : src/visual_survey.cpp.i
+
+src/visual_survey.s: src/visual_survey.cpp.s
+.PHONY : src/visual_survey.s
+
+# target to generate assembly for a file
+src/visual_survey.cpp.s:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/exploration_core.dir/build.make CMakeFiles/exploration_core.dir/src/visual_survey.cpp.s
+.PHONY : src/visual_survey.cpp.s
+
 test/replay_braking.o: test/replay_braking.cpp.o
 .PHONY : test/replay_braking.o
 
@@ -904,6 +928,9 @@ help:
 	@echo "... src/types.o"
 	@echo "... src/types.i"
 	@echo "... src/types.s"
+	@echo "... src/visual_survey.o"
+	@echo "... src/visual_survey.i"
+	@echo "... src/visual_survey.s"
 	@echo "... test/replay_braking.o"
 	@echo "... test/replay_braking.i"
 	@echo "... test/replay_braking.s"

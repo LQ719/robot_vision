@@ -1,0 +1,20 @@
+camera_topic: /camera/image_raw
+camera_transport: raw  # raw 或 compressed，压缩输入需保留原图 header 和尺寸
+camera_pixels: raw  # raw 接受无畸变图像。订阅 image_rect 时改为 rectified，使用 CameraInfo.P、R
+info_topic: /camera/camera_info
+max_fps: 5
+sync_tolerance_ms: 80
+confidence: 0.35
+nms_iou: 0.45
+max_detections: 80
+cpu_threads: 2
+save_images: true
+review_interval_s: 0  # 正值保留等间隔的未标框相机原图，供离线复核
+profiles:
+  indoor:
+    manifest: ../models/indoor-rk3576/model.json
+    detail_classes: [bottle]
+    min_confidence_by_class: {chair: 0.75, table: 0.70, cabinet: 0.60}
+  coco:
+    manifest: ../models/coco.json
+    classes: [chair, dining table, couch, bed, tv, laptop, bottle, potted plant, refrigerator, microwave, oven, sink, toilet, bench, suitcase, keyboard, clock, vase]

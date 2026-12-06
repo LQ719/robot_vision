@@ -1,0 +1,328 @@
+[0.071s] Invoking command in '/home/cat/robot_vision/ros2_ws/build/autonomous_exploration': AMENT_PREFIX_PATH=/home/cat/robot_vision/ros2_ws/install/autonomous_exploration:${AMENT_PREFIX_PATH} CMAKE_PREFIX_PATH=/home/cat/robot_vision/ros2_ws/install/autonomous_exploration LD_LIBRARY_PATH=/home/cat/robot_vision/ros2_ws/install/autonomous_exploration/lib:${LD_LIBRARY_PATH} /usr/bin/ctest -C Release -D ExperimentalTest --no-compress-output -V --force-new-ctest-process
+[0.099s] UpdateCTestConfiguration  from :/home/cat/robot_vision/ros2_ws/build/autonomous_exploration/CTestConfiguration.ini
+[0.100s] Parse Config file:/home/cat/robot_vision/ros2_ws/build/autonomous_exploration/CTestConfiguration.ini
+[0.101s]    Site: lubancat
+[0.103s]    Build name: (empty)
+[0.103s]  Add coverage exclude regular expressions.
+[0.104s] Create new tag: 20261206-0619 - Experimental
+[0.105s] UpdateCTestConfiguration  from :/home/cat/robot_vision/ros2_ws/build/autonomous_exploration/CTestConfiguration.ini
+[0.106s] Parse Config file:/home/cat/robot_vision/ros2_ws/build/autonomous_exploration/CTestConfiguration.ini
+[0.106s] Test project /home/cat/robot_vision/ros2_ws/build/autonomous_exploration
+[0.107s] Constructing a list of tests
+[0.108s] Done constructing a list of tests
+[0.109s] Updating test list for fixtures
+[0.109s] Added 0 tests to meet fixture requirements
+[0.111s] Checking test dependency graph...
+[0.113s] Checking test dependency graph end
+[0.115s] test 1
+[0.117s]       Start  1: test_semantics
+[0.119s] 
+[0.121s] 1: Test command: /usr/bin/python3 "-u" "/opt/ros/humble/share/ament_cmake_test/cmake/run_test.py" "/home/cat/robot_vision/ros2_ws/build/autonomous_exploration/test_results/autonomous_exploration/test_semantics.xml" "--package-name" "autonomous_exploration" "--generate-result-on-success" "--command" "/usr/bin/python3" "/home/cat/robot_vision/ros2_ws/src/autonomous_exploration/test/test_semantics.py"
+[0.122s] 1: Test timeout computed to be: 45
+[0.302s] 1: -- run_test.py: invoking following command in '/home/cat/robot_vision/ros2_ws/build/autonomous_exploration':
+[0.303s] 1:  - /usr/bin/python3 /home/cat/robot_vision/ros2_ws/src/autonomous_exploration/test/test_semantics.py
+[1.835s] 1: .....
+[1.838s] 1: ----------------------------------------------------------------------
+[1.845s] 1: Ran 5 tests in 1.026s
+[1.849s] 1: 
+[1.851s] 1: OK
+[1.938s] 1: -- run_test.py: return code 0
+[1.938s] 1: -- run_test.py: generate result file '/home/cat/robot_vision/ros2_ws/build/autonomous_exploration/test_results/autonomous_exploration/test_semantics.xml' with successful test
+[1.977s]  1/11 Test  #1: test_semantics ...................   Passed    1.87 sec
+[1.978s] test 2
+[1.980s]       Start  2: test_sdf_reference
+[1.981s] 
+[1.982s] 2: Test command: /usr/bin/python3 "-u" "/opt/ros/humble/share/ament_cmake_test/cmake/run_test.py" "/home/cat/robot_vision/ros2_ws/build/autonomous_exploration/test_results/autonomous_exploration/test_sdf_reference.xml" "--package-name" "autonomous_exploration" "--generate-result-on-success" "--command" "/usr/bin/python3" "/home/cat/robot_vision/ros2_ws/src/autonomous_exploration/test/test_sdf_reference.py"
+[1.984s] 2: Test timeout computed to be: 30
+[2.170s] 2: -- run_test.py: invoking following command in '/home/cat/robot_vision/ros2_ws/build/autonomous_exploration':
+[2.171s] 2:  - /usr/bin/python3 /home/cat/robot_vision/ros2_ws/src/autonomous_exploration/test/test_sdf_reference.py
+[2.606s] 2: ..
+[2.606s] 2: ----------------------------------------------------------------------
+[2.608s] 2: Ran 2 tests in 0.010s
+[2.608s] 2: 
+[2.609s] 2: OK
+[2.692s] 2: -- run_test.py: return code 0
+[2.692s] 2: -- run_test.py: generate result file '/home/cat/robot_vision/ros2_ws/build/autonomous_exploration/test_results/autonomous_exploration/test_sdf_reference.xml' with successful test
+[2.728s]  2/11 Test  #2: test_sdf_reference ...............   Passed    0.75 sec
+[2.729s] test 3
+[2.729s]       Start  3: test_reference
+[2.730s] 
+[2.730s] 3: Test command: /usr/bin/python3 "-u" "/opt/ros/humble/share/ament_cmake_test/cmake/run_test.py" "/home/cat/robot_vision/ros2_ws/build/autonomous_exploration/test_results/autonomous_exploration/test_reference.xml" "--package-name" "autonomous_exploration" "--generate-result-on-success" "--command" "/usr/bin/python3" "/home/cat/robot_vision/ros2_ws/src/autonomous_exploration/test/test_reference.py"
+[2.731s] 3: Test timeout computed to be: 30
+[2.930s] 3: -- run_test.py: invoking following command in '/home/cat/robot_vision/ros2_ws/build/autonomous_exploration':
+[2.930s] 3:  - /usr/bin/python3 /home/cat/robot_vision/ros2_ws/src/autonomous_exploration/test/test_reference.py
+[3.428s] 3: ..
+[3.428s] 3: ----------------------------------------------------------------------
+[3.429s] 3: Ran 2 tests in 0.046s
+[3.430s] 3: 
+[3.430s] 3: OK
+[3.511s] 3: -- run_test.py: return code 0
+[3.512s] 3: -- run_test.py: generate result file '/home/cat/robot_vision/ros2_ws/build/autonomous_exploration/test_results/autonomous_exploration/test_reference.xml' with successful test
+[3.546s]  3/11 Test  #3: test_reference ...................   Passed    0.82 sec
+[3.547s] test 4
+[3.548s]       Start  4: test_ros_safety
+[3.549s] 
+[3.549s] 4: Test command: /usr/bin/python3 "-u" "/opt/ros/humble/share/ament_cmake_test/cmake/run_test.py" "/home/cat/robot_vision/ros2_ws/build/autonomous_exploration/test_results/autonomous_exploration/test_ros_safety.xml" "--package-name" "autonomous_exploration" "--generate-result-on-success" "--command" "/usr/bin/python3" "/home/cat/robot_vision/ros2_ws/src/autonomous_exploration/test/test_ros_safety.py" "/home/cat/robot_vision/ros2_ws/build/autonomous_exploration/exploration_node" "/home/cat/robot_vision/ros2_ws/src/autonomous_exploration/config/exploration.yaml"
+[3.550s] 4: Test timeout computed to be: 100
+[3.733s] 4: -- run_test.py: invoking following command in '/home/cat/robot_vision/ros2_ws/build/autonomous_exploration':
+[3.734s] 4:  - /usr/bin/python3 /home/cat/robot_vision/ros2_ws/src/autonomous_exploration/test/test_ros_safety.py /home/cat/robot_vision/ros2_ws/build/autonomous_exploration/exploration_node /home/cat/robot_vision/ros2_ws/src/autonomous_exploration/config/exploration.yaml
+[32.674s] 4: ...
+[32.674s] 4: ----------------------------------------------------------------------
+[32.675s] 4: Ran 3 tests in 27.634s
+[32.675s] 4: 
+[32.676s] 4: OK
+[32.957s] 4: -- run_test.py: return code 0
+[32.958s] 4: -- run_test.py: generate result file '/home/cat/robot_vision/ros2_ws/build/autonomous_exploration/test_results/autonomous_exploration/test_ros_safety.xml' with successful test
+[32.993s]  4/11 Test  #4: test_ros_safety ..................   Passed   29.44 sec
+[32.994s] test 5
+[32.995s]       Start  5: test_room_west
+[33.002s] 
+[33.003s] 5: Test command: /usr/bin/python3 "-u" "/opt/ros/humble/share/ament_cmake_test/cmake/run_test.py" "/home/cat/robot_vision/ros2_ws/build/autonomous_exploration/test_results/autonomous_exploration/test_room_west.xml" "--package-name" "autonomous_exploration" "--generate-result-on-success" "--command" "/home/cat/robot_vision/ros2_ws/build/autonomous_exploration/room_replay" "/home/cat/robot_vision/ros2_ws/src/autonomous_exploration/test/fixtures/fortress_room" "/home/cat/robot_vision/ros2_ws/src/autonomous_exploration/config/exploration.yaml" "-3.5" "0" "0" "/home/cat/robot_vision/ros2_ws/build/autonomous_exploration/room-west"
+[33.004s] 5: Test timeout computed to be: 120
+[33.180s] 5: -- run_test.py: invoking following command in '/home/cat/robot_vision/ros2_ws/build/autonomous_exploration':
+[33.181s] 5:  - /home/cat/robot_vision/ros2_ws/build/autonomous_exploration/room_replay /home/cat/robot_vision/ros2_ws/src/autonomous_exploration/test/fixtures/fortress_room /home/cat/robot_vision/ros2_ws/src/autonomous_exploration/config/exploration.yaml -3.5 0 0 /home/cat/robot_vision/ros2_ws/build/autonomous_exploration/room-west
+[37.971s] 5: COMPLETED collisions=0 distance_m=56.1902 elapsed_s=502.35 reason=所有可达分支和有效前沿已处理，已到达返航位姿
+[37.972s] 5: -- run_test.py: return code 0
+[37.973s] 5: -- run_test.py: generate result file '/home/cat/robot_vision/ros2_ws/build/autonomous_exploration/test_results/autonomous_exploration/test_room_west.xml' with successful test
+[38.011s]  5/11 Test  #5: test_room_west ...................   Passed    5.02 sec
+[38.011s] test 6
+[38.012s]       Start  6: test_room_north
+[38.014s] 
+[38.015s] 6: Test command: /usr/bin/python3 "-u" "/opt/ros/humble/share/ament_cmake_test/cmake/run_test.py" "/home/cat/robot_vision/ros2_ws/build/autonomous_exploration/test_results/autonomous_exploration/test_room_north.xml" "--package-name" "autonomous_exploration" "--generate-result-on-success" "--command" "/home/cat/robot_vision/ros2_ws/build/autonomous_exploration/room_replay" "/home/cat/robot_vision/ros2_ws/src/autonomous_exploration/test/fixtures/fortress_room" "/home/cat/robot_vision/ros2_ws/src/autonomous_exploration/config/exploration.yaml" "2.5" "2.5" "1.2" "/home/cat/robot_vision/ros2_ws/build/autonomous_exploration/room-north"
+[38.016s] 6: Test timeout computed to be: 120
+[38.199s] 6: -- run_test.py: invoking following command in '/home/cat/robot_vision/ros2_ws/build/autonomous_exploration':
+[38.200s] 6:  - /home/cat/robot_vision/ros2_ws/build/autonomous_exploration/room_replay /home/cat/robot_vision/ros2_ws/src/autonomous_exploration/test/fixtures/fortress_room /home/cat/robot_vision/ros2_ws/src/autonomous_exploration/config/exploration.yaml 2.5 2.5 1.2 /home/cat/robot_vision/ros2_ws/build/autonomous_exploration/room-north
+[43.385s] 6: COMPLETED collisions=0 distance_m=62.8294 elapsed_s=565.95 reason=所有可达分支和有效前沿已处理，已到达返航位姿
+[43.386s] 6: -- run_test.py: return code 0
+[43.387s] 6: -- run_test.py: generate result file '/home/cat/robot_vision/ros2_ws/build/autonomous_exploration/test_results/autonomous_exploration/test_room_north.xml' with successful test
+[43.422s]  6/11 Test  #6: test_room_north ..................   Passed    5.41 sec
+[43.423s] test 7
+[43.423s]       Start  7: test_saved_stack
+[43.424s] 
+[43.424s] 7: Test command: /usr/bin/python3 "-u" "/opt/ros/humble/share/ament_cmake_test/cmake/run_test.py" "/home/cat/robot_vision/ros2_ws/build/autonomous_exploration/test_results/autonomous_exploration/test_saved_stack.gtest.xml" "--package-name" "autonomous_exploration" "--output-file" "/home/cat/robot_vision/ros2_ws/build/autonomous_exploration/ament_cmake_gtest/test_saved_stack.txt" "--command" "/home/cat/robot_vision/ros2_ws/build/autonomous_exploration/test_saved_stack" "--gtest_output=xml:/home/cat/robot_vision/ros2_ws/build/autonomous_exploration/test_results/autonomous_exploration/test_saved_stack.gtest.xml"
+[43.425s] 7: Test timeout computed to be: 60
+[43.618s] 7: -- run_test.py: invoking following command in '/home/cat/robot_vision/ros2_ws/build/autonomous_exploration':
+[43.619s] 7:  - /home/cat/robot_vision/ros2_ws/build/autonomous_exploration/test_saved_stack --gtest_output=xml:/home/cat/robot_vision/ros2_ws/build/autonomous_exploration/test_results/autonomous_exploration/test_saved_stack.gtest.xml
+[43.626s] 7: Running main() from /opt/ros/humble/src/gtest_vendor/src/gtest_main.cc
+[43.627s] 7: [==========] Running 2 tests from 1 test suite.
+[43.628s] 7: [----------] Global test environment set-up.
+[43.628s] 7: [----------] 2 tests from Recovery
+[43.629s] 7: [ RUN      ] Recovery.ArchivedBacktrackRetainsOwnerUntilPhysicalArrival
+[43.752s] 7: [       OK ] Recovery.ArchivedBacktrackRetainsOwnerUntilPhysicalArrival (127 ms)
+[43.753s] 7: [ RUN      ] Recovery.InterruptedViewRouteRetainsViewUntilItsRetryBudgetExpires
+[43.886s] 7: [       OK ] Recovery.InterruptedViewRouteRetainsViewUntilItsRetryBudgetExpires (133 ms)
+[43.887s] 7: [----------] 2 tests from Recovery (260 ms total)
+[43.893s] 7: 
+[43.894s] 7: [----------] Global test environment tear-down
+[43.895s] 7: [==========] 2 tests from 1 test suite ran. (261 ms total)
+[43.895s] 7: [  PASSED  ] 2 tests.
+[43.896s] 7: -- run_test.py: return code 0
+[43.896s] 7: -- run_test.py: inject classname prefix into gtest result file '/home/cat/robot_vision/ros2_ws/build/autonomous_exploration/test_results/autonomous_exploration/test_saved_stack.gtest.xml'
+[43.896s] 7: -- run_test.py: verify result file '/home/cat/robot_vision/ros2_ws/build/autonomous_exploration/test_results/autonomous_exploration/test_saved_stack.gtest.xml'
+[43.923s]  7/11 Test  #7: test_saved_stack .................   Passed    0.50 sec
+[43.924s] test 8
+[43.925s]       Start  8: test_saved_braking
+[43.926s] 
+[43.927s] 8: Test command: /usr/bin/python3 "-u" "/opt/ros/humble/share/ament_cmake_test/cmake/run_test.py" "/home/cat/robot_vision/ros2_ws/build/autonomous_exploration/test_results/autonomous_exploration/test_saved_braking.xml" "--package-name" "autonomous_exploration" "--generate-result-on-success" "--command" "/home/cat/robot_vision/ros2_ws/build/autonomous_exploration/replay_braking" "/home/cat/robot_vision/ros2_ws/src/autonomous_exploration/../../exploration_runs/failure-1796377424679128024-9933" "0.30" "/home/cat/robot_vision/ros2_ws/build/autonomous_exploration/braking-replay.csv"
+[43.928s] 8: Test timeout computed to be: 45
+[44.110s] 8: -- run_test.py: invoking following command in '/home/cat/robot_vision/ros2_ws/build/autonomous_exploration':
+[44.111s] 8:  - /home/cat/robot_vision/ros2_ws/build/autonomous_exploration/replay_braking /home/cat/robot_vision/ros2_ws/src/autonomous_exploration/../../exploration_runs/failure-1796377424679128024-9933 0.30 /home/cat/robot_vision/ros2_ws/build/autonomous_exploration/braking-replay.csv
+[44.612s] 8: age_s=0.3 plans=1 rejected=0 speed_limited=133 traveled_m=7.58496 parent_error_m=0.0949856 reached=1
+[44.614s] 8: -- run_test.py: return code 0
+[44.615s] 8: -- run_test.py: generate result file '/home/cat/robot_vision/ros2_ws/build/autonomous_exploration/test_results/autonomous_exploration/test_saved_braking.xml' with successful test
+[44.650s]  8/11 Test  #8: test_saved_braking ...............   Passed    0.73 sec
+[44.651s] test 9
+[44.652s]       Start  9: test_core
+[44.653s] 
+[44.654s] 9: Test command: /usr/bin/python3 "-u" "/opt/ros/humble/share/ament_cmake_test/cmake/run_test.py" "/home/cat/robot_vision/ros2_ws/build/autonomous_exploration/test_results/autonomous_exploration/test_core.gtest.xml" "--package-name" "autonomous_exploration" "--output-file" "/home/cat/robot_vision/ros2_ws/build/autonomous_exploration/ament_cmake_gtest/test_core.txt" "--command" "/home/cat/robot_vision/ros2_ws/build/autonomous_exploration/test_core" "--gtest_output=xml:/home/cat/robot_vision/ros2_ws/build/autonomous_exploration/test_results/autonomous_exploration/test_core.gtest.xml"
+[44.655s] 9: Test timeout computed to be: 60
+[44.843s] 9: -- run_test.py: invoking following command in '/home/cat/robot_vision/ros2_ws/build/autonomous_exploration':
+[44.844s] 9:  - /home/cat/robot_vision/ros2_ws/build/autonomous_exploration/test_core --gtest_output=xml:/home/cat/robot_vision/ros2_ws/build/autonomous_exploration/test_results/autonomous_exploration/test_core.gtest.xml
+[44.851s] 9: Running main() from /opt/ros/humble/src/gtest_vendor/src/gtest_main.cc
+[44.851s] 9: [==========] Running 31 tests from 8 test suites.
+[44.852s] 9: [----------] Global test environment set-up.
+[44.852s] 9: [----------] 5 tests from Grid
+[44.853s] 9: [ RUN      ] Grid.RayHitAndNoReturn
+[44.854s] 9: [       OK ] Grid.RayHitAndNoReturn (0 ms)
+[44.856s] 9: [ RUN      ] Grid.HitDominatesCrossingFreeRayWithinOneScan
+[44.857s] 9: [       OK ] Grid.HitDominatesCrossingFreeRayWithinOneScan (0 ms)
+[44.857s] 9: [ RUN      ] Grid.GrazingHitDoesNotClearWallBehindItsEndpoint
+[44.858s] 9: [       OK ] Grid.GrazingHitDoesNotClearWallBehindItsEndpoint (0 ms)
+[44.858s] 9: [ RUN      ] Grid.ExpandsBeforeIntegratingAndPreservesSafeWorldCells
+[44.859s] 9: [       OK ] Grid.ExpandsBeforeIntegratingAndPreservesSafeWorldCells (0 ms)
+[44.859s] 9: [ RUN      ] Grid.ReportsClippingAtConfiguredExpansionLimit
+[44.859s] 9: [       OK ] Grid.ReportsClippingAtConfiguredExpansionLimit (0 ms)
+[44.860s] 9: [----------] 5 tests from Grid (0 ms total)
+[44.860s] 9: 
+[44.861s] 9: [----------] 11 tests from Navigation
+[44.861s] 9: [ RUN      ] Navigation.RejectUnknownAndCornerCut
+[44.863s] 9: [       OK ] Navigation.RejectUnknownAndCornerCut (0 ms)
+[44.866s] 9: [ RUN      ] Navigation.FindsDetourAroundWall
+[44.869s] 9: [       OK ] Navigation.FindsDetourAroundWall (1 ms)
+[44.870s] 9: [ RUN      ] Navigation.ReobservationUsesSafeDifferentViewWithoutClaimingGoal
+[44.871s] 9: [       OK ] Navigation.ReobservationUsesSafeDifferentViewWithoutClaimingGoal (4 ms)
+[44.871s] 9: [ RUN      ] Navigation.ReobservationRejectsUnobservedOrOccupiedGoal
+[44.872s] 9: [       OK ] Navigation.ReobservationRejectsUnobservedOrOccupiedGoal (0 ms)
+[44.873s] 9: [ RUN      ] Navigation.RejectsUnsafeContinuousPoseEvenWhenCellCenterIsSafe
+[44.874s] 9: [       OK ] Navigation.RejectsUnsafeContinuousPoseEvenWhenCellCenterIsSafe (1 ms)
+[44.875s] 9: [ RUN      ] Navigation.RejectsUnsafeSweptFootprintBetweenSafeEndpoints
+[44.875s] 9: [       OK ] Navigation.RejectsUnsafeSweptFootprintBetweenSafeEndpoints (1 ms)
+[44.876s] 9: [ RUN      ] Navigation.KnownSubcellExitWithoutRelaxingMargin
+[44.877s] 9: [       OK ] Navigation.KnownSubcellExitWithoutRelaxingMargin (7 ms)
+[44.877s] 9: [ RUN      ] Navigation.UsesEntireConfiguredToleranceForSafeReachableGoal
+[44.886s] 9: [       OK ] Navigation.UsesEntireConfiguredToleranceForSafeReachableGoal (22 ms)
+[44.887s] 9: [ RUN      ] Navigation.ReachesSafeContinuousGoalWhenNoGridCenterFitsTolerance
+[44.910s] 9: [       OK ] Navigation.ReachesSafeContinuousGoalWhenNoGridCenterFitsTolerance (24 ms)
+[44.911s] 9: [ RUN      ] Navigation.ContinuousGoalDoesNotBypassDisconnectedSafetyMap
+[44.930s] 9: [       OK ] Navigation.ContinuousGoalDoesNotBypassDisconnectedSafetyMap (21 ms)
+[44.931s] 9: [ RUN      ] Navigation.UnsafeToleranceAreaNeverGeneratesARoute
+[44.950s] 9: [       OK ] Navigation.UnsafeToleranceAreaNeverGeneratesARoute (18 ms)
+[44.951s] 9: [----------] 11 tests from Navigation (99 ms total)
+[44.951s] 9: 
+[44.952s] 9: [----------] 3 tests from Control
+[44.953s] 9: [ RUN      ] Control.RequiresSafeBrakingSweepAndFreshMap
+[44.953s] 9: [       OK ] Control.RequiresSafeBrakingSweepAndFreshMap (1 ms)
+[44.954s] 9: [ RUN      ] Control.StopsForObstacleAndInvalidScan
+[44.955s] 9: [       OK ] Control.StopsForObstacleAndInvalidScan (0 ms)
+[44.956s] 9: [ RUN      ] Control.SlowsACommandOnlyWhenMeasuredBrakingIsSafe
+[44.958s] 9: [       OK ] Control.SlowsACommandOnlyWhenMeasuredBrakingIsSafe (0 ms)
+[44.960s] 9: [----------] 3 tests from Control (1 ms total)
+[44.960s] 9: 
+[44.962s] 9: [----------] 2 tests from Frontier
+[44.963s] 9: [ RUN      ] Frontier.ClustersAndRequiresReachableKnownView
+[44.964s] 9: [       OK ] Frontier.ClustersAndRequiresReachableKnownView (1 ms)
+[44.965s] 9: [ RUN      ] Frontier.EnclosedPocketRequiresBothFootprintExclusionAndNoSensorView
+[44.966s] 9: [       OK ] Frontier.EnclosedPocketRequiresBothFootprintExclusionAndNoSensorView (5 ms)
+[44.967s] 9: [----------] 2 tests from Frontier (6 ms total)
+[44.968s] 9: 
+[44.969s] 9: [----------] 6 tests from Topology
+[44.970s] 9: [ RUN      ] Topology.MatchingPersistenceAndCycles
+[44.970s] 9: [       OK ] Topology.MatchingPersistenceAndCycles (2 ms)
+[44.971s] 9: [ RUN      ] Topology.MergesConfirmedReverseOpeningAndPreservesOtherIDs
+[44.971s] 9: [       OK ] Topology.MergesConfirmedReverseOpeningAndPreservesOtherIDs (0 ms)
+[44.972s] 9: [ RUN      ] Topology.ClosingLoopKeepsAncestorFrameAndNewPendingBranch
+[44.972s] 9: [       OK ] Topology.ClosingLoopKeepsAncestorFrameAndNewPendingBranch (0 ms)
+[44.973s] 9: [ RUN      ] Topology.RetryDoesNotAddAnUntraveledDistance
+[44.974s] 9: [       OK ] Topology.RetryDoesNotAddAnUntraveledDistance (0 ms)
+[44.975s] 9: [ RUN      ] Topology.WallSeparatesNearbyNodesWithTheSameSignature
+[44.976s] 9: [       OK ] Topology.WallSeparatesNearbyNodesWithTheSameSignature (0 ms)
+[44.977s] 9: [ RUN      ] Topology.SharesPendingPortalBetweenVisibleObservers
+[44.978s] 9: [       OK ] Topology.SharesPendingPortalBetweenVisibleObservers (1 ms)
+[44.978s] 9: [----------] 6 tests from Topology (3 ms total)
+[44.979s] 9: 
+[44.981s] 9: [----------] 1 test from Explorer
+[44.981s] 9: [ RUN      ] Explorer.StartPauseResumeAndStop
+[44.982s] 9: [       OK ] Explorer.StartPauseResumeAndStop (0 ms)
+[44.983s] 9: [----------] 1 test from Explorer (0 ms total)
+[44.984s] 9: 
+[44.986s] 9: [----------] 2 tests from Sensors
+[44.987s] 9: [ RUN      ] Sensors.DistinguishesClearHitInvalidAndBelowMinimum
+[44.988s] 9: [       OK ] Sensors.DistinguishesClearHitInvalidAndBelowMinimum (0 ms)
+[44.988s] 9: [ RUN      ] Sensors.TimestampInterpolationAcrossHeadingSeam
+[44.989s] 9: [       OK ] Sensors.TimestampInterpolationAcrossHeadingSeam (0 ms)
+[44.991s] 9: [----------] 2 tests from Sensors (0 ms total)
+[44.991s] 9: 
+[44.993s] 9: [----------] 1 test from Entrance
+[44.995s] 9: [ RUN      ] Entrance.FindsPhysicalOpeningAcrossAngleSeamWithoutFrontiers
+[44.997s] 9: [       OK ] Entrance.FindsPhysicalOpeningAcrossAngleSeamWithoutFrontiers (1 ms)
+[44.998s] 9: [----------] 1 test from Entrance (1 ms total)
+[45.000s] 9: 
+[45.001s] 9: [----------] Global test environment tear-down
+[45.002s] 9: [==========] 31 tests from 8 test suites ran. (110 ms total)
+[45.003s] 9: [  PASSED  ] 31 tests.
+[45.004s] 9: -- run_test.py: return code 0
+[45.005s] 9: -- run_test.py: inject classname prefix into gtest result file '/home/cat/robot_vision/ros2_ws/build/autonomous_exploration/test_results/autonomous_exploration/test_core.gtest.xml'
+[45.005s] 9: -- run_test.py: verify result file '/home/cat/robot_vision/ros2_ws/build/autonomous_exploration/test_results/autonomous_exploration/test_core.gtest.xml'
+[45.011s]  9/11 Test  #9: test_core ........................   Passed    0.36 sec
+[45.012s] test 10
+[45.012s]       Start 10: test_footprint
+[45.013s] 
+[45.013s] 10: Test command: /usr/bin/python3 "-u" "/opt/ros/humble/share/ament_cmake_test/cmake/run_test.py" "/home/cat/robot_vision/ros2_ws/build/autonomous_exploration/test_results/autonomous_exploration/test_footprint.gtest.xml" "--package-name" "autonomous_exploration" "--output-file" "/home/cat/robot_vision/ros2_ws/build/autonomous_exploration/ament_cmake_gtest/test_footprint.txt" "--command" "/home/cat/robot_vision/ros2_ws/build/autonomous_exploration/test_footprint" "--gtest_output=xml:/home/cat/robot_vision/ros2_ws/build/autonomous_exploration/test_results/autonomous_exploration/test_footprint.gtest.xml"
+[45.014s] 10: Test timeout computed to be: 60
+[45.213s] 10: -- run_test.py: invoking following command in '/home/cat/robot_vision/ros2_ws/build/autonomous_exploration':
+[45.214s] 10:  - /home/cat/robot_vision/ros2_ws/build/autonomous_exploration/test_footprint --gtest_output=xml:/home/cat/robot_vision/ros2_ws/build/autonomous_exploration/test_results/autonomous_exploration/test_footprint.gtest.xml
+[45.222s] 10: Running main() from /opt/ros/humble/src/gtest_vendor/src/gtest_main.cc
+[45.222s] 10: [==========] Running 2 tests from 1 test suite.
+[45.223s] 10: [----------] Global test environment set-up.
+[45.223s] 10: [----------] 2 tests from Footprint
+[45.224s] 10: [ RUN      ] Footprint.IncludesFixedParentAndWheelProjection
+[45.226s] 10: [       OK ] Footprint.IncludesFixedParentAndWheelProjection (4 ms)
+[45.227s] 10: [ RUN      ] Footprint.MissingGeometryDeniesMotion
+[45.229s] 10: [       OK ] Footprint.MissingGeometryDeniesMotion (3 ms)
+[45.231s] 10: [----------] 2 tests from Footprint (7 ms total)
+[45.232s] 10: 
+[45.233s] 10: [----------] Global test environment tear-down
+[45.234s] 10: [==========] 2 tests from 1 test suite ran. (7 ms total)
+[45.235s] 10: [  PASSED  ] 2 tests.
+[45.236s] 10: -- run_test.py: return code 0
+[45.237s] 10: -- run_test.py: inject classname prefix into gtest result file '/home/cat/robot_vision/ros2_ws/build/autonomous_exploration/test_results/autonomous_exploration/test_footprint.gtest.xml'
+[45.237s] 10: -- run_test.py: verify result file '/home/cat/robot_vision/ros2_ws/build/autonomous_exploration/test_results/autonomous_exploration/test_footprint.gtest.xml'
+[45.268s] 10/11 Test #10: test_footprint ...................   Passed    0.26 sec
+[45.269s] test 11
+[45.270s]       Start 11: test_scenes
+[45.271s] 
+[45.272s] 11: Test command: /usr/bin/python3 "-u" "/opt/ros/humble/share/ament_cmake_test/cmake/run_test.py" "/home/cat/robot_vision/ros2_ws/build/autonomous_exploration/test_results/autonomous_exploration/test_scenes.gtest.xml" "--package-name" "autonomous_exploration" "--output-file" "/home/cat/robot_vision/ros2_ws/build/autonomous_exploration/ament_cmake_gtest/test_scenes.txt" "--command" "/home/cat/robot_vision/ros2_ws/build/autonomous_exploration/test_scenes" "--gtest_output=xml:/home/cat/robot_vision/ros2_ws/build/autonomous_exploration/test_results/autonomous_exploration/test_scenes.gtest.xml"
+[45.272s] 11: Test timeout computed to be: 240
+[45.465s] 11: -- run_test.py: invoking following command in '/home/cat/robot_vision/ros2_ws/build/autonomous_exploration':
+[45.465s] 11:  - /home/cat/robot_vision/ros2_ws/build/autonomous_exploration/test_scenes --gtest_output=xml:/home/cat/robot_vision/ros2_ws/build/autonomous_exploration/test_results/autonomous_exploration/test_scenes.gtest.xml
+[45.471s] 11: Running main() from /opt/ros/humble/src/gtest_vendor/src/gtest_main.cc
+[45.471s] 11: [==========] Running 12 tests from 3 test suites.
+[45.472s] 11: [----------] Global test environment set-up.
+[45.472s] 11: [----------] 1 test from Home
+[45.472s] 11: [ RUN      ] Home.KeepsStartAndObservationPosesIndependent
+[45.820s] 11: [       OK ] Home.KeepsStartAndObservationPosesIndependent (348 ms)
+[45.821s] 11: [----------] 1 test from Home (348 ms total)
+[45.822s] 11: 
+[45.823s] 11: [----------] 1 test from Backtrack
+[45.823s] 11: [ RUN      ] Backtrack.AStuckRobotDoesNotPopAnUnconfirmedParent
+[46.333s] 11: [       OK ] Backtrack.AStuckRobotDoesNotPopAnUnconfirmedParent (513 ms)
+[46.334s] 11: [----------] 1 test from Backtrack (513 ms total)
+[46.335s] 11: 
+[46.336s] 11: [----------] 10 tests from Indoor/SceneTest
+[46.336s] 11: [ RUN      ] Indoor/SceneTest.SensorOnlyClosedLoop/room
+[46.371s] 11: METRIC room,COMPLETED,1.8,0,0,1,0,0,0,1,0,0,5120,5120,0,1088,0,99.998,17264,0,1,所有可达分支和有效前沿已处理，已到达返航位姿
+[46.372s] 11: [       OK ] Indoor/SceneTest.SensorOnlyClosedLoop/room (37 ms)
+[46.373s] 11: [ RUN      ] Indoor/SceneTest.SensorOnlyClosedLoop/rooms
+[47.218s] 11: METRIC rooms,COMPLETED,116.1,11.572,5.4346,5,5,4,4,10,0,0,9357,9360,0,2000,0.063967,100,17264,0,5,所有可达分支和有效前沿已处理，已到达返航位姿
+[47.220s] 11: [       OK ] Indoor/SceneTest.SensorOnlyClosedLoop/rooms (849 ms)
+[47.221s] 11: [ RUN      ] Indoor/SceneTest.SensorOnlyClosedLoop/junction
+[47.793s] 11: METRIC junction,COMPLETED,112.35,9.972,4.7027,4,4,5,4,10,0,0,4112,4112,0,1524,0.09187,99.996,17264,0,4,所有可达分支和有效前沿已处理，已到达返航位姿
+[47.796s] 11: [       OK ] Indoor/SceneTest.SensorOnlyClosedLoop/junction (572 ms)
+[47.799s] 11: [ RUN      ] Indoor/SceneTest.SensorOnlyClosedLoop/ring
+[48.739s] 11: METRIC ring,COMPLETED,205.95,22.315,8.6064,8,12,6,6,15,0,0,7840,7840,0,2228,0.044781,99.998,17264,1,6,所有可达分支和有效前沿已处理，已到达返航位姿
+[48.740s] 11: [       OK ] Indoor/SceneTest.SensorOnlyClosedLoop/ring (948 ms)
+[48.741s] 11: [ RUN      ] Indoor/SceneTest.SensorOnlyClosedLoop/furniture
+[49.945s] 11: METRIC furniture,COMPLETED,179.85,20.007,9.8658,8,10,7,7,15,0,0,7914,7917,0,2441,0.088044,99.997,17264,0,5,所有可达分支和有效前沿已处理，已到达返航位姿
+[49.946s] 11: [       OK ] Indoor/SceneTest.SensorOnlyClosedLoop/furniture (1206 ms)
+[49.948s] 11: [ RUN      ] Indoor/SceneTest.SensorOnlyClosedLoop/narrow
+[50.254s] 11: METRIC narrow,COMPLETED,49.05,4.0405,1.9781,2,2,1,1,3,0,0,4856,4864,0,1400,0.08579,100,17264,0,2,所有可达分支和有效前沿已处理，已到达返航位姿
+[50.255s] 11: [       OK ] Indoor/SceneTest.SensorOnlyClosedLoop/narrow (309 ms)
+[50.256s] 11: [ RUN      ] Indoor/SceneTest.SensorOnlyClosedLoop/sealed
+[51.068s] 11: METRIC sealed,INCOMPLETE,116.85,7.9083,2.0338,3,3,8,5,13,0,0,3554,3754,1062,3136,0.042193,100,17264,6,2, 尚有 2 处不可接近或无进展前沿。
+[51.068s] 11: [       OK ] Indoor/SceneTest.SensorOnlyClosedLoop/sealed (814 ms)
+[51.068s] 11: [ RUN      ] Indoor/SceneTest.SensorOnlyClosedLoop/drift
+[51.928s] 11: METRIC drift,COMPLETED,121.95,12.404,5.8573,5,5,4,4,10,0,0,9166,9360,0,2000,0.069517,99.994,17264,0,5,所有可达分支和有效前沿已处理，已到达返航位姿
+[51.929s] 11: [       OK ] Indoor/SceneTest.SensorOnlyClosedLoop/drift (861 ms)
+[51.930s] 11: [ RUN      ] Indoor/SceneTest.SensorOnlyClosedLoop/open
+[52.544s] 11: METRIC open,COMPLETED,162.45,15.827,2.4252,7,8,4,2,13,0,0,5808,5808,0,1168,0.057371,99.997,17264,6,1,所有可达分支和有效前沿已处理，已到达返航位姿
+[52.544s] 11: [       OK ] Indoor/SceneTest.SensorOnlyClosedLoop/open (614 ms)
+[52.546s] 11: [ RUN      ] Indoor/SceneTest.SensorOnlyClosedLoop/bounded
+[52.575s] 11: METRIC bounded,INCOMPLETE,1.35,0,0,1,0,0,0,1,0,0,9216,40000,0,3136,0,100,17264,0,1, 观测超出配置地图边界。
+[52.578s] 11: [       OK ] Indoor/SceneTest.SensorOnlyClosedLoop/bounded (30 ms)
+[52.579s] 11: [----------] 10 tests from Indoor/SceneTest (6240 ms total)
+[52.581s] 11: 
+[52.583s] 11: [----------] Global test environment tear-down
+[52.584s] 11: [==========] 12 tests from 3 test suites ran. (7101 ms total)
+[52.585s] 11: [  PASSED  ] 12 tests.
+[52.586s] 11: -- run_test.py: return code 0
+[52.587s] 11: -- run_test.py: inject classname prefix into gtest result file '/home/cat/robot_vision/ros2_ws/build/autonomous_exploration/test_results/autonomous_exploration/test_scenes.gtest.xml'
+[52.588s] 11: -- run_test.py: verify result file '/home/cat/robot_vision/ros2_ws/build/autonomous_exploration/test_results/autonomous_exploration/test_scenes.gtest.xml'
+[52.629s] 11/11 Test #11: test_scenes ......................   Passed    7.36 sec
+[52.635s] 
+[52.637s] 100% tests passed, 0 tests failed out of 11
+[52.638s] 
+[52.639s] Label Time Summary:
+[52.641s] gtest    =   8.48 sec*proc (4 tests)
+[52.642s] 
+[52.643s] Total Test time (real) =  52.53 sec
+[52.666s] Invoked command in '/home/cat/robot_vision/ros2_ws/build/autonomous_exploration' returned '0': AMENT_PREFIX_PATH=/home/cat/robot_vision/ros2_ws/install/autonomous_exploration:${AMENT_PREFIX_PATH} CMAKE_PREFIX_PATH=/home/cat/robot_vision/ros2_ws/install/autonomous_exploration LD_LIBRARY_PATH=/home/cat/robot_vision/ros2_ws/install/autonomous_exploration/lib:${LD_LIBRARY_PATH} /usr/bin/ctest -C Release -D ExperimentalTest --no-compress-output -V --force-new-ctest-process

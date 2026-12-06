@@ -145,7 +145,7 @@ std::unique_ptr<Explorer> Explorer::recover(Config cfg, Footprint body,
         throw std::invalid_argument("轨迹模式坐标与轨迹不符");
       const auto label = line.substr(last + 1);
       for (auto value :
-           {TravelPhase::Dfs, TravelPhase::Backtrack, TravelPhase::Frontier, TravelPhase::Home})
+           {TravelPhase::Dfs, TravelPhase::Backtrack, TravelPhase::Frontier, TravelPhase::Home, TravelPhase::Visual})
         if (label == phaseName(value))
           phase = value;
       if (label != phaseName(phase))
@@ -166,6 +166,10 @@ std::unique_ptr<Explorer> Explorer::recover(Config cfg, Footprint body,
   stats.dfs_distance = saved["dfs_distance_m"].as<double>(0);
   stats.home_distance = saved["home_distance_m"].as<double>(0);
   stats.frontier_distance = saved["frontier_distance_m"].as<double>(0);
+  stats.visual_distance = saved["visual_distance_m"].as<double>(0);
+  stats.visual_stations = saved["visual_stations_completed"].as<int>(0);
+  stats.visual_skipped = saved["visual_stations_skipped"].as<int>(0);
+  explorer->visual_started_ = saved["visual_survey_started"].as<bool>(false);
   stats.unclassified_distance =
       saved["unclassified_distance_m"].as<double>(stats.distance - stats.backtrack_distance);
   stats.complete_history = has_modes && saved["phase_history_complete"].as<bool>(false);

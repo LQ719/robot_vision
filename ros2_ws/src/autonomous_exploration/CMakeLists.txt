@@ -13,7 +13,7 @@ foreach(dependency rclcpp sensor_msgs nav_msgs geometry_msgs visualization_msgs 
   find_package(${dependency} REQUIRED)
 endforeach()
 add_library(exploration_core
-  src/types.cpp src/sensors.cpp src/grid.cpp src/navigation.cpp src/perception.cpp src/topology.cpp src/explorer.cpp src/save.cpp src/recovery.cpp)
+  src/types.cpp src/sensors.cpp src/grid.cpp src/navigation.cpp src/perception.cpp src/topology.cpp src/explorer.cpp src/visual_survey.cpp src/save.cpp src/recovery.cpp)
 target_include_directories(exploration_core PUBLIC
   $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
   $<INSTALL_INTERFACE:include>)
@@ -24,6 +24,17 @@ target_link_libraries(exploration_node exploration_core)
 ament_target_dependencies(exploration_node ament_index_cpp rclcpp sensor_msgs nav_msgs geometry_msgs visualization_msgs std_msgs std_srvs tf2 tf2_ros tf2_geometry_msgs urdf)
 install(TARGETS exploration_node DESTINATION lib/${PROJECT_NAME})
 install(PROGRAMS scripts/imu_odometry.py scripts/render_trajectory.py DESTINATION lib/${PROJECT_NAME})
+set(vision_root "${CMAKE_CURRENT_SOURCE_DIR}/../../..")
+install(PROGRAMS scripts/semantic_camera.py scripts/semantic_map.py scripts/render_semantic.py DESTINATION lib/${PROJECT_NAME})
+set(semantic_modules __init__ detector patrol_log patrol_sensors render rosio scene settings spatial
+    semantic_footprints semantic_fusion semantic_grid semantic_report)
+foreach(module IN LISTS semantic_modules)
+  install(FILES "${vision_root}/vision/${module}.py" DESTINATION lib/${PROJECT_NAME}/vision)
+endforeach()
+ament_environment_hooks("${CMAKE_CURRENT_SOURCE_DIR}/env-hooks/semantic_python.dsv.in")
+install(DIRECTORY "${vision_root}/models/" DESTINATION share/${PROJECT_NAME}/models
+        FILES_MATCHING PATTERN "*.json" PATTERN "*.rknn" PATTERN "*.onnx" PATTERN "*.py"
+        PATTERN "LICENSE*" PATTERN "__pycache__" EXCLUDE)
 install(TARGETS exploration_core EXPORT exploration_targets ARCHIVE DESTINATION lib LIBRARY DESTINATION lib)
 install(DIRECTORY include/ DESTINATION include)
 install(FILES README.md DESTINATION share/${PROJECT_NAME})
@@ -34,6 +45,9 @@ if(BUILD_TESTING)
   find_package(ament_cmake_gtest REQUIRED)
   find_package(ament_cmake_test REQUIRED)
   find_package(Python3 REQUIRED COMPONENTS Interpreter)
+  ament_add_test(test_semantics TIMEOUT 45
+    COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/test/test_semantics.py
+    GENERATE_RESULT_FOR_RETURN_CODE_ZERO)
   ament_add_test(test_sdf_reference TIMEOUT 30
     COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/test/test_sdf_reference.py
     GENERATE_RESULT_FOR_RETURN_CODE_ZERO)

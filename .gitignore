@@ -5,3 +5,6 @@ __pycache__/
 *.py[cod]
 runs/
 datasets/
+.semantic-sessions/
+.semantic-export.lock
+.object-ids.lock
