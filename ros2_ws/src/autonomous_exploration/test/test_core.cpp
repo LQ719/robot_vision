@@ -37,6 +37,33 @@ void obstacle(Grid& g, Cell c) {
   g.integrate(s);
 }
 }  // namespace
+TEST(Grid, FlatFaceNearCellBoundarySurvivesExteriorGrazingRays) {
+  const auto c = config();
+  const Footprint footprint{0.30, 0.23};
+  const Point origin{0.0, 0.025}, surface{0.99, 0.025}, interior{1.04, 0.025};
+  Scan hits;
+  hits.reliable = true;
+  for (double y : {0.005, 0.025, 0.045}) {
+    const Point end{surface.x, y};
+    hits.rays.push_back({origin, end, bearing(origin, end), distance(origin, end), Echo::Hit});
+  }
+  Grid grid(c, footprint, origin);
+  grid.integrate(hits);
+  Scan passing;
+  passing.reliable = true;
+  passing.rays = {{{0.97, -0.25}, {0.97, 0.25}, pi / 2, 0.50, Echo::Clear}};
+  for (int i = 0; i < 16; ++i)
+    grid.integrate(passing);
+  EXPECT_EQ(grid.at(grid.cell(surface)), Space::Free);
+  EXPECT_EQ(grid.at(grid.cell(interior)), Space::Occupied);
+  EXPECT_EQ(grid.at(grid.cell(Point{1.16, 0.025})), Space::Unknown);
+
+  Grid edge(c, footprint, origin);
+  hits.rays.front().echo = Echo::Invalid;
+  edge.integrate(hits);
+  EXPECT_EQ(edge.at(edge.cell(surface)), Space::Occupied);
+  EXPECT_EQ(edge.at(edge.cell(interior)), Space::Unknown);
+}
 TEST(Grid, RayHitAndNoReturn) {
   auto c = config();
   Grid g(c, body(), {0, 0});

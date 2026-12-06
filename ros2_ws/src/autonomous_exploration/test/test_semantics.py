@@ -5,6 +5,7 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 import numpy as np
 import yaml
@@ -76,6 +77,84 @@ class MeasuredFurniture(unittest.TestCase):
 
 
 class Association(unittest.TestCase):
+    def test_top_cropped_bottle_uses_only_intact_horizontal_bearing(self):
+        target = np.array([2.4, 0.5, 0.90])
+        optical = np.array([[0, -1, 0], [0, 0, -1], [1, 0, 0]])
+
+        def capture(position, track, start):
+            origin = np.array(position)
+            frames = []
+            for i, cx in enumerate((250, 280, 310, 340, 370)):
+                k = np.array([[500, 0, cx], [0, 500, 240], [0, 0, 1]])
+                ray = target - origin
+                p = k @ optical @ ray
+                u, v = p[:2] / p[2]
+                w, h = 500 * 0.09 / p[2], 500 * 0.18 / p[2]
+                bounds = [max(0, u - w / 2), max(0, v - h / 2), min(640, u + w / 2), min(480, v + h / 2)]
+                det = dict(track_id=track, **{"class": "bottle"}, confidence=0.92, bbox_xyxy=bounds,
+                           clipped=bounds[1] == 0, ray=(ray / np.linalg.norm(ray)).tolist(), angular_width=w / 500)
+                frames.append(dict(segment="test", stamp_ns=start+i, width=640, height=480,
+                                   origin=origin.tolist(), detections=[det], calibration={
+                                       "K": k.ravel().tolist(),
+                                       "rotation_map_from_optical": optical.T.ravel().tolist()}))
+            return frames
+
+        full = capture([0, 0, 0.2], 1, 1)
+        partial = capture([1, 1, 0.2], 2, 20)
+        self.assertFalse(fuse(full)[0])
+        self.assertFalse(fuse(partial)[0])
+        objects = fuse(full + partial)[0]
+        self.assertEqual(len(objects), 1)
+        self.assertEqual(objects[0]["method"], "multiview_image_columns")
+        np.testing.assert_allclose(objects[0]["map_xy_m"], target[:2], atol=0.02)
+        for f in partial:
+            f["detections"][0]["bbox_xyxy"][0] = 0
+        self.assertFalse(fuse(full + partial)[0])
+
+    def test_partial_carton_only_merges_with_one_shared_measured_outline(self):
+        centre = np.array([2.6, 0.0, 0.24])
+        edge = centre + [0, 0.22, 0]
+        positions = np.linspace(-1, 1, 15)
+        whole = exposures([centre], positions)
+        partial = exposures([edge], positions[::-1], 70, [2])
+        for frames, target, width in ((whole, centre, 0.50), (partial, edge, 0.16)):
+            for f in frames:
+                det = f["detections"][0]
+                det["class"] = "cardboard_box"
+                det["angular_width"] = width / np.linalg.norm(target - f["origin"])
+        cells = np.zeros((80, 100), dtype=np.int8)
+        cells[36:45, 48] = cells[36:45, 56] = 100
+        cells[36, 48:57] = cells[44, 48:57] = 100
+        grid = OccupancySupport(cells, [-0.025, -2.025, 0.0], 0.05, 0.24)
+        self.assertEqual(len(fuse(whole + partial)[0]), 2)
+        items = fuse(whole + partial, grid)[0]
+        self.assertEqual(len(items), 1)
+        self.assertEqual(items[0]["observations"], 30)
+        # Two boxes visible in the same exposure stay separate even when their
+        # silhouettes overlap one laser component.
+        for a, b in zip(whole, reversed(partial)):
+            a["detections"].extend(b["detections"])
+        self.assertEqual(len(fuse(whole, grid)[0]), 2)
+
+    def test_final_triangulated_point_must_agree_with_measured_laser_slice(self):
+        target = np.array([2.90, 0.0, 0.24])
+        frames = exposures([target], np.linspace(-0.7, 0.7, 12))
+        for f in frames:
+            d = f["detections"][0]
+            d["class"] = "cardboard_box"
+            d["angular_width"] = 0.08 / np.linalg.norm(target - f["origin"])
+        cells = np.zeros((80, 100), dtype=np.int8)
+        cells[40, 52] = 100
+        grid = OccupancySupport(cells, [0.0, -2.025, 0.0], 0.05, 0.24)
+        seed = np.array([2.75, 0.0, 0.24])
+        self.assertGreater(grid.footprint(seed, 0.08, 0.13), 0)
+        self.assertEqual(grid.footprint(target, 0.08, 0.13), 0)
+        with patch("vision.semantic_fusion.ray_seeds", return_value=[seed]):
+            self.assertEqual(len(fuse(frames)[0]), 1)
+            found, pending, _ = fuse(frames, grid)
+            self.assertFalse(found)
+            self.assertIsNone(pending[0]["map_xy_m"])
+
     def test_revisits_and_identical_neighbors(self):
         obj = [(2.7, 0.0, 0.45), (2.7, 0.31, 0.45)]
         a = exposures(obj, np.linspace(-1, 1, 14))
@@ -171,6 +250,22 @@ class Report(unittest.TestCase):
             self.assertTrue(any(math.dist(obj["map_xy_m"], [2.5, y]) < 0.06 for y in centre_y))
         self.assertEqual(fuse([], grid)[0], [])
 
+        # Crop the left edge of the first table from every calibrated exposure.
+        # Its remaining legs still project inside the box, but the hidden extent
+        # must not create a separate ID from a partial rectangle of scan returns.
+        for f in frames:
+            det = f["detections"][0]
+            left, top, right, bottom = det["bbox_xyxy"]
+            cut = int(left + 0.25 * (right - left))
+            f["width"] -= cut
+            f["calibration"]["K"][2] -= cut
+            det["bbox_xyxy"] = [0, top, right - cut, bottom]
+            det["clipped"] = True
+            f["detections"] = [det]
+        found, pending, _ = fuse(frames, grid)
+        self.assertFalse(found)
+        self.assertIsNone(pending[0]["map_xy_m"])
+
     def test_lidar_slice_only_constrains_observed_height(self):
         cells = np.zeros((60, 60), dtype=np.int8)
         cells[20, 20] = 100
@@ -178,6 +273,20 @@ class Report(unittest.TestCase):
         self.assertGreater(grid.footprint(np.array([1.02, 1.02, 0.25]), 0.4, 0.5), 0)
         self.assertEqual(grid.footprint(np.array([2.0, 2.0, 0.25]), 0.4, 0.5), 0)
         self.assertEqual(grid.footprint(np.array([2.0, 2.0, 0.85]), 0.1, 0.2), 1)
+
+    def test_doorway_edge_can_hide_part_of_a_complete_image_box(self):
+        cells = np.zeros((160, 160), dtype=np.int8)
+        cells[:, 110] = 100  # rear wall at x=4 m
+        cells[:75, 35] = 100  # right jamb at x=1 m
+        grid = OccupancySupport(cells, [-0.4, -3.0, 0], 0.04, 0.24)
+        camera = np.array([0.0, 0.0, 0.2])
+        optical = np.array([[0, -1, 0], [0, 0, -1], [1, 0, 0]])
+        matrix = np.array([[550, 0, 320], [0, 550, 240], [0, 0, 1]]) @ optical
+        self.assertTrue(grid.occluded_box_edge(camera, matrix, [200, 120, 320, 360], 640))
+        self.assertFalse(grid.occluded_box_edge(camera, matrix, [100, 120, 200, 360], 640))
+        self.assertFalse(grid.occluded_box_edge(camera, matrix, [200, 10, 320, 55], 640))
+        grid.cells[:75, 35] = -1
+        self.assertFalse(grid.occluded_box_edge(camera, matrix, [200, 120, 320, 360], 640))
 
     def test_earlier_manual_report_cannot_replace_a_later_completion(self):
         with tempfile.TemporaryDirectory() as directory:

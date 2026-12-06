@@ -5,6 +5,8 @@ import argparse
 import hashlib
 import json
 import math
+import os
+import tempfile
 from collections import Counter
 from pathlib import Path
 
@@ -222,6 +224,11 @@ if __name__ == "__main__":
         help="also project a scene annotation into the recorded images for diagnosis",
     )
     parser.add_argument("--output", type=Path)
+    parser.add_argument(
+        "--require-perfect",
+        action="store_true",
+        help="exit with status 1 if any independently annotated instance is missed, duplicated or extra",
+    )
     args = parser.parse_args()
     result = evaluate(args.snapshot, args.scene, args.lidar_reference, args.gate_m)
     if args.probe:
@@ -230,5 +237,11 @@ if __name__ == "__main__":
         )
     report = json.dumps(result, indent=2, ensure_ascii=False)
     if args.output:
-        args.output.write_text(report + "\n")
+        with tempfile.NamedTemporaryFile("w", encoding="utf-8", dir=args.output.parent, delete=False) as writer:
+            writer.write(report + "\n")
+            writer.flush()
+            os.fsync(writer.fileno())
+        os.replace(writer.name, args.output)
     print(report)
+    if args.require_perfect and (result["missed"] or result["false_positive"]):
+        raise SystemExit(1)

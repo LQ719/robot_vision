@@ -79,6 +79,7 @@ class Explorer {
   static std::unique_ptr<Explorer> recover(Config, Footprint, const std::filesystem::path&,
                                            const Scan& current, double now);
   void ingest(const Scan&);
+  void observeTableCentres(std::vector<Point> centres) { visual_surfaces_ = std::move(centres); }
   bool start(double now, std::string& reason);
   bool pause(std::string& reason);
   bool resume(std::string& reason);
@@ -126,6 +127,7 @@ class Explorer {
   int frontier_confirmed_{}, active_visit_{-1};
   double frontier_check_stamp_{-1};
   bool final_home_check_{};
+  std::optional<Point> frontier_after_return_;
   void dispatch(Point, Motion, double);
   void planTick(double);
   void motionTick(double);
@@ -138,10 +140,11 @@ class Explorer {
   void matchNode(double);
   int matchObservation(const Signature&);
   void checkFrontiers(double);
+  void visitFrontier(Point view, double now);
   void surveyOrHome(double now);
   void nextVisualStation(double now);
   void visualTick(double now);
-  std::vector<Point> visual_pending_;
+  std::vector<Point> visual_pending_, visual_surfaces_, surveyed_surfaces_, visual_sweeps_;
   bool visual_started_{}, visual_turning_{};
   double visual_yaw_{}, visual_swept_{}, visual_progress_{}, visual_stamp_{};
   void finishHome();

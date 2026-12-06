@@ -14,6 +14,9 @@ autonomous_exploration:
     bridge_node: /sim_bridge
     save_directory: exploration_runs
     recovery_directory: ""  # 显式设置后可通过 /exploration/recover 恢复错误现场
+    visual_station_radius: 1.45  # 全向补拍在可通视地面上的覆盖半径，米
+    visual_table_range: 2.8  # 已定位桌子周围拍摄桌面的首选水平距离，米
+    visual_station_limit: 48  # 每趟最多规划的补拍站点数
     map_resolution: 0.05  # 栅格边长，米
     map_cells: 512  # 正方形地图每边格数，首次观测时以机器人为中心
     map_max_cells: 2048  # 自动扩展的边长上限，超过上限时报告地图截断

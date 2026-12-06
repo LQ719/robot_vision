@@ -14,6 +14,14 @@ distance_m: 62.829386889371058
 backtrack_distance_m: 21.410962609159341
 dfs_distance_m: 22.508250785132248
 frontier_distance_m: 9.4146358814305415
+visual_distance_m: 0
+visual_stations_completed: 0
+visual_stations_skipped: 0
+visual_survey_started: false
+visual_sweep_xy_m:
+  []
+visual_table_centres_m:
+  []
 home_distance_m: 9.4955376136489509
 unclassified_distance_m: 0
 phase_history_complete: true
@@ -48,7 +56,7 @@ last_scan_clipped: false
 map_cells: 512
 map_origin_x: -10.300000000000001
 map_origin_y: -10.300000000000001
-unknown_cells_in_map: 223375
+unknown_cells_in_map: 223372
 footprint_width_m: 0.35499999999999998
 rotation_radius_m: 0.22750000000000001
 safety_margin_m: 0.10000000000000001
@@ -61,8 +69,8 @@ partial_reason: ""
 home_error_m: 0.055554200507928017
 observable_free_coverage: ~
 collisions: ~
-process_peak_rss_kib: 17380
-process_cpu_percent_since_start: 99.997395480617598
+process_peak_rss_kib: 17364
+process_cpu_percent_since_start: 99.996769641948532
 last_scan_stamp: 566.89999999999998
 robot_pose:
   x: 2.506674276910795
@@ -736,7 +744,7 @@ frontier_visits_history:
     failures: 0
     last_time: 441.40000000000003
     normal_rad: 0.69473827619670314
-    unknown_cells: 55
+    unknown_cells: 53
     reason: ""
 frontiers:
   []

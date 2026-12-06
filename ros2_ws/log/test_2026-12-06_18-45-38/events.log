@@ -1,0 +1,949 @@
+[0.000000] (-) TimerEvent: {}
+[0.000939] (autonomous_exploration) JobQueued: {'identifier': 'autonomous_exploration', 'dependencies': OrderedDict([('autonomous_exploration', '/home/cat/robot_vision/ros2_ws/install/autonomous_exploration')])}
+[0.003150] (autonomous_exploration) JobStarted: {'identifier': 'autonomous_exploration'}
+[0.078235] (autonomous_exploration) Command: {'cmd': ['/usr/bin/ctest', '-C', 'Release', '-D', 'ExperimentalTest', '--no-compress-output', '-V', '--force-new-ctest-process', '-j1'], 'cwd': '/home/cat/robot_vision/ros2_ws/build/autonomous_exploration', 'env': OrderedDict([('UMS_MOUNTPOINT', '/mnt/ums'), ('HTTPS_PROXY', 'http://127.0.0.1:17890'), ('GST_V4L2_PREFERRED_FOURCC', 'NV12:YU12:NV16:YUY2'), ('no_proxy', 'localhost,127.0.0.1,::1'), ('USER', 'cat'), ('WESTON_FREEZE_DISPLAY', '/tmp/.freeze_weston'), ('WESTON_DISABLE_ATOMIC', '1'), ('OPENBLAS_NUM_THREADS', '1'), ('SHLVL', '1'), ('USB_FUNCS', 'rndis'), ('LD_LIBRARY_PATH', '/home/cat/robot_vision/ros2_ws/install/autonomous_exploration/lib:/opt/ros/humble/lib/aarch64-linux-gnu:/opt/ros/humble/lib'), ('HOME', '/home/cat'), ('NO_PROXY', 'localhost,127.0.0.1,::1'), ('GST_INSPECT_NO_COLORS', '1'), ('ROS_PYTHON_VERSION', '3'), ('COGL_DRIVER', 'gles2'), ('PLAYBIN2_PREFERRED_VIDEOSINK', 'xvimagesink'), ('MANAGERPID', '1210'), ('GST_VIDEO_DECODER_QOS', '0'), ('SYSTEMD_EXEC_PID', '39388'), ('MAKEFLAGS', '-j2'), ('DBUS_SESSION_BUS_ADDRESS', 'unix:path=/run/user/1000/bus'), ('QTWEBENGINE_CHROMIUM_FLAGS', '--no-sandbox --disable-es3-gl-context --ignore-gpu-blacklist --ignore-gpu-blocklist --enable-accelerated-video-decode'), ('https_proxy', 'http://127.0.0.1:17890'), ('COLCON_PREFIX_PATH', '/home/cat/robot_vision/ros2_ws/install'), ('GST_V4L2SRC_MAX_RESOLUTION', '3840x2160'), ('ROS_DISTRO', 'humble'), ('GTK_IM_MODULE', 'ibus'), ('LOGNAME', 'cat'), ('http_proxy', 'http://127.0.0.1:17890'), ('JOURNAL_STREAM', '7:325487'), ('_', '/usr/bin/colcon'), ('ROS_VERSION', '2'), ('WESTON_DRM_MIN_BUFFERS', '2'), ('WESTON_DRM_KEEP_RATIO', '1'), ('TERM', 'dumb'), ('GST_GL_API', 'gles2'), ('GST_VIDEO_CONVERT_PREFERRED_FORMAT', 'NV12:NV16:I420:YUY2'), ('GST_V4L2SRC_RK_DEVICES', '_mainpath:_selfpath:_bypass:_scale'), ('ROS_LOCALHOST_ONLY', '0'), ('XSERVER_FREEZE_DISPLAY', '/tmp/.freeze_xserver'), ('PATH', '/opt/ros/humble/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/usr/games:/usr/local/games:/snap/bin'), ('INVOCATION_ID', '7231799d1905465ca752f7564d18d5f3'), ('XDG_RUNTIME_DIR', '/run/user/1000'), ('GST_GL_PLATFORM', 'egl'), ('WL_OUTPUT_VERSION', '3'), ('GST_DEBUG_NO_COLOR', '1'), ('GST_V4L2SRC_DEFAULT_DEVICE', '/dev/video-camera0'), ('ADBD_SHELL', '/bin/bash'), ('DISPLAY', ':0'), ('LANG', 'C.UTF-8'), ('XMODIFIERS', '@im=ibus'), ('GST_V4L2_USE_LIBV4L2', '1'), ('UMS_SIZE', '256M'), ('AMENT_PREFIX_PATH', '/home/cat/robot_vision/ros2_ws/install/autonomous_exploration:/opt/ros/humble'), ('SHELL', '/bin/bash'), ('QT_ACCESSIBILITY', '1'), ('UMS_RO', '0'), ('UMS_FSTYPE', 'vfat'), ('QT_IM_MODULE', 'ibus'), ('PWD', '/home/cat/robot_vision/ros2_ws/build/autonomous_exploration'), ('AUTOVIDEOSINK_PREFERRED', 'xvimagesink'), ('WESTON_DRM_MIRROR', '1'), ('ADB_TCP_PORT', '5555'), ('PYTHONPATH', '/home/cat/robot_vision/ros2_ws/install/autonomous_exploration/lib/autonomous_exploration:/opt/ros/humble/lib/python3.10/site-packages:/opt/ros/humble/local/lib/python3.10/dist-packages'), ('HTTP_PROXY', 'http://127.0.0.1:17890'), ('UMS_MOUNT', '0'), ('COLCON', '1'), ('PULSE_HOME', '/userdata/.pulse'), ('CMAKE_PREFIX_PATH', '/home/cat/robot_vision/ros2_ws/install/autonomous_exploration'), ('UMS_FILE', '/ums_shared.img')]), 'shell': False}
+[0.098688] (-) TimerEvent: {}
+[0.106648] (autonomous_exploration) StdoutLine: {'line': b'UpdateCTestConfiguration  from :/home/cat/robot_vision/ros2_ws/build/autonomous_exploration/CTestConfiguration.ini\n'}
+[0.108997] (autonomous_exploration) StdoutLine: {'line': b'Parse Config file:/home/cat/robot_vision/ros2_ws/build/autonomous_exploration/CTestConfiguration.ini\n'}
+[0.110109] (autonomous_exploration) StdoutLine: {'line': b'   Site: lubancat\n'}
+[0.111381] (autonomous_exploration) StdoutLine: {'line': b'   Build name: (empty)\n'}
+[0.112899] (autonomous_exploration) StdoutLine: {'line': b' Add coverage exclude regular expressions.\n'}
+[0.114311] (autonomous_exploration) StdoutLine: {'line': b'Create new tag: 20261206-1045 - Experimental\n'}
+[0.115510] (autonomous_exploration) StdoutLine: {'line': b'UpdateCTestConfiguration  from :/home/cat/robot_vision/ros2_ws/build/autonomous_exploration/CTestConfiguration.ini\n'}
+[0.116763] (autonomous_exploration) StdoutLine: {'line': b'Parse Config file:/home/cat/robot_vision/ros2_ws/build/autonomous_exploration/CTestConfiguration.ini\n'}
+[0.117766] (autonomous_exploration) StdoutLine: {'line': b'Test project /home/cat/robot_vision/ros2_ws/build/autonomous_exploration\n'}
+[0.118839] (autonomous_exploration) StdoutLine: {'line': b'Constructing a list of tests\n'}
+[0.119865] (autonomous_exploration) StdoutLine: {'line': b'Done constructing a list of tests\n'}
+[0.120971] (autonomous_exploration) StdoutLine: {'line': b'Updating test list for fixtures\n'}
+[0.122104] (autonomous_exploration) StdoutLine: {'line': b'Added 0 tests to meet fixture requirements\n'}
+[0.123200] (autonomous_exploration) StdoutLine: {'line': b'Checking test dependency graph...\n'}
+[0.124261] (autonomous_exploration) StdoutLine: {'line': b'Checking test dependency graph end\n'}
+[0.125474] (autonomous_exploration) StdoutLine: {'line': b'test 1\n'}
+[0.126543] (autonomous_exploration) StdoutLine: {'line': b'      Start  1: test_semantics\n'}
+[0.127532] (autonomous_exploration) StdoutLine: {'line': b'\n'}
+[0.128561] (autonomous_exploration) StdoutLine: {'line': b'1: Test command: /usr/bin/python3 "-u" "/opt/ros/humble/share/ament_cmake_test/cmake/run_test.py" "/home/cat/robot_vision/ros2_ws/build/autonomous_exploration/test_results/autonomous_exploration/test_semantics.xml" "--package-name" "autonomous_exploration" "--generate-result-on-success" "--command" "/usr/bin/python3" "/home/cat/robot_vision/ros2_ws/src/autonomous_exploration/test/test_semantics.py"\n'}
+[0.129643] (autonomous_exploration) StdoutLine: {'line': b'1: Test timeout computed to be: 45\n'}
+[0.199020] (-) TimerEvent: {}
+[0.299798] (-) TimerEvent: {}
+[0.321579] (autonomous_exploration) StdoutLine: {'line': b"1: -- run_test.py: invoking following command in '/home/cat/robot_vision/ros2_ws/build/autonomous_exploration':\n"}
+[0.322681] (autonomous_exploration) StdoutLine: {'line': b'1:  - /usr/bin/python3 /home/cat/robot_vision/ros2_ws/src/autonomous_exploration/test/test_semantics.py\n'}
+[0.400109] (-) TimerEvent: {}
+[0.500929] (-) TimerEvent: {}
+[0.601704] (-) TimerEvent: {}
+[0.702494] (-) TimerEvent: {}
+[0.803223] (-) TimerEvent: {}
+[0.903918] (-) TimerEvent: {}
+[1.004634] (-) TimerEvent: {}
+[1.105322] (-) TimerEvent: {}
+[1.205954] (-) TimerEvent: {}
+[1.306678] (-) TimerEvent: {}
+[1.407421] (-) TimerEvent: {}
+[1.508162] (-) TimerEvent: {}
+[1.608965] (-) TimerEvent: {}
+[1.709826] (-) TimerEvent: {}
+[1.810739] (-) TimerEvent: {}
+[1.911521] (-) TimerEvent: {}
+[2.012439] (-) TimerEvent: {}
+[2.113304] (-) TimerEvent: {}
+[2.188678] (autonomous_exploration) StdoutLine: {'line': b'1: ...............\n'}
+[2.189993] (autonomous_exploration) StdoutLine: {'line': b'1: ----------------------------------------------------------------------\n'}
+[2.190461] (autonomous_exploration) StdoutLine: {'line': b'1: Ran 15 tests in 1.305s\n'}
+[2.190837] (autonomous_exploration) StdoutLine: {'line': b'1: \n'}
+[2.191212] (autonomous_exploration) StdoutLine: {'line': b'1: OK\n'}
+[2.213595] (-) TimerEvent: {}
+[2.310961] (autonomous_exploration) StdoutLine: {'line': b'1: -- run_test.py: return code 0\n'}
+[2.311701] (autonomous_exploration) StdoutLine: {'line': b"1: -- run_test.py: generate result file '/home/cat/robot_vision/ros2_ws/build/autonomous_exploration/test_results/autonomous_exploration/test_semantics.xml' with successful test\n"}
+[2.313678] (-) TimerEvent: {}
+[2.370124] (autonomous_exploration) StdoutLine: {'line': b' 1/11 Test  #1: test_semantics ...................   Passed    2.26 sec\n'}
+[2.371033] (autonomous_exploration) StdoutLine: {'line': b'test 2\n'}
+[2.371847] (autonomous_exploration) StdoutLine: {'line': b'      Start  2: test_sdf_reference\n'}
+[2.372582] (autonomous_exploration) StdoutLine: {'line': b'\n'}
+[2.373508] (autonomous_exploration) StdoutLine: {'line': b'2: Test command: /usr/bin/python3 "-u" "/opt/ros/humble/share/ament_cmake_test/cmake/run_test.py" "/home/cat/robot_vision/ros2_ws/build/autonomous_exploration/test_results/autonomous_exploration/test_sdf_reference.xml" "--package-name" "autonomous_exploration" "--generate-result-on-success" "--command" "/usr/bin/python3" "/home/cat/robot_vision/ros2_ws/src/autonomous_exploration/test/test_sdf_reference.py"\n'}
+[2.374290] (autonomous_exploration) StdoutLine: {'line': b'2: Test timeout computed to be: 30\n'}
+[2.413976] (-) TimerEvent: {}
+[2.514632] (-) TimerEvent: {}
+[2.558954] (autonomous_exploration) StdoutLine: {'line': b"2: -- run_test.py: invoking following command in '/home/cat/robot_vision/ros2_ws/build/autonomous_exploration':\n"}
+[2.560067] (autonomous_exploration) StdoutLine: {'line': b'2:  - /usr/bin/python3 /home/cat/robot_vision/ros2_ws/src/autonomous_exploration/test/test_sdf_reference.py\n'}
+[2.614922] (-) TimerEvent: {}
+[2.715643] (-) TimerEvent: {}
+[2.816375] (-) TimerEvent: {}
+[2.917042] (-) TimerEvent: {}
+[3.001045] (autonomous_exploration) StdoutLine: {'line': b'2: ..\n'}
+[3.002366] (autonomous_exploration) StdoutLine: {'line': b'2: ----------------------------------------------------------------------\n'}
+[3.003070] (autonomous_exploration) StdoutLine: {'line': b'2: Ran 2 tests in 0.007s\n'}
+[3.003665] (autonomous_exploration) StdoutLine: {'line': b'2: \n'}
+[3.004239] (autonomous_exploration) StdoutLine: {'line': b'2: OK\n'}
+[3.017287] (-) TimerEvent: {}
+[3.117995] (-) TimerEvent: {}
+[3.121514] (autonomous_exploration) StdoutLine: {'line': b'2: -- run_test.py: return code 0\n'}
+[3.122813] (autonomous_exploration) StdoutLine: {'line': b"2: -- run_test.py: generate result file '/home/cat/robot_vision/ros2_ws/build/autonomous_exploration/test_results/autonomous_exploration/test_sdf_reference.xml' with successful test\n"}
+[3.152890] (autonomous_exploration) StdoutLine: {'line': b' 2/11 Test  #2: test_sdf_reference ...............   Passed    0.78 sec\n'}
+[3.154695] (autonomous_exploration) StdoutLine: {'line': b'test 3\n'}
+[3.156381] (autonomous_exploration) StdoutLine: {'line': b'      Start  3: test_reference\n'}
+[3.158099] (autonomous_exploration) StdoutLine: {'line': b'\n'}
+[3.159299] (autonomous_exploration) StdoutLine: {'line': b'3: Test command: /usr/bin/python3 "-u" "/opt/ros/humble/share/ament_cmake_test/cmake/run_test.py" "/home/cat/robot_vision/ros2_ws/build/autonomous_exploration/test_results/autonomous_exploration/test_reference.xml" "--package-name" "autonomous_exploration" "--generate-result-on-success" "--command" "/usr/bin/python3" "/home/cat/robot_vision/ros2_ws/src/autonomous_exploration/test/test_reference.py"\n'}
+[3.160552] (autonomous_exploration) StdoutLine: {'line': b'3: Test timeout computed to be: 30\n'}
+[3.218193] (-) TimerEvent: {}
+[3.319038] (-) TimerEvent: {}
+[3.330370] (autonomous_exploration) StdoutLine: {'line': b"3: -- run_test.py: invoking following command in '/home/cat/robot_vision/ros2_ws/build/autonomous_exploration':\n"}
+[3.331505] (autonomous_exploration) StdoutLine: {'line': b'3:  - /usr/bin/python3 /home/cat/robot_vision/ros2_ws/src/autonomous_exploration/test/test_reference.py\n'}
+[3.419296] (-) TimerEvent: {}
+[3.520037] (-) TimerEvent: {}
+[3.620732] (-) TimerEvent: {}
+[3.721461] (-) TimerEvent: {}
+[3.814020] (autonomous_exploration) StdoutLine: {'line': b'3: ..\n'}
+[3.815391] (autonomous_exploration) StdoutLine: {'line': b'3: ----------------------------------------------------------------------\n'}
+[3.816310] (autonomous_exploration) StdoutLine: {'line': b'3: Ran 2 tests in 0.046s\n'}
+[3.817232] (autonomous_exploration) StdoutLine: {'line': b'3: \n'}
+[3.818112] (autonomous_exploration) StdoutLine: {'line': b'3: OK\n'}
+[3.821667] (-) TimerEvent: {}
+[3.903800] (autonomous_exploration) StdoutLine: {'line': b'3: -- run_test.py: return code 0\n'}
+[3.904596] (autonomous_exploration) StdoutLine: {'line': b"3: -- run_test.py: generate result file '/home/cat/robot_vision/ros2_ws/build/autonomous_exploration/test_results/autonomous_exploration/test_reference.xml' with successful test\n"}
+[3.921882] (-) TimerEvent: {}
+[3.933184] (autonomous_exploration) StdoutLine: {'line': b' 3/11 Test  #3: test_reference ...................   Passed    0.78 sec\n'}
+[3.934869] (autonomous_exploration) StdoutLine: {'line': b'test 4\n'}
+[3.935635] (autonomous_exploration) StdoutLine: {'line': b'      Start  4: test_ros_safety\n'}
+[3.936362] (autonomous_exploration) StdoutLine: {'line': b'\n'}
+[3.937145] (autonomous_exploration) StdoutLine: {'line': b'4: Test command: /usr/bin/python3 "-u" "/opt/ros/humble/share/ament_cmake_test/cmake/run_test.py" "/home/cat/robot_vision/ros2_ws/build/autonomous_exploration/test_results/autonomous_exploration/test_ros_safety.xml" "--package-name" "autonomous_exploration" "--generate-result-on-success" "--command" "/usr/bin/python3" "/home/cat/robot_vision/ros2_ws/src/autonomous_exploration/test/test_ros_safety.py" "/home/cat/robot_vision/ros2_ws/build/autonomous_exploration/exploration_node" "/home/cat/robot_vision/ros2_ws/src/autonomous_exploration/config/exploration.yaml"\n'}
+[3.937924] (autonomous_exploration) StdoutLine: {'line': b'4: Test timeout computed to be: 100\n'}
+[4.022079] (-) TimerEvent: {}
+[4.120109] (autonomous_exploration) StdoutLine: {'line': b"4: -- run_test.py: invoking following command in '/home/cat/robot_vision/ros2_ws/build/autonomous_exploration':\n"}
+[4.121612] (autonomous_exploration) StdoutLine: {'line': b'4:  - /usr/bin/python3 /home/cat/robot_vision/ros2_ws/src/autonomous_exploration/test/test_ros_safety.py /home/cat/robot_vision/ros2_ws/build/autonomous_exploration/exploration_node /home/cat/robot_vision/ros2_ws/src/autonomous_exploration/config/exploration.yaml\n'}
+[4.122505] (-) TimerEvent: {}
+[4.223084] (-) TimerEvent: {}
+[4.323899] (-) TimerEvent: {}
+[4.424711] (-) TimerEvent: {}
+[4.525393] (-) TimerEvent: {}
+[4.626031] (-) TimerEvent: {}
+[4.726731] (-) TimerEvent: {}
+[4.827437] (-) TimerEvent: {}
+[4.928151] (-) TimerEvent: {}
+[5.028936] (-) TimerEvent: {}
+[5.129527] (-) TimerEvent: {}
+[5.230069] (-) TimerEvent: {}
+[5.330747] (-) TimerEvent: {}
+[5.431458] (-) TimerEvent: {}
+[5.532227] (-) TimerEvent: {}
+[5.633145] (-) TimerEvent: {}
+[5.733922] (-) TimerEvent: {}
+[5.834503] (-) TimerEvent: {}
+[5.935325] (-) TimerEvent: {}
+[6.036119] (-) TimerEvent: {}
+[6.136964] (-) TimerEvent: {}
+[6.237696] (-) TimerEvent: {}
+[6.338531] (-) TimerEvent: {}
+[6.439467] (-) TimerEvent: {}
+[6.540245] (-) TimerEvent: {}
+[6.640905] (-) TimerEvent: {}
+[6.741700] (-) TimerEvent: {}
+[6.842582] (-) TimerEvent: {}
+[6.943413] (-) TimerEvent: {}
+[7.044250] (-) TimerEvent: {}
+[7.145057] (-) TimerEvent: {}
+[7.245911] (-) TimerEvent: {}
+[7.346771] (-) TimerEvent: {}
+[7.447610] (-) TimerEvent: {}
+[7.548451] (-) TimerEvent: {}
+[7.649328] (-) TimerEvent: {}
+[7.750198] (-) TimerEvent: {}
+[7.850966] (-) TimerEvent: {}
+[7.951718] (-) TimerEvent: {}
+[8.052633] (-) TimerEvent: {}
+[8.153464] (-) TimerEvent: {}
+[8.254189] (-) TimerEvent: {}
+[8.355073] (-) TimerEvent: {}
+[8.455964] (-) TimerEvent: {}
+[8.556904] (-) TimerEvent: {}
+[8.657654] (-) TimerEvent: {}
+[8.758430] (-) TimerEvent: {}
+[8.859179] (-) TimerEvent: {}
+[8.960164] (-) TimerEvent: {}
+[9.061130] (-) TimerEvent: {}
+[9.162079] (-) TimerEvent: {}
+[9.263160] (-) TimerEvent: {}
+[9.364027] (-) TimerEvent: {}
+[9.464568] (-) TimerEvent: {}
+[9.565278] (-) TimerEvent: {}
+[9.666139] (-) TimerEvent: {}
+[9.767043] (-) TimerEvent: {}
+[9.867789] (-) TimerEvent: {}
+[9.968858] (-) TimerEvent: {}
+[10.069797] (-) TimerEvent: {}
+[10.170630] (-) TimerEvent: {}
+[10.271443] (-) TimerEvent: {}
+[10.372240] (-) TimerEvent: {}
+[10.472980] (-) TimerEvent: {}
+[10.573817] (-) TimerEvent: {}
+[10.674724] (-) TimerEvent: {}
+[10.775579] (-) TimerEvent: {}
+[10.876488] (-) TimerEvent: {}
+[10.977411] (-) TimerEvent: {}
+[11.078292] (-) TimerEvent: {}
+[11.179123] (-) TimerEvent: {}
+[11.280026] (-) TimerEvent: {}
+[11.381033] (-) TimerEvent: {}
+[11.481893] (-) TimerEvent: {}
+[11.582694] (-) TimerEvent: {}
+[11.683488] (-) TimerEvent: {}
+[11.784392] (-) TimerEvent: {}
+[11.885309] (-) TimerEvent: {}
+[11.986137] (-) TimerEvent: {}
+[12.087016] (-) TimerEvent: {}
+[12.187860] (-) TimerEvent: {}
+[12.288659] (-) TimerEvent: {}
+[12.389454] (-) TimerEvent: {}
+[12.490445] (-) TimerEvent: {}
+[12.591326] (-) TimerEvent: {}
+[12.692092] (-) TimerEvent: {}
+[12.792915] (-) TimerEvent: {}
+[12.893695] (-) TimerEvent: {}
+[12.994454] (-) TimerEvent: {}
+[13.095175] (-) TimerEvent: {}
+[13.195934] (-) TimerEvent: {}
+[13.296659] (-) TimerEvent: {}
+[13.397352] (-) TimerEvent: {}
+[13.497969] (-) TimerEvent: {}
+[13.598614] (-) TimerEvent: {}
+[13.699380] (-) TimerEvent: {}
+[13.800179] (-) TimerEvent: {}
+[13.900882] (-) TimerEvent: {}
+[14.001555] (-) TimerEvent: {}
+[14.103122] (-) TimerEvent: {}
+[14.204180] (-) TimerEvent: {}
+[14.304940] (-) TimerEvent: {}
+[14.405702] (-) TimerEvent: {}
+[14.506516] (-) TimerEvent: {}
+[14.607349] (-) TimerEvent: {}
+[14.708300] (-) TimerEvent: {}
+[14.809079] (-) TimerEvent: {}
+[14.909985] (-) TimerEvent: {}
+[15.010781] (-) TimerEvent: {}
+[15.111576] (-) TimerEvent: {}
+[15.212354] (-) TimerEvent: {}
+[15.313209] (-) TimerEvent: {}
+[15.414006] (-) TimerEvent: {}
+[15.514874] (-) TimerEvent: {}
+[15.615646] (-) TimerEvent: {}
+[15.716460] (-) TimerEvent: {}
+[15.817288] (-) TimerEvent: {}
+[15.918129] (-) TimerEvent: {}
+[16.018856] (-) TimerEvent: {}
+[16.119604] (-) TimerEvent: {}
+[16.220345] (-) TimerEvent: {}
+[16.321107] (-) TimerEvent: {}
+[16.421867] (-) TimerEvent: {}
+[16.522609] (-) TimerEvent: {}
+[16.623470] (-) TimerEvent: {}
+[16.724270] (-) TimerEvent: {}
+[16.825090] (-) TimerEvent: {}
+[16.925822] (-) TimerEvent: {}
+[17.026575] (-) TimerEvent: {}
+[17.127420] (-) TimerEvent: {}
+[17.228209] (-) TimerEvent: {}
+[17.329053] (-) TimerEvent: {}
+[17.429808] (-) TimerEvent: {}
+[17.530565] (-) TimerEvent: {}
+[17.631518] (-) TimerEvent: {}
+[17.732354] (-) TimerEvent: {}
+[17.833188] (-) TimerEvent: {}
+[17.933920] (-) TimerEvent: {}
+[18.034667] (-) TimerEvent: {}
+[18.135418] (-) TimerEvent: {}
+[18.236457] (-) TimerEvent: {}
+[18.337355] (-) TimerEvent: {}
+[18.438097] (-) TimerEvent: {}
+[18.538943] (-) TimerEvent: {}
+[18.639770] (-) TimerEvent: {}
+[18.740623] (-) TimerEvent: {}
+[18.841382] (-) TimerEvent: {}
+[18.942181] (-) TimerEvent: {}
+[19.042979] (-) TimerEvent: {}
+[19.143834] (-) TimerEvent: {}
+[19.244548] (-) TimerEvent: {}
+[19.345323] (-) TimerEvent: {}
+[19.446076] (-) TimerEvent: {}
+[19.546818] (-) TimerEvent: {}
+[19.647567] (-) TimerEvent: {}
+[19.748335] (-) TimerEvent: {}
+[19.849160] (-) TimerEvent: {}
+[19.949896] (-) TimerEvent: {}
+[20.050676] (-) TimerEvent: {}
+[20.151479] (-) TimerEvent: {}
+[20.252352] (-) TimerEvent: {}
+[20.353190] (-) TimerEvent: {}
+[20.453983] (-) TimerEvent: {}
+[20.554753] (-) TimerEvent: {}
+[20.655668] (-) TimerEvent: {}
+[20.756417] (-) TimerEvent: {}
+[20.857230] (-) TimerEvent: {}
+[20.958012] (-) TimerEvent: {}
+[21.058759] (-) TimerEvent: {}
+[21.159571] (-) TimerEvent: {}
+[21.260432] (-) TimerEvent: {}
+[21.361267] (-) TimerEvent: {}
+[21.462018] (-) TimerEvent: {}
+[21.562850] (-) TimerEvent: {}
+[21.663676] (-) TimerEvent: {}
+[21.764537] (-) TimerEvent: {}
+[21.865378] (-) TimerEvent: {}
+[21.966145] (-) TimerEvent: {}
+[22.066936] (-) TimerEvent: {}
+[22.167752] (-) TimerEvent: {}
+[22.268561] (-) TimerEvent: {}
+[22.369467] (-) TimerEvent: {}
+[22.470245] (-) TimerEvent: {}
+[22.571089] (-) TimerEvent: {}
+[22.671819] (-) TimerEvent: {}
+[22.772579] (-) TimerEvent: {}
+[22.873379] (-) TimerEvent: {}
+[22.974114] (-) TimerEvent: {}
+[23.074860] (-) TimerEvent: {}
+[23.175681] (-) TimerEvent: {}
+[23.276533] (-) TimerEvent: {}
+[23.377327] (-) TimerEvent: {}
+[23.478090] (-) TimerEvent: {}
+[23.578997] (-) TimerEvent: {}
+[23.679892] (-) TimerEvent: {}
+[23.780841] (-) TimerEvent: {}
+[23.881593] (-) TimerEvent: {}
+[23.982575] (-) TimerEvent: {}
+[24.083502] (-) TimerEvent: {}
+[24.184443] (-) TimerEvent: {}
+[24.285268] (-) TimerEvent: {}
+[24.386009] (-) TimerEvent: {}
+[24.486888] (-) TimerEvent: {}
+[24.587720] (-) TimerEvent: {}
+[24.688695] (-) TimerEvent: {}
+[24.789507] (-) TimerEvent: {}
+[24.890324] (-) TimerEvent: {}
+[24.991169] (-) TimerEvent: {}
+[25.091970] (-) TimerEvent: {}
+[25.192824] (-) TimerEvent: {}
+[25.293637] (-) TimerEvent: {}
+[25.394518] (-) TimerEvent: {}
+[25.495273] (-) TimerEvent: {}
+[25.596066] (-) TimerEvent: {}
+[25.696896] (-) TimerEvent: {}
+[25.797682] (-) TimerEvent: {}
+[25.898499] (-) TimerEvent: {}
+[25.999244] (-) TimerEvent: {}
+[26.100026] (-) TimerEvent: {}
+[26.200804] (-) TimerEvent: {}
+[26.301562] (-) TimerEvent: {}
+[26.402320] (-) TimerEvent: {}
+[26.503110] (-) TimerEvent: {}
+[26.603978] (-) TimerEvent: {}
+[26.704899] (-) TimerEvent: {}
+[26.805663] (-) TimerEvent: {}
+[26.906495] (-) TimerEvent: {}
+[27.007365] (-) TimerEvent: {}
+[27.108241] (-) TimerEvent: {}
+[27.209128] (-) TimerEvent: {}
+[27.309874] (-) TimerEvent: {}
+[27.410675] (-) TimerEvent: {}
+[27.511479] (-) TimerEvent: {}
+[27.612329] (-) TimerEvent: {}
+[27.713164] (-) TimerEvent: {}
+[27.813951] (-) TimerEvent: {}
+[27.914791] (-) TimerEvent: {}
+[28.015649] (-) TimerEvent: {}
+[28.116539] (-) TimerEvent: {}
+[28.217310] (-) TimerEvent: {}
+[28.318139] (-) TimerEvent: {}
+[28.418963] (-) TimerEvent: {}
+[28.519828] (-) TimerEvent: {}
+[28.620608] (-) TimerEvent: {}
+[28.721380] (-) TimerEvent: {}
+[28.822128] (-) TimerEvent: {}
+[28.922872] (-) TimerEvent: {}
+[29.023666] (-) TimerEvent: {}
+[29.124406] (-) TimerEvent: {}
+[29.225161] (-) TimerEvent: {}
+[29.325983] (-) TimerEvent: {}
+[29.426723] (-) TimerEvent: {}
+[29.527557] (-) TimerEvent: {}
+[29.628442] (-) TimerEvent: {}
+[29.729281] (-) TimerEvent: {}
+[29.830777] (-) TimerEvent: {}
+[29.931554] (-) TimerEvent: {}
+[30.032277] (-) TimerEvent: {}
+[30.133136] (-) TimerEvent: {}
+[30.233857] (-) TimerEvent: {}
+[30.334588] (-) TimerEvent: {}
+[30.435379] (-) TimerEvent: {}
+[30.536198] (-) TimerEvent: {}
+[30.637008] (-) TimerEvent: {}
+[30.737766] (-) TimerEvent: {}
+[30.838596] (-) TimerEvent: {}
+[30.939428] (-) TimerEvent: {}
+[31.040294] (-) TimerEvent: {}
+[31.141166] (-) TimerEvent: {}
+[31.241969] (-) TimerEvent: {}
+[31.342787] (-) TimerEvent: {}
+[31.443604] (-) TimerEvent: {}
+[31.544511] (-) TimerEvent: {}
+[31.645309] (-) TimerEvent: {}
+[31.746180] (-) TimerEvent: {}
+[31.846823] (-) TimerEvent: {}
+[31.947211] (-) TimerEvent: {}
+[32.047506] (-) TimerEvent: {}
+[32.147892] (-) TimerEvent: {}
+[32.248307] (-) TimerEvent: {}
+[32.348953] (-) TimerEvent: {}
+[32.449518] (-) TimerEvent: {}
+[32.550165] (-) TimerEvent: {}
+[32.650632] (-) TimerEvent: {}
+[32.751116] (-) TimerEvent: {}
+[32.851671] (-) TimerEvent: {}
+[32.952168] (-) TimerEvent: {}
+[33.052904] (-) TimerEvent: {}
+[33.153455] (-) TimerEvent: {}
+[33.254045] (-) TimerEvent: {}
+[33.354626] (-) TimerEvent: {}
+[33.455184] (-) TimerEvent: {}
+[33.555797] (-) TimerEvent: {}
+[33.656281] (-) TimerEvent: {}
+[33.756871] (-) TimerEvent: {}
+[33.857423] (-) TimerEvent: {}
+[33.957996] (-) TimerEvent: {}
+[34.058565] (-) TimerEvent: {}
+[34.159147] (-) TimerEvent: {}
+[34.259734] (-) TimerEvent: {}
+[34.360335] (-) TimerEvent: {}
+[34.460953] (-) TimerEvent: {}
+[34.561485] (-) TimerEvent: {}
+[34.662030] (-) TimerEvent: {}
+[34.762538] (-) TimerEvent: {}
+[34.863075] (-) TimerEvent: {}
+[34.918937] (autonomous_exploration) StdoutLine: {'line': b'4: ...\n'}
+[34.920559] (autonomous_exploration) StdoutLine: {'line': b'4: ----------------------------------------------------------------------\n'}
+[34.922140] (autonomous_exploration) StdoutLine: {'line': b'4: Ran 3 tests in 29.531s\n'}
+[34.923166] (autonomous_exploration) StdoutLine: {'line': b'4: \n'}
+[34.924193] (autonomous_exploration) StdoutLine: {'line': b'4: OK\n'}
+[34.963779] (-) TimerEvent: {}
+[35.064850] (-) TimerEvent: {}
+[35.165334] (-) TimerEvent: {}
+[35.202073] (autonomous_exploration) StdoutLine: {'line': b'4: -- run_test.py: return code 0\n'}
+[35.202895] (autonomous_exploration) StdoutLine: {'line': b"4: -- run_test.py: generate result file '/home/cat/robot_vision/ros2_ws/build/autonomous_exploration/test_results/autonomous_exploration/test_ros_safety.xml' with successful test\n"}
+[35.242379] (autonomous_exploration) StdoutLine: {'line': b' 4/11 Test  #4: test_ros_safety ..................   Passed   31.31 sec\n'}
+[35.243023] (autonomous_exploration) StdoutLine: {'line': b'test 5\n'}
+[35.243660] (autonomous_exploration) StdoutLine: {'line': b'      Start  5: test_room_west\n'}
+[35.244309] (autonomous_exploration) StdoutLine: {'line': b'\n'}
+[35.245026] (autonomous_exploration) StdoutLine: {'line': b'5: Test command: /usr/bin/python3 "-u" "/opt/ros/humble/share/ament_cmake_test/cmake/run_test.py" "/home/cat/robot_vision/ros2_ws/build/autonomous_exploration/test_results/autonomous_exploration/test_room_west.xml" "--package-name" "autonomous_exploration" "--generate-result-on-success" "--command" "/home/cat/robot_vision/ros2_ws/build/autonomous_exploration/room_replay" "/home/cat/robot_vision/ros2_ws/src/autonomous_exploration/test/fixtures/fortress_room" "/home/cat/robot_vision/ros2_ws/src/autonomous_exploration/config/exploration.yaml" "-3.5" "0" "0" "/home/cat/robot_vision/ros2_ws/build/autonomous_exploration/room-west"\n'}
+[35.245775] (autonomous_exploration) StdoutLine: {'line': b'5: Test timeout computed to be: 120\n'}
+[35.265586] (-) TimerEvent: {}
+[35.366071] (-) TimerEvent: {}
+[35.429732] (autonomous_exploration) StdoutLine: {'line': b"5: -- run_test.py: invoking following command in '/home/cat/robot_vision/ros2_ws/build/autonomous_exploration':\n"}
+[35.430314] (autonomous_exploration) StdoutLine: {'line': b'5:  - /home/cat/robot_vision/ros2_ws/build/autonomous_exploration/room_replay /home/cat/robot_vision/ros2_ws/src/autonomous_exploration/test/fixtures/fortress_room /home/cat/robot_vision/ros2_ws/src/autonomous_exploration/config/exploration.yaml -3.5 0 0 /home/cat/robot_vision/ros2_ws/build/autonomous_exploration/room-west\n'}
+[35.466255] (-) TimerEvent: {}
+[35.566647] (-) TimerEvent: {}
+[35.667104] (-) TimerEvent: {}
+[35.767628] (-) TimerEvent: {}
+[35.868145] (-) TimerEvent: {}
+[35.968674] (-) TimerEvent: {}
+[36.069243] (-) TimerEvent: {}
+[36.169813] (-) TimerEvent: {}
+[36.270357] (-) TimerEvent: {}
+[36.370884] (-) TimerEvent: {}
+[36.471405] (-) TimerEvent: {}
+[36.571922] (-) TimerEvent: {}
+[36.672421] (-) TimerEvent: {}
+[36.772940] (-) TimerEvent: {}
+[36.873368] (-) TimerEvent: {}
+[36.973863] (-) TimerEvent: {}
+[37.074388] (-) TimerEvent: {}
+[37.174948] (-) TimerEvent: {}
+[37.275463] (-) TimerEvent: {}
+[37.375990] (-) TimerEvent: {}
+[37.476517] (-) TimerEvent: {}
+[37.577053] (-) TimerEvent: {}
+[37.677625] (-) TimerEvent: {}
+[37.778136] (-) TimerEvent: {}
+[37.878592] (-) TimerEvent: {}
+[37.979156] (-) TimerEvent: {}
+[38.079586] (-) TimerEvent: {}
+[38.180105] (-) TimerEvent: {}
+[38.280584] (-) TimerEvent: {}
+[38.381031] (-) TimerEvent: {}
+[38.481457] (-) TimerEvent: {}
+[38.581939] (-) TimerEvent: {}
+[38.682419] (-) TimerEvent: {}
+[38.782919] (-) TimerEvent: {}
+[38.883447] (-) TimerEvent: {}
+[38.983928] (-) TimerEvent: {}
+[39.084554] (-) TimerEvent: {}
+[39.185204] (-) TimerEvent: {}
+[39.285976] (-) TimerEvent: {}
+[39.386509] (-) TimerEvent: {}
+[39.486982] (-) TimerEvent: {}
+[39.587462] (-) TimerEvent: {}
+[39.687932] (-) TimerEvent: {}
+[39.788427] (-) TimerEvent: {}
+[39.888911] (-) TimerEvent: {}
+[39.989701] (-) TimerEvent: {}
+[40.090290] (-) TimerEvent: {}
+[40.096367] (autonomous_exploration) StdoutLine: {'line': b'5: COMPLETED collisions=0 distance_m=56.1902 elapsed_s=502.35 reason=\xe6\x89\x80\xe6\x9c\x89\xe5\x8f\xaf\xe8\xbe\xbe\xe5\x88\x86\xe6\x94\xaf\xe5\x92\x8c\xe6\x9c\x89\xe6\x95\x88\xe5\x89\x8d\xe6\xb2\xbf\xe5\xb7\xb2\xe5\xa4\x84\xe7\x90\x86\xef\xbc\x8c\xe5\xb7\xb2\xe5\x88\xb0\xe8\xbe\xbe\xe8\xbf\x94\xe8\x88\xaa\xe4\xbd\x8d\xe5\xa7\xbf\n'}
+[40.098649] (autonomous_exploration) StdoutLine: {'line': b'5: -- run_test.py: return code 0\n'}
+[40.099779] (autonomous_exploration) StdoutLine: {'line': b"5: -- run_test.py: generate result file '/home/cat/robot_vision/ros2_ws/build/autonomous_exploration/test_results/autonomous_exploration/test_room_west.xml' with successful test\n"}
+[40.153989] (autonomous_exploration) StdoutLine: {'line': b' 5/11 Test  #5: test_room_west ...................   Passed    4.91 sec\n'}
+[40.155758] (autonomous_exploration) StdoutLine: {'line': b'test 6\n'}
+[40.157523] (autonomous_exploration) StdoutLine: {'line': b'      Start  6: test_room_north\n'}
+[40.158937] (autonomous_exploration) StdoutLine: {'line': b'\n'}
+[40.160337] (autonomous_exploration) StdoutLine: {'line': b'6: Test command: /usr/bin/python3 "-u" "/opt/ros/humble/share/ament_cmake_test/cmake/run_test.py" "/home/cat/robot_vision/ros2_ws/build/autonomous_exploration/test_results/autonomous_exploration/test_room_north.xml" "--package-name" "autonomous_exploration" "--generate-result-on-success" "--command" "/home/cat/robot_vision/ros2_ws/build/autonomous_exploration/room_replay" "/home/cat/robot_vision/ros2_ws/src/autonomous_exploration/test/fixtures/fortress_room" "/home/cat/robot_vision/ros2_ws/src/autonomous_exploration/config/exploration.yaml" "2.5" "2.5" "1.2" "/home/cat/robot_vision/ros2_ws/build/autonomous_exploration/room-north"\n'}
+[40.161991] (autonomous_exploration) StdoutLine: {'line': b'6: Test timeout computed to be: 120\n'}
+[40.190513] (-) TimerEvent: {}
+[40.290896] (-) TimerEvent: {}
+[40.332173] (autonomous_exploration) StdoutLine: {'line': b"6: -- run_test.py: invoking following command in '/home/cat/robot_vision/ros2_ws/build/autonomous_exploration':\n"}
+[40.332658] (autonomous_exploration) StdoutLine: {'line': b'6:  - /home/cat/robot_vision/ros2_ws/build/autonomous_exploration/room_replay /home/cat/robot_vision/ros2_ws/src/autonomous_exploration/test/fixtures/fortress_room /home/cat/robot_vision/ros2_ws/src/autonomous_exploration/config/exploration.yaml 2.5 2.5 1.2 /home/cat/robot_vision/ros2_ws/build/autonomous_exploration/room-north\n'}
+[40.391158] (-) TimerEvent: {}
+[40.491676] (-) TimerEvent: {}
+[40.592162] (-) TimerEvent: {}
+[40.692625] (-) TimerEvent: {}
+[40.793143] (-) TimerEvent: {}
+[40.893634] (-) TimerEvent: {}
+[40.994150] (-) TimerEvent: {}
+[41.094693] (-) TimerEvent: {}
+[41.195210] (-) TimerEvent: {}
+[41.295727] (-) TimerEvent: {}
+[41.396273] (-) TimerEvent: {}
+[41.496825] (-) TimerEvent: {}
+[41.597341] (-) TimerEvent: {}
+[41.697876] (-) TimerEvent: {}
+[41.798443] (-) TimerEvent: {}
+[41.898936] (-) TimerEvent: {}
+[41.999447] (-) TimerEvent: {}
+[42.100021] (-) TimerEvent: {}
+[42.200560] (-) TimerEvent: {}
+[42.301163] (-) TimerEvent: {}
+[42.401713] (-) TimerEvent: {}
+[42.502276] (-) TimerEvent: {}
+[42.602843] (-) TimerEvent: {}
+[42.703422] (-) TimerEvent: {}
+[42.803963] (-) TimerEvent: {}
+[42.904507] (-) TimerEvent: {}
+[43.005048] (-) TimerEvent: {}
+[43.105656] (-) TimerEvent: {}
+[43.206172] (-) TimerEvent: {}
+[43.306684] (-) TimerEvent: {}
+[43.407198] (-) TimerEvent: {}
+[43.507707] (-) TimerEvent: {}
+[43.608216] (-) TimerEvent: {}
+[43.708882] (-) TimerEvent: {}
+[43.809577] (-) TimerEvent: {}
+[43.910197] (-) TimerEvent: {}
+[44.010735] (-) TimerEvent: {}
+[44.111231] (-) TimerEvent: {}
+[44.211741] (-) TimerEvent: {}
+[44.312257] (-) TimerEvent: {}
+[44.412787] (-) TimerEvent: {}
+[44.513321] (-) TimerEvent: {}
+[44.613899] (-) TimerEvent: {}
+[44.714470] (-) TimerEvent: {}
+[44.814984] (-) TimerEvent: {}
+[44.915503] (-) TimerEvent: {}
+[45.015995] (-) TimerEvent: {}
+[45.116492] (-) TimerEvent: {}
+[45.216961] (-) TimerEvent: {}
+[45.317507] (-) TimerEvent: {}
+[45.408138] (autonomous_exploration) StdoutLine: {'line': b'6: COMPLETED collisions=0 distance_m=62.8294 elapsed_s=565.95 reason=\xe6\x89\x80\xe6\x9c\x89\xe5\x8f\xaf\xe8\xbe\xbe\xe5\x88\x86\xe6\x94\xaf\xe5\x92\x8c\xe6\x9c\x89\xe6\x95\x88\xe5\x89\x8d\xe6\xb2\xbf\xe5\xb7\xb2\xe5\xa4\x84\xe7\x90\x86\xef\xbc\x8c\xe5\xb7\xb2\xe5\x88\xb0\xe8\xbe\xbe\xe8\xbf\x94\xe8\x88\xaa\xe4\xbd\x8d\xe5\xa7\xbf\n'}
+[45.409005] (autonomous_exploration) StdoutLine: {'line': b'6: -- run_test.py: return code 0\n'}
+[45.410057] (autonomous_exploration) StdoutLine: {'line': b"6: -- run_test.py: generate result file '/home/cat/robot_vision/ros2_ws/build/autonomous_exploration/test_results/autonomous_exploration/test_room_north.xml' with successful test\n"}
+[45.417780] (-) TimerEvent: {}
+[45.460333] (autonomous_exploration) StdoutLine: {'line': b' 6/11 Test  #6: test_room_north ..................   Passed    5.31 sec\n'}
+[45.463012] (autonomous_exploration) StdoutLine: {'line': b'test 7\n'}
+[45.464108] (autonomous_exploration) StdoutLine: {'line': b'      Start  7: test_saved_stack\n'}
+[45.465617] (autonomous_exploration) StdoutLine: {'line': b'\n'}
+[45.467009] (autonomous_exploration) StdoutLine: {'line': b'7: Test command: /usr/bin/python3 "-u" "/opt/ros/humble/share/ament_cmake_test/cmake/run_test.py" "/home/cat/robot_vision/ros2_ws/build/autonomous_exploration/test_results/autonomous_exploration/test_saved_stack.gtest.xml" "--package-name" "autonomous_exploration" "--output-file" "/home/cat/robot_vision/ros2_ws/build/autonomous_exploration/ament_cmake_gtest/test_saved_stack.txt" "--command" "/home/cat/robot_vision/ros2_ws/build/autonomous_exploration/test_saved_stack" "--gtest_output=xml:/home/cat/robot_vision/ros2_ws/build/autonomous_exploration/test_results/autonomous_exploration/test_saved_stack.gtest.xml"\n'}
+[45.468433] (autonomous_exploration) StdoutLine: {'line': b'7: Test timeout computed to be: 60\n'}
+[45.518047] (-) TimerEvent: {}
+[45.618711] (-) TimerEvent: {}
+[45.655339] (autonomous_exploration) StdoutLine: {'line': b"7: -- run_test.py: invoking following command in '/home/cat/robot_vision/ros2_ws/build/autonomous_exploration':\n"}
+[45.656903] (autonomous_exploration) StdoutLine: {'line': b'7:  - /home/cat/robot_vision/ros2_ws/build/autonomous_exploration/test_saved_stack --gtest_output=xml:/home/cat/robot_vision/ros2_ws/build/autonomous_exploration/test_results/autonomous_exploration/test_saved_stack.gtest.xml\n'}
+[45.661652] (autonomous_exploration) StdoutLine: {'line': b'7: Running main() from /opt/ros/humble/src/gtest_vendor/src/gtest_main.cc\n'}
+[45.662811] (autonomous_exploration) StdoutLine: {'line': b'7: [==========] Running 2 tests from 1 test suite.\n'}
+[45.663630] (autonomous_exploration) StdoutLine: {'line': b'7: [----------] Global test environment set-up.\n'}
+[45.664374] (autonomous_exploration) StdoutLine: {'line': b'7: [----------] 2 tests from Recovery\n'}
+[45.665128] (autonomous_exploration) StdoutLine: {'line': b'7: [ RUN      ] Recovery.ArchivedBacktrackRetainsOwnerUntilPhysicalArrival\n'}
+[45.719040] (-) TimerEvent: {}
+[45.783376] (autonomous_exploration) StdoutLine: {'line': b'7: [       OK ] Recovery.ArchivedBacktrackRetainsOwnerUntilPhysicalArrival (121 ms)\n'}
+[45.784320] (autonomous_exploration) StdoutLine: {'line': b'7: [ RUN      ] Recovery.InterruptedViewRouteRetainsViewUntilItsRetryBudgetExpires\n'}
+[45.819381] (-) TimerEvent: {}
+[45.920134] (-) TimerEvent: {}
+[45.926466] (autonomous_exploration) StdoutLine: {'line': b'7: [       OK ] Recovery.InterruptedViewRouteRetainsViewUntilItsRetryBudgetExpires (143 ms)\n'}
+[45.927256] (autonomous_exploration) StdoutLine: {'line': b'7: [----------] 2 tests from Recovery (264 ms total)\n'}
+[45.927863] (autonomous_exploration) StdoutLine: {'line': b'7: \n'}
+[45.928849] (autonomous_exploration) StdoutLine: {'line': b'7: [----------] Global test environment tear-down\n'}
+[45.931358] (autonomous_exploration) StdoutLine: {'line': b'7: [==========] 2 tests from 1 test suite ran. (265 ms total)\n'}
+[45.932901] (autonomous_exploration) StdoutLine: {'line': b'7: [  PASSED  ] 2 tests.\n'}
+[45.934034] (autonomous_exploration) StdoutLine: {'line': b'7: -- run_test.py: return code 0\n'}
+[45.935051] (autonomous_exploration) StdoutLine: {'line': b"7: -- run_test.py: inject classname prefix into gtest result file '/home/cat/robot_vision/ros2_ws/build/autonomous_exploration/test_results/autonomous_exploration/test_saved_stack.gtest.xml'\n"}
+[45.936019] (autonomous_exploration) StdoutLine: {'line': b"7: -- run_test.py: verify result file '/home/cat/robot_vision/ros2_ws/build/autonomous_exploration/test_results/autonomous_exploration/test_saved_stack.gtest.xml'\n"}
+[45.986572] (autonomous_exploration) StdoutLine: {'line': b' 7/11 Test  #7: test_saved_stack .................   Passed    0.52 sec\n'}
+[45.988953] (autonomous_exploration) StdoutLine: {'line': b'test 8\n'}
+[45.990766] (autonomous_exploration) StdoutLine: {'line': b'      Start  8: test_saved_braking\n'}
+[45.993753] (autonomous_exploration) StdoutLine: {'line': b'\n'}
+[45.995742] (autonomous_exploration) StdoutLine: {'line': b'8: Test command: /usr/bin/python3 "-u" "/opt/ros/humble/share/ament_cmake_test/cmake/run_test.py" "/home/cat/robot_vision/ros2_ws/build/autonomous_exploration/test_results/autonomous_exploration/test_saved_braking.xml" "--package-name" "autonomous_exploration" "--generate-result-on-success" "--command" "/home/cat/robot_vision/ros2_ws/build/autonomous_exploration/replay_braking" "/home/cat/robot_vision/ros2_ws/src/autonomous_exploration/../../exploration_runs/failure-1796377424679128024-9933" "0.30" "/home/cat/robot_vision/ros2_ws/build/autonomous_exploration/braking-replay.csv"\n'}
+[45.997762] (autonomous_exploration) StdoutLine: {'line': b'8: Test timeout computed to be: 45\n'}
+[46.020385] (-) TimerEvent: {}
+[46.121043] (-) TimerEvent: {}
+[46.191901] (autonomous_exploration) StdoutLine: {'line': b"8: -- run_test.py: invoking following command in '/home/cat/robot_vision/ros2_ws/build/autonomous_exploration':\n"}
+[46.193215] (autonomous_exploration) StdoutLine: {'line': b'8:  - /home/cat/robot_vision/ros2_ws/build/autonomous_exploration/replay_braking /home/cat/robot_vision/ros2_ws/src/autonomous_exploration/../../exploration_runs/failure-1796377424679128024-9933 0.30 /home/cat/robot_vision/ros2_ws/build/autonomous_exploration/braking-replay.csv\n'}
+[46.221273] (-) TimerEvent: {}
+[46.322020] (-) TimerEvent: {}
+[46.422736] (-) TimerEvent: {}
+[46.523437] (-) TimerEvent: {}
+[46.624110] (-) TimerEvent: {}
+[46.660817] (autonomous_exploration) StdoutLine: {'line': b'8: age_s=0.3 plans=1 rejected=0 speed_limited=133 traveled_m=7.58496 parent_error_m=0.0949856 reached=1\n'}
+[46.663260] (autonomous_exploration) StdoutLine: {'line': b'8: -- run_test.py: return code 0\n'}
+[46.664595] (autonomous_exploration) StdoutLine: {'line': b"8: -- run_test.py: generate result file '/home/cat/robot_vision/ros2_ws/build/autonomous_exploration/test_results/autonomous_exploration/test_saved_braking.xml' with successful test\n"}
+[46.712216] (autonomous_exploration) StdoutLine: {'line': b' 8/11 Test  #8: test_saved_braking ...............   Passed    0.73 sec\n'}
+[46.713663] (autonomous_exploration) StdoutLine: {'line': b'test 9\n'}
+[46.714802] (autonomous_exploration) StdoutLine: {'line': b'      Start  9: test_core\n'}
+[46.715809] (autonomous_exploration) StdoutLine: {'line': b'\n'}
+[46.716893] (autonomous_exploration) StdoutLine: {'line': b'9: Test command: /usr/bin/python3 "-u" "/opt/ros/humble/share/ament_cmake_test/cmake/run_test.py" "/home/cat/robot_vision/ros2_ws/build/autonomous_exploration/test_results/autonomous_exploration/test_core.gtest.xml" "--package-name" "autonomous_exploration" "--output-file" "/home/cat/robot_vision/ros2_ws/build/autonomous_exploration/ament_cmake_gtest/test_core.txt" "--command" "/home/cat/robot_vision/ros2_ws/build/autonomous_exploration/test_core" "--gtest_output=xml:/home/cat/robot_vision/ros2_ws/build/autonomous_exploration/test_results/autonomous_exploration/test_core.gtest.xml"\n'}
+[46.717987] (autonomous_exploration) StdoutLine: {'line': b'9: Test timeout computed to be: 60\n'}
+[46.724461] (-) TimerEvent: {}
+[46.825230] (-) TimerEvent: {}
+[46.914332] (autonomous_exploration) StdoutLine: {'line': b"9: -- run_test.py: invoking following command in '/home/cat/robot_vision/ros2_ws/build/autonomous_exploration':\n"}
+[46.915464] (autonomous_exploration) StdoutLine: {'line': b'9:  - /home/cat/robot_vision/ros2_ws/build/autonomous_exploration/test_core --gtest_output=xml:/home/cat/robot_vision/ros2_ws/build/autonomous_exploration/test_results/autonomous_exploration/test_core.gtest.xml\n'}
+[46.920185] (autonomous_exploration) StdoutLine: {'line': b'9: Running main() from /opt/ros/humble/src/gtest_vendor/src/gtest_main.cc\n'}
+[46.921274] (autonomous_exploration) StdoutLine: {'line': b'9: [==========] Running 32 tests from 8 test suites.\n'}
+[46.922275] (autonomous_exploration) StdoutLine: {'line': b'9: [----------] Global test environment set-up.\n'}
+[46.923089] (autonomous_exploration) StdoutLine: {'line': b'9: [----------] 6 tests from Grid\n'}
+[46.924931] (autonomous_exploration) StdoutLine: {'line': b'9: [ RUN      ] Grid.FlatFaceNearCellBoundarySurvivesExteriorGrazingRays\n'}
+[46.925732] (-) TimerEvent: {}
+[46.926086] (autonomous_exploration) StdoutLine: {'line': b'9: [       OK ] Grid.FlatFaceNearCellBoundarySurvivesExteriorGrazingRays (0 ms)\n'}
+[46.927985] (autonomous_exploration) StdoutLine: {'line': b'9: [ RUN      ] Grid.RayHitAndNoReturn\n'}
+[46.928802] (autonomous_exploration) StdoutLine: {'line': b'9: [       OK ] Grid.RayHitAndNoReturn (0 ms)\n'}
+[46.929681] (autonomous_exploration) StdoutLine: {'line': b'9: [ RUN      ] Grid.HitDominatesCrossingFreeRayWithinOneScan\n'}
+[46.930869] (autonomous_exploration) StdoutLine: {'line': b'9: [       OK ] Grid.HitDominatesCrossingFreeRayWithinOneScan (0 ms)\n'}
+[46.931809] (autonomous_exploration) StdoutLine: {'line': b'9: [ RUN      ] Grid.GrazingHitDoesNotClearWallBehindItsEndpoint\n'}
+[46.932652] (autonomous_exploration) StdoutLine: {'line': b'9: [       OK ] Grid.GrazingHitDoesNotClearWallBehindItsEndpoint (0 ms)\n'}
+[46.933567] (autonomous_exploration) StdoutLine: {'line': b'9: [ RUN      ] Grid.ExpandsBeforeIntegratingAndPreservesSafeWorldCells\n'}
+[46.934391] (autonomous_exploration) StdoutLine: {'line': b'9: [       OK ] Grid.ExpandsBeforeIntegratingAndPreservesSafeWorldCells (0 ms)\n'}
+[46.935205] (autonomous_exploration) StdoutLine: {'line': b'9: [ RUN      ] Grid.ReportsClippingAtConfiguredExpansionLimit\n'}
+[46.935996] (autonomous_exploration) StdoutLine: {'line': b'9: [       OK ] Grid.ReportsClippingAtConfiguredExpansionLimit (0 ms)\n'}
+[46.936704] (autonomous_exploration) StdoutLine: {'line': b'9: [----------] 6 tests from Grid (0 ms total)\n'}
+[46.937660] (autonomous_exploration) StdoutLine: {'line': b'9: \n'}
+[46.938462] (autonomous_exploration) StdoutLine: {'line': b'9: [----------] 11 tests from Navigation\n'}
+[46.939228] (autonomous_exploration) StdoutLine: {'line': b'9: [ RUN      ] Navigation.RejectUnknownAndCornerCut\n'}
+[46.939970] (autonomous_exploration) StdoutLine: {'line': b'9: [       OK ] Navigation.RejectUnknownAndCornerCut (0 ms)\n'}
+[46.940666] (autonomous_exploration) StdoutLine: {'line': b'9: [ RUN      ] Navigation.FindsDetourAroundWall\n'}
+[46.941469] (autonomous_exploration) StdoutLine: {'line': b'9: [       OK ] Navigation.FindsDetourAroundWall (0 ms)\n'}
+[46.942326] (autonomous_exploration) StdoutLine: {'line': b'9: [ RUN      ] Navigation.ReobservationUsesSafeDifferentViewWithoutClaimingGoal\n'}
+[46.943078] (autonomous_exploration) StdoutLine: {'line': b'9: [       OK ] Navigation.ReobservationUsesSafeDifferentViewWithoutClaimingGoal (2 ms)\n'}
+[46.943747] (autonomous_exploration) StdoutLine: {'line': b'9: [ RUN      ] Navigation.ReobservationRejectsUnobservedOrOccupiedGoal\n'}
+[46.944418] (autonomous_exploration) StdoutLine: {'line': b'9: [       OK ] Navigation.ReobservationRejectsUnobservedOrOccupiedGoal (1 ms)\n'}
+[46.945357] (autonomous_exploration) StdoutLine: {'line': b'9: [ RUN      ] Navigation.RejectsUnsafeContinuousPoseEvenWhenCellCenterIsSafe\n'}
+[46.946730] (autonomous_exploration) StdoutLine: {'line': b'9: [       OK ] Navigation.RejectsUnsafeContinuousPoseEvenWhenCellCenterIsSafe (0 ms)\n'}
+[46.948642] (autonomous_exploration) StdoutLine: {'line': b'9: [ RUN      ] Navigation.RejectsUnsafeSweptFootprintBetweenSafeEndpoints\n'}
+[46.949603] (autonomous_exploration) StdoutLine: {'line': b'9: [       OK ] Navigation.RejectsUnsafeSweptFootprintBetweenSafeEndpoints (0 ms)\n'}
+[46.950342] (autonomous_exploration) StdoutLine: {'line': b'9: [ RUN      ] Navigation.KnownSubcellExitWithoutRelaxingMargin\n'}
+[46.951068] (autonomous_exploration) StdoutLine: {'line': b'9: [       OK ] Navigation.KnownSubcellExitWithoutRelaxingMargin (4 ms)\n'}
+[46.951835] (autonomous_exploration) StdoutLine: {'line': b'9: [ RUN      ] Navigation.UsesEntireConfiguredToleranceForSafeReachableGoal\n'}
+[46.954203] (autonomous_exploration) StdoutLine: {'line': b'9: [       OK ] Navigation.UsesEntireConfiguredToleranceForSafeReachableGoal (20 ms)\n'}
+[46.955118] (autonomous_exploration) StdoutLine: {'line': b'9: [ RUN      ] Navigation.ReachesSafeContinuousGoalWhenNoGridCenterFitsTolerance\n'}
+[46.970500] (autonomous_exploration) StdoutLine: {'line': b'9: [       OK ] Navigation.ReachesSafeContinuousGoalWhenNoGridCenterFitsTolerance (23 ms)\n'}
+[46.971646] (autonomous_exploration) StdoutLine: {'line': b'9: [ RUN      ] Navigation.ContinuousGoalDoesNotBypassDisconnectedSafetyMap\n'}
+[46.991331] (autonomous_exploration) StdoutLine: {'line': b'9: [       OK ] Navigation.ContinuousGoalDoesNotBypassDisconnectedSafetyMap (21 ms)\n'}
+[46.992479] (autonomous_exploration) StdoutLine: {'line': b'9: [ RUN      ] Navigation.UnsafeToleranceAreaNeverGeneratesARoute\n'}
+[47.011191] (autonomous_exploration) StdoutLine: {'line': b'9: [       OK ] Navigation.UnsafeToleranceAreaNeverGeneratesARoute (19 ms)\n'}
+[47.012148] (autonomous_exploration) StdoutLine: {'line': b'9: [----------] 11 tests from Navigation (90 ms total)\n'}
+[47.012924] (autonomous_exploration) StdoutLine: {'line': b'9: \n'}
+[47.013691] (autonomous_exploration) StdoutLine: {'line': b'9: [----------] 3 tests from Control\n'}
+[47.014361] (autonomous_exploration) StdoutLine: {'line': b'9: [ RUN      ] Control.RequiresSafeBrakingSweepAndFreshMap\n'}
+[47.015023] (autonomous_exploration) StdoutLine: {'line': b'9: [       OK ] Control.RequiresSafeBrakingSweepAndFreshMap (1 ms)\n'}
+[47.015656] (autonomous_exploration) StdoutLine: {'line': b'9: [ RUN      ] Control.StopsForObstacleAndInvalidScan\n'}
+[47.016352] (autonomous_exploration) StdoutLine: {'line': b'9: [       OK ] Control.StopsForObstacleAndInvalidScan (0 ms)\n'}
+[47.018692] (autonomous_exploration) StdoutLine: {'line': b'9: [ RUN      ] Control.SlowsACommandOnlyWhenMeasuredBrakingIsSafe\n'}
+[47.021507] (autonomous_exploration) StdoutLine: {'line': b'9: [       OK ] Control.SlowsACommandOnlyWhenMeasuredBrakingIsSafe (0 ms)\n'}
+[47.023806] (autonomous_exploration) StdoutLine: {'line': b'9: [----------] 3 tests from Control (1 ms total)\n'}
+[47.025798] (-) TimerEvent: {}
+[47.026212] (autonomous_exploration) StdoutLine: {'line': b'9: \n'}
+[47.027857] (autonomous_exploration) StdoutLine: {'line': b'9: [----------] 2 tests from Frontier\n'}
+[47.029089] (autonomous_exploration) StdoutLine: {'line': b'9: [ RUN      ] Frontier.ClustersAndRequiresReachableKnownView\n'}
+[47.030255] (autonomous_exploration) StdoutLine: {'line': b'9: [       OK ] Frontier.ClustersAndRequiresReachableKnownView (1 ms)\n'}
+[47.031331] (autonomous_exploration) StdoutLine: {'line': b'9: [ RUN      ] Frontier.EnclosedPocketRequiresBothFootprintExclusionAndNoSensorView\n'}
+[47.032358] (autonomous_exploration) StdoutLine: {'line': b'9: [       OK ] Frontier.EnclosedPocketRequiresBothFootprintExclusionAndNoSensorView (5 ms)\n'}
+[47.033486] (autonomous_exploration) StdoutLine: {'line': b'9: [----------] 2 tests from Frontier (6 ms total)\n'}
+[47.034552] (autonomous_exploration) StdoutLine: {'line': b'9: \n'}
+[47.035585] (autonomous_exploration) StdoutLine: {'line': b'9: [----------] 6 tests from Topology\n'}
+[47.036599] (autonomous_exploration) StdoutLine: {'line': b'9: [ RUN      ] Topology.MatchingPersistenceAndCycles\n'}
+[47.037762] (autonomous_exploration) StdoutLine: {'line': b'9: [       OK ] Topology.MatchingPersistenceAndCycles (2 ms)\n'}
+[47.038829] (autonomous_exploration) StdoutLine: {'line': b'9: [ RUN      ] Topology.MergesConfirmedReverseOpeningAndPreservesOtherIDs\n'}
+[47.039840] (autonomous_exploration) StdoutLine: {'line': b'9: [       OK ] Topology.MergesConfirmedReverseOpeningAndPreservesOtherIDs (0 ms)\n'}
+[47.040872] (autonomous_exploration) StdoutLine: {'line': b'9: [ RUN      ] Topology.ClosingLoopKeepsAncestorFrameAndNewPendingBranch\n'}
+[47.042180] (autonomous_exploration) StdoutLine: {'line': b'9: [       OK ] Topology.ClosingLoopKeepsAncestorFrameAndNewPendingBranch (0 ms)\n'}
+[47.043320] (autonomous_exploration) StdoutLine: {'line': b'9: [ RUN      ] Topology.RetryDoesNotAddAnUntraveledDistance\n'}
+[47.044367] (autonomous_exploration) StdoutLine: {'line': b'9: [       OK ] Topology.RetryDoesNotAddAnUntraveledDistance (0 ms)\n'}
+[47.045886] (autonomous_exploration) StdoutLine: {'line': b'9: [ RUN      ] Topology.WallSeparatesNearbyNodesWithTheSameSignature\n'}
+[47.046956] (autonomous_exploration) StdoutLine: {'line': b'9: [       OK ] Topology.WallSeparatesNearbyNodesWithTheSameSignature (1 ms)\n'}
+[47.048014] (autonomous_exploration) StdoutLine: {'line': b'9: [ RUN      ] Topology.SharesPendingPortalBetweenVisibleObservers\n'}
+[47.049352] (autonomous_exploration) StdoutLine: {'line': b'9: [       OK ] Topology.SharesPendingPortalBetweenVisibleObservers (0 ms)\n'}
+[47.050926] (autonomous_exploration) StdoutLine: {'line': b'9: [----------] 6 tests from Topology (3 ms total)\n'}
+[47.051915] (autonomous_exploration) StdoutLine: {'line': b'9: \n'}
+[47.052889] (autonomous_exploration) StdoutLine: {'line': b'9: [----------] 1 test from Explorer\n'}
+[47.054377] (autonomous_exploration) StdoutLine: {'line': b'9: [ RUN      ] Explorer.StartPauseResumeAndStop\n'}
+[47.055025] (autonomous_exploration) StdoutLine: {'line': b'9: [       OK ] Explorer.StartPauseResumeAndStop (0 ms)\n'}
+[47.055487] (autonomous_exploration) StdoutLine: {'line': b'9: [----------] 1 test from Explorer (0 ms total)\n'}
+[47.055902] (autonomous_exploration) StdoutLine: {'line': b'9: \n'}
+[47.056322] (autonomous_exploration) StdoutLine: {'line': b'9: [----------] 2 tests from Sensors\n'}
+[47.056901] (autonomous_exploration) StdoutLine: {'line': b'9: [ RUN      ] Sensors.DistinguishesClearHitInvalidAndBelowMinimum\n'}
+[47.057382] (autonomous_exploration) StdoutLine: {'line': b'9: [       OK ] Sensors.DistinguishesClearHitInvalidAndBelowMinimum (0 ms)\n'}
+[47.057794] (autonomous_exploration) StdoutLine: {'line': b'9: [ RUN      ] Sensors.TimestampInterpolationAcrossHeadingSeam\n'}
+[47.058203] (autonomous_exploration) StdoutLine: {'line': b'9: [       OK ] Sensors.TimestampInterpolationAcrossHeadingSeam (0 ms)\n'}
+[47.058600] (autonomous_exploration) StdoutLine: {'line': b'9: [----------] 2 tests from Sensors (0 ms total)\n'}
+[47.058997] (autonomous_exploration) StdoutLine: {'line': b'9: \n'}
+[47.059406] (autonomous_exploration) StdoutLine: {'line': b'9: [----------] 1 test from Entrance\n'}
+[47.059813] (autonomous_exploration) StdoutLine: {'line': b'9: [ RUN      ] Entrance.FindsPhysicalOpeningAcrossAngleSeamWithoutFrontiers\n'}
+[47.060236] (autonomous_exploration) StdoutLine: {'line': b'9: [       OK ] Entrance.FindsPhysicalOpeningAcrossAngleSeamWithoutFrontiers (2 ms)\n'}
+[47.060650] (autonomous_exploration) StdoutLine: {'line': b'9: [----------] 1 test from Entrance (2 ms total)\n'}
+[47.061119] (autonomous_exploration) StdoutLine: {'line': b'9: \n'}
+[47.061545] (autonomous_exploration) StdoutLine: {'line': b'9: [----------] Global test environment tear-down\n'}
+[47.061969] (autonomous_exploration) StdoutLine: {'line': b'9: [==========] 32 tests from 8 test suites ran. (102 ms total)\n'}
+[47.062391] (autonomous_exploration) StdoutLine: {'line': b'9: [  PASSED  ] 32 tests.\n'}
+[47.062814] (autonomous_exploration) StdoutLine: {'line': b'9: -- run_test.py: return code 0\n'}
+[47.063237] (autonomous_exploration) StdoutLine: {'line': b"9: -- run_test.py: inject classname prefix into gtest result file '/home/cat/robot_vision/ros2_ws/build/autonomous_exploration/test_results/autonomous_exploration/test_core.gtest.xml'\n"}
+[47.063665] (autonomous_exploration) StdoutLine: {'line': b"9: -- run_test.py: verify result file '/home/cat/robot_vision/ros2_ws/build/autonomous_exploration/test_results/autonomous_exploration/test_core.gtest.xml'\n"}
+[47.088322] (autonomous_exploration) StdoutLine: {'line': b' 9/11 Test  #9: test_core ........................   Passed    0.37 sec\n'}
+[47.089800] (autonomous_exploration) StdoutLine: {'line': b'test 10\n'}
+[47.090437] (autonomous_exploration) StdoutLine: {'line': b'      Start 10: test_footprint\n'}
+[47.090914] (autonomous_exploration) StdoutLine: {'line': b'\n'}
+[47.091376] (autonomous_exploration) StdoutLine: {'line': b'10: Test command: /usr/bin/python3 "-u" "/opt/ros/humble/share/ament_cmake_test/cmake/run_test.py" "/home/cat/robot_vision/ros2_ws/build/autonomous_exploration/test_results/autonomous_exploration/test_footprint.gtest.xml" "--package-name" "autonomous_exploration" "--output-file" "/home/cat/robot_vision/ros2_ws/build/autonomous_exploration/ament_cmake_gtest/test_footprint.txt" "--command" "/home/cat/robot_vision/ros2_ws/build/autonomous_exploration/test_footprint" "--gtest_output=xml:/home/cat/robot_vision/ros2_ws/build/autonomous_exploration/test_results/autonomous_exploration/test_footprint.gtest.xml"\n'}
+[47.091997] (autonomous_exploration) StdoutLine: {'line': b'10: Test timeout computed to be: 60\n'}
+[47.125967] (-) TimerEvent: {}
+[47.226616] (-) TimerEvent: {}
+[47.288606] (autonomous_exploration) StdoutLine: {'line': b"10: -- run_test.py: invoking following command in '/home/cat/robot_vision/ros2_ws/build/autonomous_exploration':\n"}
+[47.289771] (autonomous_exploration) StdoutLine: {'line': b'10:  - /home/cat/robot_vision/ros2_ws/build/autonomous_exploration/test_footprint --gtest_output=xml:/home/cat/robot_vision/ros2_ws/build/autonomous_exploration/test_results/autonomous_exploration/test_footprint.gtest.xml\n'}
+[47.294412] (autonomous_exploration) StdoutLine: {'line': b'10: Running main() from /opt/ros/humble/src/gtest_vendor/src/gtest_main.cc\n'}
+[47.295495] (autonomous_exploration) StdoutLine: {'line': b'10: [==========] Running 2 tests from 1 test suite.\n'}
+[47.297624] (autonomous_exploration) StdoutLine: {'line': b'10: [----------] Global test environment set-up.\n'}
+[47.300203] (autonomous_exploration) StdoutLine: {'line': b'10: [----------] 2 tests from Footprint\n'}
+[47.302916] (autonomous_exploration) StdoutLine: {'line': b'10: [ RUN      ] Footprint.IncludesFixedParentAndWheelProjection\n'}
+[47.303992] (autonomous_exploration) StdoutLine: {'line': b'10: [       OK ] Footprint.IncludesFixedParentAndWheelProjection (2 ms)\n'}
+[47.304977] (autonomous_exploration) StdoutLine: {'line': b'10: [ RUN      ] Footprint.MissingGeometryDeniesMotion\n'}
+[47.305971] (autonomous_exploration) StdoutLine: {'line': b'10: [       OK ] Footprint.MissingGeometryDeniesMotion (2 ms)\n'}
+[47.306761] (autonomous_exploration) StdoutLine: {'line': b'10: [----------] 2 tests from Footprint (4 ms total)\n'}
+[47.307508] (autonomous_exploration) StdoutLine: {'line': b'10: \n'}
+[47.308244] (autonomous_exploration) StdoutLine: {'line': b'10: [----------] Global test environment tear-down\n'}
+[47.309193] (autonomous_exploration) StdoutLine: {'line': b'10: [==========] 2 tests from 1 test suite ran. (4 ms total)\n'}
+[47.310657] (autonomous_exploration) StdoutLine: {'line': b'10: [  PASSED  ] 2 tests.\n'}
+[47.311704] (autonomous_exploration) StdoutLine: {'line': b'10: -- run_test.py: return code 0\n'}
+[47.312535] (autonomous_exploration) StdoutLine: {'line': b"10: -- run_test.py: inject classname prefix into gtest result file '/home/cat/robot_vision/ros2_ws/build/autonomous_exploration/test_results/autonomous_exploration/test_footprint.gtest.xml'\n"}
+[47.313425] (autonomous_exploration) StdoutLine: {'line': b"10: -- run_test.py: verify result file '/home/cat/robot_vision/ros2_ws/build/autonomous_exploration/test_results/autonomous_exploration/test_footprint.gtest.xml'\n"}
+[47.326962] (-) TimerEvent: {}
+[47.353411] (autonomous_exploration) StdoutLine: {'line': b'10/11 Test #10: test_footprint ...................   Passed    0.26 sec\n'}
+[47.354964] (autonomous_exploration) StdoutLine: {'line': b'test 11\n'}
+[47.356673] (autonomous_exploration) StdoutLine: {'line': b'      Start 11: test_scenes\n'}
+[47.358884] (autonomous_exploration) StdoutLine: {'line': b'\n'}
+[47.360377] (autonomous_exploration) StdoutLine: {'line': b'11: Test command: /usr/bin/python3 "-u" "/opt/ros/humble/share/ament_cmake_test/cmake/run_test.py" "/home/cat/robot_vision/ros2_ws/build/autonomous_exploration/test_results/autonomous_exploration/test_scenes.gtest.xml" "--package-name" "autonomous_exploration" "--output-file" "/home/cat/robot_vision/ros2_ws/build/autonomous_exploration/ament_cmake_gtest/test_scenes.txt" "--command" "/home/cat/robot_vision/ros2_ws/build/autonomous_exploration/test_scenes" "--gtest_output=xml:/home/cat/robot_vision/ros2_ws/build/autonomous_exploration/test_results/autonomous_exploration/test_scenes.gtest.xml"\n'}
+[47.362969] (autonomous_exploration) StdoutLine: {'line': b'11: Test timeout computed to be: 240\n'}
+[47.427291] (-) TimerEvent: {}
+[47.528018] (-) TimerEvent: {}
+[47.570200] (autonomous_exploration) StdoutLine: {'line': b"11: -- run_test.py: invoking following command in '/home/cat/robot_vision/ros2_ws/build/autonomous_exploration':\n"}
+[47.571398] (autonomous_exploration) StdoutLine: {'line': b'11:  - /home/cat/robot_vision/ros2_ws/build/autonomous_exploration/test_scenes --gtest_output=xml:/home/cat/robot_vision/ros2_ws/build/autonomous_exploration/test_results/autonomous_exploration/test_scenes.gtest.xml\n'}
+[47.579745] (autonomous_exploration) StdoutLine: {'line': b'11: Running main() from /opt/ros/humble/src/gtest_vendor/src/gtest_main.cc\n'}
+[47.581074] (autonomous_exploration) StdoutLine: {'line': b'11: [==========] Running 14 tests from 3 test suites.\n'}
+[47.582030] (autonomous_exploration) StdoutLine: {'line': b'11: [----------] Global test environment set-up.\n'}
+[47.582811] (autonomous_exploration) StdoutLine: {'line': b'11: [----------] 1 test from Home\n'}
+[47.583591] (autonomous_exploration) StdoutLine: {'line': b'11: [ RUN      ] Home.KeepsStartAndObservationPosesIndependent\n'}
+[47.628405] (-) TimerEvent: {}
+[47.729216] (-) TimerEvent: {}
+[47.829988] (-) TimerEvent: {}
+[47.930805] (-) TimerEvent: {}
+[47.961232] (autonomous_exploration) StdoutLine: {'line': b'11: [       OK ] Home.KeepsStartAndObservationPosesIndependent (381 ms)\n'}
+[47.962173] (autonomous_exploration) StdoutLine: {'line': b'11: [----------] 1 test from Home (381 ms total)\n'}
+[47.962924] (autonomous_exploration) StdoutLine: {'line': b'11: \n'}
+[47.963664] (autonomous_exploration) StdoutLine: {'line': b'11: [----------] 1 test from Backtrack\n'}
+[47.964568] (autonomous_exploration) StdoutLine: {'line': b'11: [ RUN      ] Backtrack.AStuckRobotDoesNotPopAnUnconfirmedParent\n'}
+[48.031116] (-) TimerEvent: {}
+[48.131885] (-) TimerEvent: {}
+[48.232638] (-) TimerEvent: {}
+[48.333426] (-) TimerEvent: {}
+[48.434137] (-) TimerEvent: {}
+[48.485457] (autonomous_exploration) StdoutLine: {'line': b'11: [       OK ] Backtrack.AStuckRobotDoesNotPopAnUnconfirmedParent (524 ms)\n'}
+[48.486392] (autonomous_exploration) StdoutLine: {'line': b'11: [----------] 1 test from Backtrack (524 ms total)\n'}
+[48.487139] (autonomous_exploration) StdoutLine: {'line': b'11: \n'}
+[48.487835] (autonomous_exploration) StdoutLine: {'line': b'11: [----------] 12 tests from Indoor/SceneTest\n'}
+[48.488514] (autonomous_exploration) StdoutLine: {'line': b'11: [ RUN      ] Indoor/SceneTest.SensorOnlyClosedLoop/room\n'}
+[48.523403] (autonomous_exploration) StdoutLine: {'line': b'11: METRIC room,COMPLETED,1.8,0,0,1,0,0,0,1,0,0,5120,5120,0,1088,0,99.999,17244,0,1,\xe6\x89\x80\xe6\x9c\x89\xe5\x8f\xaf\xe8\xbe\xbe\xe5\x88\x86\xe6\x94\xaf\xe5\x92\x8c\xe6\x9c\x89\xe6\x95\x88\xe5\x89\x8d\xe6\xb2\xbf\xe5\xb7\xb2\xe5\xa4\x84\xe7\x90\x86\xef\xbc\x8c\xe5\xb7\xb2\xe5\x88\xb0\xe8\xbe\xbe\xe8\xbf\x94\xe8\x88\xaa\xe4\xbd\x8d\xe5\xa7\xbf\n'}
+[48.524350] (autonomous_exploration) StdoutLine: {'line': b'11: [       OK ] Indoor/SceneTest.SensorOnlyClosedLoop/room (37 ms)\n'}
+[48.525188] (autonomous_exploration) StdoutLine: {'line': b'11: [ RUN      ] Indoor/SceneTest.SensorOnlyClosedLoop/survey\n'}
+[48.534366] (-) TimerEvent: {}
+[48.635045] (-) TimerEvent: {}
+[48.735805] (-) TimerEvent: {}
+[48.836581] (-) TimerEvent: {}
+[48.937390] (-) TimerEvent: {}
+[49.016713] (autonomous_exploration) StdoutLine: {'line': b'11: METRIC survey,COMPLETED,95.85,5.3643,0,1,0,0,0,4,0,0,5120,5120,0,1088,0.055383,99.993,17244,0,1,\xe6\x89\x80\xe6\x9c\x89\xe5\x8f\xaf\xe8\xbe\xbe\xe5\x88\x86\xe6\x94\xaf\xe5\x92\x8c\xe6\x9c\x89\xe6\x95\x88\xe5\x89\x8d\xe6\xb2\xbf\xe5\xb7\xb2\xe5\xa4\x84\xe7\x90\x86\xef\xbc\x8c\xe5\xb7\xb2\xe5\x88\xb0\xe8\xbe\xbe\xe8\xbf\x94\xe8\x88\xaa\xe4\xbd\x8d\xe5\xa7\xbf\n'}
+[49.017705] (autonomous_exploration) StdoutLine: {'line': b'11: [       OK ] Indoor/SceneTest.SensorOnlyClosedLoop/survey (494 ms)\n'}
+[49.018581] (autonomous_exploration) StdoutLine: {'line': b'11: [ RUN      ] Indoor/SceneTest.SensorOnlyClosedLoop/table_views\n'}
+[49.037568] (-) TimerEvent: {}
+[49.138197] (-) TimerEvent: {}
+[49.238959] (-) TimerEvent: {}
+[49.339749] (-) TimerEvent: {}
+[49.440519] (-) TimerEvent: {}
+[49.541321] (-) TimerEvent: {}
+[49.642164] (-) TimerEvent: {}
+[49.743023] (-) TimerEvent: {}
+[49.843782] (-) TimerEvent: {}
+[49.944553] (-) TimerEvent: {}
+[50.045338] (-) TimerEvent: {}
+[50.146109] (-) TimerEvent: {}
+[50.246878] (-) TimerEvent: {}
+[50.347660] (-) TimerEvent: {}
+[50.448441] (-) TimerEvent: {}
+[50.549234] (-) TimerEvent: {}
+[50.650000] (-) TimerEvent: {}
+[50.750773] (-) TimerEvent: {}
+[50.851556] (-) TimerEvent: {}
+[50.952328] (-) TimerEvent: {}
+[51.053099] (-) TimerEvent: {}
+[51.153874] (-) TimerEvent: {}
+[51.254644] (-) TimerEvent: {}
+[51.355413] (-) TimerEvent: {}
+[51.456187] (-) TimerEvent: {}
+[51.556971] (-) TimerEvent: {}
+[51.657739] (-) TimerEvent: {}
+[51.758510] (-) TimerEvent: {}
+[51.859282] (-) TimerEvent: {}
+[51.960053] (-) TimerEvent: {}
+[52.060845] (-) TimerEvent: {}
+[52.161630] (-) TimerEvent: {}
+[52.262399] (-) TimerEvent: {}
+[52.363178] (-) TimerEvent: {}
+[52.463957] (-) TimerEvent: {}
+[52.564753] (-) TimerEvent: {}
+[52.665530] (-) TimerEvent: {}
+[52.766311] (-) TimerEvent: {}
+[52.867079] (-) TimerEvent: {}
+[52.967849] (-) TimerEvent: {}
+[53.068622] (-) TimerEvent: {}
+[53.169411] (-) TimerEvent: {}
+[53.270188] (-) TimerEvent: {}
+[53.370967] (-) TimerEvent: {}
+[53.471741] (-) TimerEvent: {}
+[53.572523] (-) TimerEvent: {}
+[53.673323] (-) TimerEvent: {}
+[53.774101] (-) TimerEvent: {}
+[53.874874] (-) TimerEvent: {}
+[53.975637] (-) TimerEvent: {}
+[54.076367] (-) TimerEvent: {}
+[54.177160] (-) TimerEvent: {}
+[54.277935] (-) TimerEvent: {}
+[54.378655] (-) TimerEvent: {}
+[54.479430] (-) TimerEvent: {}
+[54.580204] (-) TimerEvent: {}
+[54.680988] (-) TimerEvent: {}
+[54.781787] (-) TimerEvent: {}
+[54.787928] (autonomous_exploration) StdoutLine: {'line': b'11: METRIC table_views,COMPLETED,600.15,32.975,0,2,1,0,0,27,0,0,17628,17632,0,2080,0.059694,99.992,17244,1,1,\xe6\x89\x80\xe6\x9c\x89\xe5\x8f\xaf\xe8\xbe\xbe\xe5\x88\x86\xe6\x94\xaf\xe5\x92\x8c\xe6\x9c\x89\xe6\x95\x88\xe5\x89\x8d\xe6\xb2\xbf\xe5\xb7\xb2\xe5\xa4\x84\xe7\x90\x86\xef\xbc\x8c\xe5\xb7\xb2\xe5\x88\xb0\xe8\xbe\xbe\xe8\xbf\x94\xe8\x88\xaa\xe4\xbd\x8d\xe5\xa7\xbf\n'}
+[54.788971] (autonomous_exploration) StdoutLine: {'line': b'11: [       OK ] Indoor/SceneTest.SensorOnlyClosedLoop/table_views (5771 ms)\n'}
+[54.789777] (autonomous_exploration) StdoutLine: {'line': b'11: [ RUN      ] Indoor/SceneTest.SensorOnlyClosedLoop/rooms\n'}
+[54.882120] (-) TimerEvent: {}
+[54.982899] (-) TimerEvent: {}
+[55.083669] (-) TimerEvent: {}
+[55.184434] (-) TimerEvent: {}
+[55.285223] (-) TimerEvent: {}
+[55.385929] (-) TimerEvent: {}
+[55.486631] (-) TimerEvent: {}
+[55.587375] (-) TimerEvent: {}
+[55.645552] (autonomous_exploration) StdoutLine: {'line': b'11: METRIC rooms,COMPLETED,116.1,11.572,5.4346,5,5,4,4,10,0,0,9357,9360,0,2000,0.063967,99.987,17244,0,5,\xe6\x89\x80\xe6\x9c\x89\xe5\x8f\xaf\xe8\xbe\xbe\xe5\x88\x86\xe6\x94\xaf\xe5\x92\x8c\xe6\x9c\x89\xe6\x95\x88\xe5\x89\x8d\xe6\xb2\xbf\xe5\xb7\xb2\xe5\xa4\x84\xe7\x90\x86\xef\xbc\x8c\xe5\xb7\xb2\xe5\x88\xb0\xe8\xbe\xbe\xe8\xbf\x94\xe8\x88\xaa\xe4\xbd\x8d\xe5\xa7\xbf\n'}
+[55.646518] (autonomous_exploration) StdoutLine: {'line': b'11: [       OK ] Indoor/SceneTest.SensorOnlyClosedLoop/rooms (858 ms)\n'}
+[55.647301] (autonomous_exploration) StdoutLine: {'line': b'11: [ RUN      ] Indoor/SceneTest.SensorOnlyClosedLoop/junction\n'}
+[55.687564] (-) TimerEvent: {}
+[55.788223] (-) TimerEvent: {}
+[55.889007] (-) TimerEvent: {}
+[55.989785] (-) TimerEvent: {}
+[56.090636] (-) TimerEvent: {}
+[56.191495] (-) TimerEvent: {}
+[56.239650] (autonomous_exploration) StdoutLine: {'line': b'11: METRIC junction,COMPLETED,112.35,9.972,4.7027,4,4,5,4,10,0,0,4112,4112,0,1524,0.09187,99.991,17244,0,4,\xe6\x89\x80\xe6\x9c\x89\xe5\x8f\xaf\xe8\xbe\xbe\xe5\x88\x86\xe6\x94\xaf\xe5\x92\x8c\xe6\x9c\x89\xe6\x95\x88\xe5\x89\x8d\xe6\xb2\xbf\xe5\xb7\xb2\xe5\xa4\x84\xe7\x90\x86\xef\xbc\x8c\xe5\xb7\xb2\xe5\x88\xb0\xe8\xbe\xbe\xe8\xbf\x94\xe8\x88\xaa\xe4\xbd\x8d\xe5\xa7\xbf\n'}
+[56.240678] (autonomous_exploration) StdoutLine: {'line': b'11: [       OK ] Indoor/SceneTest.SensorOnlyClosedLoop/junction (594 ms)\n'}
+[56.241497] (autonomous_exploration) StdoutLine: {'line': b'11: [ RUN      ] Indoor/SceneTest.SensorOnlyClosedLoop/ring\n'}
+[56.291674] (-) TimerEvent: {}
+[56.392257] (-) TimerEvent: {}
+[56.492994] (-) TimerEvent: {}
+[56.593774] (-) TimerEvent: {}
+[56.694553] (-) TimerEvent: {}
+[56.795328] (-) TimerEvent: {}
+[56.896105] (-) TimerEvent: {}
+[56.996956] (-) TimerEvent: {}
+[57.097781] (-) TimerEvent: {}
+[57.198551] (-) TimerEvent: {}
+[57.220362] (autonomous_exploration) StdoutLine: {'line': b'11: METRIC ring,COMPLETED,205.95,22.315,8.6064,8,12,6,6,15,0,0,7840,7840,0,2228,0.044781,99.992,17244,1,6,\xe6\x89\x80\xe6\x9c\x89\xe5\x8f\xaf\xe8\xbe\xbe\xe5\x88\x86\xe6\x94\xaf\xe5\x92\x8c\xe6\x9c\x89\xe6\x95\x88\xe5\x89\x8d\xe6\xb2\xbf\xe5\xb7\xb2\xe5\xa4\x84\xe7\x90\x86\xef\xbc\x8c\xe5\xb7\xb2\xe5\x88\xb0\xe8\xbe\xbe\xe8\xbf\x94\xe8\x88\xaa\xe4\xbd\x8d\xe5\xa7\xbf\n'}
+[57.221293] (autonomous_exploration) StdoutLine: {'line': b'11: [       OK ] Indoor/SceneTest.SensorOnlyClosedLoop/ring (981 ms)\n'}
+[57.221894] (autonomous_exploration) StdoutLine: {'line': b'11: [ RUN      ] Indoor/SceneTest.SensorOnlyClosedLoop/furniture\n'}
+[57.298887] (-) TimerEvent: {}
+[57.399677] (-) TimerEvent: {}
+[57.500416] (-) TimerEvent: {}
+[57.601229] (-) TimerEvent: {}
+[57.702007] (-) TimerEvent: {}
+[57.802788] (-) TimerEvent: {}
+[57.903560] (-) TimerEvent: {}
+[58.004337] (-) TimerEvent: {}
+[58.105112] (-) TimerEvent: {}
+[58.205895] (-) TimerEvent: {}
+[58.306719] (-) TimerEvent: {}
+[58.407514] (-) TimerEvent: {}
+[58.467170] (autonomous_exploration) StdoutLine: {'line': b'11: METRIC furniture,COMPLETED,179.85,20.007,9.8658,8,10,7,7,15,0,0,7914,7917,0,2441,0.088044,99.99,17244,0,5,\xe6\x89\x80\xe6\x9c\x89\xe5\x8f\xaf\xe8\xbe\xbe\xe5\x88\x86\xe6\x94\xaf\xe5\x92\x8c\xe6\x9c\x89\xe6\x95\x88\xe5\x89\x8d\xe6\xb2\xbf\xe5\xb7\xb2\xe5\xa4\x84\xe7\x90\x86\xef\xbc\x8c\xe5\xb7\xb2\xe5\x88\xb0\xe8\xbe\xbe\xe8\xbf\x94\xe8\x88\xaa\xe4\xbd\x8d\xe5\xa7\xbf\n'}
+[58.468060] (autonomous_exploration) StdoutLine: {'line': b'11: [       OK ] Indoor/SceneTest.SensorOnlyClosedLoop/furniture (1246 ms)\n'}
+[58.468573] (autonomous_exploration) StdoutLine: {'line': b'11: [ RUN      ] Indoor/SceneTest.SensorOnlyClosedLoop/narrow\n'}
+[58.507700] (-) TimerEvent: {}
+[58.608334] (-) TimerEvent: {}
+[58.709113] (-) TimerEvent: {}
+[58.782690] (autonomous_exploration) StdoutLine: {'line': b'11: METRIC narrow,COMPLETED,49.05,4.0405,1.9781,2,2,1,1,3,0,0,4856,4864,0,1400,0.08579,99.984,17244,0,2,\xe6\x89\x80\xe6\x9c\x89\xe5\x8f\xaf\xe8\xbe\xbe\xe5\x88\x86\xe6\x94\xaf\xe5\x92\x8c\xe6\x9c\x89\xe6\x95\x88\xe5\x89\x8d\xe6\xb2\xbf\xe5\xb7\xb2\xe5\xa4\x84\xe7\x90\x86\xef\xbc\x8c\xe5\xb7\xb2\xe5\x88\xb0\xe8\xbe\xbe\xe8\xbf\x94\xe8\x88\xaa\xe4\xbd\x8d\xe5\xa7\xbf\n'}
+[58.783684] (autonomous_exploration) StdoutLine: {'line': b'11: [       OK ] Indoor/SceneTest.SensorOnlyClosedLoop/narrow (316 ms)\n'}
+[58.784299] (autonomous_exploration) StdoutLine: {'line': b'11: [ RUN      ] Indoor/SceneTest.SensorOnlyClosedLoop/sealed\n'}
+[58.809302] (-) TimerEvent: {}
+[58.909941] (-) TimerEvent: {}
+[59.010741] (-) TimerEvent: {}
+[59.111536] (-) TimerEvent: {}
+[59.212327] (-) TimerEvent: {}
+[59.313107] (-) TimerEvent: {}
+[59.413916] (-) TimerEvent: {}
+[59.514662] (-) TimerEvent: {}
+[59.615431] (-) TimerEvent: {}
+[59.625668] (autonomous_exploration) StdoutLine: {'line': b'11: METRIC sealed,INCOMPLETE,116.85,7.9083,2.0338,3,3,8,5,13,0,0,3554,3754,1062,3136,0.042193,99.987,17244,6,2, \xe5\xb0\x9a\xe6\x9c\x89 2 \xe5\xa4\x84\xe4\xb8\x8d\xe5\x8f\xaf\xe6\x8e\xa5\xe8\xbf\x91\xe6\x88\x96\xe6\x97\xa0\xe8\xbf\x9b\xe5\xb1\x95\xe5\x89\x8d\xe6\xb2\xbf\xe3\x80\x82\n'}
+[59.626534] (autonomous_exploration) StdoutLine: {'line': b'11: [       OK ] Indoor/SceneTest.SensorOnlyClosedLoop/sealed (843 ms)\n'}
+[59.627236] (autonomous_exploration) StdoutLine: {'line': b'11: [ RUN      ] Indoor/SceneTest.SensorOnlyClosedLoop/drift\n'}
+[59.715700] (-) TimerEvent: {}
+[59.816481] (-) TimerEvent: {}
+[59.917304] (-) TimerEvent: {}
+[60.018089] (-) TimerEvent: {}
+[60.118862] (-) TimerEvent: {}
+[60.219645] (-) TimerEvent: {}
+[60.320426] (-) TimerEvent: {}
+[60.421272] (-) TimerEvent: {}
+[60.513424] (autonomous_exploration) StdoutLine: {'line': b'11: METRIC drift,COMPLETED,121.95,12.404,5.8573,5,5,4,4,10,0,0,9166,9360,0,2000,0.069517,99.99,17244,0,5,\xe6\x89\x80\xe6\x9c\x89\xe5\x8f\xaf\xe8\xbe\xbe\xe5\x88\x86\xe6\x94\xaf\xe5\x92\x8c\xe6\x9c\x89\xe6\x95\x88\xe5\x89\x8d\xe6\xb2\xbf\xe5\xb7\xb2\xe5\xa4\x84\xe7\x90\x86\xef\xbc\x8c\xe5\xb7\xb2\xe5\x88\xb0\xe8\xbe\xbe\xe8\xbf\x94\xe8\x88\xaa\xe4\xbd\x8d\xe5\xa7\xbf\n'}
+[60.514303] (autonomous_exploration) StdoutLine: {'line': b'11: [       OK ] Indoor/SceneTest.SensorOnlyClosedLoop/drift (887 ms)\n'}
+[60.514883] (autonomous_exploration) StdoutLine: {'line': b'11: [ RUN      ] Indoor/SceneTest.SensorOnlyClosedLoop/open\n'}
+[60.521415] (-) TimerEvent: {}
+[60.621983] (-) TimerEvent: {}
+[60.722752] (-) TimerEvent: {}
+[60.823554] (-) TimerEvent: {}
+[60.924362] (-) TimerEvent: {}
+[61.025178] (-) TimerEvent: {}
+[61.126083] (-) TimerEvent: {}
+[61.131560] (autonomous_exploration) StdoutLine: {'line': b'11: METRIC open,COMPLETED,162.45,15.827,2.4252,7,8,4,2,13,0,0,5808,5808,0,1168,0.057371,99.993,17244,6,1,\xe6\x89\x80\xe6\x9c\x89\xe5\x8f\xaf\xe8\xbe\xbe\xe5\x88\x86\xe6\x94\xaf\xe5\x92\x8c\xe6\x9c\x89\xe6\x95\x88\xe5\x89\x8d\xe6\xb2\xbf\xe5\xb7\xb2\xe5\xa4\x84\xe7\x90\x86\xef\xbc\x8c\xe5\xb7\xb2\xe5\x88\xb0\xe8\xbe\xbe\xe8\xbf\x94\xe8\x88\xaa\xe4\xbd\x8d\xe5\xa7\xbf\n'}
+[61.132399] (autonomous_exploration) StdoutLine: {'line': b'11: [       OK ] Indoor/SceneTest.SensorOnlyClosedLoop/open (618 ms)\n'}
+[61.133034] (autonomous_exploration) StdoutLine: {'line': b'11: [ RUN      ] Indoor/SceneTest.SensorOnlyClosedLoop/bounded\n'}
+[61.162113] (autonomous_exploration) StdoutLine: {'line': b'11: METRIC bounded,INCOMPLETE,1.35,0,0,1,0,0,0,1,0,0,9216,40000,0,3136,0,99.999,17244,0,1, \xe8\xa7\x82\xe6\xb5\x8b\xe8\xb6\x85\xe5\x87\xba\xe9\x85\x8d\xe7\xbd\xae\xe5\x9c\xb0\xe5\x9b\xbe\xe8\xbe\xb9\xe7\x95\x8c\xe3\x80\x82\n'}
+[61.163249] (autonomous_exploration) StdoutLine: {'line': b'11: [       OK ] Indoor/SceneTest.SensorOnlyClosedLoop/bounded (30 ms)\n'}
+[61.163969] (autonomous_exploration) StdoutLine: {'line': b'11: [----------] 12 tests from Indoor/SceneTest (12676 ms total)\n'}
+[61.168287] (autonomous_exploration) StdoutLine: {'line': b'11: \n'}
+[61.170771] (autonomous_exploration) StdoutLine: {'line': b'11: [----------] Global test environment tear-down\n'}
+[61.173086] (autonomous_exploration) StdoutLine: {'line': b'11: [==========] 14 tests from 3 test suites ran. (13582 ms total)\n'}
+[61.175368] (autonomous_exploration) StdoutLine: {'line': b'11: [  PASSED  ] 14 tests.\n'}
+[61.177635] (autonomous_exploration) StdoutLine: {'line': b'11: -- run_test.py: return code 0\n'}
+[61.179850] (autonomous_exploration) StdoutLine: {'line': b"11: -- run_test.py: inject classname prefix into gtest result file '/home/cat/robot_vision/ros2_ws/build/autonomous_exploration/test_results/autonomous_exploration/test_scenes.gtest.xml'\n"}
+[61.182128] (autonomous_exploration) StdoutLine: {'line': b"11: -- run_test.py: verify result file '/home/cat/robot_vision/ros2_ws/build/autonomous_exploration/test_results/autonomous_exploration/test_scenes.gtest.xml'\n"}
+[61.226491] (-) TimerEvent: {}
+[61.236616] (autonomous_exploration) StdoutLine: {'line': b'11/11 Test #11: test_scenes ......................   Passed   13.88 sec\n'}
+[61.241477] (autonomous_exploration) StdoutLine: {'line': b'\n'}
+[61.244360] (autonomous_exploration) StdoutLine: {'line': b'100% tests passed, 0 tests failed out of 11\n'}
+[61.247030] (autonomous_exploration) StdoutLine: {'line': b'\n'}
+[61.249690] (autonomous_exploration) StdoutLine: {'line': b'Label Time Summary:\n'}
+[61.252392] (autonomous_exploration) StdoutLine: {'line': b'gtest    =  15.04 sec*proc (4 tests)\n'}
+[61.255170] (autonomous_exploration) StdoutLine: {'line': b'\n'}
+[61.257688] (autonomous_exploration) StdoutLine: {'line': b'Total Test time (real) =  61.13 sec\n'}
+[61.291539] (autonomous_exploration) CommandEnded: {'returncode': 0}
+[61.297233] (autonomous_exploration) JobEnded: {'identifier': 'autonomous_exploration', 'rc': 0}
+[61.307272] (-) EventReactorShutdown: {}

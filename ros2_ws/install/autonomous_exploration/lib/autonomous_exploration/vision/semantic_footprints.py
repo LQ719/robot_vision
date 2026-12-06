@@ -28,6 +28,41 @@ def measured_components(grid):
     return sorted(parts, key=lambda p: tuple(p.mean(axis=0)))
 
 
+def shared_box_contour(first, second, components, grid):
+    """Can a narrow silhouette and a wider one belong to one measured solid footprint?"""
+    wide, narrow = sorted((first, second), key=lambda e: e["width"], reverse=True)
+    width, resolution = wide["width"], grid.resolution
+    if narrow["width"] >= 0.70 * width or any(
+        e.get("height", 0) <= 0 or abs(e["point"][2] - grid.z) > e["height"] * 0.5
+        for e in (wide, narrow)
+    ):
+        return False
+    centres = np.array([wide["point"][:2], narrow["point"][:2]])
+    if np.linalg.norm(centres[1] - centres[0]) > 0.58 * width + resolution:
+        return False
+    # Project the actual occupied contour onto several axes. Its convex extent
+    # must contain both centres and fit the size of one full image observation.
+    angles = np.arange(12) * (np.pi / 12)
+    normals = np.column_stack((np.cos(angles), np.sin(angles)))
+    for points in components:
+        if len(points) < 6 or np.linalg.norm(points.mean(axis=0) - centres[0]) > width:
+            continue
+        shape = (points - centres[0]) @ normals.T
+        lo, hi = shape.min(axis=0), shape.max(axis=0)
+        span = hi - lo
+        if span.min() < max(2.5 * resolution, 0.38 * width) or not (
+            0.65 * width <= span.max() <= 1.5 * width + resolution
+        ):
+            continue
+        centre_offset = (lo + hi) * 0.5
+        if np.max(abs(centre_offset)) > 0.22 * width + resolution:
+            continue
+        projections = (centres - centres[0]) @ normals.T
+        if np.all(projections >= lo - 0.75 * resolution) and np.all(projections <= hi + 0.75 * resolution):
+            return True
+    return False
+
+
 def cabinet_shapes(parts, resolution):
     for points in parts:
         if len(points) < 5:
@@ -163,6 +198,7 @@ def locate_footprints(pool, parts, grid):
     for centre, corners, width, weight in measured_shapes(parts, pool[0].label, grid.resolution):
         support = np.column_stack([corners, np.full(len(corners), grid.z)])
         strong, weak, origins, scores = [], [], [], []
+        left_seen = right_seen = False
         for t in available:
             probes = list(t.probes.values())
             quality = np.array([projected_match(p, support, grid, cache) for p in probes])
@@ -180,6 +216,13 @@ def locate_footprints(pool, parts, grid):
                 if q >= 0.56:
                     origins.append(p[0])
                     scores.append(q)
+                    left_seen |= p[2][0] > 3.0
+                    right_seen |= p[2][2] < p[3] - 3.0
+        # Legs of a chair beside a table can form another rectangle in the scan.
+        # A table cut off on the same side in every supporting image has no
+        # measured extent on that side. It can still support an existing landmark.
+        if pool[0].label in ("table", "dining table") and not (left_seen and right_seen):
+            continue
         if not origins or np.linalg.norm(np.ptp(origins, axis=0)) < 0.18:
             continue
         views = len(set(tuple(v) for v in np.round(np.array(origins)[:, :2] / 0.16).astype(int)))

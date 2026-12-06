@@ -1,0 +1,2444 @@
+{
+  "scope": "同一 Fortress 房间，独立逐件匹配。仿真提供实际 RGB、激光和里程计，真实 RK3576 执行导航、NPU 推理和报告导出。",
+  "snapshot": "completed-1796553715722570016-22312",
+  "automatic_report": true,
+  "evaluation": {
+    "mission_id": "1796552079800043595-22312",
+    "scene_sha256": "a4a02dcfb2c58ebd2ca0dee6cd81fdd1acfb036ccb0eb6a6b284d04848edea59",
+    "world_from_map_xy_yaw": [
+      -3.849720487754931,
+      -2.8097685340250154,
+      0.005954116831409597
+    ],
+    "scan_fit_median_p90_m": [
+      0.0201,
+      0.0365
+    ],
+    "match_gate_m": 0.65,
+    "truth_counts": {
+      "table": 2,
+      "chair": 2,
+      "bottle": 2,
+      "cabinet": 1,
+      "cardboard_box": 3
+    },
+    "reported_counts": {
+      "table": 2,
+      "chair": 2,
+      "cardboard_box": 3,
+      "bottle": 2,
+      "cabinet": 1
+    },
+    "matched": 10,
+    "false_positive": 0,
+    "within_gate_of_already_matched_instance": 0,
+    "missed": 0,
+    "precision": 1.0,
+    "recall": 1.0,
+    "matches": [
+      {
+        "id": "OBJ-0006",
+        "instance": "hall_bottle",
+        "label": "bottle",
+        "error_m": 0.051,
+        "observation_frames": 427,
+        "image_tracks": 13,
+        "observation_span_s": 684.9
+      },
+      {
+        "id": "OBJ-0012",
+        "instance": "table_bottle",
+        "label": "bottle",
+        "error_m": 0.068,
+        "observation_frames": 18,
+        "image_tracks": 3,
+        "observation_span_s": 167.9
+      },
+      {
+        "id": "OBJ-0008",
+        "instance": "parts_cabinet",
+        "label": "cabinet",
+        "error_m": 0.078,
+        "observation_frames": 165,
+        "image_tracks": 9,
+        "observation_span_s": 269.2
+      },
+      {
+        "id": "OBJ-0005",
+        "instance": "hall_crate",
+        "label": "cardboard_box",
+        "error_m": 0.044,
+        "observation_frames": 491,
+        "image_tracks": 15,
+        "observation_span_s": 684.9
+      },
+      {
+        "id": "OBJ-0007",
+        "instance": "south_crate",
+        "label": "cardboard_box",
+        "error_m": 0.019,
+        "observation_frames": 414,
+        "image_tracks": 26,
+        "observation_span_s": 1494.1
+      },
+      {
+        "id": "OBJ-0009",
+        "instance": "east_crate",
+        "label": "cardboard_box",
+        "error_m": 0.066,
+        "observation_frames": 223,
+        "image_tracks": 8,
+        "observation_span_s": 295.9
+      },
+      {
+        "id": "OBJ-0002",
+        "instance": "south_chair",
+        "label": "chair",
+        "error_m": 0.047,
+        "observation_frames": 712,
+        "image_tracks": 35,
+        "observation_span_s": 1622.4
+      },
+      {
+        "id": "OBJ-0004",
+        "instance": "assembly_chair",
+        "label": "chair",
+        "error_m": 0.063,
+        "observation_frames": 341,
+        "image_tracks": 16,
+        "observation_span_s": 1548.2
+      },
+      {
+        "id": "OBJ-0001",
+        "instance": "south_table",
+        "label": "table",
+        "error_m": 0.054,
+        "observation_frames": 695,
+        "image_tracks": 29,
+        "observation_span_s": 1622.4
+      },
+      {
+        "id": "OBJ-0003",
+        "instance": "assembly_table",
+        "label": "table",
+        "error_m": 0.078,
+        "observation_frames": 429,
+        "image_tracks": 17,
+        "observation_span_s": 1549.2
+      }
+    ],
+    "matched_error_median_p95_max_m": [
+      0.058,
+      0.078,
+      0.078
+    ],
+    "unmatched_truth": [],
+    "unmatched_reports": [],
+    "offline_image_probes": {
+      "table_bottle": {
+        "world_xyz_m": [
+          -2.099999999778062,
+          3.550000000281513,
+          0.9
+        ],
+        "calibrated_frames": 7618,
+        "in_frustum": 1130,
+        "inside_box": 0,
+        "inside_full_box": 0
+      },
+      "hall_bottle": {
+        "world_xyz_m": [
+          2.8,
+          -0.63,
+          0.58
+        ],
+        "calibrated_frames": 7618,
+        "in_frustum": 1264,
+        "inside_box": 428,
+        "inside_full_box": 412
+      }
+    }
+  },
+  "model": [
+    {
+      "profile": "indoor",
+      "backend": "npu",
+      "classes": [
+        "table",
+        "chair",
+        "cardboard_box",
+        "cabinet",
+        "bottle"
+      ],
+      "confidence_threshold": 0.35,
+      "min_confidence_by_class": {
+        "cabinet": 0.6,
+        "chair": 0.75,
+        "table": 0.7
+      },
+      "detail_classes": [
+        "bottle"
+      ],
+      "name": "Gazebo indoor YOLOv8n INT8",
+      "sha256": "52eb55bf79371f390b352bf893d9000e8f3cad85f9f0edbc6c04fb948cf94821",
+      "runtime": "==============================================\nRKNN VERSION:\n  API: 2.1.0 (967d001cc8@2024-08-07T19:28:19)\n  DRV: 0.9.8\n=============================================="
+    }
+  ],
+  "navigation": {
+    "state": "COMPLETED",
+    "reason": "所有可达分支和有效前沿已处理，已到达返航位姿",
+    "distance_m": 126.96476072806333,
+    "elapsed_sim_s": 1668.737014000002,
+    "returned_home": true,
+    "home_error_m": 0.06704514268805854,
+    "visual_stations_completed": 35,
+    "visual_stations_skipped": 2,
+    "visual_distance_m": 63.02818676907193,
+    "visual_table_centres_m": [
+      [
+        5.11,
+        -0.87
+      ],
+      [
+        1.45,
+        6.05
+      ]
+    ],
+    "visual_sweep_xy_m": [
+      [
+        7.534408698789002,
+        5.828981181000975
+      ],
+      [
+        6.531555205509833,
+        5.7768873176798206
+      ],
+      [
+        5.828138712234892,
+        5.774780150328983
+      ],
+      [
+        4.787526792698862,
+        5.774830340709991
+      ],
+      [
+        7.146056814178956,
+        3.0303411552847983
+      ],
+      [
+        4.442312196330158,
+        2.6343886288038623
+      ],
+      [
+        1.2936250542172179,
+        2.9674996506459714
+      ],
+      [
+        0.4268600063662019,
+        3.445066954691035
+      ],
+      [
+        -0.13187116701536272,
+        3.010613137392085
+      ],
+      [
+        -0.03952068283734113,
+        4.490979908266718
+      ],
+      [
+        -0.5390049158243813,
+        5.174424771223348
+      ],
+      [
+        0.11109753951774978,
+        5.723656378064454
+      ],
+      [
+        -0.5435381392760608,
+        6.824010307882626
+      ],
+      [
+        3.2610938472202218,
+        7.180050906675002
+      ],
+      [
+        2.6521891957955126,
+        5.833039750158272
+      ],
+      [
+        2.6271305555128524,
+        4.436260713244593
+      ],
+      [
+        2.2348142614474766,
+        0.9489869578330701
+      ],
+      [
+        2.2737940543335,
+        0.2321890531795015
+      ],
+      [
+        2.7706409029435326,
+        0.08792724391724412
+      ],
+      [
+        2.35285656702661,
+        -0.817704369085051
+      ],
+      [
+        2.933568193809609,
+        -1.3864979829603752
+      ],
+      [
+        2.000864431659591,
+        -1.562369463149965
+      ],
+      [
+        -0.14821046862865525,
+        -0.22586146857345205
+      ],
+      [
+        3.049963199622608,
+        1.0951989664229551
+      ],
+      [
+        4.224567813467722,
+        1.12457416376498
+      ],
+      [
+        5.0549398655083495,
+        1.296038060940847
+      ],
+      [
+        5.075224348007182,
+        0.6047899437773829
+      ],
+      [
+        5.876304968580319,
+        1.0934227340292442
+      ],
+      [
+        7.0072997687618885,
+        1.1247552142125241
+      ],
+      [
+        7.403005562466301,
+        0.13329429065961854
+      ],
+      [
+        7.8144696506874,
+        -0.1395891657814711
+      ],
+      [
+        7.916730446569191,
+        -0.8017656728356074
+      ],
+      [
+        7.835954211276578,
+        -1.4978815288849112
+      ],
+      [
+        6.86522793745896,
+        -0.2290578171311315
+      ],
+      [
+        5.093888501266215,
+        -1.5090267031821796
+      ]
+    ],
+    "emergency_stops": 0
+  },
+  "per_class": {
+    "table": {
+      "detections_2d": 1268,
+      "confirmed": 2
+    },
+    "chair": {
+      "detections_2d": 1158,
+      "confirmed": 2
+    },
+    "cardboard_box": {
+      "detections_2d": 1379,
+      "confirmed": 3
+    },
+    "cabinet": {
+      "detections_2d": 222,
+      "confirmed": 1
+    },
+    "bottle": {
+      "detections_2d": 459,
+      "confirmed": 2
+    }
+  },
+  "frames": 7618,
+  "performance": {
+    "inference_ms": {
+      "median": 69.22,
+      "p95": 114.88,
+      "max": 226.01
+    },
+    "full_inference_ms": {
+      "median": 35.54,
+      "p95": 64.49,
+      "max": 156.27
+    },
+    "detail_inference_ms": {
+      "median": 31.68,
+      "p95": 52.55,
+      "max": 177.52
+    },
+    "detection_ms": {
+      "median": 124.6,
+      "p95": 193.35,
+      "max": 388.86
+    },
+    "cpu_percent": {
+      "median": 89.55,
+      "p95": 110.1,
+      "max": 131.1
+    },
+    "rss_mib": {
+      "median": 183.69,
+      "p95": 192.18,
+      "max": 196.06
+    },
+    "npu_load_percent": {
+      "median": 6.0,
+      "p95": 6.5,
+      "max": 7.0
+    },
+    "processed_wall_fps": 4.66
+  },
+  "geometry_frames": {
+    "ok": 7618
+  },
+  "objects": [
+    {
+      "id": "OBJ-0001",
+      "class": "table",
+      "confidence": 0.99037,
+      "map_xy_m": [
+        5.1,
+        -0.89
+      ],
+      "method": "multiview_lidar_footprint",
+      "observations": 695,
+      "geometric_views": 88,
+      "best_view": {
+        "source": "images/feb34f31a66b-173-26287103036000.jpg",
+        "stamp_ns": 26287103036000,
+        "confidence": 0.99037,
+        "bbox_xyxy": [
+          70.6,
+          173.02,
+          138.52,
+          261.24
+        ],
+        "image": "objects/feb34f31a66b-173-26287103036000.jpg"
+      }
+    },
+    {
+      "id": "OBJ-0002",
+      "class": "chair",
+      "confidence": 0.99037,
+      "map_xy_m": [
+        3.71,
+        -0.98
+      ],
+      "method": "multiview_lidar_footprint",
+      "observations": 712,
+      "geometric_views": 100,
+      "best_view": {
+        "source": "images/feb34f31a66b-223-26572400084000.jpg",
+        "stamp_ns": 26572400084000,
+        "confidence": 0.9864,
+        "bbox_xyxy": [
+          9.42,
+          16.0,
+          212.55,
+          310.02
+        ],
+        "image": "objects/feb34f31a66b-223-26572400084000.jpg"
+      }
+    },
+    {
+      "id": "OBJ-0003",
+      "class": "table",
+      "confidence": 0.99029,
+      "map_xy_m": [
+        1.41,
+        6.4
+      ],
+      "method": "multiview_lidar_footprint",
+      "observations": 429,
+      "geometric_views": 52,
+      "best_view": {
+        "source": "images/feb34f31a66b-138-26070603078000.jpg",
+        "stamp_ns": 26070603078000,
+        "confidence": 0.98252,
+        "bbox_xyxy": [
+          58.8,
+          95.68,
+          367.3,
+          287.69
+        ],
+        "image": "objects/feb34f31a66b-138-26070603078000.jpg"
+      }
+    },
+    {
+      "id": "OBJ-0004",
+      "class": "chair",
+      "confidence": 0.9864,
+      "map_xy_m": [
+        1.42,
+        5.55
+      ],
+      "method": "multiview_lidar_footprint",
+      "observations": 341,
+      "geometric_views": 47,
+      "best_view": {
+        "source": "images/feb34f31a66b-9-25301102542000.jpg",
+        "stamp_ns": 25301102542000,
+        "confidence": 0.97864,
+        "bbox_xyxy": [
+          393.41,
+          25.99,
+          583.47,
+          306.67
+        ],
+        "image": "objects/feb34f31a66b-9-25301102542000.jpg"
+      }
+    },
+    {
+      "id": "OBJ-0005",
+      "class": "cardboard_box",
+      "confidence": 0.99037,
+      "map_xy_m": [
+        6.63,
+        2.17
+      ],
+      "method": "multiview_bearings",
+      "observations": 491,
+      "geometric_views": 61,
+      "best_view": {
+        "source": "images/feb34f31a66b-74-25783202276000.jpg",
+        "stamp_ns": 25783202276000,
+        "confidence": 0.98649,
+        "bbox_xyxy": [
+          509.01,
+          185.7,
+          621.41,
+          281.37
+        ],
+        "image": "objects/feb34f31a66b-74-25783202276000.jpg"
+      }
+    },
+    {
+      "id": "OBJ-0006",
+      "class": "bottle",
+      "confidence": 0.98649,
+      "map_xy_m": [
+        6.63,
+        2.18
+      ],
+      "method": "multiview_bearings",
+      "observations": 427,
+      "geometric_views": 65,
+      "best_view": {
+        "source": "images/feb34f31a66b-102-25917502464000.jpg",
+        "stamp_ns": 25917502464000,
+        "confidence": 0.97095,
+        "bbox_xyxy": [
+          593.07,
+          120.84,
+          617.1,
+          177.47
+        ],
+        "image": "objects/feb34f31a66b-102-25917502464000.jpg"
+      }
+    },
+    {
+      "id": "OBJ-0007",
+      "class": "cardboard_box",
+      "confidence": 0.99037,
+      "map_xy_m": [
+        0.68,
+        -0.29
+      ],
+      "method": "multiview_bearings",
+      "observations": 414,
+      "geometric_views": 60,
+      "best_view": {
+        "source": "images/feb34f31a66b-39-25535402726000.jpg",
+        "stamp_ns": 25535402726000,
+        "confidence": 0.99037,
+        "bbox_xyxy": [
+          11.29,
+          180.96,
+          152.15,
+          285.83
+        ],
+        "image": "objects/feb34f31a66b-39-25535402726000.jpg"
+      }
+    },
+    {
+      "id": "OBJ-0008",
+      "class": "cabinet",
+      "confidence": 0.99029,
+      "map_xy_m": [
+        8.32,
+        6.25
+      ],
+      "method": "multiview_lidar_footprint",
+      "observations": 165,
+      "geometric_views": 24,
+      "best_view": {
+        "source": "images/feb34f31a66b-97-25897801858000.jpg",
+        "stamp_ns": 25897801858000,
+        "confidence": 0.99029,
+        "bbox_xyxy": [
+          18.24,
+          28.97,
+          236.63,
+          278.01
+        ],
+        "image": "objects/feb34f31a66b-97-25897801858000.jpg"
+      }
+    },
+    {
+      "id": "OBJ-0009",
+      "class": "cardboard_box",
+      "confidence": 0.99029,
+      "map_xy_m": [
+        7.14,
+        4.92
+      ],
+      "method": "multiview_bearings",
+      "observations": 223,
+      "geometric_views": 19,
+      "best_view": {
+        "source": "images/feb34f31a66b-92-25876400912000.jpg",
+        "stamp_ns": 25876400912000,
+        "confidence": 0.9864,
+        "bbox_xyxy": [
+          53.45,
+          109.32,
+          322.67,
+          342.01
+        ],
+        "image": "objects/feb34f31a66b-92-25876400912000.jpg"
+      }
+    },
+    {
+      "id": "OBJ-0012",
+      "class": "bottle",
+      "confidence": 0.97872,
+      "map_xy_m": [
+        1.72,
+        6.36
+      ],
+      "method": "multiview_image_columns",
+      "observations": 18,
+      "geometric_views": 4,
+      "best_view": {
+        "source": "images/feb34f31a66b-147-26091900670000.jpg",
+        "stamp_ns": 26091900670000,
+        "confidence": 0.92131,
+        "bbox_xyxy": [
+          147.29,
+          36.97,
+          161.04,
+          64.04
+        ],
+        "image": "objects/feb34f31a66b-147-26091900670000.jpg"
+      }
+    }
+  ],
+  "before": {
+    "mission_id": "1796542384947514871-63036",
+    "scene_sha256": "a4a02dcfb2c58ebd2ca0dee6cd81fdd1acfb036ccb0eb6a6b284d04848edea59",
+    "world_from_map_xy_yaw": [
+      3.149057024611321,
+      3.317831268762162,
+      0.00376432785189374
+    ],
+    "scan_fit_median_p90_m": [
+      0.0211,
+      0.0352
+    ],
+    "match_gate_m": 0.65,
+    "truth_counts": {
+      "table": 2,
+      "chair": 2,
+      "bottle": 2,
+      "cabinet": 1,
+      "cardboard_box": 3
+    },
+    "reported_counts": {
+      "cardboard_box": 3,
+      "bottle": 1,
+      "table": 2,
+      "chair": 1
+    },
+    "matched": 7,
+    "false_positive": 0,
+    "within_gate_of_already_matched_instance": 0,
+    "missed": 3,
+    "precision": 1.0,
+    "recall": 0.7,
+    "matches": [
+      {
+        "id": "OBJ-0003",
+        "instance": "hall_bottle",
+        "label": "bottle",
+        "error_m": 0.015,
+        "observation_frames": 244,
+        "image_tracks": 3,
+        "observation_span_s": 288.2
+      },
+      {
+        "id": "OBJ-0002",
+        "instance": "hall_crate",
+        "label": "cardboard_box",
+        "error_m": 0.034,
+        "observation_frames": 290,
+        "image_tracks": 4,
+        "observation_span_s": 290.2
+      },
+      {
+        "id": "OBJ-0004",
+        "instance": "east_crate",
+        "label": "cardboard_box",
+        "error_m": 0.042,
+        "observation_frames": 50,
+        "image_tracks": 4,
+        "observation_span_s": 555.1
+      },
+      {
+        "id": "OBJ-0008",
+        "instance": "south_crate",
+        "label": "cardboard_box",
+        "error_m": 0.035,
+        "observation_frames": 65,
+        "image_tracks": 3,
+        "observation_span_s": 50.1
+      },
+      {
+        "id": "OBJ-0006",
+        "instance": "south_chair",
+        "label": "chair",
+        "error_m": 0.05,
+        "observation_frames": 133,
+        "image_tracks": 5,
+        "observation_span_s": 158.7
+      },
+      {
+        "id": "OBJ-0005",
+        "instance": "assembly_table",
+        "label": "table",
+        "error_m": 0.023,
+        "observation_frames": 86,
+        "image_tracks": 1,
+        "observation_span_s": 17.4
+      },
+      {
+        "id": "OBJ-0007",
+        "instance": "south_table",
+        "label": "table",
+        "error_m": 0.012,
+        "observation_frames": 91,
+        "image_tracks": 3,
+        "observation_span_s": 143.4
+      }
+    ],
+    "matched_error_median_p95_max_m": [
+      0.034,
+      0.048,
+      0.05
+    ],
+    "unmatched_truth": [
+      "table_bottle",
+      "parts_cabinet",
+      "assembly_chair"
+    ],
+    "unmatched_reports": [],
+    "offline_image_probes": {
+      "table_bottle": {
+        "world_xyz_m": [
+          -2.099999999778062,
+          3.550000000281513,
+          0.9
+        ],
+        "calibrated_frames": 3220,
+        "in_frustum": 360,
+        "inside_box": 0,
+        "inside_full_box": 0
+      },
+      "assembly_chair": {
+        "world_xyz_m": [
+          -2.4,
+          2.75,
+          0.46
+        ],
+        "calibrated_frames": 3220,
+        "in_frustum": 355,
+        "inside_box": 40,
+        "inside_full_box": 8
+      },
+      "assembly_table": {
+        "world_xyz_m": [
+          -2.4,
+          3.6,
+          0.74
+        ],
+        "calibrated_frames": 3220,
+        "in_frustum": 366,
+        "inside_box": 66,
+        "inside_full_box": 14
+      },
+      "parts_cabinet": {
+        "world_xyz_m": [
+          4.5,
+          3.45,
+          0.65
+        ],
+        "calibrated_frames": 3220,
+        "in_frustum": 533,
+        "inside_box": 123,
+        "inside_full_box": 13
+      }
+    }
+  },
+  "archived_replays": {
+    "completed-1796538248450244864-24791": {
+      "matched": 9,
+      "false_positive": 0,
+      "missed": 1,
+      "unmatched_truth": [
+        "table_bottle"
+      ],
+      "matched_error_median_p95_max_m": [
+        0.076,
+        0.398,
+        0.552
+      ]
+    },
+    "completed-1796539252011395871-37452": {
+      "matched": 9,
+      "false_positive": 0,
+      "missed": 1,
+      "unmatched_truth": [
+        "table_bottle"
+      ],
+      "matched_error_median_p95_max_m": [
+        0.02,
+        0.14,
+        0.205
+      ]
+    },
+    "completed-1796540841074673817-53292": {
+      "matched": 8,
+      "false_positive": 0,
+      "missed": 2,
+      "unmatched_truth": [
+        "table_bottle",
+        "assembly_chair"
+      ],
+      "matched_error_median_p95_max_m": [
+        0.021,
+        0.078,
+        0.099
+      ]
+    },
+    "completed-1796553715722570016-22312": {
+      "matched": 10,
+      "false_positive": 0,
+      "missed": 0,
+      "unmatched_truth": [],
+      "matched_error_median_p95_max_m": [
+        0.058,
+        0.078,
+        0.078
+      ]
+    },
+    "failure-1796543072180136393-63036": {
+      "matched": 9,
+      "false_positive": 0,
+      "missed": 1,
+      "unmatched_truth": [
+        "table_bottle"
+      ],
+      "matched_error_median_p95_max_m": [
+        0.026,
+        0.043,
+        0.044
+      ]
+    },
+    "failure-1796547489534453908-74067": {
+      "matched": 9,
+      "false_positive": 0,
+      "missed": 1,
+      "unmatched_truth": [
+        "table_bottle"
+      ],
+      "matched_error_median_p95_max_m": [
+        0.009,
+        0.021,
+        0.024
+      ]
+    },
+    "failure-1796551238577699959-4041": {
+      "matched": 10,
+      "false_positive": 0,
+      "missed": 0,
+      "unmatched_truth": [],
+      "matched_error_median_p95_max_m": [
+        0.047,
+        0.099,
+        0.118
+      ]
+    }
+  },
+  "earlier_floor_survey": {
+    "mission_id": "1796545250851188010-74067",
+    "scene_sha256": "a4a02dcfb2c58ebd2ca0dee6cd81fdd1acfb036ccb0eb6a6b284d04848edea59",
+    "world_from_map_xy_yaw": [
+      3.3915320283570414,
+      4.117369861896634,
+      0.00031248523918257727
+    ],
+    "scan_fit_median_p90_m": [
+      0.0173,
+      0.039
+    ],
+    "match_gate_m": 0.65,
+    "truth_counts": {
+      "table": 2,
+      "chair": 2,
+      "bottle": 2,
+      "cabinet": 1,
+      "cardboard_box": 3
+    },
+    "reported_counts": {
+      "cardboard_box": 3,
+      "bottle": 1,
+      "cabinet": 1,
+      "chair": 2,
+      "table": 3
+    },
+    "matched": 9,
+    "false_positive": 1,
+    "within_gate_of_already_matched_instance": 0,
+    "missed": 1,
+    "precision": 0.9,
+    "recall": 0.9,
+    "matches": [
+      {
+        "id": "OBJ-0003",
+        "instance": "hall_bottle",
+        "label": "bottle",
+        "error_m": 0.008,
+        "observation_frames": 1432,
+        "image_tracks": 24,
+        "observation_span_s": 1931.2
+      },
+      {
+        "id": "OBJ-0004",
+        "instance": "parts_cabinet",
+        "label": "cabinet",
+        "error_m": 0.009,
+        "observation_frames": 581,
+        "image_tracks": 20,
+        "observation_span_s": 1886.3
+      },
+      {
+        "id": "OBJ-0002",
+        "instance": "hall_crate",
+        "label": "cardboard_box",
+        "error_m": 0.013,
+        "observation_frames": 1440,
+        "image_tracks": 20,
+        "observation_span_s": 1931.4
+      },
+      {
+        "id": "OBJ-0001",
+        "instance": "east_crate",
+        "label": "cardboard_box",
+        "error_m": 0.008,
+        "observation_frames": 275,
+        "image_tracks": 12,
+        "observation_span_s": 1877.2
+      },
+      {
+        "id": "OBJ-0010",
+        "instance": "south_crate",
+        "label": "cardboard_box",
+        "error_m": 0.024,
+        "observation_frames": 984,
+        "image_tracks": 13,
+        "observation_span_s": 1318.8
+      },
+      {
+        "id": "OBJ-0007",
+        "instance": "south_chair",
+        "label": "chair",
+        "error_m": 0.007,
+        "observation_frames": 1223,
+        "image_tracks": 22,
+        "observation_span_s": 872.7
+      },
+      {
+        "id": "OBJ-0009",
+        "instance": "assembly_chair",
+        "label": "chair",
+        "error_m": 0.015,
+        "observation_frames": 264,
+        "image_tracks": 8,
+        "observation_span_s": 758.5
+      },
+      {
+        "id": "OBJ-0012",
+        "instance": "south_table",
+        "label": "table",
+        "error_m": 0.009,
+        "observation_frames": 1141,
+        "image_tracks": 18,
+        "observation_span_s": 689.8
+      },
+      {
+        "id": "OBJ-0008",
+        "instance": "assembly_table",
+        "label": "table",
+        "error_m": 0.017,
+        "observation_frames": 232,
+        "image_tracks": 6,
+        "observation_span_s": 758.0
+      }
+    ],
+    "matched_error_median_p95_max_m": [
+      0.009,
+      0.021,
+      0.024
+    ],
+    "unmatched_truth": [
+      "table_bottle"
+    ],
+    "unmatched_reports": [
+      {
+        "id": "OBJ-0013",
+        "label": "table",
+        "world_xy": [
+          -2.708,
+          1.115
+        ],
+        "duplicate_candidates": []
+      }
+    ],
+    "offline_image_probes": {
+      "table_bottle": {
+        "world_xyz_m": [
+          -2.099999999778062,
+          3.550000000281513,
+          0.9
+        ],
+        "calibrated_frames": 9952,
+        "in_frustum": 1002,
+        "inside_box": 0,
+        "inside_full_box": 0
+      },
+      "assembly_chair": {
+        "world_xyz_m": [
+          -2.4,
+          2.75,
+          0.46
+        ],
+        "calibrated_frames": 9952,
+        "in_frustum": 1129,
+        "inside_box": 200,
+        "inside_full_box": 115
+      }
+    }
+  },
+  "labelled_image_comparison": {
+    "backend": "npu",
+    "model_sha256": "52eb55bf79371f390b352bf893d9000e8f3cad85f9f0edbc6c04fb948cf94821",
+    "match_iou": 0.5,
+    "confidence": 0.35,
+    "profile": "indoor",
+    "groups": {
+      "datasets/patrol_review/visually_checked": {
+        "images": 10,
+        "unlabelled_images_excluded": 0,
+        "full_frame": {
+          "per_class": {
+            "table": {
+              "tp": 4,
+              "fp": 1,
+              "fn": 1
+            },
+            "chair": {
+              "tp": 4,
+              "fp": 4,
+              "fn": 0
+            },
+            "cardboard_box": {
+              "tp": 5,
+              "fp": 0,
+              "fn": 0
+            },
+            "cabinet": {
+              "tp": 0,
+              "fp": 1,
+              "fn": 0
+            },
+            "bottle": {
+              "tp": 3,
+              "fp": 0,
+              "fn": 0
+            }
+          },
+          "tp": 16,
+          "fp": 6,
+          "fn": 1
+        },
+        "deployed": {
+          "per_class": {
+            "table": {
+              "tp": 4,
+              "fp": 0,
+              "fn": 1
+            },
+            "chair": {
+              "tp": 4,
+              "fp": 0,
+              "fn": 0
+            },
+            "cardboard_box": {
+              "tp": 5,
+              "fp": 0,
+              "fn": 0
+            },
+            "cabinet": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 0
+            },
+            "bottle": {
+              "tp": 3,
+              "fp": 0,
+              "fn": 0
+            }
+          },
+          "tp": 16,
+          "fp": 0,
+          "fn": 1
+        }
+      },
+      "datasets/sim_indoor/raw/sim_20261203_135022": {
+        "images": 8,
+        "unlabelled_images_excluded": 53,
+        "full_frame": {
+          "per_class": {
+            "table": {
+              "tp": 6,
+              "fp": 1,
+              "fn": 0
+            },
+            "chair": {
+              "tp": 6,
+              "fp": 1,
+              "fn": 0
+            },
+            "cardboard_box": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 0
+            },
+            "cabinet": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 0
+            },
+            "bottle": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 0
+            }
+          },
+          "tp": 12,
+          "fp": 2,
+          "fn": 0
+        },
+        "deployed": {
+          "per_class": {
+            "table": {
+              "tp": 6,
+              "fp": 0,
+              "fn": 0
+            },
+            "chair": {
+              "tp": 6,
+              "fp": 0,
+              "fn": 0
+            },
+            "cardboard_box": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 0
+            },
+            "cabinet": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 0
+            },
+            "bottle": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 0
+            }
+          },
+          "tp": 12,
+          "fp": 0,
+          "fn": 0
+        }
+      },
+      "datasets/semantic_room_review/field_a_holdout": {
+        "images": 16,
+        "unlabelled_images_excluded": 0,
+        "full_frame": {
+          "per_class": {
+            "table": {
+              "tp": 1,
+              "fp": 0,
+              "fn": 0
+            },
+            "chair": {
+              "tp": 1,
+              "fp": 1,
+              "fn": 0
+            },
+            "cardboard_box": {
+              "tp": 4,
+              "fp": 0,
+              "fn": 0
+            },
+            "cabinet": {
+              "tp": 4,
+              "fp": 1,
+              "fn": 0
+            },
+            "bottle": {
+              "tp": 2,
+              "fp": 0,
+              "fn": 0
+            }
+          },
+          "tp": 12,
+          "fp": 2,
+          "fn": 0
+        },
+        "deployed": {
+          "per_class": {
+            "table": {
+              "tp": 1,
+              "fp": 0,
+              "fn": 0
+            },
+            "chair": {
+              "tp": 1,
+              "fp": 1,
+              "fn": 0
+            },
+            "cardboard_box": {
+              "tp": 4,
+              "fp": 0,
+              "fn": 0
+            },
+            "cabinet": {
+              "tp": 4,
+              "fp": 0,
+              "fn": 0
+            },
+            "bottle": {
+              "tp": 2,
+              "fp": 0,
+              "fn": 0
+            }
+          },
+          "tp": 12,
+          "fp": 1,
+          "fn": 0
+        }
+      }
+    }
+  },
+  "recorded_sample_before_table_crops": {
+    "frames": 16,
+    "iou": 0.5,
+    "per_class": {
+      "table": {
+        "tp": 1,
+        "fp": 0,
+        "fn": 0
+      },
+      "chair": {
+        "tp": 1,
+        "fp": 0,
+        "fn": 0
+      },
+      "cardboard_box": {
+        "tp": 4,
+        "fp": 0,
+        "fn": 0
+      },
+      "cabinet": {
+        "tp": 4,
+        "fp": 0,
+        "fn": 0
+      },
+      "bottle": {
+        "tp": 2,
+        "fp": 0,
+        "fn": 0
+      }
+    }
+  },
+  "camera_review_zip_sha256": "c8dcafdf371f0ad60ddb5e5d143d762c52f70f759bfd35dc9ef21def16823328",
+  "operational_notes": {
+    "board_reboot_between_trials": "开发板于本地 17:03 重新启动。重新构建、核验部署文件并开启独立任务，重启发生在两趟之间。",
+    "first_survey": "首次仅进行地面覆盖补查。出现返航与 DFS 根节点反复往返，服务停止后保存 INCOMPLETE 快照。",
+    "test_supervisor_events": []
+  },
+  "first_complete_inventory": {
+    "snapshot": "failure-1796551238577699959-4041",
+    "evaluation": {
+      "mission_id": "1796548557501958112-4041",
+      "scene_sha256": "a4a02dcfb2c58ebd2ca0dee6cd81fdd1acfb036ccb0eb6a6b284d04848edea59",
+      "world_from_map_xy_yaw": [
+        -3.889267152987335,
+        -2.893326835659908,
+        0.005683879818302754
+      ],
+      "scan_fit_median_p90_m": [
+        0.0198,
+        0.035
+      ],
+      "match_gate_m": 0.65,
+      "truth_counts": {
+        "table": 2,
+        "chair": 2,
+        "bottle": 2,
+        "cabinet": 1,
+        "cardboard_box": 3
+      },
+      "reported_counts": {
+        "table": 2,
+        "chair": 2,
+        "cardboard_box": 3,
+        "bottle": 2,
+        "cabinet": 1
+      },
+      "matched": 10,
+      "false_positive": 0,
+      "within_gate_of_already_matched_instance": 0,
+      "missed": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "matches": [
+        {
+          "id": "OBJ-0007",
+          "instance": "hall_bottle",
+          "label": "bottle",
+          "error_m": 0.047,
+          "observation_frames": 593,
+          "image_tracks": 17,
+          "observation_span_s": 1871.5
+        },
+        {
+          "id": "OBJ-0011",
+          "instance": "table_bottle",
+          "label": "bottle",
+          "error_m": 0.056,
+          "observation_frames": 20,
+          "image_tracks": 2,
+          "observation_span_s": 137.0
+        },
+        {
+          "id": "OBJ-0008",
+          "instance": "parts_cabinet",
+          "label": "cabinet",
+          "error_m": 0.118,
+          "observation_frames": 1251,
+          "image_tracks": 12,
+          "observation_span_s": 1588.5
+        },
+        {
+          "id": "OBJ-0005",
+          "instance": "hall_crate",
+          "label": "cardboard_box",
+          "error_m": 0.025,
+          "observation_frames": 649,
+          "image_tracks": 12,
+          "observation_span_s": 1871.7
+        },
+        {
+          "id": "OBJ-0006",
+          "instance": "south_crate",
+          "label": "cardboard_box",
+          "error_m": 0.008,
+          "observation_frames": 809,
+          "image_tracks": 32,
+          "observation_span_s": 1878.1
+        },
+        {
+          "id": "OBJ-0009",
+          "instance": "east_crate",
+          "label": "cardboard_box",
+          "error_m": 0.047,
+          "observation_frames": 1224,
+          "image_tracks": 12,
+          "observation_span_s": 1561.9
+        },
+        {
+          "id": "OBJ-0002",
+          "instance": "south_chair",
+          "label": "chair",
+          "error_m": 0.045,
+          "observation_frames": 935,
+          "image_tracks": 44,
+          "observation_span_s": 1675.9
+        },
+        {
+          "id": "OBJ-0004",
+          "instance": "assembly_chair",
+          "label": "chair",
+          "error_m": 0.052,
+          "observation_frames": 420,
+          "image_tracks": 15,
+          "observation_span_s": 1581.3
+        },
+        {
+          "id": "OBJ-0001",
+          "instance": "south_table",
+          "label": "table",
+          "error_m": 0.035,
+          "observation_frames": 644,
+          "image_tracks": 38,
+          "observation_span_s": 1438.2
+        },
+        {
+          "id": "OBJ-0003",
+          "instance": "assembly_table",
+          "label": "table",
+          "error_m": 0.076,
+          "observation_frames": 338,
+          "image_tracks": 12,
+          "observation_span_s": 1580.3
+        }
+      ],
+      "matched_error_median_p95_max_m": [
+        0.047,
+        0.099,
+        0.118
+      ],
+      "unmatched_truth": [],
+      "unmatched_reports": [],
+      "offline_image_probes": {
+        "table_bottle": {
+          "world_xyz_m": [
+            -2.099999999778062,
+            3.550000000281513,
+            0.9
+          ],
+          "calibrated_frames": 11580,
+          "in_frustum": 1416,
+          "inside_box": 9,
+          "inside_full_box": 6
+        },
+        "hall_bottle": {
+          "world_xyz_m": [
+            2.8,
+            -0.63,
+            0.58
+          ],
+          "calibrated_frames": 11580,
+          "in_frustum": 1652,
+          "inside_box": 584,
+          "inside_full_box": 533
+        },
+        "assembly_chair": {
+          "world_xyz_m": [
+            -2.4,
+            2.75,
+            0.46
+          ],
+          "calibrated_frames": 11580,
+          "in_frustum": 1460,
+          "inside_box": 317,
+          "inside_full_box": 135
+        },
+        "parts_cabinet": {
+          "world_xyz_m": [
+            4.5,
+            3.45,
+            0.65
+          ],
+          "calibrated_frames": 11580,
+          "in_frustum": 2334,
+          "inside_box": 1159,
+          "inside_full_box": 84
+        }
+      }
+    },
+    "navigation": {
+      "state": "INCOMPLETE",
+      "reason": " 尚有 1 处不可接近或无进展前沿。",
+      "home_error_m": 0.07922134626934407,
+      "distance_m": 143.5169091071084,
+      "visual_stations_completed": 43,
+      "elapsed_sim_s": 2046.389196,
+      "emergency_stops": 7
+    },
+    "live_one_sided_table_track": {
+      "frame_count": 82,
+      "track": 241,
+      "finding": "同一侧截边的桌子记录在实时图中曾获得一个临时编号，终态报告中已消失。最终版本要求至少一次看见左缘和一次看见右缘才以桌腿投影确认新桌子。"
+    }
+  },
+  "second_independent_labelled_sample": {
+    "backend": "npu",
+    "model_sha256": "52eb55bf79371f390b352bf893d9000e8f3cad85f9f0edbc6c04fb948cf94821",
+    "match_iou": 0.5,
+    "confidence": 0.35,
+    "profile": "indoor",
+    "groups": {
+      ".work/room-accuracy/b-blind": {
+        "images": 16,
+        "unlabelled_images_excluded": 0,
+        "full_frame": {
+          "per_class": {
+            "table": {
+              "tp": 2,
+              "fp": 0,
+              "fn": 0
+            },
+            "chair": {
+              "tp": 2,
+              "fp": 4,
+              "fn": 0
+            },
+            "cardboard_box": {
+              "tp": 2,
+              "fp": 0,
+              "fn": 0
+            },
+            "cabinet": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 0
+            },
+            "bottle": {
+              "tp": 1,
+              "fp": 0,
+              "fn": 0
+            }
+          },
+          "tp": 7,
+          "fp": 4,
+          "fn": 0
+        },
+        "deployed": {
+          "per_class": {
+            "table": {
+              "tp": 2,
+              "fp": 0,
+              "fn": 0
+            },
+            "chair": {
+              "tp": 2,
+              "fp": 1,
+              "fn": 0
+            },
+            "cardboard_box": {
+              "tp": 2,
+              "fp": 0,
+              "fn": 0
+            },
+            "cabinet": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 0
+            },
+            "bottle": {
+              "tp": 1,
+              "fp": 0,
+              "fn": 0
+            }
+          },
+          "tp": 7,
+          "fp": 1,
+          "fn": 0
+        },
+        "live": {
+          "per_class": {
+            "table": {
+              "tp": 2,
+              "fp": 0,
+              "fn": 0
+            },
+            "chair": {
+              "tp": 2,
+              "fp": 0,
+              "fn": 0
+            },
+            "cardboard_box": {
+              "tp": 2,
+              "fp": 0,
+              "fn": 0
+            },
+            "cabinet": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 0
+            },
+            "bottle": {
+              "tp": 1,
+              "fp": 0,
+              "fn": 0
+            }
+          },
+          "tp": 7,
+          "fp": 0,
+          "fn": 0
+        }
+      }
+    }
+  },
+  "live_inventory_changes": [
+    {
+      "wall_time": 1796552130.15234,
+      "objects": [
+        [
+          "OBJ-0001",
+          "table"
+        ],
+        [
+          "OBJ-0002",
+          "chair"
+        ]
+      ],
+      "counts": {
+        "table": 1,
+        "chair": 1
+      }
+    },
+    {
+      "wall_time": 1796552151.2541263,
+      "objects": [
+        [
+          "OBJ-0001",
+          "table"
+        ],
+        [
+          "OBJ-0002",
+          "chair"
+        ],
+        [
+          "OBJ-0003",
+          "table"
+        ],
+        [
+          "OBJ-0004",
+          "chair"
+        ]
+      ],
+      "counts": {
+        "table": 2,
+        "chair": 2
+      }
+    },
+    {
+      "wall_time": 1796552176.33842,
+      "objects": [
+        [
+          "OBJ-0002",
+          "chair"
+        ],
+        [
+          "OBJ-0003",
+          "table"
+        ],
+        [
+          "OBJ-0004",
+          "chair"
+        ]
+      ],
+      "counts": {
+        "chair": 2,
+        "table": 1
+      }
+    },
+    {
+      "wall_time": 1796552201.4357285,
+      "objects": [
+        [
+          "OBJ-0001",
+          "table"
+        ],
+        [
+          "OBJ-0002",
+          "chair"
+        ],
+        [
+          "OBJ-0003",
+          "table"
+        ],
+        [
+          "OBJ-0004",
+          "chair"
+        ]
+      ],
+      "counts": {
+        "table": 2,
+        "chair": 2
+      }
+    },
+    {
+      "wall_time": 1796552226.4436707,
+      "objects": [
+        [
+          "OBJ-0002",
+          "chair"
+        ],
+        [
+          "OBJ-0003",
+          "table"
+        ],
+        [
+          "OBJ-0004",
+          "chair"
+        ],
+        [
+          "OBJ-0005",
+          "cardboard_box"
+        ]
+      ],
+      "counts": {
+        "chair": 2,
+        "table": 1,
+        "cardboard_box": 1
+      }
+    },
+    {
+      "wall_time": 1796552251.5130422,
+      "objects": [
+        [
+          "OBJ-0001",
+          "table"
+        ],
+        [
+          "OBJ-0002",
+          "chair"
+        ],
+        [
+          "OBJ-0003",
+          "table"
+        ],
+        [
+          "OBJ-0004",
+          "chair"
+        ],
+        [
+          "OBJ-0005",
+          "cardboard_box"
+        ]
+      ],
+      "counts": {
+        "table": 2,
+        "chair": 2,
+        "cardboard_box": 1
+      }
+    },
+    {
+      "wall_time": 1796552276.4889257,
+      "objects": [
+        [
+          "OBJ-0001",
+          "table"
+        ],
+        [
+          "OBJ-0002",
+          "chair"
+        ],
+        [
+          "OBJ-0003",
+          "table"
+        ],
+        [
+          "OBJ-0004",
+          "chair"
+        ],
+        [
+          "OBJ-0005",
+          "cardboard_box"
+        ],
+        [
+          "OBJ-0006",
+          "bottle"
+        ]
+      ],
+      "counts": {
+        "table": 2,
+        "chair": 2,
+        "cardboard_box": 1,
+        "bottle": 1
+      }
+    },
+    {
+      "wall_time": 1796552301.6170342,
+      "objects": [
+        [
+          "OBJ-0001",
+          "table"
+        ],
+        [
+          "OBJ-0002",
+          "chair"
+        ],
+        [
+          "OBJ-0003",
+          "table"
+        ],
+        [
+          "OBJ-0004",
+          "chair"
+        ],
+        [
+          "OBJ-0005",
+          "cardboard_box"
+        ],
+        [
+          "OBJ-0006",
+          "bottle"
+        ],
+        [
+          "OBJ-0007",
+          "cardboard_box"
+        ]
+      ],
+      "counts": {
+        "table": 2,
+        "chair": 2,
+        "cardboard_box": 2,
+        "bottle": 1
+      }
+    },
+    {
+      "wall_time": 1796552501.8263726,
+      "objects": [
+        [
+          "OBJ-0001",
+          "table"
+        ],
+        [
+          "OBJ-0002",
+          "chair"
+        ],
+        [
+          "OBJ-0003",
+          "table"
+        ],
+        [
+          "OBJ-0004",
+          "chair"
+        ],
+        [
+          "OBJ-0005",
+          "cardboard_box"
+        ],
+        [
+          "OBJ-0006",
+          "bottle"
+        ],
+        [
+          "OBJ-0007",
+          "cardboard_box"
+        ],
+        [
+          "OBJ-0008",
+          "cabinet"
+        ]
+      ],
+      "counts": {
+        "table": 2,
+        "chair": 2,
+        "cardboard_box": 2,
+        "bottle": 1,
+        "cabinet": 1
+      }
+    },
+    {
+      "wall_time": 1796552577.1784496,
+      "objects": [
+        [
+          "OBJ-0001",
+          "table"
+        ],
+        [
+          "OBJ-0002",
+          "chair"
+        ],
+        [
+          "OBJ-0003",
+          "table"
+        ],
+        [
+          "OBJ-0004",
+          "chair"
+        ],
+        [
+          "OBJ-0005",
+          "cardboard_box"
+        ],
+        [
+          "OBJ-0006",
+          "bottle"
+        ],
+        [
+          "OBJ-0007",
+          "cardboard_box"
+        ],
+        [
+          "OBJ-0008",
+          "cabinet"
+        ],
+        [
+          "OBJ-0009",
+          "cardboard_box"
+        ]
+      ],
+      "counts": {
+        "table": 2,
+        "chair": 2,
+        "cardboard_box": 3,
+        "bottle": 1,
+        "cabinet": 1
+      }
+    },
+    {
+      "wall_time": 1796552652.2777932,
+      "objects": [
+        [
+          "OBJ-0001",
+          "table"
+        ],
+        [
+          "OBJ-0002",
+          "chair"
+        ],
+        [
+          "OBJ-0003",
+          "table"
+        ],
+        [
+          "OBJ-0004",
+          "chair"
+        ],
+        [
+          "OBJ-0005",
+          "cardboard_box"
+        ],
+        [
+          "OBJ-0006",
+          "bottle"
+        ],
+        [
+          "OBJ-0007",
+          "cardboard_box"
+        ],
+        [
+          "OBJ-0009",
+          "cardboard_box"
+        ]
+      ],
+      "counts": {
+        "table": 2,
+        "chair": 2,
+        "cardboard_box": 3,
+        "bottle": 1
+      }
+    },
+    {
+      "wall_time": 1796552677.4485254,
+      "objects": [
+        [
+          "OBJ-0001",
+          "table"
+        ],
+        [
+          "OBJ-0002",
+          "chair"
+        ],
+        [
+          "OBJ-0003",
+          "table"
+        ],
+        [
+          "OBJ-0004",
+          "chair"
+        ],
+        [
+          "OBJ-0005",
+          "cardboard_box"
+        ],
+        [
+          "OBJ-0006",
+          "bottle"
+        ],
+        [
+          "OBJ-0007",
+          "cardboard_box"
+        ],
+        [
+          "OBJ-0008",
+          "cabinet"
+        ],
+        [
+          "OBJ-0009",
+          "cardboard_box"
+        ]
+      ],
+      "counts": {
+        "table": 2,
+        "chair": 2,
+        "cardboard_box": 3,
+        "bottle": 1,
+        "cabinet": 1
+      }
+    },
+    {
+      "wall_time": 1796552752.6582205,
+      "objects": [
+        [
+          "OBJ-0001",
+          "table"
+        ],
+        [
+          "OBJ-0002",
+          "chair"
+        ],
+        [
+          "OBJ-0003",
+          "table"
+        ],
+        [
+          "OBJ-0004",
+          "chair"
+        ],
+        [
+          "OBJ-0005",
+          "cardboard_box"
+        ],
+        [
+          "OBJ-0006",
+          "bottle"
+        ],
+        [
+          "OBJ-0007",
+          "cardboard_box"
+        ],
+        [
+          "OBJ-0008",
+          "cabinet"
+        ],
+        [
+          "OBJ-0009",
+          "cardboard_box"
+        ],
+        [
+          "OBJ-0010",
+          "cardboard_box"
+        ]
+      ],
+      "counts": {
+        "table": 2,
+        "chair": 2,
+        "cardboard_box": 4,
+        "bottle": 1,
+        "cabinet": 1
+      }
+    },
+    {
+      "wall_time": 1796553276.8624701,
+      "objects": [],
+      "counts": {}
+    },
+    {
+      "wall_time": 1796553303.6568594,
+      "objects": [
+        [
+          "OBJ-0001",
+          "table"
+        ],
+        [
+          "OBJ-0002",
+          "chair"
+        ],
+        [
+          "OBJ-0003",
+          "table"
+        ],
+        [
+          "OBJ-0004",
+          "chair"
+        ],
+        [
+          "OBJ-0005",
+          "cardboard_box"
+        ],
+        [
+          "OBJ-0006",
+          "bottle"
+        ],
+        [
+          "OBJ-0007",
+          "cardboard_box"
+        ],
+        [
+          "OBJ-0008",
+          "cabinet"
+        ],
+        [
+          "OBJ-0009",
+          "cardboard_box"
+        ]
+      ],
+      "counts": {
+        "table": 2,
+        "chair": 2,
+        "cardboard_box": 3,
+        "bottle": 1,
+        "cabinet": 1
+      }
+    },
+    {
+      "wall_time": 1796553629.2640343,
+      "objects": [
+        [
+          "OBJ-0001",
+          "table"
+        ],
+        [
+          "OBJ-0002",
+          "chair"
+        ],
+        [
+          "OBJ-0003",
+          "table"
+        ],
+        [
+          "OBJ-0004",
+          "chair"
+        ],
+        [
+          "OBJ-0005",
+          "cardboard_box"
+        ],
+        [
+          "OBJ-0006",
+          "bottle"
+        ],
+        [
+          "OBJ-0007",
+          "cardboard_box"
+        ],
+        [
+          "OBJ-0008",
+          "cabinet"
+        ],
+        [
+          "OBJ-0009",
+          "cardboard_box"
+        ],
+        [
+          "OBJ-0011",
+          "table"
+        ]
+      ],
+      "counts": {
+        "table": 3,
+        "chair": 2,
+        "cardboard_box": 3,
+        "bottle": 1,
+        "cabinet": 1
+      }
+    },
+    {
+      "wall_time": 1796553635.8698242,
+      "objects": [],
+      "counts": {}
+    },
+    {
+      "wall_time": 1796553664.8757913,
+      "objects": [
+        [
+          "OBJ-0001",
+          "table"
+        ],
+        [
+          "OBJ-0002",
+          "chair"
+        ],
+        [
+          "OBJ-0003",
+          "table"
+        ],
+        [
+          "OBJ-0004",
+          "chair"
+        ],
+        [
+          "OBJ-0005",
+          "cardboard_box"
+        ],
+        [
+          "OBJ-0006",
+          "bottle"
+        ],
+        [
+          "OBJ-0007",
+          "cardboard_box"
+        ],
+        [
+          "OBJ-0008",
+          "cabinet"
+        ],
+        [
+          "OBJ-0009",
+          "cardboard_box"
+        ],
+        [
+          "OBJ-0012",
+          "bottle"
+        ]
+      ],
+      "counts": {
+        "table": 2,
+        "chair": 2,
+        "cardboard_box": 3,
+        "bottle": 2,
+        "cabinet": 1
+      }
+    }
+  ],
+  "tight_gate_20cm": {
+    "mission_id": "1796552079800043595-22312",
+    "scene_sha256": "a4a02dcfb2c58ebd2ca0dee6cd81fdd1acfb036ccb0eb6a6b284d04848edea59",
+    "world_from_map_xy_yaw": [
+      -3.849720487754931,
+      -2.8097685340250154,
+      0.005954116831409597
+    ],
+    "scan_fit_median_p90_m": [
+      0.0201,
+      0.0365
+    ],
+    "match_gate_m": 0.2,
+    "truth_counts": {
+      "table": 2,
+      "chair": 2,
+      "bottle": 2,
+      "cabinet": 1,
+      "cardboard_box": 3
+    },
+    "reported_counts": {
+      "table": 2,
+      "chair": 2,
+      "cardboard_box": 3,
+      "bottle": 2,
+      "cabinet": 1
+    },
+    "matched": 10,
+    "false_positive": 0,
+    "within_gate_of_already_matched_instance": 0,
+    "missed": 0,
+    "precision": 1.0,
+    "recall": 1.0,
+    "matches": [
+      {
+        "id": "OBJ-0006",
+        "instance": "hall_bottle",
+        "label": "bottle",
+        "error_m": 0.051,
+        "observation_frames": 427,
+        "image_tracks": 13,
+        "observation_span_s": 684.9
+      },
+      {
+        "id": "OBJ-0012",
+        "instance": "table_bottle",
+        "label": "bottle",
+        "error_m": 0.068,
+        "observation_frames": 18,
+        "image_tracks": 3,
+        "observation_span_s": 167.9
+      },
+      {
+        "id": "OBJ-0008",
+        "instance": "parts_cabinet",
+        "label": "cabinet",
+        "error_m": 0.078,
+        "observation_frames": 165,
+        "image_tracks": 9,
+        "observation_span_s": 269.2
+      },
+      {
+        "id": "OBJ-0005",
+        "instance": "hall_crate",
+        "label": "cardboard_box",
+        "error_m": 0.044,
+        "observation_frames": 491,
+        "image_tracks": 15,
+        "observation_span_s": 684.9
+      },
+      {
+        "id": "OBJ-0007",
+        "instance": "south_crate",
+        "label": "cardboard_box",
+        "error_m": 0.019,
+        "observation_frames": 414,
+        "image_tracks": 26,
+        "observation_span_s": 1494.1
+      },
+      {
+        "id": "OBJ-0009",
+        "instance": "east_crate",
+        "label": "cardboard_box",
+        "error_m": 0.066,
+        "observation_frames": 223,
+        "image_tracks": 8,
+        "observation_span_s": 295.9
+      },
+      {
+        "id": "OBJ-0002",
+        "instance": "south_chair",
+        "label": "chair",
+        "error_m": 0.047,
+        "observation_frames": 712,
+        "image_tracks": 35,
+        "observation_span_s": 1622.4
+      },
+      {
+        "id": "OBJ-0004",
+        "instance": "assembly_chair",
+        "label": "chair",
+        "error_m": 0.063,
+        "observation_frames": 341,
+        "image_tracks": 16,
+        "observation_span_s": 1548.2
+      },
+      {
+        "id": "OBJ-0001",
+        "instance": "south_table",
+        "label": "table",
+        "error_m": 0.054,
+        "observation_frames": 695,
+        "image_tracks": 29,
+        "observation_span_s": 1622.4
+      },
+      {
+        "id": "OBJ-0003",
+        "instance": "assembly_table",
+        "label": "table",
+        "error_m": 0.078,
+        "observation_frames": 429,
+        "image_tracks": 17,
+        "observation_span_s": 1549.2
+      }
+    ],
+    "matched_error_median_p95_max_m": [
+      0.058,
+      0.078,
+      0.078
+    ],
+    "unmatched_truth": [],
+    "unmatched_reports": []
+  },
+  "ownership_and_versions": {
+    "hardware": "RK3576 YOLOv8n RKNN, camera/odometry/laser simulated by remote Gazebo Fortress",
+    "navigation_and_raw_detections": "Continuous for the final mission from start through automatic export; no software restart in either process and no safety stops.",
+    "passive_map_workers": [
+      "18:34:33 重新装载纸箱轮廓关联，复核同一批 970 帧，实际地图从四个纸箱恢复到三个。",
+      "18:40:33 装载垂直截边瓶子的图像列观测，再读相同任务的传感器日志并继续发布地图。"
+    ],
+    "automatic_export": "完成时自动加载最终统计器，保存全部 7618 帧和全程轨迹。",
+    "instance_ids": "编号可以跳号。所有导出定位均有观测支持。",
+    "final_fusion_sha256": {
+      "semantic_fusion.py": "eb6ba95db98200c9e9ceb2fbef977a4098915d7c8eece569330d67ca71b56e24",
+      "semantic_footprints.py": "7149bd7a408c56cead66a690df086ab5795dd061b4b054e5a69aeb9da205b61a",
+      "semantic_columns.py": "f89321f76096548621160e0603475ae11a0f3d2ce8a6bce24e13598af344b460",
+      "semantic_grid.py": "a320510b7839255954b8de4e36b66f99b1d77788959e1aa3894b5990103b962b"
+    }
+  },
+  "verification": {
+    "native_cases": 57,
+    "Python_project_cases": 37,
+    "fusion_cases": 15,
+    "per_object_images": 10,
+    "colcon_result": "Summary: 57 tests, 0 errors, 0 failures, 0 skipped"
+  },
+  "final_journal_replay_from_empty_inventory": {
+    "matched": 10,
+    "missed": 0,
+    "false_positive": 0,
+    "matched_error_median_p95_max_m": [
+      0.058,
+      0.078,
+      0.078
+    ]
+  },
+  "paired_lidar_grid_replay": {
+    "paired_scans": 3209,
+    "subset": "激光回放使用两段独立记录，按约 0.5 仿真秒抽样，并与实测里程计插值对齐。辅助记录器中间有间隔。识别及在线导航的日志连续。",
+    "target": "hall_crate",
+    "registration_scan_median_p90_m": [
+      0.0201,
+      0.0365
+    ],
+    "methods": {
+      "previous": {
+        "surface_coverage_within_7_5cm": {
+          "west": 1.0,
+          "east": 0.941,
+          "south": 0.069,
+          "north": 1.0
+        },
+        "footprint_cells": 80,
+        "unknown_cells_next_to_free_in_footprint": 10,
+        "free_cells_in_footprint": 21
+      },
+      "revised": {
+        "surface_coverage_within_7_5cm": {
+          "west": 1.0,
+          "east": 0.941,
+          "south": 0.069,
+          "north": 1.0
+        },
+        "footprint_cells": 80,
+        "unknown_cells_next_to_free_in_footprint": 7,
+        "free_cells_in_footprint": 18
+      },
+      "online": {
+        "surface_coverage_within_7_5cm": {
+          "west": 1.0,
+          "east": 0.812,
+          "south": 0.069,
+          "north": 0.96
+        },
+        "footprint_cells": 80,
+        "unknown_cells_next_to_free_in_footprint": 7,
+        "free_cells_in_footprint": 20
+      }
+    }
+  }
+}

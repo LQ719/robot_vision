@@ -2,6 +2,7 @@ AE_PARAM(double, map_resolution, 0.05)  // 栅格边长，米
 AE_PARAM(bool, visual_survey, false)  // 语义探索时，在安全实测区域内采集有平移基线的全向相机视角
 AE_PARAM(double, visual_station_radius, 1.45)  // 一个全向观察站覆盖的可视地面半径，米
 AE_PARAM(int, visual_station_limit, 48)  // 单任务视觉补查站点上限
+AE_PARAM(double, visual_table_range, 2.8)  // 低位相机观察已识别桌面的首选水平距离，米
 AE_PARAM(int, map_cells, 512)  // 正方形地图每边格数，首次观测时以机器人为中心
 AE_PARAM(int, map_max_cells, 2048)  // 地图自动扩展的最大边长，超过时保留截断标记
 AE_PARAM(double, safety_margin, 0.1)  // 机器人外形每侧的规划余量，米

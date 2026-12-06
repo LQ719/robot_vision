@@ -1,0 +1,125 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Site BuildName="(empty)"
+	BuildStamp="20261206-1014-Experimental"
+	Name="lubancat"
+	Generator="ctest-3.22.1"
+	CompilerName="/usr/bin/c++"
+	CompilerVersion="11.4.0"
+	OSName="Linux"
+	Hostname="lubancat"
+	OSRelease="6.1.99-rk3576"
+	OSVersion="#8 SMP Fri Apr 24 16:46:57 CST 2026"
+	OSPlatform="aarch64"
+	Is64Bits="1"
+	VendorString=""
+	VendorID="Unknown Manufacturer"
+	FamilyID="8"
+	ModelID="0"
+	ProcessorCacheSize="0"
+	NumberOfLogicalCPU="8"
+	NumberOfPhysicalCPU="1"
+	TotalVirtualMemory="0"
+	TotalPhysicalMemory="3895"
+	LogicalProcessorsPerPhysical="8"
+	ProcessorClockFrequency="0"
+	>
+	<Testing>
+		<StartDateTime>Dec 06 18:14 CST</StartDateTime>
+		<StartTestTime>1796552052</StartTestTime>
+		<TestList>
+			<Test>./test_scenes</Test>
+		</TestList>
+		<Test Status="passed">
+			<Name>test_scenes</Name>
+			<Path>.</Path>
+			<FullName>./test_scenes</FullName>
+			<FullCommandLine>/usr/bin/python3 "-u" "/opt/ros/humble/share/ament_cmake_test/cmake/run_test.py" "/home/cat/robot_vision/ros2_ws/build/autonomous_exploration/test_results/autonomous_exploration/test_scenes.gtest.xml" "--package-name" "autonomous_exploration" "--output-file" "/home/cat/robot_vision/ros2_ws/build/autonomous_exploration/ament_cmake_gtest/test_scenes.txt" "--command" "/home/cat/robot_vision/ros2_ws/build/autonomous_exploration/test_scenes" "--gtest_output=xml:/home/cat/robot_vision/ros2_ws/build/autonomous_exploration/test_results/autonomous_exploration/test_scenes.gtest.xml"</FullCommandLine>
+			<Results>
+				<NamedMeasurement type="numeric/double" name="Execution Time">
+					<Value>14.4183</Value>
+				</NamedMeasurement>
+				<NamedMeasurement type="numeric/double" name="Processors">
+					<Value>1</Value>
+				</NamedMeasurement>
+				<NamedMeasurement type="text/string" name="Completion Status">
+					<Value>Completed</Value>
+				</NamedMeasurement>
+				<NamedMeasurement type="text/string" name="Command Line">
+					<Value>/usr/bin/python3 "-u" "/opt/ros/humble/share/ament_cmake_test/cmake/run_test.py" "/home/cat/robot_vision/ros2_ws/build/autonomous_exploration/test_results/autonomous_exploration/test_scenes.gtest.xml" "--package-name" "autonomous_exploration" "--output-file" "/home/cat/robot_vision/ros2_ws/build/autonomous_exploration/ament_cmake_gtest/test_scenes.txt" "--command" "/home/cat/robot_vision/ros2_ws/build/autonomous_exploration/test_scenes" "--gtest_output=xml:/home/cat/robot_vision/ros2_ws/build/autonomous_exploration/test_results/autonomous_exploration/test_scenes.gtest.xml"</Value>
+				</NamedMeasurement>
+				<NamedMeasurement type="text/string" name="Environment">
+					<Value>#CTEST_RESOURCE_GROUP_COUNT=</Value>
+				</NamedMeasurement>
+				<Measurement>
+					<Value>-- run_test.py: invoking following command in '/home/cat/robot_vision/ros2_ws/build/autonomous_exploration':
+ - /home/cat/robot_vision/ros2_ws/build/autonomous_exploration/test_scenes --gtest_output=xml:/home/cat/robot_vision/ros2_ws/build/autonomous_exploration/test_results/autonomous_exploration/test_scenes.gtest.xml
+Running main() from /opt/ros/humble/src/gtest_vendor/src/gtest_main.cc
+[==========] Running 14 tests from 3 test suites.
+[----------] Global test environment set-up.
+[----------] 1 test from Home
+[ RUN      ] Home.KeepsStartAndObservationPosesIndependent
+[       OK ] Home.KeepsStartAndObservationPosesIndependent (375 ms)
+[----------] 1 test from Home (375 ms total)
+
+[----------] 1 test from Backtrack
+[ RUN      ] Backtrack.AStuckRobotDoesNotPopAnUnconfirmedParent
+[       OK ] Backtrack.AStuckRobotDoesNotPopAnUnconfirmedParent (546 ms)
+[----------] 1 test from Backtrack (546 ms total)
+
+[----------] 12 tests from Indoor/SceneTest
+[ RUN      ] Indoor/SceneTest.SensorOnlyClosedLoop/room
+METRIC room,COMPLETED,1.8,0,0,1,0,0,0,1,0,0,5120,5120,0,1088,0,99.999,17244,0,1,所有可达分支和有效前沿已处理，已到达返航位姿
+[       OK ] Indoor/SceneTest.SensorOnlyClosedLoop/room (37 ms)
+[ RUN      ] Indoor/SceneTest.SensorOnlyClosedLoop/survey
+METRIC survey,COMPLETED,95.85,5.3643,0,1,0,0,0,4,0,0,5120,5120,0,1088,0.055383,99.995,17244,0,1,所有可达分支和有效前沿已处理，已到达返航位姿
+[       OK ] Indoor/SceneTest.SensorOnlyClosedLoop/survey (519 ms)
+[ RUN      ] Indoor/SceneTest.SensorOnlyClosedLoop/table_views
+METRIC table_views,COMPLETED,600.15,32.975,0,2,1,0,0,27,0,0,17628,17632,0,2080,0.059694,99.999,17244,1,1,所有可达分支和有效前沿已处理，已到达返航位姿
+[       OK ] Indoor/SceneTest.SensorOnlyClosedLoop/table_views (6036 ms)
+[ RUN      ] Indoor/SceneTest.SensorOnlyClosedLoop/rooms
+METRIC rooms,COMPLETED,116.1,11.572,5.4346,5,5,4,4,10,0,0,9357,9360,0,2000,0.063967,100,17244,0,5,所有可达分支和有效前沿已处理，已到达返航位姿
+[       OK ] Indoor/SceneTest.SensorOnlyClosedLoop/rooms (880 ms)
+[ RUN      ] Indoor/SceneTest.SensorOnlyClosedLoop/junction
+METRIC junction,COMPLETED,112.35,9.972,4.7027,4,4,5,4,10,0,0,4112,4112,0,1524,0.09187,100,17244,0,4,所有可达分支和有效前沿已处理，已到达返航位姿
+[       OK ] Indoor/SceneTest.SensorOnlyClosedLoop/junction (612 ms)
+[ RUN      ] Indoor/SceneTest.SensorOnlyClosedLoop/ring
+METRIC ring,COMPLETED,205.95,22.315,8.6064,8,12,6,6,15,0,0,7840,7840,0,2228,0.044781,99.996,17244,1,6,所有可达分支和有效前沿已处理，已到达返航位姿
+[       OK ] Indoor/SceneTest.SensorOnlyClosedLoop/ring (1016 ms)
+[ RUN      ] Indoor/SceneTest.SensorOnlyClosedLoop/furniture
+METRIC furniture,COMPLETED,179.85,20.007,9.8658,8,10,7,7,15,0,0,7914,7917,0,2441,0.088044,99.998,17244,0,5,所有可达分支和有效前沿已处理，已到达返航位姿
+[       OK ] Indoor/SceneTest.SensorOnlyClosedLoop/furniture (1282 ms)
+[ RUN      ] Indoor/SceneTest.SensorOnlyClosedLoop/narrow
+METRIC narrow,COMPLETED,49.05,4.0405,1.9781,2,2,1,1,3,0,0,4856,4864,0,1400,0.08579,100,17244,0,2,所有可达分支和有效前沿已处理，已到达返航位姿
+[       OK ] Indoor/SceneTest.SensorOnlyClosedLoop/narrow (325 ms)
+[ RUN      ] Indoor/SceneTest.SensorOnlyClosedLoop/sealed
+METRIC sealed,INCOMPLETE,116.85,7.9083,2.0338,3,3,8,5,13,0,0,3554,3754,1062,3136,0.042193,100,17244,6,2, 尚有 2 处不可接近或无进展前沿。
+[       OK ] Indoor/SceneTest.SensorOnlyClosedLoop/sealed (865 ms)
+[ RUN      ] Indoor/SceneTest.SensorOnlyClosedLoop/drift
+METRIC drift,COMPLETED,121.95,12.404,5.8573,5,5,4,4,10,0,0,9166,9360,0,2000,0.069517,99.997,17244,0,5,所有可达分支和有效前沿已处理，已到达返航位姿
+[       OK ] Indoor/SceneTest.SensorOnlyClosedLoop/drift (923 ms)
+[ RUN      ] Indoor/SceneTest.SensorOnlyClosedLoop/open
+METRIC open,COMPLETED,162.45,15.827,2.4252,7,8,4,2,13,0,0,5808,5808,0,1168,0.057371,100,17244,6,1,所有可达分支和有效前沿已处理，已到达返航位姿
+[       OK ] Indoor/SceneTest.SensorOnlyClosedLoop/open (646 ms)
+[ RUN      ] Indoor/SceneTest.SensorOnlyClosedLoop/bounded
+METRIC bounded,INCOMPLETE,1.35,0,0,1,0,0,0,1,0,0,9216,40000,0,3136,0,100,17244,0,1, 观测超出配置地图边界。
+[       OK ] Indoor/SceneTest.SensorOnlyClosedLoop/bounded (31 ms)
+[----------] 12 tests from Indoor/SceneTest (13173 ms total)
+
+[----------] Global test environment tear-down
+[==========] 14 tests from 3 test suites ran. (14094 ms total)
+[  PASSED  ] 14 tests.
+-- run_test.py: return code 0
+-- run_test.py: inject classname prefix into gtest result file '/home/cat/robot_vision/ros2_ws/build/autonomous_exploration/test_results/autonomous_exploration/test_scenes.gtest.xml'
+-- run_test.py: verify result file '/home/cat/robot_vision/ros2_ws/build/autonomous_exploration/test_results/autonomous_exploration/test_scenes.gtest.xml'
+</Value>
+				</Measurement>
+			</Results>
+			<Labels>
+				<Label>gtest</Label>
+			</Labels>
+		</Test>
+		<EndDateTime>Dec 06 18:14 CST</EndDateTime>
+		<EndTestTime>1796552067</EndTestTime>
+		<ElapsedMinutes>0</ElapsedMinutes>
+	</Testing>
+</Site>

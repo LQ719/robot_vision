@@ -14,6 +14,50 @@ class OccupancySupport:
         yy, xx = np.where(self.cells >= 65)
         self.occupied = self.origin + ((np.column_stack((xx, yy)) + 0.5) * resolution) @ self.rotation.T
 
+    def occluded_box_edge(self, origin, projection, box, image_width):
+        left, top, right, bottom = box
+        margin = np.clip((right - left) * 0.13, 5.0, 25.0)
+        pixels = np.array([
+            left - 1.6 * margin, left - 0.6 * margin, left + margin,
+            (2 * left + right) / 3, (left + 2 * right) / 3, right - margin,
+            right + 0.6 * margin, right + 1.6 * margin,
+        ])
+        # At each pixel column intersect its vertical image plane with the horizontal scan.
+        planes = projection[0] - pixels[:, None] * projection[2]
+        normals = planes[:, :2]
+        directions = np.column_stack([-normals[:, 1], normals[:, 0]])
+        directions *= np.sign(directions @ projection[2, :2])[:, None]
+        lengths = np.linalg.norm(directions, axis=1)
+        if np.any(lengths < 1e-6):
+            return False
+        directions /= lengths[:, None]
+        dz = self.z - origin[2]
+        offsets = -(planes[:, 2] * dz / lengths**2)[:, None] * normals
+        ranges = np.arange(0.12, 8.0, self.resolution * 0.7)
+        xy = origin[:2] + offsets[:, None, :] + directions[:, None, :] * ranges[None, :, None]
+        ij = np.floor(((xy - self.origin) @ self.rotation) / self.resolution).astype(int)
+        bounds = np.array([self.cells.shape[1], self.cells.shape[0]])
+        valid = ((ij >= 0) & (ij < bounds)).all(axis=2)
+        ij = np.clip(ij, 0, bounds - 1)
+        values = self.cells[ij[:, :, 1], ij[:, :, 0]]
+        stop = ~valid | (values != 0)
+        index = stop.argmax(axis=1)
+        stopped = stop.any(axis=1)
+        depth = np.where(stopped, ranges[index], 8.0)
+        columns = np.arange(len(pixels))
+        hit = stopped & valid[columns, index] & (values[columns, index] >= 65)
+        inside = np.median(depth[2:6])
+        # Check that this is the height range actually covered by the image detection.
+        xyz = np.array([*(offsets[3] + directions[3] * inside), dz])
+        uvz = projection @ xyz
+        if uvz[2] <= 0 or not top - 4 <= uvz[1] / uvz[2] <= bottom + 4:
+            return False
+        threshold = inside - 0.42 - 0.05 * inside
+        return bool(
+            (pixels[0] >= 0 and hit[:2].all() and depth[:2].max() < threshold)
+            or (pixels[-1] < image_width and hit[-2:].all() and depth[-2:].max() < threshold)
+        )
+
     def footprint(self, point, width, height):
         # The horizontal slice gives evidence only for boxes spanning the measured scan height.
         if not point[2] - 0.52 * height - 0.035 <= self.z <= point[2] + 0.52 * height + 0.035:

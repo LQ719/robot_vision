@@ -31,6 +31,7 @@ class ExplorationNode : public rclcpp::Node {
   using Steady = std::chrono::steady_clock;
   using Trigger = std_srvs::srv::Trigger;
   void onDescription(const std_msgs::msg::String::SharedPtr);
+  void onSemanticObjects(std_msgs::msg::String::ConstSharedPtr);
   void onOdom(const nav_msgs::msg::Odometry::SharedPtr);
   void processScan();
   void checkGraph();
@@ -72,6 +73,7 @@ class ExplorationNode : public rclcpp::Node {
   rclcpp::Subscription<sensor_msgs::msg::Imu>::SharedPtr imu_sub_;
   rclcpp::Subscription<sensor_msgs::msg::JointState>::SharedPtr joint_sub_;
   rclcpp::Subscription<std_msgs::msg::String>::SharedPtr description_sub_;
+  rclcpp::Subscription<std_msgs::msg::String>::SharedPtr semantic_objects_sub_;
   std::vector<rclcpp::Service<Trigger>::SharedPtr> services_;
   rclcpp::TimerBase::SharedPtr scan_timer_, control_timer_, graph_timer_;
   rclcpp::AsyncParametersClient::SharedPtr guard_client_;

@@ -81,6 +81,18 @@ void Explorer::save(const std::filesystem::path& dir) const {
   report["visual_stations_completed"] = stats_.visual_stations;
   report["visual_stations_skipped"] = stats_.visual_skipped;
   report["visual_survey_started"] = visual_started_;
+  auto sites = [](const std::vector<Point>& points) {
+    YAML::Node rows(YAML::NodeType::Sequence);
+    for (const Point p : points) {
+      YAML::Node xy;
+      xy.push_back(p.x);
+      xy.push_back(p.y);
+      rows.push_back(xy);
+    }
+    return rows;
+  };
+  report["visual_sweep_xy_m"] = sites(visual_sweeps_);
+  report["visual_table_centres_m"] = sites(surveyed_surfaces_);
   report["home_distance_m"] = stats_.home_distance;
   report["unclassified_distance_m"] = stats_.unclassified_distance;
   report["phase_history_complete"] = stats_.complete_history;
@@ -242,6 +254,11 @@ void Explorer::save(const std::filesystem::path& dir) const {
     visits.push_back(item);
   }
   report["frontier_visits_history"] = visits;
+  if (frontier_after_return_) {
+    report["frontier_after_return"]["visit"] = active_visit_;
+    report["frontier_after_return"]["x"] = frontier_after_return_->x;
+    report["frontier_after_return"]["y"] = frontier_after_return_->y;
+  }
   YAML::Node remaining(YAML::NodeType::Sequence);
   for (const auto& f : fronts_) {
     YAML::Node item;

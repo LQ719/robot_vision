@@ -75,12 +75,30 @@ def detect_room(engine, rgb, detail_classes, number):
     tw, th = max(1, round(width * 0.63)), max(1, round(height * 0.68))
     x = (number % 2) * (width - tw)
     y = (number // 2 % 2) * (height - th)
+    region = "image"
+    # A low camera sees small tabletop objects just above the table's top image edge.
+    # Use a detector-confirmed table to allocate one detail pass, with regular full-frame coverage.
+    tables = [
+        d["bbox_xyxy"]
+        for d in found
+        if d["class"] in ("table", "dining table") and d["confidence"] >= 0.70 and d["bbox_xyxy"][1] >= 12
+    ]
+    if "bottle" in detail_classes and number % 3 == 2 and tables:
+        left, top, right, _ = tables[(number // 3) % len(tables)]
+        tw = min(tw, max(144, round(1.14 * (right - left) + 16)))
+        th = min(height, max(96, round(tw * 0.78)))
+        x = min(width - tw, max(0, round((left + right - tw) / 2)))
+        y = min(height - th, max(0, round(top - th * 0.63)))
+        region = "detected_table"
     extra, timings = engine.detect(np.ascontiguousarray(rgb[y : y + th, x : x + tw]))
     base_ms = metrics["inference_ms"]
     for key in timings:
         metrics[key] = round(metrics[key] + timings[key], 2)
     metrics.update(
-        full_inference_ms=base_ms, detail_inference_ms=timings["inference_ms"], detail_tile=[x, y, tw, th]
+        full_inference_ms=base_ms,
+        detail_inference_ms=timings["inference_ms"],
+        detail_tile=[x, y, tw, th],
+        detail_region=region,
     )
     candidates = []
     for d in extra:

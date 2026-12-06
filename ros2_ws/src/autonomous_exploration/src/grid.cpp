@@ -329,6 +329,33 @@ void Grid::cast(Point origin, Point end, bool hit) {
   clipped_ = true;
   last_scan_clipped_ = true;
 }
+
+// At a flat surface close to a grid line, the endpoint and many passing rays
+// can vote on opposite parts of the same cell. Keep the measured return and
+// give its interior half-cell support only when three actual echoes agree on
+// a local face. Missing beams, corners and isolated returns provide no normal.
+static std::optional<Point> surfaceInterior(const Ray& before, const Ray& ray, const Ray& after,
+                                            double resolution, double max_angle, double max_span) {
+  if (before.echo != Echo::Hit || ray.echo != Echo::Hit || after.echo != Echo::Hit)
+    return {};
+  const double left = wrap(ray.angle - before.angle), right = wrap(after.angle - ray.angle);
+  if (left * right <= 0 || std::max(std::abs(left), std::abs(right)) > max_angle)
+    return {};
+  const Point a{ray.end.x - before.end.x, ray.end.y - before.end.y};
+  const Point b{after.end.x - ray.end.x, after.end.y - ray.end.y};
+  const double la = std::hypot(a.x, a.y), lb = std::hypot(b.x, b.y);
+  if (std::min(la, lb) < 1e-5 || std::max(la, lb) > max_span ||
+      a.x * b.x + a.y * b.y < 0.97 * la * lb)
+    return {};
+  const double chord = std::hypot(a.x + b.x, a.y + b.y);
+  Point n{-(a.y + b.y) / chord, (a.x + b.x) / chord};
+  const double incidence = (ray.end.x - ray.origin.x) * n.x + (ray.end.y - ray.origin.y) * n.y;
+  if (std::abs(incidence) < 0.35 * distance(ray.origin, ray.end))
+    return {};
+  const double inset = std::copysign(0.5 * resolution, incidence);
+  return Point{ray.end.x + inset * n.x, ray.end.y + inset * n.y};
+}
+
 void Grid::integrate(const Scan& scan) {
   if (!scan.reliable)
     return;
@@ -339,9 +366,16 @@ void Grid::integrate(const Scan& scan) {
     if (a.echo == Echo::Invalid)
       continue;
     cast(a.origin, a.end, a.echo == Echo::Hit);
+    const auto& b = scan.rays[(i + 1) % scan.rays.size()];
+    if (scan.rays.size() >= 3) {
+      const auto& previous = scan.rays[(i + scan.rays.size() - 1) % scan.rays.size()];
+      const auto inner = surfaceInterior(previous, a, b, resolution(), cfg_.beam_fill_angle,
+                                         body_.width * 0.5);
+      if (inner && contains(cell(*inner)))
+        vote(cell(*inner), true);
+    }
     // 相邻窄束中只清空较短回波之前的扇面，避免远距射线之间形成条纹前沿。
     // 碰到缺测或偏大的角间隔就中断。深度不连续时保留遮挡边缘后的未知格。
-    const auto& b = scan.rays[(i + 1) % scan.rays.size()];
     const double gap = wrap(b.angle - a.angle);
     if (b.echo == Echo::Invalid || std::abs(gap) > cfg_.beam_fill_angle)
       continue;

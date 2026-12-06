@@ -2,6 +2,7 @@
 """Compare full-frame inference and the deployed room detector on labeled RGB frames."""
 
 import argparse
+import json
 import sys
 from pathlib import Path
 
@@ -17,7 +18,27 @@ from vision.detector import Detector  # noqa: E402
 from vision.settings import atomic_json  # noqa: E402
 
 
-def compare(model, cfg, profile, group):
+def recorded_boxes(path, images):
+    """Bind labels to the original exposure, independent of JPEG encoding or crop order."""
+    stamps = {int(p.stem.rsplit("-", 1)[-1]): p.name for p in images}
+    if len(stamps) != len(images):
+        raise ValueError("复核照片的时间戳重复")
+    found = {}
+    with path.open() as journal:
+        for line in journal:
+            if not line.endswith("\n"):
+                continue
+            f = json.loads(line)
+            stamp = f["stamp_ns"]
+            if stamp in stamps and "detections" in f:
+                found.setdefault(stamps[stamp], f)
+    missing = sorted(set(stamps.values()) - set(found))
+    if missing:
+        raise ValueError(f"逐帧日志缺少 {len(missing)} 张复核照片的检测记录，首张为 {missing[0]}")
+    return found
+
+
+def compare(model, cfg, profile, group, journal=None):
     all_files = images(group / "images")
     files = [p for p in all_files if (group / "labels" / (p.stem + ".txt")).is_file()]
     if not files:
@@ -25,12 +46,22 @@ def compare(model, cfg, profile, group):
     classes = profile.get("classes", model.labels)
     truth = {label: {} for label in classes}
     predictions = {mode: {label: [] for label in classes} for mode in ("full_frame", "deployed")}
+    if journal:
+        recorded = recorded_boxes(journal, files)
+        predictions["live"] = {label: [] for label in classes}
     for number, path in enumerate(files):
         bgr = cv2.imread(str(path))
         if bgr is None:
             raise ValueError(f"无法解码 {path}")
         rgb = cv2.cvtColor(bgr, cv2.COLOR_BGR2RGB)
         height, width = rgb.shape[:2]
+        if journal:
+            f = recorded[path.name]
+            if (f["height"], f["width"]) != (height, width):
+                raise ValueError(f"复核照片尺寸和帧日志不符 {path.name}")
+            for d in f["detections"]:
+                if d["class"] in classes:
+                    predictions["live"][d["class"]].append((d["confidence"], path.name, d["bbox_xyxy"]))
         for cid, x, y, w, h in label_rows(group / "labels" / (path.stem + ".txt"), len(model.labels)):
             label = model.labels[cid]
             if label in truth:
@@ -70,6 +101,7 @@ def main():
     parser.add_argument("--manifest", type=Path, required=True)
     parser.add_argument("--profile", default="indoor")
     parser.add_argument("--backend", choices=["cpu", "npu"], default="npu")
+    parser.add_argument("--recorded-frames", type=Path, help="同趟 detections.jsonl。照片文件名以采集时间戳的纳秒数结尾")
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
     cfg = yaml.safe_load(args.config.read_text())
@@ -82,7 +114,10 @@ def main():
             "match_iou": 0.5,
             "confidence": cfg["confidence"],
             "profile": args.profile,
-            "groups": {str(g): compare(model, cfg, cfg["profiles"][args.profile], g) for g in args.groups},
+            "groups": {
+                str(g): compare(model, cfg, cfg["profiles"][args.profile], g, args.recorded_frames)
+                for g in args.groups
+            },
         }
         atomic_json(args.output, report)
     finally:

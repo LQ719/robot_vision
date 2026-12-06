@@ -1,12 +1,12 @@
-test_core 13 0.0309802
-test_reference 13 0.062756
-test_ros_safety 13 2.43595
-test_footprint 12 0.0215417
-test_scenes 12 0.591876
-test_sdf_reference 11 0.0727947
-test_room_west 7 0.651982
-test_room_north 7 0.696004
-test_saved_stack 8 0.0657547
-test_saved_braking 7 0.100491
-test_semantics 2 0.96379
+test_core 15 0.0249644
+test_reference 15 0.0520602
+test_ros_safety 15 2.08718
+test_footprint 14 0.0188843
+test_scenes 14 0.991599
+test_sdf_reference 13 0.0600753
+test_room_west 9 0.545562
+test_room_north 9 0.589534
+test_saved_stack 10 0.0523024
+test_saved_braking 9 0.0806416
+test_semantics 4 0.564667
 ---

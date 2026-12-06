@@ -50,6 +50,22 @@ class CameraContract(unittest.TestCase):
         ]
         self.assertEqual(accepted_boxes(found, ["chair", "bottle"], {"chair": 0.75}, 0.35), found[1:3])
 
+    def test_table_observation_only_selects_pixels_for_another_inference(self):
+        class Engine:
+            cfg = {"max_detections": 10}
+
+            def detect(self, rgb):
+                boxes = []
+                if rgb.shape[:2] == (480, 640):
+                    boxes.append({"class": "table", "confidence": 0.93, "bbox_xyxy": [180, 200, 300, 330]})
+                return boxes, {"inference_ms": 1.0}
+
+        found, metrics = detect_room(Engine(), np.zeros((480, 640, 3), np.uint8), ["bottle"], 2)
+        self.assertEqual(metrics["detail_region"], "detected_table")
+        x, y, w, h = metrics["detail_tile"]
+        self.assertTrue(x < 240 < x + w and y < 180 < y + h and w < 200)
+        self.assertEqual([d["class"] for d in found], ["table"])
+
     def test_compressed_dimensions_time_and_distortion(self):
         header = Header(frame_id="optical")
         header.stamp.sec = 10

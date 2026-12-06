@@ -170,6 +170,16 @@ std::unique_ptr<Explorer> Explorer::recover(Config cfg, Footprint body,
   stats.visual_stations = saved["visual_stations_completed"].as<int>(0);
   stats.visual_skipped = saved["visual_stations_skipped"].as<int>(0);
   explorer->visual_started_ = saved["visual_survey_started"].as<bool>(false);
+  auto restore_sites = [&](const char* key, std::vector<Point>& sites) {
+    for (const auto& xy : saved[key]) {
+      const Point p{xy[0].as<double>(), xy[1].as<double>()};
+      if (!std::isfinite(p.x) || !std::isfinite(p.y))
+        throw std::invalid_argument("快照中的视觉观察坐标无效");
+      sites.push_back(p);
+    }
+  };
+  restore_sites("visual_sweep_xy_m", explorer->visual_sweeps_);
+  restore_sites("visual_table_centres_m", explorer->surveyed_surfaces_);
   stats.unclassified_distance =
       saved["unclassified_distance_m"].as<double>(stats.distance - stats.backtrack_distance);
   stats.complete_history = has_modes && saved["phase_history_complete"].as<bool>(false);
@@ -222,6 +232,16 @@ std::unique_ptr<Explorer> Explorer::recover(Config cfg, Footprint body,
       visit.reason = item["reason"].as<std::string>("");
       explorer->frontier_visits_.push_back(visit);
     }
+  }
+  if (const auto pending = saved["frontier_after_return"]) {
+    const int visit = pending["visit"].as<int>();
+    const Point p{pending["x"].as<double>(), pending["y"].as<double>()};
+    if (context.motion != "FAILED_RETURN" || visit < 0 ||
+        static_cast<std::size_t>(visit) >= explorer->frontier_visits_.size() ||
+        !std::isfinite(p.x) || !std::isfinite(p.y))
+      throw std::invalid_argument("快照中的返航补查目标无效");
+    explorer->active_visit_ = visit;
+    explorer->frontier_after_return_ = p;
   }
   for (auto item : saved["navigation_failures"]) explorer->failures_.push_back(loadFailure(item));
   for (auto item : saved["braking_rejections"]) {

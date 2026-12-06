@@ -6,13 +6,13 @@ Running main() from /opt/ros/humble/src/gtest_vendor/src/gtest_main.cc
 [----------] Global test environment set-up.
 [----------] 2 tests from Recovery
 [ RUN      ] Recovery.ArchivedBacktrackRetainsOwnerUntilPhysicalArrival
-[       OK ] Recovery.ArchivedBacktrackRetainsOwnerUntilPhysicalArrival (135 ms)
+[       OK ] Recovery.ArchivedBacktrackRetainsOwnerUntilPhysicalArrival (121 ms)
 [ RUN      ] Recovery.InterruptedViewRouteRetainsViewUntilItsRetryBudgetExpires
-[       OK ] Recovery.InterruptedViewRouteRetainsViewUntilItsRetryBudgetExpires (139 ms)
-[----------] 2 tests from Recovery (275 ms total)
+[       OK ] Recovery.InterruptedViewRouteRetainsViewUntilItsRetryBudgetExpires (143 ms)
+[----------] 2 tests from Recovery (264 ms total)
 
 [----------] Global test environment tear-down
-[==========] 2 tests from 1 test suite ran. (275 ms total)
+[==========] 2 tests from 1 test suite ran. (265 ms total)
 [  PASSED  ] 2 tests.
 
 

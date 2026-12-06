@@ -128,6 +128,7 @@ Coverage evaluate(const Scene& s, const Grid& grid) {
 const std::vector<Scene> scenes{
     {"room", {-2, -1.6, 2, 1.6}, {{0, 0}, 0}, {}, 8, 0},
     {"survey", {-2, -1.6, 2, 1.6}, {{0, 0}, 0}, {}, 8, 0},
+    {"table_views", {-3.8, -2.9, 3.8, 2.9}, {{-.7, .5}, 0}, {}, 8, 0},
     {"rooms", {-3, -2, 3, 2}, {{-1.8, -.9}, 0}, {{-.08, -2, .08, -.5}, {-.08, .5, .08, 2}}, 3, 0},
     {"junction",
      {-3, -2, 3, 2},
@@ -163,7 +164,7 @@ TEST_P(SceneTest, SensorOnlyClosedLoop) {
   const Scene scene = GetParam();
   Config cfg;
   cfg.map_cells = scene.name == "bounded" ? 96 : 256;
-  cfg.visual_survey = scene.name == "survey";
+  cfg.visual_survey = scene.name == "survey" || scene.name == "table_views";
   if (scene.name == "bounded")
     cfg.map_max_cells = cfg.map_cells;  // 显式模拟达到地图上限的故障场景。
   cfg.lidar_max_range = scene.range;
@@ -175,6 +176,11 @@ TEST_P(SceneTest, SensorOnlyClosedLoop) {
   int collisions = 0;
   robot.ingest(scanAt(scene, truth, odom, 1));
   ASSERT_TRUE(robot.start(1, why)) << why;
+  const Point semantic_table{.25, .15};
+  if (scene.name == "table_views")
+    robot.observeTableCentres({semantic_table});
+  int completed_sweeps = 0;
+  std::vector<Point> distant_sweeps;
   const auto wall = std::chrono::steady_clock::now();
   const auto cpu = std::clock();
   State prev = robot.state();
@@ -189,6 +195,12 @@ TEST_P(SceneTest, SensorOnlyClosedLoop) {
     }
     if (i % 3 == 0)
       robot.tick(t);
+    if (robot.statistics().visual_stations > completed_sweeps) {
+      completed_sweeps = robot.statistics().visual_stations;
+      const auto range = distance(odom.p, semantic_table);
+      if (range > 2.1 && range < 3.5)
+        distant_sweeps.push_back(odom.p);
+    }
     depth = std::max(depth, static_cast<int>(robot.topology().stack.size()));
     if (std::getenv("AE_TRACE") && prev != robot.state()) {
       std::cerr << t << " " << stateName(robot.state()) << " xy " << odom.p.x << " " << odom.p.y
@@ -256,6 +268,13 @@ TEST_P(SceneTest, SensorOnlyClosedLoop) {
   if (cfg.visual_survey) {
     EXPECT_GE(stats.visual_stations, 2);
     EXPECT_GT(stats.visual_distance, .5);
+    EXPECT_LE(completed_sweeps + stats.visual_skipped, cfg.visual_station_limit);
+    if (scene.name == "table_views") {
+      ASSERT_GE(distant_sweeps.size(), 3u);
+      EXPECT_TRUE(std::any_of(distant_sweeps.begin(), distant_sweeps.end(), [&](Point p) {
+        return distance(p, distant_sweeps.front()) > 2.0;
+      }));
+    }
   } else {
     EXPECT_EQ(stats.visual_stations, 0);
     EXPECT_DOUBLE_EQ(stats.visual_distance, 0.);
@@ -334,7 +353,10 @@ INSTANTIATE_TEST_SUITE_P(Indoor, SceneTest, testing::ValuesIn(scenes),
 }  // namespace
 
 TEST(Backtrack, AStuckRobotDoesNotPopAnUnconfirmedParent) {
-  const Scene scene = scenes[1];
+  const auto room = std::find_if(scenes.begin(), scenes.end(),
+                                 [](const Scene& scene) { return scene.name == "rooms"; });
+  ASSERT_NE(room, scenes.end());
+  const Scene& scene = *room;
   Config cfg;
   cfg.map_cells = 256;
   cfg.lidar_max_range = scene.range;

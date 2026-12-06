@@ -5,7 +5,10 @@ import math
 
 import numpy as np
 
-from .semantic_footprints import locate_footprints, measured_components
+from .semantic_columns import add_column_groups, record_column
+from .semantic_footprints import locate_footprints, measured_components, shared_box_contour
+
+FOOTPRINT_CLASSES = {"chair", "table", "dining table", "cabinet", "refrigerator"}
 
 # Reject implausibly tiny triangulated furniture. These lower bounds never set a range.
 MIN_WIDTH = {
@@ -25,6 +28,8 @@ class Track:
         self.key, self.label = key, label
         self.seen = set()
         self.views = {}
+        self.bearing_boxes = {}
+        self.columns = {}
         self.hits = []
         self.probes = {}
         self.best = None
@@ -44,16 +49,20 @@ class Track:
         if score < 0.5 or frame.get("origin") is None:
             return
         origin = np.asarray(frame["origin"])
+        if self.label == "bottle":
+            record_column(self.columns, frame, det, origin)
         if det.get("laser_xyz_m") is not None:
             self.hits.append((origin, det["laser_xyz_m"]))
         cal = frame.get("calibration", {})
-        if self.label in ("chair", "table", "dining table", "cabinet", "refrigerator") and cal.get("K"):
+        probe = None
+        if self.label in FOOTPRINT_CLASSES and cal.get("K"):
             matrix = (
                 np.array(cal["K"]).reshape(3, 3) @ np.array(cal["rotation_map_from_optical"]).reshape(3, 3).T
             )
             site = tuple(np.round(origin / 0.14).astype(int))
+            probe = (origin, matrix, det["bbox_xyxy"], frame["width"], priority)
             if site not in self.probes or priority > self.probes[site][-1]:
-                self.probes[site] = (origin, matrix, det["bbox_xyxy"], frame["width"], priority)
+                self.probes[site] = probe
         if det.get("clipped") or not det.get("ray"):
             return
         # Repeated images from a stationary camera are one geometric viewpoint.
@@ -69,6 +78,10 @@ class Track:
         )
         if cell not in self.views or score > self.views[cell][0]:
             self.views[cell] = view
+            if probe is not None:
+                self.bearing_boxes[cell] = probe
+            else:
+                self.bearing_boxes.pop(cell, None)
 
 
 def view_arrays(tracks):
@@ -179,7 +192,7 @@ def ray_seeds(origins, rays):
     return list(seeds.values())
 
 
-def resolve_class(pool, grid=None):
+def resolve_class(pool, grid=None, box_parts=()):
     eligible = [t for t in pool if len(t.seen) >= 3 and t.peak >= 0.65]
     groups = []
     unused = set(eligible)
@@ -246,7 +259,21 @@ def resolve_class(pool, grid=None):
                     refined = np.linalg.solve(matrix, np.einsum("i,ijk,ik->j", weight, mats, oo))
                     if np.linalg.norm(refined - point) > radius(w):
                         continue
-                    _, residual = ray_errors(refined, oo, rr)
+                    final_depth, residual = ray_errors(refined, oo, rr)
+                    if np.any((final_depth <= 0.18) | (final_depth >= 8.0)):
+                        continue
+                    w = float(np.median(widths[mask] * final_depth))
+                    h = float(np.median(heights[mask] * final_depth))
+                    # An edge occluded by a wall can give a valid seed on the wall, yet
+                    # the fitted box centre lies in measured empty space at laser height.
+                    if w < MIN_WIDTH.get(source[0].label, 0.025) or (
+                        grid and not grid.footprint(refined, w, h)
+                    ):
+                        continue
+                    if measured and all(
+                        np.linalg.norm(p[:2] - refined[:2]) >= radius(w) + 0.08 for p in measured
+                    ):
+                        continue
                     uncertainty = max(
                         0.055,
                         float(
@@ -262,6 +289,7 @@ def resolve_class(pool, grid=None):
                         dict(
                             point=refined,
                             width=w,
+                            height=h,
                             uncertainty=uncertainty,
                             method="multiview_bearings",
                             parallax=angle,
@@ -281,11 +309,18 @@ def resolve_class(pool, grid=None):
         nearby = [
             g
             for g in groups
-            if not overlaps_observations(source, g["tracks"]) and same_location(g["estimate"], estimate)
+            if not overlaps_observations(source, g["tracks"]) and (
+                same_location(g["estimate"], estimate)
+                or (box_parts and shared_box_contour(g["estimate"], estimate, box_parts, grid))
+            )
         ]
         if len(nearby) == 1:
-            nearby[0]["tracks"].extend(source)
             group = nearby[0]
+            group["tracks"].extend(source)
+            if box_parts and estimate["width"] > group["estimate"]["width"] and shared_box_contour(
+                group["estimate"], estimate, box_parts, grid
+            ):
+                group["estimate"] = estimate
         elif nearby:
             continue
         else:
@@ -319,13 +354,22 @@ def fuse(frames, grid=None):
         by_label[track.label].append(track)
     parts = None
     for label, pool in by_label.items():
+        if grid and parts is None and (label == "cardboard_box" or any(t.probes for t in pool)):
+            parts = measured_components(grid)
         if grid and any(t.probes for t in pool):
-            if parts is None:
-                parts = measured_components(grid)
             anchors, claimed = locate_footprints(pool, parts, grid)
             groups.extend(anchors)
             pool = [t for t in pool if t not in claimed]
-        groups.extend(resolve_class(pool, grid))
+            # A silhouette visible only through a doorway has an image centre tied to
+            # the occluding wall. Keep the detection and its range evidence for later association.
+            for track in pool:
+                for cell, probe in track.bearing_boxes.items():
+                    if grid.occluded_box_edge(*probe[:4]):
+                        track.views.pop(cell, None)
+        localized = resolve_class(pool, grid, parts if grid and label == "cardboard_box" else ())
+        if label == "bottle":
+            add_column_groups(localized, pool, grid)
+        groups.extend(localized)
     placed = {t for g in groups for t in g["tracks"]}
     unplaced = []
     for t in tracks.values():

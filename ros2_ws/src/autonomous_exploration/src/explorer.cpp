@@ -650,6 +650,15 @@ void Explorer::reached(double now) {
     active_path_ = -1;
     ++stats_.backtracks;
     revisit_pending_ = true;
+    if (motion_ == Motion::FailedReturn && frontier_after_return_) {
+      const Point view = *frontier_after_return_;
+      frontier_after_return_.reset();
+      if (grid_->unknownNear(frontier_visits_.at(active_visit_).boundary, cfg_.frontier_view_range) > 0) {
+        revisit_pending_ = false;
+        visitFrontier(view, now);
+        return;
+      }
+    }
   }
   motion_ = Motion::None;
   transition(State::Scanning);
@@ -879,6 +888,12 @@ void Explorer::matchNode(double now) {
   transition(State::DetectingPaths);
 }
 
+void Explorer::visitFrontier(Point view, double now) {
+  ++stats_.frontier_visits;
+  frontier_trace_begin_ = trajectory_.empty() ? 0 : trajectory_.size() - 1;
+  dispatch(view, Motion::Frontier, now);
+}
+
 void Explorer::checkFrontiers(double now) {
   if (scan_.stamp <= frontier_check_stamp_)
     return;
@@ -936,14 +951,9 @@ void Explorer::checkFrontiers(double now) {
       ++unresolved;
       continue;
     }
-    if (final_home_check_) {
-      final_home_check_ = false;
-      frontier_confirmed_ = 0;
-      if (distance(scan_.base.p, graph_.nodes[current()].pose.p) > cfg_.goal_position_tolerance) {
-        backtrack(now, Motion::FailedReturn);
-        return;
-      }
-    }
+    const bool return_to_root = final_home_check_ &&
+        distance(scan_.base.p, graph_.nodes[current()].pose.p) > cfg_.goal_position_tolerance;
+    final_home_check_ = false;
     if (visit == frontier_visits_.end()) {
       frontier_visits_.push_back({f.boundary, f.view});
       visit = std::prev(frontier_visits_.end());
@@ -957,9 +967,14 @@ void Explorer::checkFrontiers(double now) {
     active_path_ = -1;
     relocated_ = false;
     align_node_ = -1;
-    ++stats_.frontier_visits;
-    frontier_trace_begin_ = trajectory_.empty() ? 0 : trajectory_.size() - 1;
-    dispatch(f.view, Motion::Frontier, now);
+    if (return_to_root) {
+      // Keep the frontier admitted at home while returning to its logical DFS owner.
+      // The regular planner verifies the full route against the map again at departure.
+      frontier_after_return_ = f.view;
+      backtrack(now, Motion::FailedReturn);
+    } else {
+      visitFrontier(f.view, now);
+    }
     return;
   }
   const bool pending = std::any_of(graph_.paths.begin(), graph_.paths.end(), [](const auto& item) {

@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuites tests="2" failures="0" disabled="0" errors="0" time="0.275" timestamp="2026-12-06T15:12:02" name="AllTests">
-  <testsuite name="Recovery" tests="2" failures="0" disabled="0" errors="0" time="0.275" timestamp="2026-12-06T15:12:02">
-    <testcase name="ArchivedBacktrackRetainsOwnerUntilPhysicalArrival" status="run" result="completed" time="0.135" timestamp="2026-12-06T15:12:02" classname="autonomous_exploration.Recovery" />
-    <testcase name="InterruptedViewRouteRetainsViewUntilItsRetryBudgetExpires" status="run" result="completed" time="0.139" timestamp="2026-12-06T15:12:02" classname="autonomous_exploration.Recovery" />
+<testsuites tests="2" failures="0" disabled="0" errors="0" time="0.265" timestamp="2026-12-06T18:46:24" name="AllTests">
+  <testsuite name="Recovery" tests="2" failures="0" disabled="0" errors="0" time="0.264" timestamp="2026-12-06T18:46:24">
+    <testcase name="ArchivedBacktrackRetainsOwnerUntilPhysicalArrival" status="run" result="completed" time="0.121" timestamp="2026-12-06T18:46:24" classname="autonomous_exploration.Recovery" />
+    <testcase name="InterruptedViewRouteRetainsViewUntilItsRetryBudgetExpires" status="run" result="completed" time="0.143" timestamp="2026-12-06T18:46:24" classname="autonomous_exploration.Recovery" />
   </testsuite>
 </testsuites>

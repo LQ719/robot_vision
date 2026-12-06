@@ -4,6 +4,7 @@
 #include <tf2_geometry_msgs/tf2_geometry_msgs.hpp>
 #include <algorithm>
 #include <functional>
+#include <yaml-cpp/yaml.h>
 namespace ae {
 ExplorationNode::ExplorationNode(const rclcpp::NodeOptions& options)
     : Node("autonomous_exploration", options) {
@@ -53,6 +54,10 @@ ExplorationNode::ExplorationNode(const rclcpp::NodeOptions& options)
         "/exploration/semantic_mission", rclcpp::QoS(1).reliable().transient_local());
   rclcpp::SubscriptionOptions io;
   io.callback_group = io_group_;
+  if (semantic_pub_ && cfg_.visual_survey)
+    semantic_objects_sub_ = create_subscription<std_msgs::msg::String>(
+        "/exploration/semantic_objects", rclcpp::QoS(1).reliable().transient_local(),
+        std::bind(&ExplorationNode::onSemanticObjects, this, std::placeholders::_1), io);
   scan_sub_ = create_subscription<sensor_msgs::msg::LaserScan>(
       scan_topic_, rclcpp::SensorDataQoS(),
       [this](sensor_msgs::msg::LaserScan::SharedPtr msg) {
@@ -128,6 +133,32 @@ void ExplorationNode::quiesce() noexcept {
     }
   }
 }
+void ExplorationNode::onSemanticObjects(std_msgs::msg::String::ConstSharedPtr msg) {
+  try {
+    const auto data = YAML::Load(msg->data);
+    if (data["frame"].as<std::string>() != fixed_frame_ || !data["objects"].IsSequence())
+      return;
+    std::vector<Point> centres;
+    for (const auto& obj : data["objects"]) {
+      const auto label = obj["class"].as<std::string>();
+      if ((label != "table" && label != "dining table") || obj["geometric_views"].as<int>() < 3)
+        continue;
+      const auto xy = obj["map_xy_m"];
+      if (!xy.IsSequence() || xy.size() != 2)
+        continue;
+      const Point p{xy[0].as<double>(), xy[1].as<double>()};
+      if (std::isfinite(p.x) && std::isfinite(p.y))
+        centres.push_back(p);
+    }
+    const auto mission = data["mission_id"].as<std::string>();
+    std::lock_guard<std::mutex> lock(manager_mutex_);
+    if (claimed_ && manager_ && !semantic_end_ns_ && mission == semantic_id_)
+      manager_->observeTableCentres(std::move(centres));
+  } catch (const YAML::Exception& e) {
+    RCLCPP_WARN(get_logger(), "忽略缺少标定物体坐标的语义观测 %s", e.what());
+  }
+}
+
 void ExplorationNode::onDescription(const std_msgs::msg::String::SharedPtr msg) {
   std::lock_guard<std::mutex> lock(manager_mutex_);
   if (description_ == msg->data && model_valid_)

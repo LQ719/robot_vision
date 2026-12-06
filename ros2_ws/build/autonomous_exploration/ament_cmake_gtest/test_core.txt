@@ -2,9 +2,11 @@
  - /home/cat/robot_vision/ros2_ws/build/autonomous_exploration/test_core --gtest_output=xml:/home/cat/robot_vision/ros2_ws/build/autonomous_exploration/test_results/autonomous_exploration/test_core.gtest.xml
 
 Running main() from /opt/ros/humble/src/gtest_vendor/src/gtest_main.cc
-[==========] Running 31 tests from 8 test suites.
+[==========] Running 32 tests from 8 test suites.
 [----------] Global test environment set-up.
-[----------] 5 tests from Grid
+[----------] 6 tests from Grid
+[ RUN      ] Grid.FlatFaceNearCellBoundarySurvivesExteriorGrazingRays
+[       OK ] Grid.FlatFaceNearCellBoundarySurvivesExteriorGrazingRays (0 ms)
 [ RUN      ] Grid.RayHitAndNoReturn
 [       OK ] Grid.RayHitAndNoReturn (0 ms)
 [ RUN      ] Grid.HitDominatesCrossingFreeRayWithinOneScan
@@ -15,7 +17,7 @@ Running main() from /opt/ros/humble/src/gtest_vendor/src/gtest_main.cc
 [       OK ] Grid.ExpandsBeforeIntegratingAndPreservesSafeWorldCells (0 ms)
 [ RUN      ] Grid.ReportsClippingAtConfiguredExpansionLimit
 [       OK ] Grid.ReportsClippingAtConfiguredExpansionLimit (0 ms)
-[----------] 5 tests from Grid (1 ms total)
+[----------] 6 tests from Grid (0 ms total)
 
 [----------] 11 tests from Navigation
 [ RUN      ] Navigation.RejectUnknownAndCornerCut
@@ -23,28 +25,28 @@ Running main() from /opt/ros/humble/src/gtest_vendor/src/gtest_main.cc
 [ RUN      ] Navigation.FindsDetourAroundWall
 [       OK ] Navigation.FindsDetourAroundWall (0 ms)
 [ RUN      ] Navigation.ReobservationUsesSafeDifferentViewWithoutClaimingGoal
-[       OK ] Navigation.ReobservationUsesSafeDifferentViewWithoutClaimingGoal (3 ms)
+[       OK ] Navigation.ReobservationUsesSafeDifferentViewWithoutClaimingGoal (2 ms)
 [ RUN      ] Navigation.ReobservationRejectsUnobservedOrOccupiedGoal
-[       OK ] Navigation.ReobservationRejectsUnobservedOrOccupiedGoal (0 ms)
+[       OK ] Navigation.ReobservationRejectsUnobservedOrOccupiedGoal (1 ms)
 [ RUN      ] Navigation.RejectsUnsafeContinuousPoseEvenWhenCellCenterIsSafe
 [       OK ] Navigation.RejectsUnsafeContinuousPoseEvenWhenCellCenterIsSafe (0 ms)
 [ RUN      ] Navigation.RejectsUnsafeSweptFootprintBetweenSafeEndpoints
-[       OK ] Navigation.RejectsUnsafeSweptFootprintBetweenSafeEndpoints (1 ms)
+[       OK ] Navigation.RejectsUnsafeSweptFootprintBetweenSafeEndpoints (0 ms)
 [ RUN      ] Navigation.KnownSubcellExitWithoutRelaxingMargin
 [       OK ] Navigation.KnownSubcellExitWithoutRelaxingMargin (4 ms)
 [ RUN      ] Navigation.UsesEntireConfiguredToleranceForSafeReachableGoal
 [       OK ] Navigation.UsesEntireConfiguredToleranceForSafeReachableGoal (20 ms)
 [ RUN      ] Navigation.ReachesSafeContinuousGoalWhenNoGridCenterFitsTolerance
-[       OK ] Navigation.ReachesSafeContinuousGoalWhenNoGridCenterFitsTolerance (24 ms)
+[       OK ] Navigation.ReachesSafeContinuousGoalWhenNoGridCenterFitsTolerance (23 ms)
 [ RUN      ] Navigation.ContinuousGoalDoesNotBypassDisconnectedSafetyMap
 [       OK ] Navigation.ContinuousGoalDoesNotBypassDisconnectedSafetyMap (21 ms)
 [ RUN      ] Navigation.UnsafeToleranceAreaNeverGeneratesARoute
 [       OK ] Navigation.UnsafeToleranceAreaNeverGeneratesARoute (19 ms)
-[----------] 11 tests from Navigation (92 ms total)
+[----------] 11 tests from Navigation (90 ms total)
 
 [----------] 3 tests from Control
 [ RUN      ] Control.RequiresSafeBrakingSweepAndFreshMap
-[       OK ] Control.RequiresSafeBrakingSweepAndFreshMap (0 ms)
+[       OK ] Control.RequiresSafeBrakingSweepAndFreshMap (1 ms)
 [ RUN      ] Control.StopsForObstacleAndInvalidScan
 [       OK ] Control.StopsForObstacleAndInvalidScan (0 ms)
 [ RUN      ] Control.SlowsACommandOnlyWhenMeasuredBrakingIsSafe
@@ -53,9 +55,9 @@ Running main() from /opt/ros/humble/src/gtest_vendor/src/gtest_main.cc
 
 [----------] 2 tests from Frontier
 [ RUN      ] Frontier.ClustersAndRequiresReachableKnownView
-[       OK ] Frontier.ClustersAndRequiresReachableKnownView (0 ms)
+[       OK ] Frontier.ClustersAndRequiresReachableKnownView (1 ms)
 [ RUN      ] Frontier.EnclosedPocketRequiresBothFootprintExclusionAndNoSensorView
-[       OK ] Frontier.EnclosedPocketRequiresBothFootprintExclusionAndNoSensorView (6 ms)
+[       OK ] Frontier.EnclosedPocketRequiresBothFootprintExclusionAndNoSensorView (5 ms)
 [----------] 2 tests from Frontier (6 ms total)
 
 [----------] 6 tests from Topology
@@ -87,12 +89,12 @@ Running main() from /opt/ros/humble/src/gtest_vendor/src/gtest_main.cc
 
 [----------] 1 test from Entrance
 [ RUN      ] Entrance.FindsPhysicalOpeningAcrossAngleSeamWithoutFrontiers
-[       OK ] Entrance.FindsPhysicalOpeningAcrossAngleSeamWithoutFrontiers (1 ms)
-[----------] 1 test from Entrance (1 ms total)
+[       OK ] Entrance.FindsPhysicalOpeningAcrossAngleSeamWithoutFrontiers (2 ms)
+[----------] 1 test from Entrance (2 ms total)
 
 [----------] Global test environment tear-down
-[==========] 31 tests from 8 test suites ran. (104 ms total)
-[  PASSED  ] 31 tests.
+[==========] 32 tests from 8 test suites ran. (102 ms total)
+[  PASSED  ] 32 tests.
 
 
 -- run_test.py: return code 0

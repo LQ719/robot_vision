@@ -1,0 +1,67 @@
+-- Found ament_cmake: 1.3.15 (/opt/ros/humble/share/ament_cmake/cmake)
+-- Found ament_index_cpp: 1.4.1 (/opt/ros/humble/share/ament_index_cpp/cmake)
+-- Found yaml_cpp_vendor: 8.0.2 (/opt/ros/humble/share/yaml_cpp_vendor/cmake)
+-- Found rclcpp: 16.0.23 (/opt/ros/humble/share/rclcpp/cmake)
+-- Found rosidl_generator_c: 3.1.10 (/opt/ros/humble/share/rosidl_generator_c/cmake)
+-- Found rosidl_adapter: 3.1.10 (/opt/ros/humble/share/rosidl_adapter/cmake)
+-- Found rosidl_generator_cpp: 3.1.10 (/opt/ros/humble/share/rosidl_generator_cpp/cmake)
+-- Using all available rosidl_typesupport_c: rosidl_typesupport_fastrtps_c;rosidl_typesupport_introspection_c
+-- Using all available rosidl_typesupport_cpp: rosidl_typesupport_fastrtps_cpp;rosidl_typesupport_introspection_cpp
+-- Found rmw_implementation_cmake: 6.1.4 (/opt/ros/humble/share/rmw_implementation_cmake/cmake)
+-- Found rmw_fastrtps_cpp: 6.2.11 (/opt/ros/humble/share/rmw_fastrtps_cpp/cmake)
+-- Using RMW implementation 'rmw_fastrtps_cpp' as default
+-- Found sensor_msgs: 4.9.2 (/opt/ros/humble/share/sensor_msgs/cmake)
+-- Found nav_msgs: 4.9.2 (/opt/ros/humble/share/nav_msgs/cmake)
+-- Found visualization_msgs: 4.9.2 (/opt/ros/humble/share/visualization_msgs/cmake)
+-- Found std_srvs: 4.9.2 (/opt/ros/humble/share/std_srvs/cmake)
+-- Found tf2: 0.25.24 (/opt/ros/humble/share/tf2/cmake)
+-- Found tf2_ros: 0.25.24 (/opt/ros/humble/share/tf2_ros/cmake)
+-- Found tf2_geometry_msgs: 0.25.24 (/opt/ros/humble/share/tf2_geometry_msgs/cmake)
+-- Found eigen3_cmake_module: 0.1.1 (/opt/ros/humble/share/eigen3_cmake_module/cmake)
+-- Ensuring Eigen3 include directory is part of orocos-kdl CMake target
+-- Found urdf: 2.6.1 (/opt/ros/humble/share/urdf/cmake)
+-- Found ament_cmake_gtest: 1.3.15 (/opt/ros/humble/share/ament_cmake_gtest/cmake)
+-- Found gtest sources under '/opt/ros/humble/src/gtest_vendor': C++ tests using 'Google Test' will be built
+-- Configuring done
+-- Generating done
+-- Build files have been written to: /home/cat/robot_vision/ros2_ws/build/autonomous_exploration
+[  2%] Building CXX object CMakeFiles/exploration_core.dir/src/types.cpp.o
+[  5%] Building CXX object gtest/CMakeFiles/gtest_main.dir/src/gtest_main.cc.o
+[  8%] Building CXX object CMakeFiles/exploration_core.dir/src/sensors.cpp.o
+[ 11%] Linking CXX static library libgtest_main.a
+[ 11%] Built target gtest_main
+[ 14%] Building CXX object gtest/CMakeFiles/gtest.dir/src/gtest-all.cc.o
+[ 17%] Building CXX object CMakeFiles/exploration_core.dir/src/grid.cpp.o
+[ 20%] Building CXX object CMakeFiles/exploration_core.dir/src/navigation.cpp.o
+In file included from /usr/include/c++/11/bits/stl_algo.h:61,
+                 from /usr/include/c++/11/algorithm:62,
+                 from /home/cat/robot_vision/ros2_ws/src/autonomous_exploration/include/autonomous_exploration/types.hpp:2,
+                 from /home/cat/robot_vision/ros2_ws/src/autonomous_exploration/include/autonomous_exploration/grid.hpp:2,
+                 from /home/cat/robot_vision/ros2_ws/src/autonomous_exploration/include/autonomous_exploration/navigation.hpp:2,
+                 from /home/cat/robot_vision/ros2_ws/src/autonomous_exploration/src/navigation.cpp:1:
+/usr/include/c++/11/bits/stl_heap.h: In function ‘void std::__adjust_heap(_RandomAccessIterator, _Distance, _Distance, _Tp, _Compare) [with _RandomAccessIterator = __gnu_cxx::__normal_iterator<std::pair<double, ae::Point>*, std::vector<std::pair<double, ae::Point> > >; _Distance = long int; _Tp = std::pair<double, ae::Point>; _Compare = __gnu_cxx::__ops::_Iter_comp_iter<ae::planWithinTolerance(const ae::Grid&, ae::Point, ae::Point, double, ae::PlanReport*)::<lambda(const auto:1&, const auto:2&)> >]’:
+/usr/include/c++/11/bits/stl_heap.h:223:5: note: parameter passing for argument of type ‘std::pair<double, ae::Point>’ when C++17 is enabled changed to match C++14 in GCC 10.1
+  223 |     __adjust_heap(_RandomAccessIterator __first, _Distance __holeIndex,
+      |     ^~~~~~~~~~~~~
+[ 22%] Building CXX object CMakeFiles/exploration_core.dir/src/perception.cpp.o
+[ 25%] Building CXX object CMakeFiles/exploration_core.dir/src/topology.cpp.o
+[ 28%] Linking CXX static library libgtest.a
+[ 28%] Built target gtest
+[ 31%] Building CXX object CMakeFiles/exploration_core.dir/src/explorer.cpp.o
+[ 34%] Building CXX object CMakeFiles/exploration_core.dir/src/visual_survey.cpp.o
+[ 37%] Building CXX object CMakeFiles/exploration_core.dir/src/save.cpp.o
+[ 40%] Building CXX object CMakeFiles/exploration_core.dir/src/recovery.cpp.o
+[ 42%] Linking CXX static library libexploration_core.a
+[ 42%] Built target exploration_core
+[ 48%] Building CXX object CMakeFiles/exploration_node.dir/src/ros_node.cpp.o
+[ 48%] Building CXX object CMakeFiles/replay_braking.dir/test/replay_braking.cpp.o
+[ 51%] Linking CXX executable replay_braking
+[ 51%] Built target replay_braking
+[ 54%] Building CXX object CMakeFiles/room_replay.dir/test/room_replay.cpp.o
+[ 57%] Linking CXX executable room_replay
+[ 57%] Built target room_replay
+[ 60%] Building CXX object CMakeFiles/test_saved_stack.dir/test/test_saved_stack.cpp.o
+[ 62%] Linking CXX executable test_saved_stack
+[ 62%] Built target test_saved_stack
+[ 65%] Building CXX object CMakeFiles/exploration_node.dir/src/ros_scan.cpp.o
+[ 68%] Building CXX object CMakeFiles/exploration_node.dir/src/ros_control.cpp.o

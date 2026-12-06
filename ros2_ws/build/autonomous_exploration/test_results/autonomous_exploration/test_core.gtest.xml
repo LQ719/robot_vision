@@ -1,50 +1,51 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuites tests="31" failures="0" disabled="0" errors="0" time="0.104" timestamp="2026-12-06T15:12:03" name="AllTests">
-  <testsuite name="Grid" tests="5" failures="0" disabled="0" errors="0" time="0.001" timestamp="2026-12-06T15:12:03">
-    <testcase name="RayHitAndNoReturn" status="run" result="completed" time="0" timestamp="2026-12-06T15:12:03" classname="autonomous_exploration.Grid" />
-    <testcase name="HitDominatesCrossingFreeRayWithinOneScan" status="run" result="completed" time="0" timestamp="2026-12-06T15:12:03" classname="autonomous_exploration.Grid" />
-    <testcase name="GrazingHitDoesNotClearWallBehindItsEndpoint" status="run" result="completed" time="0" timestamp="2026-12-06T15:12:03" classname="autonomous_exploration.Grid" />
-    <testcase name="ExpandsBeforeIntegratingAndPreservesSafeWorldCells" status="run" result="completed" time="0" timestamp="2026-12-06T15:12:03" classname="autonomous_exploration.Grid" />
-    <testcase name="ReportsClippingAtConfiguredExpansionLimit" status="run" result="completed" time="0" timestamp="2026-12-06T15:12:03" classname="autonomous_exploration.Grid" />
+<testsuites tests="32" failures="0" disabled="0" errors="0" time="0.102" timestamp="2026-12-06T18:46:26" name="AllTests">
+  <testsuite name="Grid" tests="6" failures="0" disabled="0" errors="0" time="0" timestamp="2026-12-06T18:46:26">
+    <testcase name="FlatFaceNearCellBoundarySurvivesExteriorGrazingRays" status="run" result="completed" time="0" timestamp="2026-12-06T18:46:26" classname="autonomous_exploration.Grid" />
+    <testcase name="RayHitAndNoReturn" status="run" result="completed" time="0" timestamp="2026-12-06T18:46:26" classname="autonomous_exploration.Grid" />
+    <testcase name="HitDominatesCrossingFreeRayWithinOneScan" status="run" result="completed" time="0" timestamp="2026-12-06T18:46:26" classname="autonomous_exploration.Grid" />
+    <testcase name="GrazingHitDoesNotClearWallBehindItsEndpoint" status="run" result="completed" time="0" timestamp="2026-12-06T18:46:26" classname="autonomous_exploration.Grid" />
+    <testcase name="ExpandsBeforeIntegratingAndPreservesSafeWorldCells" status="run" result="completed" time="0" timestamp="2026-12-06T18:46:26" classname="autonomous_exploration.Grid" />
+    <testcase name="ReportsClippingAtConfiguredExpansionLimit" status="run" result="completed" time="0" timestamp="2026-12-06T18:46:26" classname="autonomous_exploration.Grid" />
   </testsuite>
-  <testsuite name="Navigation" tests="11" failures="0" disabled="0" errors="0" time="0.092" timestamp="2026-12-06T15:12:03">
-    <testcase name="RejectUnknownAndCornerCut" status="run" result="completed" time="0" timestamp="2026-12-06T15:12:03" classname="autonomous_exploration.Navigation" />
-    <testcase name="FindsDetourAroundWall" status="run" result="completed" time="0" timestamp="2026-12-06T15:12:03" classname="autonomous_exploration.Navigation" />
-    <testcase name="ReobservationUsesSafeDifferentViewWithoutClaimingGoal" status="run" result="completed" time="0.003" timestamp="2026-12-06T15:12:03" classname="autonomous_exploration.Navigation" />
-    <testcase name="ReobservationRejectsUnobservedOrOccupiedGoal" status="run" result="completed" time="0" timestamp="2026-12-06T15:12:03" classname="autonomous_exploration.Navigation" />
-    <testcase name="RejectsUnsafeContinuousPoseEvenWhenCellCenterIsSafe" status="run" result="completed" time="0" timestamp="2026-12-06T15:12:03" classname="autonomous_exploration.Navigation" />
-    <testcase name="RejectsUnsafeSweptFootprintBetweenSafeEndpoints" status="run" result="completed" time="0.001" timestamp="2026-12-06T15:12:03" classname="autonomous_exploration.Navigation" />
-    <testcase name="KnownSubcellExitWithoutRelaxingMargin" status="run" result="completed" time="0.004" timestamp="2026-12-06T15:12:03" classname="autonomous_exploration.Navigation" />
-    <testcase name="UsesEntireConfiguredToleranceForSafeReachableGoal" status="run" result="completed" time="0.02" timestamp="2026-12-06T15:12:03" classname="autonomous_exploration.Navigation" />
-    <testcase name="ReachesSafeContinuousGoalWhenNoGridCenterFitsTolerance" status="run" result="completed" time="0.024" timestamp="2026-12-06T15:12:03" classname="autonomous_exploration.Navigation" />
-    <testcase name="ContinuousGoalDoesNotBypassDisconnectedSafetyMap" status="run" result="completed" time="0.021" timestamp="2026-12-06T15:12:03" classname="autonomous_exploration.Navigation" />
-    <testcase name="UnsafeToleranceAreaNeverGeneratesARoute" status="run" result="completed" time="0.019" timestamp="2026-12-06T15:12:03" classname="autonomous_exploration.Navigation" />
+  <testsuite name="Navigation" tests="11" failures="0" disabled="0" errors="0" time="0.09" timestamp="2026-12-06T18:46:26">
+    <testcase name="RejectUnknownAndCornerCut" status="run" result="completed" time="0" timestamp="2026-12-06T18:46:26" classname="autonomous_exploration.Navigation" />
+    <testcase name="FindsDetourAroundWall" status="run" result="completed" time="0" timestamp="2026-12-06T18:46:26" classname="autonomous_exploration.Navigation" />
+    <testcase name="ReobservationUsesSafeDifferentViewWithoutClaimingGoal" status="run" result="completed" time="0.002" timestamp="2026-12-06T18:46:26" classname="autonomous_exploration.Navigation" />
+    <testcase name="ReobservationRejectsUnobservedOrOccupiedGoal" status="run" result="completed" time="0.001" timestamp="2026-12-06T18:46:26" classname="autonomous_exploration.Navigation" />
+    <testcase name="RejectsUnsafeContinuousPoseEvenWhenCellCenterIsSafe" status="run" result="completed" time="0" timestamp="2026-12-06T18:46:26" classname="autonomous_exploration.Navigation" />
+    <testcase name="RejectsUnsafeSweptFootprintBetweenSafeEndpoints" status="run" result="completed" time="0" timestamp="2026-12-06T18:46:26" classname="autonomous_exploration.Navigation" />
+    <testcase name="KnownSubcellExitWithoutRelaxingMargin" status="run" result="completed" time="0.004" timestamp="2026-12-06T18:46:26" classname="autonomous_exploration.Navigation" />
+    <testcase name="UsesEntireConfiguredToleranceForSafeReachableGoal" status="run" result="completed" time="0.02" timestamp="2026-12-06T18:46:26" classname="autonomous_exploration.Navigation" />
+    <testcase name="ReachesSafeContinuousGoalWhenNoGridCenterFitsTolerance" status="run" result="completed" time="0.023" timestamp="2026-12-06T18:46:26" classname="autonomous_exploration.Navigation" />
+    <testcase name="ContinuousGoalDoesNotBypassDisconnectedSafetyMap" status="run" result="completed" time="0.021" timestamp="2026-12-06T18:46:26" classname="autonomous_exploration.Navigation" />
+    <testcase name="UnsafeToleranceAreaNeverGeneratesARoute" status="run" result="completed" time="0.019" timestamp="2026-12-06T18:46:26" classname="autonomous_exploration.Navigation" />
   </testsuite>
-  <testsuite name="Control" tests="3" failures="0" disabled="0" errors="0" time="0.001" timestamp="2026-12-06T15:12:03">
-    <testcase name="RequiresSafeBrakingSweepAndFreshMap" status="run" result="completed" time="0" timestamp="2026-12-06T15:12:03" classname="autonomous_exploration.Control" />
-    <testcase name="StopsForObstacleAndInvalidScan" status="run" result="completed" time="0" timestamp="2026-12-06T15:12:03" classname="autonomous_exploration.Control" />
-    <testcase name="SlowsACommandOnlyWhenMeasuredBrakingIsSafe" status="run" result="completed" time="0" timestamp="2026-12-06T15:12:03" classname="autonomous_exploration.Control" />
+  <testsuite name="Control" tests="3" failures="0" disabled="0" errors="0" time="0.001" timestamp="2026-12-06T18:46:26">
+    <testcase name="RequiresSafeBrakingSweepAndFreshMap" status="run" result="completed" time="0.001" timestamp="2026-12-06T18:46:26" classname="autonomous_exploration.Control" />
+    <testcase name="StopsForObstacleAndInvalidScan" status="run" result="completed" time="0" timestamp="2026-12-06T18:46:26" classname="autonomous_exploration.Control" />
+    <testcase name="SlowsACommandOnlyWhenMeasuredBrakingIsSafe" status="run" result="completed" time="0" timestamp="2026-12-06T18:46:26" classname="autonomous_exploration.Control" />
   </testsuite>
-  <testsuite name="Frontier" tests="2" failures="0" disabled="0" errors="0" time="0.006" timestamp="2026-12-06T15:12:03">
-    <testcase name="ClustersAndRequiresReachableKnownView" status="run" result="completed" time="0" timestamp="2026-12-06T15:12:03" classname="autonomous_exploration.Frontier" />
-    <testcase name="EnclosedPocketRequiresBothFootprintExclusionAndNoSensorView" status="run" result="completed" time="0.006" timestamp="2026-12-06T15:12:03" classname="autonomous_exploration.Frontier" />
+  <testsuite name="Frontier" tests="2" failures="0" disabled="0" errors="0" time="0.006" timestamp="2026-12-06T18:46:26">
+    <testcase name="ClustersAndRequiresReachableKnownView" status="run" result="completed" time="0.001" timestamp="2026-12-06T18:46:26" classname="autonomous_exploration.Frontier" />
+    <testcase name="EnclosedPocketRequiresBothFootprintExclusionAndNoSensorView" status="run" result="completed" time="0.005" timestamp="2026-12-06T18:46:26" classname="autonomous_exploration.Frontier" />
   </testsuite>
-  <testsuite name="Topology" tests="6" failures="0" disabled="0" errors="0" time="0.003" timestamp="2026-12-06T15:12:03">
-    <testcase name="MatchingPersistenceAndCycles" status="run" result="completed" time="0.002" timestamp="2026-12-06T15:12:03" classname="autonomous_exploration.Topology" />
-    <testcase name="MergesConfirmedReverseOpeningAndPreservesOtherIDs" status="run" result="completed" time="0" timestamp="2026-12-06T15:12:03" classname="autonomous_exploration.Topology" />
-    <testcase name="ClosingLoopKeepsAncestorFrameAndNewPendingBranch" status="run" result="completed" time="0" timestamp="2026-12-06T15:12:03" classname="autonomous_exploration.Topology" />
-    <testcase name="RetryDoesNotAddAnUntraveledDistance" status="run" result="completed" time="0" timestamp="2026-12-06T15:12:03" classname="autonomous_exploration.Topology" />
-    <testcase name="WallSeparatesNearbyNodesWithTheSameSignature" status="run" result="completed" time="0.001" timestamp="2026-12-06T15:12:03" classname="autonomous_exploration.Topology" />
-    <testcase name="SharesPendingPortalBetweenVisibleObservers" status="run" result="completed" time="0" timestamp="2026-12-06T15:12:03" classname="autonomous_exploration.Topology" />
+  <testsuite name="Topology" tests="6" failures="0" disabled="0" errors="0" time="0.003" timestamp="2026-12-06T18:46:26">
+    <testcase name="MatchingPersistenceAndCycles" status="run" result="completed" time="0.002" timestamp="2026-12-06T18:46:26" classname="autonomous_exploration.Topology" />
+    <testcase name="MergesConfirmedReverseOpeningAndPreservesOtherIDs" status="run" result="completed" time="0" timestamp="2026-12-06T18:46:26" classname="autonomous_exploration.Topology" />
+    <testcase name="ClosingLoopKeepsAncestorFrameAndNewPendingBranch" status="run" result="completed" time="0" timestamp="2026-12-06T18:46:26" classname="autonomous_exploration.Topology" />
+    <testcase name="RetryDoesNotAddAnUntraveledDistance" status="run" result="completed" time="0" timestamp="2026-12-06T18:46:26" classname="autonomous_exploration.Topology" />
+    <testcase name="WallSeparatesNearbyNodesWithTheSameSignature" status="run" result="completed" time="0.001" timestamp="2026-12-06T18:46:26" classname="autonomous_exploration.Topology" />
+    <testcase name="SharesPendingPortalBetweenVisibleObservers" status="run" result="completed" time="0" timestamp="2026-12-06T18:46:26" classname="autonomous_exploration.Topology" />
   </testsuite>
-  <testsuite name="Explorer" tests="1" failures="0" disabled="0" errors="0" time="0" timestamp="2026-12-06T15:12:03">
-    <testcase name="StartPauseResumeAndStop" status="run" result="completed" time="0" timestamp="2026-12-06T15:12:03" classname="autonomous_exploration.Explorer" />
+  <testsuite name="Explorer" tests="1" failures="0" disabled="0" errors="0" time="0" timestamp="2026-12-06T18:46:26">
+    <testcase name="StartPauseResumeAndStop" status="run" result="completed" time="0" timestamp="2026-12-06T18:46:26" classname="autonomous_exploration.Explorer" />
   </testsuite>
-  <testsuite name="Sensors" tests="2" failures="0" disabled="0" errors="0" time="0" timestamp="2026-12-06T15:12:03">
-    <testcase name="DistinguishesClearHitInvalidAndBelowMinimum" status="run" result="completed" time="0" timestamp="2026-12-06T15:12:03" classname="autonomous_exploration.Sensors" />
-    <testcase name="TimestampInterpolationAcrossHeadingSeam" status="run" result="completed" time="0" timestamp="2026-12-06T15:12:03" classname="autonomous_exploration.Sensors" />
+  <testsuite name="Sensors" tests="2" failures="0" disabled="0" errors="0" time="0" timestamp="2026-12-06T18:46:26">
+    <testcase name="DistinguishesClearHitInvalidAndBelowMinimum" status="run" result="completed" time="0" timestamp="2026-12-06T18:46:26" classname="autonomous_exploration.Sensors" />
+    <testcase name="TimestampInterpolationAcrossHeadingSeam" status="run" result="completed" time="0" timestamp="2026-12-06T18:46:26" classname="autonomous_exploration.Sensors" />
   </testsuite>
-  <testsuite name="Entrance" tests="1" failures="0" disabled="0" errors="0" time="0.001" timestamp="2026-12-06T15:12:03">
-    <testcase name="FindsPhysicalOpeningAcrossAngleSeamWithoutFrontiers" status="run" result="completed" time="0.001" timestamp="2026-12-06T15:12:03" classname="autonomous_exploration.Entrance" />
+  <testsuite name="Entrance" tests="1" failures="0" disabled="0" errors="0" time="0.002" timestamp="2026-12-06T18:46:26">
+    <testcase name="FindsPhysicalOpeningAcrossAngleSeamWithoutFrontiers" status="run" result="completed" time="0.002" timestamp="2026-12-06T18:46:26" classname="autonomous_exploration.Entrance" />
   </testsuite>
 </testsuites>
