@@ -39,14 +39,18 @@ def measured_shapes(parts, label, resolution):
                 # Only observed cells are projected, including for a partial cabinet face.
                 yield (low + high) * 0.5, points, float(np.linalg.norm(size)), 1.0
         return
+    chair = label == "chair"
+    max_side = 0.80 if chair else 2.2
     legs = np.array([p.mean(axis=0) for p in parts if np.ptp(p, axis=0).max() <= 0.21])
     used = set()
     for i, origin in enumerate(legs):
         delta = legs - origin
         distance = np.linalg.norm(delta, axis=1)
-        nearby = [j for j in np.argsort(distance)[:22] if 0.20 <= distance[j] <= 2.2]
+        nearby = [j for j in np.argsort(distance)[:22] if 0.18 <= distance[j] <= max_side]
         for j, k in combinations(nearby, 2):
             if abs(delta[j] @ delta[k]) > 0.15 * distance[j] * distance[k]:
+                continue
+            if chair and max(distance[j], distance[k]) > 2 * min(distance[j], distance[k]):
                 continue
             # A measured right angle gives a footprint centre along the opposite diagonal.
             fourth = legs[j] + legs[k] - origin
@@ -57,6 +61,8 @@ def measured_shapes(parts, label, resolution):
                 2.2 * resolution, 0.075 * max(distance[j], distance[k])
             ):
                 ids.append(other)
+            if chair and len(ids) < 4:
+                continue
             key = tuple(sorted(ids))
             if key in used:
                 continue
