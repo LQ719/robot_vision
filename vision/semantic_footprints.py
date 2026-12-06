@@ -28,16 +28,54 @@ def measured_components(grid):
     return sorted(parts, key=lambda p: tuple(p.mean(axis=0)))
 
 
+def cabinet_shapes(parts, resolution):
+    for points in parts:
+        if len(points) < 5:
+            continue
+        origin = points.mean(axis=0)
+        _, axes = np.linalg.eigh(np.cov((points - origin).T))
+        # Coordinates along the long face and perpendicular to it.
+        basis = axes[:, ::-1]
+        local = (points - origin) @ basis
+        lo, hi = local.min(axis=0), local.max(axis=0)
+        length, thickness = hi - lo
+        if 0.23 <= thickness and 0.40 <= length <= 2.4:
+            low, high = points.min(axis=0), points.max(axis=0)
+            yield (low + high) * 0.5, points, float(np.linalg.norm(high - low)), 1.0
+        if not (0.45 <= length <= 2.4 and thickness <= min(length * 0.18, 0.20)):
+            continue
+        # Slant observations can leave gaps between one long face and its two
+        # side faces. Require measured returns extending from BOTH ends on the same side.
+        neighbors = [p for p in parts if p is not points and np.linalg.norm(p.mean(axis=0) - origin) < 2.0]
+        projected = [(p, (p - origin) @ basis) for p in neighbors]
+        for side in (-1, 1):
+            tips, support = [], [points]
+            for end in (lo[0], hi[0]):
+                candidates = [
+                    (p, side * q[:, 1]) for p, q in projected
+                    if np.max(abs(q[:, 0] - end)) <= max(2.2 * resolution, 0.10)
+                    and np.min(side * q[:, 1]) >= -resolution
+                    and np.max(side * q[:, 1]) <= 1.25
+                ]
+                if not candidates:
+                    break
+                edge = local[abs(local[:, 0] - end) <= 2.2 * resolution, 1]
+                depths = np.sort(np.r_[side * edge, np.concatenate([v for _, v in candidates])])
+                gaps = np.flatnonzero(np.diff(depths) > min(0.40, length * 0.5))
+                tip = depths[gaps[0]] if len(gaps) else depths[-1]
+                if tip < 0.23:
+                    break
+                tips.append(tip)
+                support.extend(p for p, v in candidates if np.max(v) <= tip + resolution * 0.5)
+            if len(tips) == 2 and abs(tips[0] - tips[1]) <= 0.18:
+                depth = float(np.mean(tips))
+                centre = origin + basis @ [(lo[0] + hi[0]) * 0.5, side * depth * 0.5]
+                yield centre, np.vstack(support), float(np.hypot(length, depth)), 0.95
+
+
 def measured_shapes(parts, label, resolution):
     if label in ("cabinet", "refrigerator"):
-        for points in parts:
-            if len(points) < 5:
-                continue
-            low, high = points.min(axis=0), points.max(axis=0)
-            size = high - low
-            if 0.23 <= min(size) and 0.40 <= max(size) <= 2.4:
-                # Only observed cells are projected, including for a partial cabinet face.
-                yield (low + high) * 0.5, points, float(np.linalg.norm(size)), 1.0
+        yield from cabinet_shapes(parts, resolution)
         return
     chair = label == "chair"
     max_side = 0.80 if chair else 2.2
