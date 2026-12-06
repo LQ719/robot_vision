@@ -13,11 +13,43 @@ from sensor_msgs.msg import CameraInfo, CompressedImage
 from std_msgs.msg import Header
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "ros2_ws/src/autonomous_exploration/scripts"))
-from semantic_camera import Mission, SemanticCamera, calibrated  # noqa: E402
+from semantic_camera import Mission, SemanticCamera, accepted_boxes, calibrated, detect_room  # noqa: E402
 from vision.rosio import jpeg, rgb_image  # noqa: E402
 
 
 class CameraContract(unittest.TestCase):
+    def test_detail_tile_remaps_boxes_drops_cut_edges_and_deduplicates(self):
+        # Bottom-right tile starts at (37, 32) in a 100 x 100 image.
+        def box(label, score, bounds):
+            return {"class": label, "confidence": score, "bbox_xyxy": bounds}
+
+        def detect(rgb):
+            if rgb.shape[:2] == (100, 100):
+                return [box("bottle", 0.80, [50, 45, 60, 70])], {"inference_ms": 12.0}
+            self.assertEqual(rgb.shape[:2], (68, 63))
+            return [
+                box("bottle", 0.93, [13, 13, 23, 38]),
+                box("bottle", 0.78, [50, 10, 59, 25]),
+                box("bottle", 0.85, [0, 15, 12, 32]),
+                box("chair", 0.99, [11, 18, 25, 45]),
+            ], {"inference_ms": 9.0}
+
+        engine = SimpleNamespace(detect=detect, cfg={"max_detections": 12})
+        found, metrics = detect_room(engine, np.zeros((100, 100, 3), np.uint8), ["bottle"], 3)
+        self.assertEqual([d["bbox_xyxy"] for d in found], [[50, 45, 60, 70], [87, 42, 96, 57]])
+        self.assertEqual(metrics["inference_ms"], 21.0)
+        self.assertEqual(metrics["detail_tile"], [37, 32, 63, 68])
+        full, _ = detect_room(engine, np.zeros((100, 100, 3), np.uint8), [], 3)
+        self.assertEqual(len(full), 1)
+        self.assertEqual(full[0]["confidence"], 0.80)
+
+    def test_operating_floors_are_class_specific(self):
+        found = [
+            {"class": label, "confidence": conf}
+            for label, conf in [("chair", 0.72), ("chair", 0.75), ("bottle", 0.48), ("tv", 0.99)]
+        ]
+        self.assertEqual(accepted_boxes(found, ["chair", "bottle"], {"chair": 0.75}, 0.35), found[1:3])
+
     def test_compressed_dimensions_time_and_distortion(self):
         header = Header(frame_id="optical")
         header.stamp.sec = 10

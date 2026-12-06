@@ -47,7 +47,7 @@ class Track:
         if det.get("laser_xyz_m") is not None:
             self.hits.append((origin, det["laser_xyz_m"]))
         cal = frame.get("calibration", {})
-        if self.label in ("table", "dining table", "cabinet", "refrigerator") and cal.get("K"):
+        if self.label in ("chair", "table", "dining table", "cabinet", "refrigerator") and cal.get("K"):
             matrix = (
                 np.array(cal["K"]).reshape(3, 3) @ np.array(cal["rotation_map_from_optical"]).reshape(3, 3).T
             )

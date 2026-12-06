@@ -107,6 +107,13 @@ def detect_room(engine, rgb, detail_classes, number):
     return kept[: engine.cfg["max_detections"]], metrics
 
 
+def accepted_boxes(found, classes, thresholds, default):
+    return [
+        d for d in found
+        if d["class"] in classes and d["confidence"] >= thresholds.get(d["class"], default)
+    ]
+
+
 class Mission:
     def __init__(self, event, model, config, error):
         self.event = event
@@ -412,13 +419,9 @@ class SemanticCamera(Node):
                     found, metrics = detect_room(
                         engine, rgb, spec.get("detail_classes", []), state.measurements
                     )
-                    found = [
-                        d
-                        for d in found
-                        if d["class"] in model["classes"]
-                        and d["confidence"]
-                        >= model["min_confidence_by_class"].get(d["class"], cfg["confidence"])
-                    ]
+                    found = accepted_boxes(
+                        found, model["classes"], model["min_confidence_by_class"], cfg["confidence"]
+                    )
                     # Leave a bounded window for the IMU/wheel and laser samples bracketing this exposure.
                     time.sleep(max(0.0, 0.12 - (time.monotonic() - arrival)))
                     camera, origin, status, calibration = self.geometry(
