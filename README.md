@@ -8,6 +8,50 @@ ROS 2 工作区中的 C++17 自主探索包使用 360° 激光、轮式里程计
 
 鲁班猫 3 已通过 ROS 2 接收虚拟机器人自身摄像头的画面，在 RK3576 NPU 上运行 YOLOv8n，并发布 JPEG 预览和 JSON。真实巡检的两个运动窗口共处理 437 帧，实测 9.51 FPS，模型调用中位数 32.21 ms。正式阈值 0.30 下没有检出物体，独立的低阈值在线测试捕获了一个椅子框。原图、两种阈值的同帧结果、训练样本和电脑端启动命令见联调记录。[真实仿真联调](runs/sim_20261203_135022_Pdqq/REPORT.md) · [早期板内测试](validation/README.md)
 
+
+# 启动
+第一步：电脑端（VS Code 的 WSL 终端）
+
+执行：
+```bash
+cd ~/rk3576_robot/simulation_ws
+
+source /opt/ros/humble/setup.bash
+source install/setup.bash
+
+export ROS_DOMAIN_ID=20
+export ROS_LOCALHOST_ONLY=0
+export RMW_IMPLEMENTATION=rmw_fastrtps_cpp
+
+ros2 launch robot_bringup simulation.launch.py
+```
+
+保持仿真运行，不要关闭终端。
+
+第二步：RK3576 开发板终端
+
+启动算法：
+
+打开两个终端。
+终端 1 启动探索节点，运行后保持这个终端打开
+
+```bash
+cd ~/robot_vision/ros2_ws
+source /opt/ros/humble/setup.bash
+source install/setup.bash
+export ROS_DOMAIN_ID=20
+ros2 launch autonomous_exploration exploration.launch.py
+```
+终端 2 让小车开始按算法行动。
+```bash
+source /opt/ros/humble/setup.bash
+export ROS_DOMAIN_ID=20
+ros2 service call /exploration/start std_srvs/srv/Trigger '{}'
+```
+
+脚本生成工程专用实例令牌。直接使用 ros2 launch 启动的实例，在其终端按 Ctrl+C 退出。关闭两个可视化客户端可执行 `./scripts/start_simulation.sh gui:=false rviz:=false`。相机和 GPU LiDAR 仍在服务端渲染。本机默认自动为 Gazebo 选用 llvmpipe。仿真时钟回拨后，保护节点在相机、雷达、IMU 恢复当前时间戳前保持零速。
+
+
 ## 现有工程与接入决策
 
 | 核查项 | 在当前设备取得的证据 |
@@ -118,3 +162,27 @@ scripts/run one assets/bus.jpg --backend npu --warmup 3 --repeat 30 --json runs/
 ```
 
 回环测试在独立的本机 DDS 域使用两张公开照片、真实 NPU 和暂存目录，也会测试停止和重启 JPEG 发布者。可在带桌面的设备加 --gui。单图跑分中的 detection_fps 覆盖预处理、推理和后处理。运行中 FPS 取最近最多 30 次完成间隔，包含等帧和限速。CPU 百分比按单核为 100% 计，RSS 单位为 MiB。[分阶段文件、指令与验收边界](validation/README.md)
+
+## 虚拟机器人仿真平台
+
+本项目采用半实物仿真架构，将 RK3576 开发板端与
+电脑端虚拟机器人仿真环境分离部署。
+
+虚拟机器人仿真平台独立存放于另一个 GitHub 仓库，
+基于 ROS 2 Humble、Gazebo Fortress 和 RViz2 实现，
+用于机器人运动控制、传感器数据模拟及软硬件联合调试。
+
+### 仿真项目地址
+
+- [RK3576 虚拟机器人仿真项目](https://github.com/LQ719/rk3576_robot)
+
+### 系统组成
+
+- 电脑端：运行 Gazebo 虚拟机器人及仿真环境。
+- 开发板端：运行 RK3576 机器人控制程序。
+- 通信方式：通过 ROS 2 DDS 实现跨设备通信。
+- 数据交互：运动控制指令、RGB 图像、激光雷达、IMU 和轮反馈数据。
+
+具体的仿真环境搭建、启动流程、配置修改及联调方法，
+请参考虚拟机器人仿真项目中的 README.md。
+
