@@ -1,0 +1,39 @@
+[0.138s] Invoking command in '/home/cat/robot_vision/ros2_ws/build/autonomous_exploration': /usr/bin/ctest -C Release -D ExperimentalTest --no-compress-output -V --force-new-ctest-process -R ^test_ros_safety$ --output-on-failure
+[0.161s] UpdateCTestConfiguration  from :/home/cat/robot_vision/ros2_ws/build/autonomous_exploration/CTestConfiguration.ini
+[0.163s] Parse Config file:/home/cat/robot_vision/ros2_ws/build/autonomous_exploration/CTestConfiguration.ini
+[0.164s]    Site: lubancat
+[0.167s]    Build name: (empty)
+[0.170s]  Add coverage exclude regular expressions.
+[0.172s] Create new tag: 20261206-0337 - Experimental
+[0.173s] UpdateCTestConfiguration  from :/home/cat/robot_vision/ros2_ws/build/autonomous_exploration/CTestConfiguration.ini
+[0.175s] Parse Config file:/home/cat/robot_vision/ros2_ws/build/autonomous_exploration/CTestConfiguration.ini
+[0.175s] Test project /home/cat/robot_vision/ros2_ws/build/autonomous_exploration
+[0.177s] Constructing a list of tests
+[0.181s] Done constructing a list of tests
+[0.183s] Updating test list for fixtures
+[0.184s] Added 0 tests to meet fixture requirements
+[0.187s] Checking test dependency graph...
+[0.188s] Checking test dependency graph end
+[0.189s] test 3
+[0.190s]     Start 3: test_ros_safety
+[0.191s] 
+[0.192s] 3: Test command: /usr/bin/python3 "-u" "/opt/ros/humble/share/ament_cmake_test/cmake/run_test.py" "/home/cat/robot_vision/ros2_ws/build/autonomous_exploration/test_results/autonomous_exploration/test_ros_safety.xml" "--package-name" "autonomous_exploration" "--generate-result-on-success" "--command" "/usr/bin/python3" "/home/cat/robot_vision/ros2_ws/src/autonomous_exploration/test/test_ros_safety.py" "/home/cat/robot_vision/ros2_ws/build/autonomous_exploration/exploration_node" "/home/cat/robot_vision/ros2_ws/src/autonomous_exploration/config/exploration.yaml"
+[0.193s] 3: Test timeout computed to be: 100
+[0.382s] 3: -- run_test.py: invoking following command in '/home/cat/robot_vision/ros2_ws/build/autonomous_exploration':
+[0.383s] 3:  - /usr/bin/python3 /home/cat/robot_vision/ros2_ws/src/autonomous_exploration/test/test_ros_safety.py /home/cat/robot_vision/ros2_ws/build/autonomous_exploration/exploration_node /home/cat/robot_vision/ros2_ws/src/autonomous_exploration/config/exploration.yaml
+[29.383s] 3: ...
+[29.383s] 3: ----------------------------------------------------------------------
+[29.384s] 3: Ran 3 tests in 27.615s
+[29.385s] 3: 
+[29.386s] 3: OK
+[29.679s] 3: -- run_test.py: return code 0
+[29.680s] 3: -- run_test.py: generate result file '/home/cat/robot_vision/ros2_ws/build/autonomous_exploration/test_results/autonomous_exploration/test_ros_safety.xml' with successful test
+[29.729s] 1/1 Test #3: test_ros_safety ..................   Passed   29.57 sec
+[29.731s] 
+[29.732s] The following tests passed:
+[29.733s] 	test_ros_safety
+[29.733s] 
+[29.734s] 100% tests passed, 0 tests failed out of 1
+[29.735s] 
+[29.736s] Total Test time (real) =  29.57 sec
+[29.741s] Invoked command in '/home/cat/robot_vision/ros2_ws/build/autonomous_exploration' returned '0': /usr/bin/ctest -C Release -D ExperimentalTest --no-compress-output -V --force-new-ctest-process -R ^test_ros_safety$ --output-on-failure

@@ -151,6 +151,8 @@ void ExplorationNode::publishOutputs(const Explorer& explorer) {
   location("Robot", explorer.robotPose().p, 1, .65, 0);
   if (explorer.state() == State::Planning || explorer.guidance().active)
     location("Goal", explorer.target(), 1, 1, .2);
+  if (explorer.reobserving() && explorer.reobservationView())
+    location("Observation (temporary)", *explorer.reobservationView(), .3, 1, 1);
   if (explorer.lastFailure())
     location("Last failure", explorer.lastFailure()->robot.p, 1, .1, .1);
   const auto& track = explorer.trajectory();
@@ -244,7 +246,12 @@ void ExplorationNode::publishOutputs(const Explorer& explorer) {
       << "parent_node" << YAML::Value << (stack.size() < 2 ? -1 : stack[stack.size() - 2]) << YAML::Key
       << "active_path_id" << YAML::Value << explorer.activePath() << YAML::Key << "plan_attempts"
       << YAML::Value << explorer.attempts() << YAML::Key << "previous_state" << YAML::Value
-      << stateName(explorer.previousState()) << YAML::Key << "completed_paths" << YAML::Value
+      << stateName(explorer.previousState()) << YAML::Key << "reobserving" << YAML::Value
+      << explorer.reobserving() << YAML::Key << "reobservation_attempts" << YAML::Value
+      << explorer.reobservationAttempts() << YAML::Key << "last_scan_pose_x" << YAML::Value
+      << explorer.robotPose().p.x << YAML::Key << "last_scan_pose_y" << YAML::Value
+      << explorer.robotPose().p.y << YAML::Key << "last_scan_stamp" << YAML::Value
+      << explorer.lastScanStamp() << YAML::Key << "completed_paths" << YAML::Value
       << std::count_if(graph.paths.begin(), graph.paths.end(),
                        [](const auto& entry) { return entry.second.state == PathState::Explored; })
       << YAML::Key << "last_error" << YAML::Value

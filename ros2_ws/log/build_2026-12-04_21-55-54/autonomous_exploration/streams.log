@@ -1,0 +1,80 @@
+[0.035s] Invoking command in '/home/cat/robot_vision/ros2_ws/build/autonomous_exploration': CMAKE_PREFIX_PATH=/opt/ros/humble /usr/bin/cmake --build /home/cat/robot_vision/ros2_ws/build/autonomous_exploration
+[0.265s] [  5%] Built target gtest_main
+[0.285s] [ 35%] Built target exploration_core
+[0.352s] [ 41%] Built target gtest
+[0.439s] Consolidate compiler generated dependencies of target exploration_node
+[0.453s] [ 47%] Built target replay_braking
+[0.514s] [ 50%] Linking CXX executable exploration_node
+[0.547s] [ 55%] Built target room_replay
+[0.609s] Consolidate compiler generated dependencies of target test_saved_stack
+[0.651s] [ 58%] Linking CXX executable test_saved_stack
+[0.972s] [ 61%] Built target test_saved_stack
+[1.028s] [ 67%] Built target test_core
+[1.100s] [ 70%] Linking CXX executable test_footprint
+[1.393s] [ 76%] Built target test_footprint
+[1.433s] Consolidate compiler generated dependencies of target test_scenes
+[1.474s] [ 79%] Linking CXX executable test_scenes
+[1.786s] [ 97%] Built target exploration_node
+[1.804s] [100%] Built target test_scenes
+[1.837s] Invoked command in '/home/cat/robot_vision/ros2_ws/build/autonomous_exploration' returned '0': CMAKE_PREFIX_PATH=/opt/ros/humble /usr/bin/cmake --build /home/cat/robot_vision/ros2_ws/build/autonomous_exploration
+[1.884s] Invoking command in '/home/cat/robot_vision/ros2_ws/build/autonomous_exploration': CMAKE_PREFIX_PATH=/opt/ros/humble /usr/bin/cmake --install /home/cat/robot_vision/ros2_ws/build/autonomous_exploration
+[1.922s] -- Install configuration: "Release"
+[1.925s] -- Installing: /home/cat/robot_vision/ros2_ws/install/autonomous_exploration/lib/autonomous_exploration/exploration_node
+[1.940s] -- Set runtime path of "/home/cat/robot_vision/ros2_ws/install/autonomous_exploration/lib/autonomous_exploration/exploration_node" to ""
+[1.942s] -- Up-to-date: /home/cat/robot_vision/ros2_ws/install/autonomous_exploration/lib/autonomous_exploration/imu_odometry.py
+[1.952s] -- Installing: /home/cat/robot_vision/ros2_ws/install/autonomous_exploration/lib/libexploration_core.a
+[1.957s] -- Up-to-date: /home/cat/robot_vision/ros2_ws/install/autonomous_exploration/include
+[1.970s] -- Up-to-date: /home/cat/robot_vision/ros2_ws/install/autonomous_exploration/include/autonomous_exploration
+[1.978s] -- Up-to-date: /home/cat/robot_vision/ros2_ws/install/autonomous_exploration/include/autonomous_exploration/grid.hpp
+[1.982s] -- Up-to-date: /home/cat/robot_vision/ros2_ws/install/autonomous_exploration/include/autonomous_exploration/ros_node.hpp
+[1.985s] -- Up-to-date: /home/cat/robot_vision/ros2_ws/install/autonomous_exploration/include/autonomous_exploration/config.def
+[1.992s] -- Up-to-date: /home/cat/robot_vision/ros2_ws/install/autonomous_exploration/include/autonomous_exploration/explorer.hpp
+[1.996s] -- Up-to-date: /home/cat/robot_vision/ros2_ws/install/autonomous_exploration/include/autonomous_exploration/perception.hpp
+[2.003s] -- Up-to-date: /home/cat/robot_vision/ros2_ws/install/autonomous_exploration/include/autonomous_exploration/navigation.hpp
+[2.007s] -- Up-to-date: /home/cat/robot_vision/ros2_ws/install/autonomous_exploration/include/autonomous_exploration/types.hpp
+[2.013s] -- Up-to-date: /home/cat/robot_vision/ros2_ws/install/autonomous_exploration/include/autonomous_exploration/topology.hpp
+[2.017s] -- Up-to-date: /home/cat/robot_vision/ros2_ws/install/autonomous_exploration/include/autonomous_exploration/footprint.hpp
+[2.026s] -- Up-to-date: /home/cat/robot_vision/ros2_ws/install/autonomous_exploration/include/autonomous_exploration/sensors.hpp
+[2.029s] -- Up-to-date: /home/cat/robot_vision/ros2_ws/install/autonomous_exploration/share/autonomous_exploration/README.md
+[2.033s] -- Up-to-date: /home/cat/robot_vision/ros2_ws/install/autonomous_exploration/share/autonomous_exploration/config
+[2.046s] -- Up-to-date: /home/cat/robot_vision/ros2_ws/install/autonomous_exploration/share/autonomous_exploration/config/exploration.yaml
+[2.051s] -- Up-to-date: /home/cat/robot_vision/ros2_ws/install/autonomous_exploration/share/autonomous_exploration/launch
+[2.054s] -- Up-to-date: /home/cat/robot_vision/ros2_ws/install/autonomous_exploration/share/autonomous_exploration/launch/exploration.launch.py
+[2.060s] -- Up-to-date: /home/cat/robot_vision/ros2_ws/install/autonomous_exploration/share/autonomous_exploration/launch/exploration_imu.launch.py
+[2.065s] -- Up-to-date: /home/cat/robot_vision/ros2_ws/install/autonomous_exploration/share/autonomous_exploration/rviz
+[2.072s] -- Up-to-date: /home/cat/robot_vision/ros2_ws/install/autonomous_exploration/share/autonomous_exploration/rviz/exploration.rviz
+[2.075s] -- Up-to-date: /home/cat/robot_vision/ros2_ws/install/autonomous_exploration/share/autonomous_exploration/docs
+[2.078s] -- Up-to-date: /home/cat/robot_vision/ros2_ws/install/autonomous_exploration/share/autonomous_exploration/docs/validation
+[2.082s] -- Up-to-date: /home/cat/robot_vision/ros2_ws/install/autonomous_exploration/share/autonomous_exploration/docs/validation/room-trajectories.png
+[2.085s] -- Up-to-date: /home/cat/robot_vision/ros2_ws/install/autonomous_exploration/share/autonomous_exploration/docs/validation/parameter-comparison.csv
+[2.089s] -- Up-to-date: /home/cat/robot_vision/ros2_ws/install/autonomous_exploration/share/autonomous_exploration/docs/validation/room-comparison.csv
+[2.091s] -- Up-to-date: /home/cat/robot_vision/ros2_ws/install/autonomous_exploration/share/autonomous_exploration/docs/validation/scene-comparison.csv
+[2.093s] -- Up-to-date: /home/cat/robot_vision/ros2_ws/install/autonomous_exploration/share/autonomous_exploration/docs/validation/braking-comparison.csv
+[2.095s] -- Up-to-date: /home/cat/robot_vision/ros2_ws/install/autonomous_exploration/share/autonomous_exploration/docs/experiments.md
+[2.102s] -- Up-to-date: /home/cat/robot_vision/ros2_ws/install/autonomous_exploration/share/autonomous_exploration/docs/scene-metrics.csv
+[2.104s] -- Up-to-date: /home/cat/robot_vision/ros2_ws/install/autonomous_exploration/share/autonomous_exploration/docs/interfaces.md
+[2.110s] -- Up-to-date: /home/cat/robot_vision/ros2_ws/install/autonomous_exploration/share/autonomous_exploration/docs/failure-analysis-20261204.md
+[2.115s] -- Up-to-date: /home/cat/robot_vision/ros2_ws/install/autonomous_exploration/share/autonomous_exploration/docs/dfs-validation.md
+[2.128s] -- Up-to-date: /home/cat/robot_vision/ros2_ws/install/autonomous_exploration/share/autonomous_exploration/docs/algorithm.md
+[2.135s] -- Up-to-date: /home/cat/robot_vision/ros2_ws/install/autonomous_exploration/share/autonomous_exploration/environment/library_path.sh
+[2.143s] -- Up-to-date: /home/cat/robot_vision/ros2_ws/install/autonomous_exploration/share/autonomous_exploration/environment/library_path.dsv
+[2.162s] -- Up-to-date: /home/cat/robot_vision/ros2_ws/install/autonomous_exploration/share/ament_index/resource_index/package_run_dependencies/autonomous_exploration
+[2.168s] -- Up-to-date: /home/cat/robot_vision/ros2_ws/install/autonomous_exploration/share/ament_index/resource_index/parent_prefix_path/autonomous_exploration
+[2.175s] -- Up-to-date: /home/cat/robot_vision/ros2_ws/install/autonomous_exploration/share/autonomous_exploration/environment/ament_prefix_path.sh
+[2.184s] -- Up-to-date: /home/cat/robot_vision/ros2_ws/install/autonomous_exploration/share/autonomous_exploration/environment/ament_prefix_path.dsv
+[2.193s] -- Up-to-date: /home/cat/robot_vision/ros2_ws/install/autonomous_exploration/share/autonomous_exploration/environment/path.sh
+[2.197s] -- Up-to-date: /home/cat/robot_vision/ros2_ws/install/autonomous_exploration/share/autonomous_exploration/environment/path.dsv
+[2.203s] -- Up-to-date: /home/cat/robot_vision/ros2_ws/install/autonomous_exploration/share/autonomous_exploration/local_setup.bash
+[2.207s] -- Up-to-date: /home/cat/robot_vision/ros2_ws/install/autonomous_exploration/share/autonomous_exploration/local_setup.sh
+[2.210s] -- Up-to-date: /home/cat/robot_vision/ros2_ws/install/autonomous_exploration/share/autonomous_exploration/local_setup.zsh
+[2.212s] -- Up-to-date: /home/cat/robot_vision/ros2_ws/install/autonomous_exploration/share/autonomous_exploration/local_setup.dsv
+[2.221s] -- Installing: /home/cat/robot_vision/ros2_ws/install/autonomous_exploration/share/autonomous_exploration/package.dsv
+[2.223s] -- Up-to-date: /home/cat/robot_vision/ros2_ws/install/autonomous_exploration/share/ament_index/resource_index/packages/autonomous_exploration
+[2.226s] -- Up-to-date: /home/cat/robot_vision/ros2_ws/install/autonomous_exploration/share/autonomous_exploration/cmake/exploration_targetsExport.cmake
+[2.232s] -- Up-to-date: /home/cat/robot_vision/ros2_ws/install/autonomous_exploration/share/autonomous_exploration/cmake/exploration_targetsExport-release.cmake
+[2.235s] -- Up-to-date: /home/cat/robot_vision/ros2_ws/install/autonomous_exploration/share/autonomous_exploration/cmake/ament_cmake_export_targets-extras.cmake
+[2.244s] -- Up-to-date: /home/cat/robot_vision/ros2_ws/install/autonomous_exploration/share/autonomous_exploration/cmake/ament_cmake_export_dependencies-extras.cmake
+[2.247s] -- Up-to-date: /home/cat/robot_vision/ros2_ws/install/autonomous_exploration/share/autonomous_exploration/cmake/autonomous_explorationConfig.cmake
+[2.252s] -- Up-to-date: /home/cat/robot_vision/ros2_ws/install/autonomous_exploration/share/autonomous_exploration/cmake/autonomous_explorationConfig-version.cmake
+[2.257s] -- Up-to-date: /home/cat/robot_vision/ros2_ws/install/autonomous_exploration/share/autonomous_exploration/package.xml
+[2.263s] Invoked command in '/home/cat/robot_vision/ros2_ws/build/autonomous_exploration' returned '0': CMAKE_PREFIX_PATH=/opt/ros/humble /usr/bin/cmake --install /home/cat/robot_vision/ros2_ws/build/autonomous_exploration

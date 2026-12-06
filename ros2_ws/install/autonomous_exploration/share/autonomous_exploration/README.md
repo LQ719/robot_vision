@@ -45,7 +45,7 @@ ros2 topic info /cmd_vel -v
 ros2 launch autonomous_exploration exploration.launch.py
 ```
 
-默认只建图、显示状态，显式调用启动服务后才接管仿真底盘。先确认域内只有一个 `/autonomous_exploration` 节点，再启动新进程。带桌面的同机启动可加 `rviz:=true`。在仿真电脑单独运行 RViz 时，加载包内 `rviz/exploration.rviz`，固定系选 `odom`。已有手动驾驶程序结束发布速度后即可开始新任务。在另一个加载同一工作区并设置同一域的终端执行所需服务。
+默认只建图、显示状态，显式调用启动服务后才接管仿真底盘。先确认域内只有一个 `/autonomous_exploration` 节点，再启动新进程。带桌面的同机启动可加 `rviz:=true`。默认通过 IMU 校正轮式里程计的航向，在当前进程独立的探索坐标系中投影激光。仿真电脑单独运行 RViz 时，加载包内 `rviz/exploration.rviz`，将 Fixed Frame 设为 `ros2 param get /autonomous_exploration fixed_frame` 返回的名称。对照实验可加 `localization:=wheel` 使用原始轮式里程计。已有手动驾驶程序结束发布速度后即可开始新任务。在另一个加载同一工作区并设置同一域的终端执行所需服务。
 
 ```bash
 ros2 service call /exploration/start  std_srvs/srv/Trigger '{}'
@@ -57,6 +57,24 @@ ros2 service call /exploration/stop   std_srvs/srv/Trigger '{}'
 ```
 
 `save` 在响应中返回绝对目录。默认保存在启动目录的 `exploration_runs/` 下，包含三值地图、原始栅格证据 `map_odds.bin`、拓扑及 DFS 栈、轨迹、规划事件、故障扫描 `scan.csv` 和算法参数。`sensor_diagnostics.yaml` 是保存时最新的里程计与 IMU，时间戳可能与故障扫描不同。COMPLETED、ERROR、INCOMPLETE 都会停车并自动保存。成功目录以 `completed-` 开头，其他终态以 `failure-` 开头，原子提交后可见。每次保存另有 `metrics.csv` 和分模式的 `trajectory_modes.csv`。下一次调用 `start` 会建立新任务和新地图。
+
+### 查看每次探索的轨迹图
+
+任务结束、调用 `/exploration/stop` 或在运行探索节点的终端按一次 **Ctrl+C** 后，节点会在本次结果目录生成 `trajectory-map.png` 并打印绝对路径。手动停止的任务标记为 `INCOMPLETE`。`/exploration/save` 也可以在途中导出当前地图和轨迹。图题给出实际终态和里程。蓝色为局部探索，橙色为回溯，紫色为前沿补查，青绿色为返航。圆圈和叉号分别标记起点和最后位置，坐标刻度单位为米。老快照只有里程计坐标时使用单色轨迹。
+
+按上面的命令从工作区启动时，可在鲁班猫的 VS Code 终端打开最近生成的图，或打印其归档位置。
+
+```bash
+cd ~/robot_vision/ros2_ws
+code -r exploration_runs/latest-trajectory.png
+readlink -f exploration_runs/latest-trajectory.png
+```
+
+每次结果都有独立的 PNG。已有地图和 `trajectory.csv` 的旧结果目录支持单独补图。
+
+```bash
+ros2 run autonomous_exploration render_trajectory.py /旧任务结果目录的绝对路径
+```
 
 如需继续原来的回溯或返航，可在机器人保持故障现场、传感器和保护链均有效时，显式指定完整快照：
 

@@ -1,5 +1,6 @@
 #include "autonomous_exploration/navigation.hpp"
 #include <queue>
+#include <unordered_map>
 namespace ae {
 namespace {
 constexpr std::array<Cell, 8> neighbors{
@@ -198,21 +199,151 @@ std::vector<Point> planWithinTolerance(const Grid& g, Point start, Point goal, d
       return route;
     }
   }
-  if (candidates.empty())
-    local.final_failure = "目标容差范围内没有足迹安全的栅格";
+  // 如果容差圆里的安全格心不存在或不可达，尝试格内连续位置。
+  // 每个落点必须位于原容差内、完整足迹安全，并通过连续安全段接到已知可达格心。
+  // 采样有界；仅将验证过的落点作为候选，不把未验证区域视为自由。
+  struct ContinuousCandidate {
+    Point point;
+    double slack;
+  };
+  std::vector<ContinuousCandidate> points;
+  const double spacing = std::max(g.resolution() / 20, tolerance / 80);
+  const int samples = static_cast<int>(std::ceil(tolerance / spacing));
+  for (int dy = -samples; dy <= samples; ++dy) {
+    for (int dx = -samples; dx <= samples; ++dx) {
+      const Point p{goal.x + dx * spacing, goal.y + dy * spacing};
+      const double remaining = tolerance - distance(p, goal);
+      if (remaining <= 0 || !g.clearFootprint(p))
+        continue;
+      ++local.continuous_candidates;
+      // 优先选择同时具有目标容差和完整足迹净空余量的落点。
+      double low = 0, high = remaining;
+      for (int k = 0; k < 8; ++k) {
+        const double mid = (low + high) / 2;
+        if (g.clearSegment(p, p, mid))
+          low = mid;
+        else
+          high = mid;
+      }
+      points.push_back({p, low});
+    }
+  }
+  struct ContinuousOption {
+    Point point;
+    Cell anchor;
+    double slack, cost;
+  };
+  std::vector<ContinuousOption> options;
+  if (!points.empty()) {
+    const auto costs = travelCosts(g, start);
+    for (const auto& candidate : points) {
+      const Cell c = g.cell(candidate.point);
+      for (int dy = -1; dy <= 1; ++dy) {
+        for (int dx = -1; dx <= 1; ++dx) {
+          const Cell anchor{c.x + dx, c.y + dy};
+          if (!g.safe(anchor) || !std::isfinite(costs[g.index(anchor)]))
+            continue;
+          if (g.clearSegment(g.point(anchor), candidate.point))
+            options.push_back({candidate.point, anchor, candidate.slack, costs[g.index(anchor)]});
+        }
+      }
+    }
+  }
+  std::sort(options.begin(), options.end(), [](const auto& a, const auto& b) {
+    return a.slack == b.slack ? a.cost < b.cost : a.slack > b.slack;
+  });
+  // 多个连续落点可能共用同一锚点，只对每个锚点计算一次实际 A* 路径。
+  std::unordered_map<int, std::vector<Point>> anchor_routes;
+  for (const auto& option : options) {
+    const int id = g.index(option.anchor);
+    auto it = anchor_routes.find(id);
+    if (it == anchor_routes.end()) {
+      ++local.tested_candidates;
+      it = anchor_routes.emplace(id, plan(g, start, g.point(option.anchor), &local.final_failure)).first;
+    }
+    if (it->second.empty())
+      continue;
+    route = it->second;
+    if (distance(route.back(), option.point) > 1e-9)
+      route.push_back(option.point);
+    local.used_tolerance = true;
+    local.used_continuous = true;
+    local.final_failure.clear();
+    if (report)
+      *report = local;
+    return route;
+  }
+  if (candidates.empty() && points.empty())
+    local.final_failure = "目标容差范围内没有安全栅格中心或已验证的连续落点";
+  else if (options.empty() && candidates.empty())
+    local.final_failure = "目标容差内的连续安全落点无法连接已知安全空间";
   else
-    local.final_failure = "目标容差范围内的安全栅格均不可达，" + local.final_failure;
+    local.final_failure = "目标容差范围内的安全落点均不可达，" + local.final_failure;
   if (report)
     *report = local;
   return {};
 }
+std::vector<Point> planReobservation(const Grid& g, Point start, Point goal, const Config& cfg) {
+  // 全程只经过已知安全空间，并且视点必须从明显不同的方位看见原目标。
+  // 该点只是新的观测位置，不参与原目标的到达判定。
+  if (!g.contains(g.cell(goal)) || g.at(g.cell(goal)) != Space::Free ||
+      !g.clearFootprint(start))
+    return {};
+  const auto costs = travelCosts(g, start);
+  const double initial_bearing = bearing(goal, start);
+  const Cell center = g.cell(goal);
+  const int extent = static_cast<int>(std::ceil(cfg.frontier_view_range / g.resolution()));
+  struct Candidate { Point point; double score; };
+  std::vector<Candidate> candidates;
+  for (int dy = -extent; dy <= extent; ++dy) {
+    for (int dx = -extent; dx <= extent; ++dx) {
+      const Cell c{center.x + dx, center.y + dy};
+      if (!g.contains(c) || !g.safe(c) || !std::isfinite(costs[g.index(c)]))
+        continue;
+      const Point p = g.point(c);
+      const double target_distance = distance(p, goal);
+      if (target_distance > cfg.frontier_view_range ||
+          target_distance <= cfg.goal_position_tolerance ||
+          distance(p, start) < 2 * cfg.goal_position_tolerance ||
+          std::abs(wrap(bearing(goal, p) - initial_bearing)) < pi / 4 ||
+          !g.line(p, goal, false))
+        continue;
+      candidates.push_back({p, target_distance + .1 * costs[g.index(c)]});
+    }
+  }
+  std::sort(candidates.begin(), candidates.end(),
+            [](const Candidate& a, const Candidate& b) { return a.score < b.score; });
+  // 有界尝试实际 A*；Dijkstra 可达并不代替连续足迹检查。
+  const std::size_t limit = std::min(candidates.size(), std::size_t(cfg.observation_samples));
+  for (std::size_t i = 0; i < limit; ++i) {
+    auto route = plan(g, start, candidates[i].point);
+    if (!route.empty())
+      return route;
+  }
+  return {};
+}
+// 若两格的格心距离不大于物理转动半径，则候选格内任意一点到已知
+// 占据方格的距离也不大于该半径。只用占据证据，不把未知当障碍。
+static bool cannotFitInCell(const Grid& grid, Cell cell) {
+  const double radius = grid.footprint().radius / grid.resolution();
+  const int extent = std::min(grid.size(), static_cast<int>(std::floor(radius)));
+  for (int dy = -extent; dy <= extent; ++dy)
+    for (int dx = -extent; dx <= extent; ++dx) {
+      const Cell nearby{cell.x + dx, cell.y + dy};
+      if (dx * dx + dy * dy <= radius * radius && grid.contains(nearby) &&
+          grid.at(nearby) == Space::Occupied)
+        return true;
+    }
+  return false;
+}
+
 std::vector<Frontier> frontiers(const Grid& g, Point start, const Config& cfg,
                                 const std::vector<double>& costs,
                                 const std::vector<Point>& tried_views) {
   const int count = g.count();
   // 先按未知区域连通性过滤小孔。稀疏远距射线留下的孤立单格不能成为无限往返的目标。
   std::vector<int> unknown(count, -1), area, queue;
-  std::vector<bool> extends_outside;
+  std::vector<bool> extends_outside, cannot_fit;
   for (int i = 0; i < count; ++i) {
     if (unknown[i] >= 0 || g.at(g.cell(i)) != Space::Unknown)
       continue;
@@ -236,6 +367,11 @@ std::vector<Frontier> frontiers(const Grid& g, Point start, const Config& cfg,
     }
     area.push_back(static_cast<int>(queue.size()));
     extends_outside.push_back(touches_border);
+    cannot_fit.push_back(!touches_border &&
+                         queue.size() * g.resolution() * g.resolution() >= cfg.min_gain_area &&
+                         std::all_of(queue.begin(), queue.end(), [&](int id) {
+                           return cannotFitInCell(g, g.cell(id));
+                         }));
   }
   std::vector<char> boundary(count, 0);
   const double r = g.resolution();
@@ -277,13 +413,16 @@ std::vector<Frontier> frontiers(const Grid& g, Point start, const Config& cfg,
     f.cells = static_cast<int>(queue.size());
     f.gain = f.cells * r * cfg.frontier_view_range;
     Point centroid{}, normal{};
+    bool confined = true;
     for (int id : queue) {
       Point p = g.point(g.cell(id));
       f.boundary_points.push_back(p);
       for (int j = 0; j < 4; ++j) {
         const Cell c = g.cell(id), n{c.x + neighbors[j].x, c.y + neighbors[j].y};
-        if (g.contains(n) && unknown[g.index(n)] >= 0) {
-          f.touches_map_border |= extends_outside[unknown[g.index(n)]];
+        const int label = g.contains(n) ? unknown[g.index(n)] : -1;
+        if (label >= 0 && area[label] * r * r >= cfg.min_gain_area) {
+          f.touches_map_border |= extends_outside[label];
+          confined = confined && cannot_fit[label];
           normal.x += neighbors[j].x;
           normal.y += neighbors[j].y;
         }
@@ -304,7 +443,9 @@ std::vector<Frontier> frontiers(const Grid& g, Point start, const Config& cfg,
     // 从边界向已知区回退，候选点必须可达并能直接看到对应边界。目标绝不落在未知格。
     bool best_fresh = false, connected_view = false;
     auto evaluate = [&](Cell edge, int stride, double range) {
-      const int extent = static_cast<int>(std::min(std::ceil(range / r), double(g.size())));
+      // 搜索由相邻自由格起算。多查一格，才能覆盖量程边缘所有能照到未知格心的视点。
+      const double search_range = confined ? range + r : range;
+      const int extent = static_cast<int>(std::min(std::ceil(search_range / r), double(g.size())));
       const Point b = g.point(edge);
       for (int dy = -extent; dy <= extent; dy += stride)
         for (int dx = -extent; dx <= extent; dx += stride) {
@@ -316,7 +457,7 @@ std::vector<Frontier> frontiers(const Grid& g, Point start, const Config& cfg,
             continue;
           Point p = g.point(candidate);
           const double d = distance(p, b);
-          if (d > range || d < r)
+          if (d > search_range || (!confined && d < r))
             continue;
           connected_view = true;
           const bool fresh = distance(p, start) > cfg.goal_position_tolerance &&
@@ -335,19 +476,22 @@ std::vector<Frontier> frontiers(const Grid& g, Point start, const Config& cfg,
             if (!g.contains(n) || unknown[g.index(n)] < 0 ||
                 area[unknown[g.index(n)]] * r * r < cfg.min_gain_area)
               continue;
-            incidence = std::max(incidence, ((b.x - p.x) * offset.x + (b.y - p.y) * offset.y) / d);
+            incidence = std::max(incidence, ((b.x - p.x) * offset.x + (b.y - p.y) * offset.y) /
+                                                std::max(r, d));
           }
           double score =
               0.12 * cost + std::abs(d - (g.footprint().radius + cfg.safety_margin + 2 * r)) +
               (g.comfortable(candidate) ? 0 : r) + cfg.frontier_incidence_weight * (1 - incidence);
-          if ((fresh == best_fresh && score >= best) || !g.line(p, b, false))
+          if ((fresh == best_fresh && score >= best) || (!confined && !g.line(p, b, false)))
             continue;
           for (int j = 0; j < 4 && !sees_unknown; ++j) {
             const Cell n{edge.x + neighbors[j].x, edge.y + neighbors[j].y};
-            if (g.contains(n) && unknown[g.index(n)] >= 0 &&
+            if (g.contains(n) && unknown[g.index(n)] >= 0 && distance(p, g.point(n)) <= cfg.lidar_max_range &&
                 area[unknown[g.index(n)]] * r * r >= cfg.min_gain_area)
               sees_unknown = g.seesUnknown(p, n);
           }
+          if (confined && !sees_unknown)
+            continue;
           if (!sees_unknown)
             score += r;
           if (fresh == best_fresh && score >= best)
@@ -368,8 +512,11 @@ std::vector<Frontier> frontiers(const Grid& g, Point start, const Config& cfg,
       for (int id : queue) evaluate(g.cell(id), 1, cfg.frontier_view_range);
     if ((!f.reachable || !best_fresh) && cfg.lidar_max_range > cfg.frontier_view_range)
       for (int id : queue) evaluate(g.cell(id), 1, cfg.lidar_max_range);
-    if (!f.reachable)
-      f.reason = connected_view ? "occluded_from_connected_viewpoints" : "no_connected_safe_viewpoint";
+    if (!f.reachable) {
+      f.occluded_pocket = confined && connected_view && !g.clipped();
+      f.reason = f.occluded_pocket ? "occluded_footprint_blocked_pocket" :
+                 connected_view ? "occluded_from_connected_viewpoints" : "no_connected_safe_viewpoint";
+    }
     result.push_back(f);
   }
   std::stable_sort(result.begin(), result.end(), [&](const Frontier& a, const Frontier& b) {
@@ -385,10 +532,15 @@ std::vector<Frontier> frontiers(const Grid& g, Point start, const Config& cfg,
 Guidance followRoute(const Grid& g, const std::vector<Point>& path, std::size_t& next, Pose pose,
                      const Config& cfg, std::optional<double> yaw) {
   // safe(cell) 只证明格心安全；机器人偏离格心时仍可能压入膨胀区。
-  if (path.empty() || !g.safe(g.cell(path.back())) || !g.clearFootprint(pose.p))
+  if (path.empty() || !g.clearFootprint(path.back()) || !g.clearFootprint(pose.p))
     return {};
+  const bool continuous_goal = !g.safe(g.cell(path.back()));
   if (!g.safe(g.cell(pose.p))) {
-    if (next >= path.size() || !g.safeDeparture(pose.p, path[next]))
+    if (next >= path.size() ||
+        (continuous_goal
+             ? (distance(pose.p, path[next]) > 2 * g.resolution() ||
+                !g.clearSegment(pose.p, path[next]))
+             : !g.safeDeparture(pose.p, path[next])))
       return {};
     return {true, path[next], distance(pose.p, path[next]) + distance(path[next], path.back()), yaw};
   }
@@ -398,10 +550,17 @@ Guidance followRoute(const Grid& g, const std::vector<Point>& path, std::size_t&
   // 只跨越有直视通行证据的航点；对角相邻格也受同一足迹检查。
   if (next >= path.size())
     next = path.size() - 1;
+  const auto visible = [&](std::size_t index) {
+    // 普通路径保持栅格通行检查。仅最后的格内连续落点没有安全格心，
+    // 该短段由完整圆形足迹的连续扫掠来验证。
+    return continuous_goal && index + 1 == path.size()
+               ? g.clearSegment(pose.p, path[index])
+               : g.line(pose.p, path[index]);
+  };
   while (next + 1 < path.size() && distance(pose.p, path[next]) <= cfg.lookahead &&
-         g.line(pose.p, path[next + 1]))
+         visible(next + 1))
     ++next;
-  if (!g.line(pose.p, path[next]))
+  if (!visible(next))
     return {};
   double remaining = distance(pose.p, path[next]);
   for (std::size_t i = next + 1; i < path.size(); ++i)

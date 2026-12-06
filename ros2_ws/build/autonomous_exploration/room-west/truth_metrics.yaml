@@ -1,4 +1,4 @@
 collisions: 0
-spawn_error_m: 0.044316293554841672
-true_final_yaw_error_rad: 0.091460442480934365
+spawn_error_m: 0.043681666994963432
+true_final_yaw_error_rad: 0.091449069432484625
 termination: mission_terminal

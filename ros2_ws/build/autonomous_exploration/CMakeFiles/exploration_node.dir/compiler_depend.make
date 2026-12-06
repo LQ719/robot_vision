@@ -2042,10 +2042,14 @@ CMakeFiles/exploration_node.dir/src/ros_control.cpp.o: /home/cat/robot_vision/ro
   /opt/ros/humble/include/tf2_msgs/tf2_msgs/msg/detail/tf_message__type_support.hpp \
   /opt/ros/humble/include/tf2_ros/tf2_ros/qos.hpp \
   /home/cat/robot_vision/ros2_ws/src/autonomous_exploration/include/autonomous_exploration/footprint.hpp \
+  /opt/ros/humble/include/ament_index_cpp/ament_index_cpp/get_package_prefix.hpp \
+  /opt/ros/humble/include/ament_index_cpp/ament_index_cpp/visibility_control.h \
   /usr/include/c++/11/fstream \
   /usr/include/aarch64-linux-gnu/c++/11/bits/basic_file.h \
   /usr/include/aarch64-linux-gnu/c++/11/bits/c++io.h \
   /usr/include/c++/11/bits/fstream.tcc \
+  /usr/include/spawn.h \
+  /usr/include/aarch64-linux-gnu/sys/wait.h \
   /usr/include/yaml-cpp/yaml.h \
   /usr/include/yaml-cpp/parser.h \
   /usr/include/yaml-cpp/dll.h \
@@ -4951,11 +4955,17 @@ CMakeFiles/exploration_node.dir/src/ros_scan.cpp.o: /home/cat/robot_vision/ros2_
 
 /usr/include/yaml-cpp/parser.h:
 
+/usr/include/spawn.h:
+
 /usr/include/c++/11/bits/fstream.tcc:
 
 /usr/include/aarch64-linux-gnu/c++/11/bits/basic_file.h:
 
 /usr/include/c++/11/fstream:
+
+/opt/ros/humble/include/ament_index_cpp/ament_index_cpp/visibility_control.h:
+
+/opt/ros/humble/include/ament_index_cpp/ament_index_cpp/get_package_prefix.hpp:
 
 /home/cat/robot_vision/ros2_ws/src/autonomous_exploration/src/ros_control.cpp:
 
@@ -6580,6 +6590,8 @@ CMakeFiles/exploration_node.dir/src/ros_scan.cpp.o: /home/cat/robot_vision/ros2_
 /opt/ros/humble/include/libstatistics_collector/libstatistics_collector/moving_average_statistics/moving_average.hpp:
 
 /opt/ros/humble/include/rmw/rmw/ret_types.h:
+
+/usr/include/aarch64-linux-gnu/sys/wait.h:
 
 /usr/include/c++/11/bits/stream_iterator.h:
 

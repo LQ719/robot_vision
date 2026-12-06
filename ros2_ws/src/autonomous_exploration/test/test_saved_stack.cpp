@@ -6,19 +6,18 @@
 
 // 读取真实故障版本的原始证据、三值地图和故障时已变换的扫描。
 // 用晚一个周期的同一扫描验证恢复兼容性；整个测试都没有 ROS 速度发布者。
-TEST(Recovery, ArchivedBacktrackRetainsOwnerUntilPhysicalArrival) {
-  using namespace ae;
+namespace {
+using namespace ae;
+void recoverArchive(Config& cfg, Scan& scan, std::unique_ptr<Explorer>& robot) {
   const std::filesystem::path dir(SAVED_SNAPSHOT);
   const auto summary = YAML::LoadFile((dir / "summary.yaml").string());
   const auto parameters = YAML::LoadFile((dir / "algorithm_parameters.yaml").string());
-  Config cfg;
 #define AE_PARAM(type, name, value) cfg.name = parameters[#name].as<type>(cfg.name);
 #include "autonomous_exploration/config.def"
 #undef AE_PARAM
   const Footprint body{summary["footprint_width_m"].as<double>(),
                        summary["rotation_radius_m"].as<double>()};
   const auto pose = summary["robot_pose"];
-  Scan scan;
   scan.base = {{pose["x"].as<double>(), pose["y"].as<double>()}, pose["yaw"].as<double>()};
   scan.stamp = summary["last_scan_stamp"].as<double>() + .1;
   scan.reliable = true;
@@ -37,7 +36,14 @@ TEST(Recovery, ArchivedBacktrackRetainsOwnerUntilPhysicalArrival) {
     scan.rays.push_back(ray);
   }
   ASSERT_EQ(scan.rays.size(), 360u);
-  auto robot = Explorer::recover(cfg, body, dir, scan, scan.stamp);
+  robot = Explorer::recover(cfg, body, dir, scan, scan.stamp);
+}
+
+TEST(Recovery, ArchivedBacktrackRetainsOwnerUntilPhysicalArrival) {
+  Config cfg;
+  Scan scan;
+  std::unique_ptr<Explorer> robot;
+  ASSERT_NO_FATAL_FAILURE(recoverArchive(cfg, scan, robot));
   EXPECT_FALSE(robot->homePose());  // 原程序没有保存启动航向，不能补造。
   EXPECT_EQ(robot->state(), State::Planning);
   EXPECT_EQ(robot->activePath(), 22);
@@ -55,3 +61,56 @@ TEST(Recovery, ArchivedBacktrackRetainsOwnerUntilPhysicalArrival) {
   EXPECT_EQ(robot->topology().paths.at(0).entrance_id, 0);
   EXPECT_EQ(robot->trajectory().size(), robot->trajectoryPhases().size());
 }
+
+TEST(Recovery, InterruptedViewRouteRetainsViewUntilItsRetryBudgetExpires) {
+  Config cfg;
+  Scan scan;
+  std::unique_ptr<Explorer> robot;
+  ASSERT_NO_FATAL_FAILURE(recoverArchive(cfg, scan, robot));
+  const Point parent = robot->target();
+  // 模拟新障碍挨近历史节点。节点所在格仍是自由格，但整车无法在容差内停靠。
+  const Point hit{parent.x + .15, parent.y};
+  scan.rays = {{scan.base.p, hit, bearing(scan.base.p, hit), distance(scan.base.p, hit), Echo::Hit}};
+  auto advance = [&](double dt) {
+    scan.stamp += dt;
+    robot->ingest(scan);
+  };
+  for (int i = 0; i < 10; ++i)
+    advance(.1);
+  ASSERT_FALSE(robot->grid()->clearFootprint(parent));
+  for (int i = 0; i < cfg.max_path_retry; ++i) {
+    advance(cfg.retry_delay + .1);
+    robot->tick(scan.stamp);
+  }
+  ASSERT_TRUE(robot->reobserving());
+  const Point view = robot->reobservationView().value();
+  EXPECT_GT(distance(view, parent), cfg.goal_position_tolerance);
+  auto brake = [&]() {
+    BrakingEvent event;
+    event.time = scan.stamp;
+    event.pose = scan.base;
+    event.reason = "测试视点路线中断";
+    robot->requestSafetyReplan(event);
+    EXPECT_EQ(robot->state(), State::Planning);
+    advance(cfg.retry_delay + .1);
+    robot->tick(scan.stamp);
+  };
+  for (int i = 0; i < cfg.max_path_retry; ++i) {
+    brake();
+    ASSERT_TRUE(robot->reobserving());
+    ASSERT_FALSE(robot->route().empty());
+    EXPECT_LT(distance(robot->route().back(), view), 1e-8);
+  }
+  brake();
+  EXPECT_FALSE(robot->reobserving());
+  EXPECT_EQ(robot->reobservationAttempts(), 1);
+  for (int i = 1; i < cfg.max_path_retry; ++i) {
+    advance(cfg.retry_delay + .1);
+    robot->tick(scan.stamp);
+  }
+  EXPECT_EQ(robot->state(), State::Error);
+  EXPECT_LT(distance(robot->target(), parent), 1e-8);
+  ASSERT_EQ(robot->topology().stack.size(), 2u);
+  EXPECT_EQ(robot->topology().stack.back().node, 16);
+}
+}  // namespace

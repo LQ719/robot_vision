@@ -13,6 +13,7 @@ os.environ["ROS_DOMAIN_ID"] = str(110 + os.getpid() % 80)
 os.environ["ROS_LOCALHOST_ONLY"] = "1"
 import rclpy
 import yaml
+from PIL import Image
 from geometry_msgs.msg import TransformStamped, Twist
 from nav_msgs.msg import Odometry, OccupancyGrid
 from rclpy.executors import SingleThreadedExecutor
@@ -148,6 +149,15 @@ class RosSafety(unittest.TestCase):
         self.wait_for(lambda: len(self.commands) >= 5)
         self.assertTrue(all(v == (0., 0.) for v in self.commands[-4:]), self.commands[-5:])
 
+    def check_image(self, snapshot):
+        image = snapshot / "trajectory-map.png"
+        self.assertEqual((Path(self.temp.name) / "latest-trajectory.png").resolve(strict=True), image)
+        with Image.open(image) as png:
+            self.assertEqual(png.format, "PNG")
+            self.assertGreater(png.height, 107)
+            png.verify()
+        return image
+
     def test_completed_snapshot(self):
         self.closed_room = True
         self.wait_for(lambda: self.status.get("input_ready") and self.status.get("state") == "IDLE")
@@ -164,7 +174,19 @@ class RosSafety(unittest.TestCase):
         self.assertFalse(any(m.ns == "paths" for m in self.markers.markers))
 
         self.assertTrue((snapshot / "trajectory_modes.csv").is_file())
+        self.check_image(snapshot)
         self.assertEqual(self.commands[-1], (0., 0.))
+
+    def test_interrupt_saves_active_run(self):
+        self.wait_for(lambda: self.status.get("input_ready"))
+        self.call("start")
+        self.wait_for(lambda: any(v != (0., 0.) for v in self.commands))
+        self.proc.send_signal(signal.SIGINT)
+        self.assertEqual(self.proc.wait(timeout=8), 0)
+        snapshots = list(Path(self.temp.name).glob("failure-*"))
+        self.assertEqual(len(snapshots), 1)
+        self.assertEqual(yaml.safe_load((snapshots[0] / "summary.yaml").read_text())["state"], "INCOMPLETE")
+        self.check_image(snapshots[0])
 
     def test_lifecycle_and_faults(self):
         self.state("IDLE")
@@ -195,13 +217,17 @@ class RosSafety(unittest.TestCase):
         self.state("EMERGENCY_STOP")
         self.zero()
         self.call("resume", False)
-        self.call("stop")
+        stopped = self.call("stop")
+        snapshot = next(Path(self.temp.name).glob("failure-*"))
+        self.assertIn(str(self.check_image(snapshot)), stopped.message)
         self.state("INCOMPLETE")
         saved = Path(self.call("save").message)
+        self.check_image(saved)
         self.assertTrue((saved / "map.pgm").is_file())
         self.assertIsNone(yaml.safe_load((saved / "summary.yaml").read_text())["home_error_m"])
         self.call("start")
         self.call("stop")
+        self.assertEqual(len(list(Path(self.temp.name).glob("failure-*/trajectory-map.png"))), 2)
 
 
 if __name__ == "__main__":

@@ -1,0 +1,147 @@
+#!/usr/bin/env python3
+"""Render a saved exploration map and its measured trajectory without a display."""
+import argparse
+import csv
+import math
+import sys
+import tempfile
+from pathlib import Path
+
+import yaml
+from PIL import Image, ImageDraw, ImageFont
+
+
+PHASE_COLORS = {"DFS": "#216da8", "BACKTRACK": "#db8728", "FRONTIER": "#a147a7",
+                "HOME": "#198979", "UNKNOWN": "#526079"}
+
+
+def labels(state, resolution, distance):
+    suffix = f"    {distance:.1f} m" if isinstance(distance, (int, float)) else ""
+    for name in ("wqy-zenhei.ttc", "NotoSansCJK-Regular.ttc"):
+        try:
+            title = ImageFont.truetype(name, 23)
+            legend = ImageFont.truetype(name, 17)
+        except OSError:
+            continue
+        return (title, legend, f"房间探索轨迹  ·  {state}{suffix}",
+                {"DFS": "探索", "BACKTRACK": "回溯", "FRONTIER": "前沿补查", "HOME": "返航",
+                 "UNKNOWN": "里程计"}, "圆圈为起点，叉号为末次位置。",
+                f"白色为已观测自由空间，黑色为障碍格，灰色为未知。每格 {resolution:g} 米。")
+    try:
+        title = ImageFont.truetype("DejaVuSans.ttf", 23)
+        legend = ImageFont.truetype("DejaVuSans.ttf", 17)
+    except OSError:
+        title = legend = ImageFont.load_default()
+    return (title, legend, f"Room exploration  ·  {state}{suffix}",
+            {"DFS": "DFS", "BACKTRACK": "Backtrack", "FRONTIER": "Frontier", "HOME": "Home",
+             "UNKNOWN": "Odometry"}, "Circle = start, cross = last pose.",
+            f"White: observed free space. Black: obstacle. Gray: unknown. Cell: {resolution:g} m.")
+
+
+def render(snapshot):
+    loader = getattr(yaml, "CSafeLoader", yaml.SafeLoader)
+    meta = yaml.load((snapshot / "map.yaml").read_text(encoding="utf-8"), Loader=loader)
+    report = yaml.load((snapshot / "summary.yaml").read_text(encoding="utf-8"), Loader=loader)
+    resolution = meta["resolution"]
+    ox, oy, yaw = meta["origin"]
+    cos_yaw, sin_yaw = math.cos(yaw), math.sin(yaw)
+    with Image.open(snapshot / meta["image"]) as source:
+        grid = source.convert("L")
+    points, phases = [], []
+    track_file = snapshot / "trajectory_modes.csv"
+    if not track_file.exists():
+        track_file = snapshot / "trajectory.csv"
+    with track_file.open(newline="") as stream:
+        for row in csv.DictReader(stream):
+            dx, dy = float(row["x_m"]) - ox, float(row["y_m"]) - oy
+            points.append(((cos_yaw * dx + sin_yaw * dy) / resolution,
+                           grid.height - (-sin_yaw * dx + cos_yaw * dy) / resolution))
+            phase = row.get("phase")
+            phases.append(phase if phase in PHASE_COLORS else "UNKNOWN")
+
+    # Crop to the observed cells and track, keeping seven cells of context.
+    mask = grid.point([0 if value == 205 else 255 for value in range(256)])
+    bounds = ImageDraw.Draw(mask)
+    if points:
+        bounds.point(points, fill=255)
+    left, top, right, bottom = mask.getbbox() or (0, 0, grid.width, grid.height)
+    left, top = max(0, left - 7), max(0, top - 7)
+    crop = grid.crop((left, top, min(grid.width, right + 7), min(grid.height, bottom + 7)))
+    colors = {0: (39, 44, 49), 254: (250, 250, 245)}
+    crop.putpalette([c for value in range(256) for c in colors.get(value, (178, 186, 194))])
+    scale = min(3., 930 / max(crop.size))
+    size = tuple(max(1, round(axis * scale)) for axis in crop.size)
+    room = crop.resize(size, Image.NEAREST).convert("RGB")
+    track = [((x - left) * room.width / crop.width, (y - top) * room.height / crop.height)
+             for x, y in points]
+    draw = ImageDraw.Draw(room)
+    # A sample stores the phase of the segment ending at that sample.
+    for i in range(1, len(track)):
+        draw.line((track[i - 1], track[i]), fill=PHASE_COLORS[phases[i]], width=2)
+    if track:
+        x, y = track[0]
+        draw.ellipse((x - 8, y - 8, x + 8, y + 8), outline="#1b4837", width=3)
+        x, y = track[-1]
+        draw.line((x - 4, y - 4, x + 4, y + 4), fill="#bd4437", width=3)
+        draw.line((x - 4, y + 4, x + 4, y - 4), fill="#bd4437", width=3)
+
+    title, legend, heading, names, marks, map_key = labels(report["state"], resolution,
+                                                          report.get("distance_m"))
+    result = Image.new("RGB", (max(685, room.width + 66), room.height + 158), "white")
+    x0, y0 = 46 + (result.width - room.width - 66) // 2, 52
+    result.paste(room, (x0, y0))
+    draw = ImageDraw.Draw(result)
+    draw.text((14, 10), heading, font=title, fill="#233240")
+    if abs(yaw) < 1e-9:
+        # The saved occupancy grid origin and pixel scale define these local-frame metre ticks.
+        xmin, ymax = ox + left * resolution, oy + (grid.height - top) * resolution
+        px, py = room.width / (crop.width * resolution), room.height / (crop.height * resolution)
+        unit = 10 ** math.floor(math.log10(65 / min(px, py)))
+        step = next(n * unit for n in (1, 2, 5, 10) if n * unit * min(px, py) >= 65)
+        for i in range(math.ceil(xmin / step), math.floor((xmin + room.width / px) / step) + 1):
+            x = x0 + round((i * step - xmin) * px)
+            y = y0 + room.height
+            draw.line((x, y, x, y + 4), fill="#37424b")
+            draw.text((x, y + 5), f"{i * step:g}", font=legend, anchor="mt", fill="#37424b")
+        for i in range(math.ceil((ymax - room.height / py) / step), math.floor(ymax / step) + 1):
+            y = y0 + round((ymax - i * step) * py)
+            draw.line((x0 - 4, y, x0, y), fill="#37424b")
+            draw.text((x0 - 6, y), f"{i * step:g}", font=legend, anchor="rm", fill="#37424b")
+        draw.text((x0 + room.width + 3, y0 + room.height + 4), "m", font=legend, fill="#37424b")
+    x, y = 14, room.height + 86
+    for phase in PHASE_COLORS:
+        if phase in phases:
+            draw.line((x, y + 10, x + 23, y + 10), fill=PHASE_COLORS[phase], width=3)
+            draw.text((x + 29, y), names[phase], font=legend, fill="#233240")
+            x += 45 + round(draw.textlength(names[phase], font=legend))
+    draw.text((14, y + 23), marks, font=legend, fill="#233240")
+    draw.text((14, y + 46), map_key, font=legend, fill="#233240")
+    return result
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("snapshot", type=Path, help="directory containing map.yaml and trajectory.csv")
+    parser.add_argument("--latest", action="store_true", help="also update the latest-trajectory.png link")
+    args = parser.parse_args()
+    snapshot = args.snapshot.resolve()
+    output = snapshot / "trajectory-map.png"
+    with tempfile.TemporaryDirectory(dir=snapshot, prefix=".trajectory-") as tmp:
+        rendered = Path(tmp) / output.name
+        render(snapshot).save(rendered, format="PNG")
+        rendered.replace(output)
+        if args.latest:
+            latest = snapshot.parent / "latest-trajectory.png"
+            try:
+                if latest.exists() and not latest.is_symlink():
+                    raise FileExistsError(latest)
+                link = Path(tmp) / "link"
+                link.symlink_to(Path(snapshot.name) / output.name)
+                link.replace(latest)
+            except OSError as error:
+                print(f"最近轨迹图链接更新失败 ({latest}): {error}", file=sys.stderr)
+    print(f"轨迹图已保存到 {output}", flush=True)
+
+
+if __name__ == "__main__":
+    main()

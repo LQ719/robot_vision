@@ -244,8 +244,16 @@ bool Explorer::resume(std::string& why) {
   reason_.clear();
   why.clear();
   // 暂停期间地图或障碍物可能已变化。保留目标、边和栈，重新验证整条路径。
-  if (motion_ != Motion::None && state_ != State::NodeMatching && state_ != State::DetectingPaths)
-    dispatch(target_, motion_, last_tick_);
+  if (motion_ != Motion::None && state_ != State::NodeMatching && state_ != State::DetectingPaths) {
+    if (reobserving_ || view_arrival_stamp_ >= 0) {
+      guidance_ = {};
+      route_.clear();
+      retry_at_ = last_tick_;
+      transition(State::Planning);
+    } else {
+      dispatch(target_, motion_, last_tick_);
+    }
+  }
   return true;
 }
 
@@ -267,6 +275,7 @@ void Explorer::finish(State state, const std::string& why) {
   transition(state);
   reason_ = why;
   guidance_ = {};
+  reobserving_ = false;
   motion_ = Motion::None;
   route_.clear();
 }
@@ -300,18 +309,25 @@ void Explorer::requestSafetyReplan(const BrakingEvent& event) {
   if (motion_ == Motion::None || state_ == State::Planning || state_ == State::Paused ||
       state_ == State::EmergencyStop || terminal(state_))
     return;
-  guidance_ = {};
-  route_.clear();
-  const double now = event.time;
   if (braking_events_.size() >= 128)
     braking_events_.erase(braking_events_.begin());
   braking_events_.push_back(event);
-  const auto why = "制动扫掠区域不满足完整安全足迹，" + event.reason;
-  if (plan_attempts_ >= cfg_.max_path_retry) {
+  retryRoute(event.time, "制动扫掠区域不满足完整安全足迹，" + event.reason);
+}
+
+void Explorer::retryRoute(double now, const std::string& why) {
+  guidance_ = {};
+  route_.clear();
+  if (plan_attempts_ >= cfg_.max_path_retry && !reobserving_) {
     failed(now, why);
     return;
   }
   recordFailure(now, why);
+  if (reobserving_ && plan_attempts_ >= cfg_.max_path_retry) {
+    // 视点路径也有重试上限。保留原任务，让最终判定仍以真实目标为准。
+    reobserving_ = false;
+    plan_attempts_ = 0;
+  }
   transition(State::Planning);
   retry_at_ = now + cfg_.retry_delay;
 }
@@ -322,7 +338,11 @@ void Explorer::dispatch(Point goal, Motion purpose, double now) {
     ++goal_serial_;
     repeated_goal_distance_ = 0;
     known_at_departure_ = max_known_on_goal_ = grid_->known();
+    reobservation_attempts_ = 0;
+    reobservation_view_.reset();
   }
+  reobserving_ = false;
+  view_arrival_stamp_ = -1;
   target_ = goal;
   motion_ = purpose;
   phase_ = returning() ? TravelPhase::Backtrack : TravelPhase::Dfs;
@@ -339,12 +359,17 @@ void Explorer::dispatch(Point goal, Motion purpose, double now) {
 }
 
 void Explorer::planTick(double now) {
-  if (now < retry_at_)
+  if (now < retry_at_ || (view_arrival_stamp_ >= 0 && scan_.stamp <= view_arrival_stamp_))
     return;
+  view_arrival_stamp_ = -1;
   ++stats_.plans;
   ++plan_attempts_;
   PlanReport report;
-  if ((returning() || motion_ == Motion::Home) &&
+  const Point plan_goal = reobserving_ ? reobservation_view_.value() : target_;
+  if (reobserving_) {
+    route_ = plan(*grid_, scan_.base.p, plan_goal, &report.direct_failure);
+    report.final_failure = report.direct_failure;
+  } else if ((returning() || motion_ == Motion::Home) &&
       distance(scan_.base.p, target_) <= cfg_.goal_position_tolerance &&
       grid_->clearFootprint(scan_.base.p)) {
     // 已经处在原目标容差内，保留实际位姿，接下来仍检查返航航向。
@@ -358,12 +383,33 @@ void Explorer::planTick(double now) {
   {
     if (planning_events_.size() >= 128)
       planning_events_.erase(planning_events_.begin());
-    planning_events_.push_back({now, scan_.base, target_, route_.empty() ? target_ : route_.back(),
-                                motionName(motion_), report, plan_attempts_, !route_.empty()});
+    planning_events_.push_back({now, scan_.base, plan_goal, route_.empty() ? plan_goal : route_.back(),
+                                reobserving_ ? "REOBSERVATION" : motionName(motion_), report,
+                                plan_attempts_, !route_.empty()});
   }
   if (route_.empty()) {
     ++stats_.planning_failures;
+    if (reobserving_) {
+      retryRoute(now, report.final_failure);
+      return;
+    }
     if (plan_attempts_ >= cfg_.max_path_retry) {
+      if ((returning() || motion_ == Motion::Home) && reobservation_attempts_ == 0) {
+        // 最多一次移动至不同视角。保留原目标、运动类型和 DFS 栈；
+        // 只有真实新扫描改变地图后，才可能重新规划至原目标。
+        ++reobservation_attempts_;
+        route_ = planReobservation(*grid_, scan_.base.p, target_, cfg_);
+        if (!route_.empty()) {
+          reobserving_ = true;
+          reobservation_view_ = route_.back();
+          plan_attempts_ = 0;
+          next_ = route_.size() > 1 ? 1 : 0;
+          best_remaining_ = infinity;
+          last_progress_ = now;
+          transition(motion_ == Motion::Home ? State::ReturningHome : State::Backtracking);
+          return;
+        }
+      }
       failed(now, "已知安全空间内规划失败：" + report.final_failure);
       return;
     }
@@ -453,9 +499,26 @@ void Explorer::motionTick(double now) {
     }
     return;
   }
+  if (reobserving_ && reobservation_view_ && distance(scan_.base.p, *reobservation_view_) <=
+                          std::min(.05, cfg_.goal_position_tolerance / 2) &&
+      grid_->clearFootprint(scan_.base.p)) {
+    // 到达的是临时视点，不是历史节点：停车接收新扫描，再重试原目标。
+    reobserving_ = false;
+    view_arrival_stamp_ = scan_.stamp;
+    guidance_ = {};
+    route_.clear();
+    plan_attempts_ = 0;
+    retry_at_ = now + std::max(2., cfg_.retry_delay);
+    transition(State::Planning);
+    return;
+  }
   Config tracking = cfg_;
-  tracking.goal_position_tolerance -= distance(route_.back(), target_);
-  guidance_ = followRoute(*grid_, route_, next_, scan_.base, tracking, yaw);
+  if (reobserving_)
+    tracking.goal_position_tolerance = std::min(.05, cfg_.goal_position_tolerance / 2);
+  else
+    tracking.goal_position_tolerance -= distance(route_.back(), target_);
+  guidance_ = followRoute(*grid_, route_, next_, scan_.base, tracking,
+                          reobserving_ ? std::nullopt : yaw);
   guidance_.tolerance = tracking.goal_position_tolerance;
   if (guidance_.active && at_position && grid_->clearFootprint(scan_.base.p) &&
       yaw_error <= cfg_.goal_yaw_tolerance) {
@@ -469,15 +532,7 @@ void Explorer::motionTick(double now) {
   }
   if (!guidance_.active || now - last_progress_ > cfg_.progress_timeout) {
     const auto why = guidance_.active ? "运动无进展" : "路径已受阻";
-    guidance_ = {};
-    route_.clear();
-    if (plan_attempts_ >= cfg_.max_path_retry) {
-      failed(now, why);
-      return;
-    }
-    recordFailure(now, why);
-    transition(State::Planning);
-    retry_at_ = now + cfg_.retry_delay;
+    retryRoute(now, why);
     return;
   }
   // 仅在沿局部分支前进足够距离、看到新的侧向开口时提前停靠。
@@ -820,7 +875,8 @@ void Explorer::checkFrontiers(double now) {
   std::size_t unresolved = 0;
   for (auto& f : fronts_) {
     if (!f.reachable) {
-      ++unresolved;
+      if (!f.occluded_pocket)
+        ++unresolved;
       continue;
     }
     auto same_boundary = [&](const Visit& v) {

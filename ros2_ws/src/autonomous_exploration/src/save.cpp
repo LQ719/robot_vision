@@ -155,6 +155,12 @@ void Explorer::save(const std::filesystem::path& dir) const {
   report["target"]["x"] = target_.x;
   report["target"]["y"] = target_.y;
   report["current_motion"] = motionName(motion_);
+  report["reobserving"] = reobserving_;
+  report["reobservation_attempts"] = reobservation_attempts_;
+  if (reobservation_view_) {
+    report["reobservation_view"]["x"] = reobservation_view_->x;
+    report["reobservation_view"]["y"] = reobservation_view_->y;
+  }
   const auto feature = signature(scan_, *grid_, cfg_);
   YAML::Node feature_ranges(YAML::NodeType::Sequence);
   for (double range : feature.ranges)
@@ -209,7 +215,9 @@ void Explorer::save(const std::filesystem::path& dir) const {
     item["final_failure"] = event.report.final_failure;
     item["safe_candidates"] = event.report.safe_candidates;
     item["tested_candidates"] = event.report.tested_candidates;
+    item["continuous_candidates"] = event.report.continuous_candidates;
     item["used_tolerance"] = event.report.used_tolerance;
+    item["used_continuous"] = event.report.used_continuous;
     planning.push_back(item);
   }
   report["planning_events"] = planning;
@@ -238,6 +246,7 @@ void Explorer::save(const std::filesystem::path& dir) const {
     item["view_x"] = f.view.x;
     item["view_y"] = f.view.y;
     item["reachable"] = f.reachable;
+    item["occluded_pocket"] = f.occluded_pocket;
     item["gain_m2"] = f.gain;
     item["reason"] = f.reason;
     item["cells"] = f.cells;

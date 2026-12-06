@@ -74,7 +74,7 @@ void ExplorationNode::processScan() {
     }
     if (!first || !last)
       return;
-    // 轮式里程计提供位姿，TF2 只取真实安装变换。每帧两端分别取样，
+    // 当前定位源提供位姿，TF2 取传感器安装变换。每帧两端分别取样，
     // 在其间插值，既支持固定雷达，也能保留安装姿态的三维投影。
     auto laserPose = [&](Pose base, const rclcpp::Time& t) {
       tf2::Quaternion q;

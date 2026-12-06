@@ -1,0 +1,27 @@
+Start testing: Dec 06 11:37 CST
+----------------------------------------------------------
+3/10 Testing: test_ros_safety
+3/10 Test: test_ros_safety
+Command: "/usr/bin/python3" "-u" "/opt/ros/humble/share/ament_cmake_test/cmake/run_test.py" "/home/cat/robot_vision/ros2_ws/build/autonomous_exploration/test_results/autonomous_exploration/test_ros_safety.xml" "--package-name" "autonomous_exploration" "--generate-result-on-success" "--command" "/usr/bin/python3" "/home/cat/robot_vision/ros2_ws/src/autonomous_exploration/test/test_ros_safety.py" "/home/cat/robot_vision/ros2_ws/build/autonomous_exploration/exploration_node" "/home/cat/robot_vision/ros2_ws/src/autonomous_exploration/config/exploration.yaml"
+Directory: /home/cat/robot_vision/ros2_ws/build/autonomous_exploration
+"test_ros_safety" start time: Dec 06 11:37 CST
+Output:
+----------------------------------------------------------
+-- run_test.py: invoking following command in '/home/cat/robot_vision/ros2_ws/build/autonomous_exploration':
+ - /usr/bin/python3 /home/cat/robot_vision/ros2_ws/src/autonomous_exploration/test/test_ros_safety.py /home/cat/robot_vision/ros2_ws/build/autonomous_exploration/exploration_node /home/cat/robot_vision/ros2_ws/src/autonomous_exploration/config/exploration.yaml
+...
+----------------------------------------------------------------------
+Ran 3 tests in 27.615s
+
+OK
+-- run_test.py: return code 0
+-- run_test.py: generate result file '/home/cat/robot_vision/ros2_ws/build/autonomous_exploration/test_results/autonomous_exploration/test_ros_safety.xml' with successful test
+<end of output>
+Test time =  29.57 sec
+----------------------------------------------------------
+Test Passed.
+"test_ros_safety" end time: Dec 06 11:37 CST
+"test_ros_safety" time elapsed: 00:00:29
+----------------------------------------------------------
+
+End testing: Dec 06 11:37 CST

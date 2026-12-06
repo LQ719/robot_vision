@@ -1,7 +1,12 @@
 #include "autonomous_exploration/ros_node.hpp"
 #include "autonomous_exploration/footprint.hpp"
+#include <ament_index_cpp/get_package_prefix.hpp>
+#include <cerrno>
 #include <fstream>
+#include <spawn.h>
 #include <sstream>
+#include <system_error>
+#include <sys/wait.h>
 #include <unistd.h>
 #include <yaml-cpp/yaml.h>
 namespace ae {
@@ -10,6 +15,33 @@ double age(std::chrono::steady_clock::time_point point) {
   if (point.time_since_epoch().count() == 0)
     return infinity;
   return std::chrono::duration<double>(std::chrono::steady_clock::now() - point).count();
+}
+
+void renderTrajectory(const std::filesystem::path& dir) {
+  auto script = ament_index_cpp::get_package_prefix("autonomous_exploration") +
+                "/lib/autonomous_exploration/render_trajectory.py";
+  auto snapshot = dir.string();
+  char latest[] = "--latest";
+  char* args[] = {script.data(), snapshot.data(), latest, nullptr};
+  // Do not forward the terminal's Ctrl+C to an in-progress PNG export.
+  posix_spawnattr_t attr;
+  int error = posix_spawnattr_init(&attr);
+  if (error)
+    throw std::system_error(error, std::generic_category(), "初始化轨迹图导出");
+  pid_t child;
+  error = posix_spawnattr_setflags(&attr, POSIX_SPAWN_SETPGROUP);
+  if (!error)
+    error = posix_spawn(&child, script.c_str(), nullptr, &attr, args, environ);
+  posix_spawnattr_destroy(&attr);
+  if (error)
+    throw std::system_error(error, std::generic_category(), script);
+  int status;
+  while (waitpid(child, &status, 0) < 0) {
+    if (errno != EINTR)
+      throw std::system_error(errno, std::generic_category(), "等待轨迹图导出");
+  }
+  if (!WIFEXITED(status) || WEXITSTATUS(status) != 0)
+    throw std::runtime_error("轨迹图导出失败，可在已保存的目录重新运行 render_trajectory.py");
 }
 }  // namespace
 void ExplorationNode::publishZero() {
@@ -135,7 +167,7 @@ void ExplorationNode::controlTick() {
   BrakingEvent braking{sim, std::max(0., map_age), speed, pose, {}, {}, {}};
   {
     std::lock_guard<std::mutex> lock(command_mutex_);
-    if (inhibited_ || !claimed_)
+    if (!running_ || inhibited_ || !claimed_)
       return;
     auto result = control(guide, pose, scan, body_, cfg_, previous_, dt, speed);
     emergency = result.emergency;
@@ -221,16 +253,12 @@ void ExplorationNode::work() {
         }
       }
       const auto state = manager_->state();
-      const bool just_finished = ae::terminal(state) && claimed_.exchange(false);
+      const bool just_finished = ae::terminal(state) && claimed_;
       if (just_finished) {
         inhibited_ = true;
         publishZero();
-        try {
-          const auto dir = saveSnapshot(*manager_, state == State::Completed ? "completed" : "failure");
-          RCLCPP_INFO(get_logger(), "已保存任务结果: %s", dir.c_str());
-        } catch (const std::exception& e) {
-          RCLCPP_ERROR(get_logger(), "保存任务结果失败: %s", e.what());
-        }
+        claimed_ = false;
+        saveFinalSnapshot();
       }
       if (just_finished || age(last_output) >= 1) {
         publishOutputs(*manager_);
@@ -414,11 +442,29 @@ void ExplorationNode::stop(const std::shared_ptr<Trigger::Request>,
     response->message = "当前任务已停车";
     return;
   }
-  manager_->stop();
+  claimed_ = false;
+  const auto image = saveFinalSnapshot();
   wake_.notify_one();
   response->success = true;
-  response->message = "任务已停止";
+  response->message = image.empty() ? "任务已停止，轨迹图保存失败，请查看节点日志"
+                                    : "任务已停止，轨迹图已保存到 " + image.string();
 }
+
+std::filesystem::path ExplorationNode::saveFinalSnapshot() {
+  try {
+    if (!terminal(manager_->state()))
+      manager_->stop();
+    const auto dir = saveSnapshot(*manager_,
+                                  manager_->state() == State::Completed ? "completed" : "failure");
+    RCLCPP_INFO(get_logger(), "已保存任务结果: %s", dir.c_str());
+    renderTrajectory(dir);
+    return dir / "trajectory-map.png";
+  } catch (const std::exception& e) {
+    RCLCPP_ERROR(get_logger(), "保存任务结果失败: %s", e.what());
+    return {};
+  }
+}
+
 std::filesystem::path ExplorationNode::saveSnapshot(const Explorer& explorer,
                                                     const std::string& prefix) {
   const auto stamp = std::chrono::duration_cast<std::chrono::nanoseconds>(
@@ -478,16 +524,21 @@ std::filesystem::path ExplorationNode::saveSnapshot(const Explorer& explorer,
 }
 void ExplorationNode::save(const std::shared_ptr<Trigger::Request>,
                            std::shared_ptr<Trigger::Response> response) {
+  std::filesystem::path dir;
   try {
-    std::lock_guard<std::mutex> lock(manager_mutex_);
-    if (!manager_ || !manager_->grid()) {
-      response->message = "尚无地图";
-      return;
+    {
+      std::lock_guard<std::mutex> lock(manager_mutex_);
+      if (!manager_ || !manager_->grid()) {
+        response->message = "尚无地图";
+        return;
+      }
+      dir = saveSnapshot(*manager_, "manual");
     }
-    response->message = saveSnapshot(*manager_, "manual").string();
+    renderTrajectory(dir);
+    response->message = dir.string();
     response->success = true;
   } catch (const std::exception& e) {
-    response->message = e.what();
+    response->message = dir.empty() ? e.what() : "快照已保存到 " + dir.string() + "，" + e.what();
   }
 }
 }  // namespace ae

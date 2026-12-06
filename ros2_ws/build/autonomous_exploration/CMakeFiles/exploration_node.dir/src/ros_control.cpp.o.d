@@ -799,10 +799,13 @@ CMakeFiles/exploration_node.dir/src/ros_control.cpp.o: \
  /opt/ros/humble/include/tf2_msgs/tf2_msgs/msg/detail/tf_message__type_support.hpp \
  /opt/ros/humble/include/tf2_ros/tf2_ros/qos.hpp \
  /home/cat/robot_vision/ros2_ws/src/autonomous_exploration/include/autonomous_exploration/footprint.hpp \
+ /opt/ros/humble/include/ament_index_cpp/ament_index_cpp/get_package_prefix.hpp \
+ /opt/ros/humble/include/ament_index_cpp/ament_index_cpp/visibility_control.h \
  /usr/include/c++/11/fstream \
  /usr/include/aarch64-linux-gnu/c++/11/bits/basic_file.h \
  /usr/include/aarch64-linux-gnu/c++/11/bits/c++io.h \
- /usr/include/c++/11/bits/fstream.tcc /usr/include/yaml-cpp/yaml.h \
+ /usr/include/c++/11/bits/fstream.tcc /usr/include/spawn.h \
+ /usr/include/aarch64-linux-gnu/sys/wait.h /usr/include/yaml-cpp/yaml.h \
  /usr/include/yaml-cpp/parser.h /usr/include/yaml-cpp/dll.h \
  /usr/include/yaml-cpp/emitter.h /usr/include/c++/11/cstddef \
  /usr/include/yaml-cpp/binary.h /usr/include/yaml-cpp/emitterdef.h \

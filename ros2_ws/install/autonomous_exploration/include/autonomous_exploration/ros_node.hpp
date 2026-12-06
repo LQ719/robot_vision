@@ -47,6 +47,7 @@ class ExplorationNode : public rclcpp::Node {
   void stop(const std::shared_ptr<Trigger::Request>, std::shared_ptr<Trigger::Response>);
   void save(const std::shared_ptr<Trigger::Request>, std::shared_ptr<Trigger::Response>);
   std::filesystem::path saveSnapshot(const Explorer&, const std::string& prefix);
+  std::filesystem::path saveFinalSnapshot();
   Config cfg_;
   Footprint body_;
   std::string fixed_frame_, base_frame_, scan_topic_, odom_topic_, command_topic_, guarded_topic_,

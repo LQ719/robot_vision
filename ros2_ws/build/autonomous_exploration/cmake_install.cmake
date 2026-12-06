@@ -63,7 +63,10 @@ if("x${CMAKE_INSTALL_COMPONENT}x" STREQUAL "xUnspecifiedx" OR NOT CMAKE_INSTALL_
 endif()
 
 if("x${CMAKE_INSTALL_COMPONENT}x" STREQUAL "xUnspecifiedx" OR NOT CMAKE_INSTALL_COMPONENT)
-  file(INSTALL DESTINATION "${CMAKE_INSTALL_PREFIX}/lib/autonomous_exploration" TYPE PROGRAM FILES "/home/cat/robot_vision/ros2_ws/src/autonomous_exploration/scripts/imu_odometry.py")
+  file(INSTALL DESTINATION "${CMAKE_INSTALL_PREFIX}/lib/autonomous_exploration" TYPE PROGRAM FILES
+    "/home/cat/robot_vision/ros2_ws/src/autonomous_exploration/scripts/imu_odometry.py"
+    "/home/cat/robot_vision/ros2_ws/src/autonomous_exploration/scripts/render_trajectory.py"
+    )
 endif()
 
 if("x${CMAKE_INSTALL_COMPONENT}x" STREQUAL "xUnspecifiedx" OR NOT CMAKE_INSTALL_COMPONENT)

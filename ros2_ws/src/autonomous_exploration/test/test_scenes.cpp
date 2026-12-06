@@ -391,7 +391,9 @@ TEST(Backtrack, AStuckRobotDoesNotPopAnUnconfirmedParent) {
   event["final_failure"] = "历史原因";
   event["safe_candidates"] = 0;
   event["tested_candidates"] = 0;
+  event["continuous_candidates"] = 43;
   event["used_tolerance"] = false;
+  event["used_continuous"] = true;
   const auto previous_events = summary["planning_events"].size();
   summary["planning_events"].push_back(event);
   {
@@ -411,6 +413,8 @@ TEST(Backtrack, AStuckRobotDoesNotPopAnUnconfirmedParent) {
   ASSERT_EQ(resaved_summary["planning_events"].size(), previous_events + 1);
   EXPECT_EQ(resaved_summary["planning_events"][previous_events]["final_failure"].as<std::string>(),
             "历史原因");
+  EXPECT_EQ(resaved_summary["planning_events"][previous_events]["continuous_candidates"].as<int>(), 43);
+  EXPECT_TRUE(resaved_summary["planning_events"][previous_events]["used_continuous"].as<bool>());
   Scan moved = fresh;
   moved.base.p.x += cfg.goal_position_tolerance + .01;
   EXPECT_THROW(Explorer::recover(cfg, body, dir, moved, moved.stamp + .01), std::invalid_argument);

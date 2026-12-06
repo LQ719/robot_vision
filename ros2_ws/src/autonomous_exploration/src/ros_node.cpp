@@ -104,12 +104,16 @@ ExplorationNode::~ExplorationNode() {
   quiesce();
   if (worker_.joinable())
     worker_.join();
+  // The executor and worker have stopped. A task still claimed here did not get a terminal snapshot.
+  if (claimed_.exchange(false) && manager_)
+    saveFinalSnapshot();
 }
 void ExplorationNode::quiesce() noexcept {
   inhibited_ = true;
-  running_ = false;
+  if (!running_.exchange(false))
+    return;
   wake_.notify_all();
-  if (claimed_.exchange(false)) {
+  if (claimed_) {
     try {
       publishZero();
     } catch (const std::exception& e) {

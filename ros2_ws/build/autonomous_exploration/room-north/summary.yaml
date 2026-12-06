@@ -61,8 +61,8 @@ partial_reason: ""
 home_error_m: 0.055554200507928017
 observable_free_coverage: ~
 collisions: ~
-process_peak_rss_kib: 17372
-process_cpu_percent_since_start: 99.997771734899942
+process_peak_rss_kib: 17376
+process_cpu_percent_since_start: 99.996369221564635
 last_scan_stamp: 566.89999999999998
 robot_pose:
   x: 2.506674276910795
@@ -72,6 +72,8 @@ target:
   x: 2.5
   y: 2.5
 current_motion: NONE
+reobserving: false
+reobservation_attempts: 0
 last_scan_signature:
   ranges:
     - 2.4611658381620436
@@ -154,7 +156,9 @@ planning_events:
     final_failure: ""
     safe_candidates: 0
     tested_candidates: 0
+    continuous_candidates: 0
     used_tolerance: false
+    used_continuous: false
   - time: 11.5
     robot_x: 1.6651448661799984
     robot_y: 2.9580560455348097
@@ -170,7 +174,9 @@ planning_events:
     final_failure: ""
     safe_candidates: 0
     tested_candidates: 0
+    continuous_candidates: 0
     used_tolerance: false
+    used_continuous: false
   - time: 23.050000000000001
     robot_x: 2.5335675316748429
     robot_y: 3.4831871699769446
@@ -186,7 +192,9 @@ planning_events:
     final_failure: ""
     safe_candidates: 0
     tested_candidates: 0
+    continuous_candidates: 0
     used_tolerance: false
+    used_continuous: false
   - time: 37
     robot_x: 4.0059067212498398
     robot_y: 4.4921357141336946
@@ -202,7 +210,9 @@ planning_events:
     final_failure: ""
     safe_candidates: 0
     tested_candidates: 0
+    continuous_candidates: 0
     used_tolerance: false
+    used_continuous: false
   - time: 55.300000000000004
     robot_x: 2.5984588825412875
     robot_y: 3.515952604748394
@@ -218,7 +228,9 @@ planning_events:
     final_failure: ""
     safe_candidates: 0
     tested_candidates: 0
+    continuous_candidates: 0
     used_tolerance: false
+    used_continuous: false
   - time: 63.100000000000001
     robot_x: 1.7288424692550155
     robot_y: 2.9964400439796175
@@ -234,7 +246,9 @@ planning_events:
     final_failure: ""
     safe_candidates: 0
     tested_candidates: 0
+    continuous_candidates: 0
     used_tolerance: false
+    used_continuous: false
   - time: 73.299999999999997
     robot_x: 2.4368684014867608
     robot_y: 2.5376698049962738
@@ -250,7 +264,9 @@ planning_events:
     final_failure: ""
     safe_candidates: 0
     tested_candidates: 0
+    continuous_candidates: 0
     used_tolerance: false
+    used_continuous: false
   - time: 86.5
     robot_x: 2.8938586201349796
     robot_y: 1.035990442849906
@@ -266,7 +282,9 @@ planning_events:
     final_failure: ""
     safe_candidates: 0
     tested_candidates: 0
+    continuous_candidates: 0
     used_tolerance: false
+    used_continuous: false
   - time: 98.050000000000011
     robot_x: 4.0044534202121831
     robot_y: -0.015902997811941821
@@ -282,7 +300,9 @@ planning_events:
     final_failure: ""
     safe_candidates: 0
     tested_candidates: 0
+    continuous_candidates: 0
     used_tolerance: false
+    used_continuous: false
   - time: 117.7
     robot_x: 1.8976723429157936
     robot_y: 0.21382464653357966
@@ -298,7 +318,9 @@ planning_events:
     final_failure: ""
     safe_candidates: 0
     tested_candidates: 0
+    continuous_candidates: 0
     used_tolerance: false
+    used_continuous: false
   - time: 138.09999999999999
     robot_x: 3.9321294182014022
     robot_y: -0.00703185834541747
@@ -314,7 +336,9 @@ planning_events:
     final_failure: ""
     safe_candidates: 0
     tested_candidates: 0
+    continuous_candidates: 0
     used_tolerance: false
+    used_continuous: false
   - time: 151.30000000000001
     robot_x: 2.9734206005532919
     robot_y: 0.41533958762318701
@@ -330,7 +354,9 @@ planning_events:
     final_failure: ""
     safe_candidates: 0
     tested_candidates: 0
+    continuous_candidates: 0
     used_tolerance: false
+    used_continuous: false
   - time: 164.95000000000002
     robot_x: 3.9235488725137149
     robot_y: 0.015396658842808284
@@ -346,7 +372,9 @@ planning_events:
     final_failure: ""
     safe_candidates: 0
     tested_candidates: 0
+    continuous_candidates: 0
     used_tolerance: false
+    used_continuous: false
   - time: 180.10000000000002
     robot_x: 2.9462769187270861
     robot_y: 0.98609469463616228
@@ -362,7 +390,9 @@ planning_events:
     final_failure: ""
     safe_candidates: 0
     tested_candidates: 0
+    continuous_candidates: 0
     used_tolerance: false
+    used_continuous: false
   - time: 191.80000000000001
     robot_x: 2.5146582582526649
     robot_y: 2.4162932764561766
@@ -378,7 +408,9 @@ planning_events:
     final_failure: ""
     safe_candidates: 0
     tested_candidates: 0
+    continuous_candidates: 0
     used_tolerance: false
+    used_continuous: false
   - time: 226.45000000000002
     robot_x: 0.50889500677456445
     robot_y: 0.59787314394667423
@@ -394,7 +426,9 @@ planning_events:
     final_failure: ""
     safe_candidates: 0
     tested_candidates: 0
+    continuous_candidates: 0
     used_tolerance: false
+    used_continuous: false
   - time: 246.70000000000002
     robot_x: -2.152972267213431
     robot_y: -0.15351614935873217
@@ -410,7 +444,9 @@ planning_events:
     final_failure: ""
     safe_candidates: 0
     tested_candidates: 0
+    continuous_candidates: 0
     used_tolerance: false
+    used_continuous: false
   - time: 255.25
     robot_x: -3.1321702388456467
     robot_y: 0.085816301993905442
@@ -426,7 +462,9 @@ planning_events:
     final_failure: ""
     safe_candidates: 0
     tested_candidates: 0
+    continuous_candidates: 0
     used_tolerance: false
+    used_continuous: false
   - time: 264.10000000000002
     robot_x: -4.1855349148176737
     robot_y: 0.53583416534852113
@@ -442,7 +480,9 @@ planning_events:
     final_failure: ""
     safe_candidates: 0
     tested_candidates: 0
+    continuous_candidates: 0
     used_tolerance: false
+    used_continuous: false
   - time: 273.55000000000001
     robot_x: -4.1562267255642205
     robot_y: -0.1530721563400487
@@ -458,7 +498,9 @@ planning_events:
     final_failure: ""
     safe_candidates: 0
     tested_candidates: 0
+    continuous_candidates: 0
     used_tolerance: false
+    used_continuous: false
   - time: 294.69999999999999
     robot_x: -2.9213703896134331
     robot_y: 1.8387555643784335
@@ -474,7 +516,9 @@ planning_events:
     final_failure: ""
     safe_candidates: 0
     tested_candidates: 0
+    continuous_candidates: 0
     used_tolerance: false
+    used_continuous: false
   - time: 317.35000000000002
     robot_x: -4.1169372852887056
     robot_y: -0.076353574935042134
@@ -490,7 +534,9 @@ planning_events:
     final_failure: ""
     safe_candidates: 0
     tested_candidates: 0
+    continuous_candidates: 0
     used_tolerance: false
+    used_continuous: false
   - time: 326.5
     robot_x: -4.1804841815189482
     robot_y: 0.44426585564517901
@@ -506,7 +552,9 @@ planning_events:
     final_failure: ""
     safe_candidates: 0
     tested_candidates: 0
+    continuous_candidates: 0
     used_tolerance: false
+    used_continuous: false
   - time: 337.75
     robot_x: -3.2113874141076373
     robot_y: 0.11534020039171214
@@ -522,7 +570,9 @@ planning_events:
     final_failure: ""
     safe_candidates: 0
     tested_candidates: 0
+    continuous_candidates: 0
     used_tolerance: false
+    used_continuous: false
   - time: 345.55000000000001
     robot_x: -2.2317843604638048
     robot_y: -0.13397826483407427
@@ -538,7 +588,9 @@ planning_events:
     final_failure: ""
     safe_candidates: 0
     tested_candidates: 0
+    continuous_candidates: 0
     used_tolerance: false
+    used_continuous: false
   - time: 359.80000000000001
     robot_x: -1.9019224411934164
     robot_y: -1.8233966322326212
@@ -554,7 +606,9 @@ planning_events:
     final_failure: ""
     safe_candidates: 0
     tested_candidates: 0
+    continuous_candidates: 0
     used_tolerance: false
+    used_continuous: false
   - time: 380.65000000000003
     robot_x: 0.72102919617475458
     robot_y: -2.5093177706097398
@@ -570,7 +624,9 @@ planning_events:
     final_failure: ""
     safe_candidates: 0
     tested_candidates: 0
+    continuous_candidates: 0
     used_tolerance: false
+    used_continuous: false
   - time: 404.95000000000005
     robot_x: -1.8241292632251382
     robot_y: -1.8428804681280893
@@ -586,7 +642,9 @@ planning_events:
     final_failure: ""
     safe_candidates: 0
     tested_candidates: 0
+    continuous_candidates: 0
     used_tolerance: false
+    used_continuous: false
   - time: 418.60000000000002
     robot_x: -2.1374110865433389
     robot_y: -0.24128667858516514
@@ -602,7 +660,9 @@ planning_events:
     final_failure: ""
     safe_candidates: 0
     tested_candidates: 0
+    continuous_candidates: 0
     used_tolerance: false
+    used_continuous: false
   - time: 441.55000000000001
     robot_x: 0.44497279372640886
     robot_y: 0.55075376538482168
@@ -618,7 +678,9 @@ planning_events:
     final_failure: ""
     safe_candidates: 0
     tested_candidates: 0
+    continuous_candidates: 0
     used_tolerance: false
+    used_continuous: false
   - time: 488.35000000000002
     robot_x: -3.8780110901376288
     robot_y: -2.9481308060758842
@@ -634,7 +696,9 @@ planning_events:
     final_failure: ""
     safe_candidates: 0
     tested_candidates: 0
+    continuous_candidates: 0
     used_tolerance: false
+    used_continuous: false
   - time: 495.10000000000002
     robot_x: -3.8619044999664562
     robot_y: -2.9407091617070682
@@ -650,7 +714,9 @@ planning_events:
     final_failure: ""
     safe_candidates: 0
     tested_candidates: 0
+    continuous_candidates: 0
     used_tolerance: false
+    used_continuous: false
 frontier_visits_history:
   - boundary_x: -4.625
     boundary_y: 1.1749999999999998

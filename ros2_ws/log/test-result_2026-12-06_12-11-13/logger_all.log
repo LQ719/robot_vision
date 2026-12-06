@@ -1,0 +1,16 @@
+[0.320s] DEBUG:colcon:Command line arguments: ['/usr/bin/colcon', 'test-result', '--test-result-base', 'build/autonomous_exploration', '--all']
+[0.321s] DEBUG:colcon:Parsed command line arguments: Namespace(log_base=None, log_level=None, verb_name='test-result', test_result_base='build/autonomous_exploration', all=True, result_files_only=False, verbose=False, delete=False, delete_yes=False, verb_parser=<colcon_defaults.argument_parser.defaults.DefaultArgumentsDecorator object at 0x7f92e22920>, verb_extension=<colcon_test_result.verb.test_result.TestResultVerb object at 0x7f92e215d0>, main=<bound method TestResultVerb.main of <colcon_test_result.verb.test_result.TestResultVerb object at 0x7f92e215d0>>)
+[0.333s] Level 1:colcon.colcon_test_result.test_result:get_test_results(ctest)
+[0.341s] Level 1:colcon.colcon_test_result.test_result:get_test_results(xunit)
+[0.345s] DEBUG:colcon.colcon_test_result.test_result.xunit:Skipping 'build/autonomous_exploration/Testing/20261204-0351/Test.xml': the root tag is neither 'testsuite' nor 'testsuites'
+[0.347s] DEBUG:colcon.colcon_test_result.test_result.xunit:Skipping 'build/autonomous_exploration/Testing/20261204-0524/Test.xml': the root tag is neither 'testsuite' nor 'testsuites'
+[0.349s] DEBUG:colcon.colcon_test_result.test_result.xunit:Skipping 'build/autonomous_exploration/Testing/20261204-0525/Test.xml': the root tag is neither 'testsuite' nor 'testsuites'
+[0.350s] DEBUG:colcon.colcon_test_result.test_result.xunit:Skipping 'build/autonomous_exploration/Testing/20261204-0544/Test.xml': the root tag is neither 'testsuite' nor 'testsuites'
+[0.352s] DEBUG:colcon.colcon_test_result.test_result.xunit:Skipping 'build/autonomous_exploration/Testing/20261204-0635/Test.xml': the root tag is neither 'testsuite' nor 'testsuites'
+[0.354s] DEBUG:colcon.colcon_test_result.test_result.xunit:Skipping 'build/autonomous_exploration/Testing/20261204-0644/Test.xml': the root tag is neither 'testsuite' nor 'testsuites'
+[0.361s] DEBUG:colcon.colcon_test_result.test_result.xunit:Skipping 'build/autonomous_exploration/Testing/20261204-1244/Test.xml': the root tag is neither 'testsuite' nor 'testsuites'
+[0.363s] DEBUG:colcon.colcon_test_result.test_result.xunit:Skipping 'build/autonomous_exploration/Testing/20261204-1353/Test.xml': the root tag is neither 'testsuite' nor 'testsuites'
+[0.366s] DEBUG:colcon.colcon_test_result.test_result.xunit:Skipping 'build/autonomous_exploration/Testing/20261204-1356/Test.xml': the root tag is neither 'testsuite' nor 'testsuites'
+[0.367s] DEBUG:colcon.colcon_test_result.test_result.xunit:Skipping 'build/autonomous_exploration/Testing/20261206-0337/Test.xml': the root tag is neither 'testsuite' nor 'testsuites'
+[0.369s] DEBUG:colcon.colcon_test_result.test_result.xunit:Skipping 'build/autonomous_exploration/Testing/20261206-0408/Test.xml': the root tag is neither 'testsuite' nor 'testsuites'
+[0.371s] DEBUG:colcon.colcon_test_result.test_result.xunit:Skipping 'build/autonomous_exploration/Testing/20261206-0410/Test.xml': the root tag is neither 'testsuite' nor 'testsuites'

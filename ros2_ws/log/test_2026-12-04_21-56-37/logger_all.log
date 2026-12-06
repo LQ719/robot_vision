@@ -1,0 +1,125 @@
+[0.577s] DEBUG:colcon:Command line arguments: ['/usr/bin/colcon', 'test', '--packages-select', 'autonomous_exploration', '--return-code-on-test-failure', '--event-handlers', 'console_direct+']
+[0.577s] DEBUG:colcon:Parsed command line arguments: Namespace(log_base=None, log_level=None, verb_name='test', build_base='build', install_base='install', merge_install=False, test_result_base=None, retest_until_fail=0, retest_until_pass=0, abort_on_error=False, return_code_on_test_failure=True, executor='parallel', parallel_workers=8, event_handlers=['console_direct+'], ignore_user_meta=False, metas=['./colcon.meta'], base_paths=['.'], packages_ignore=None, packages_ignore_regex=None, paths=None, packages_up_to=None, packages_up_to_regex=None, packages_above=None, packages_above_and_dependencies=None, packages_above_depth=None, packages_select_by_dep=None, packages_skip_by_dep=None, packages_skip_up_to=None, packages_select_build_failed=False, packages_skip_build_finished=False, packages_select_test_failures=False, packages_skip_test_passed=False, packages_select=['autonomous_exploration'], packages_skip=None, packages_select_regex=None, packages_skip_regex=None, packages_start=None, packages_end=None, allow_overriding=[], ctest_args=None, python_testing=None, pytest_args=None, pytest_with_coverage=False, unittest_args=None, verb_parser=<colcon_defaults.argument_parser.defaults.DefaultArgumentsDecorator object at 0x7f88ca2770>, verb_extension=<colcon_core.verb.test.TestVerb object at 0x7f88dcb2b0>, main=<bound method TestVerb.main of <colcon_core.verb.test.TestVerb object at 0x7f88dcb2b0>>)
+[1.046s] Level 1:colcon.colcon_core.package_discovery:discover_packages(colcon_meta) check parameters
+[1.046s] Level 1:colcon.colcon_core.package_discovery:discover_packages(recursive) check parameters
+[1.047s] Level 1:colcon.colcon_core.package_discovery:discover_packages(ignore) check parameters
+[1.047s] Level 1:colcon.colcon_core.package_discovery:discover_packages(path) check parameters
+[1.047s] Level 1:colcon.colcon_core.package_discovery:discover_packages(colcon_meta) discover
+[1.047s] Level 1:colcon.colcon_core.package_discovery:discover_packages(recursive) discover
+[1.047s] INFO:colcon.colcon_core.package_discovery:Crawling recursively for packages in '/home/cat/robot_vision/ros2_ws'
+[1.048s] Level 1:colcon.colcon_core.package_identification:_identify(.) by extensions ['ignore', 'ignore_ament_install']
+[1.048s] Level 1:colcon.colcon_core.package_identification:_identify(.) by extension 'ignore'
+[1.048s] Level 1:colcon.colcon_core.package_identification:_identify(.) by extension 'ignore_ament_install'
+[1.048s] Level 1:colcon.colcon_core.package_identification:_identify(.) by extensions ['colcon_pkg']
+[1.048s] Level 1:colcon.colcon_core.package_identification:_identify(.) by extension 'colcon_pkg'
+[1.049s] Level 1:colcon.colcon_core.package_identification:_identify(.) by extensions ['colcon_meta']
+[1.049s] Level 1:colcon.colcon_core.package_identification:_identify(.) by extension 'colcon_meta'
+[1.049s] Level 1:colcon.colcon_core.package_identification:_identify(.) by extensions ['ros']
+[1.049s] Level 1:colcon.colcon_core.package_identification:_identify(.) by extension 'ros'
+[1.092s] Level 1:colcon.colcon_core.package_identification:_identify(.) by extensions ['cmake', 'python']
+[1.092s] Level 1:colcon.colcon_core.package_identification:_identify(.) by extension 'cmake'
+[1.092s] Level 1:colcon.colcon_core.package_identification:_identify(.) by extension 'python'
+[1.092s] Level 1:colcon.colcon_core.package_identification:_identify(.) by extensions ['python_setup_py']
+[1.092s] Level 1:colcon.colcon_core.package_identification:_identify(.) by extension 'python_setup_py'
+[1.093s] Level 1:colcon.colcon_core.package_identification:_identify(build) by extensions ['ignore', 'ignore_ament_install']
+[1.093s] Level 1:colcon.colcon_core.package_identification:_identify(build) by extension 'ignore'
+[1.093s] Level 1:colcon.colcon_core.package_identification:_identify(build) ignored
+[1.094s] Level 1:colcon.colcon_core.package_identification:_identify(exploration_runs) by extensions ['ignore', 'ignore_ament_install']
+[1.094s] Level 1:colcon.colcon_core.package_identification:_identify(exploration_runs) by extension 'ignore'
+[1.094s] Level 1:colcon.colcon_core.package_identification:_identify(exploration_runs) by extension 'ignore_ament_install'
+[1.094s] Level 1:colcon.colcon_core.package_identification:_identify(exploration_runs) by extensions ['colcon_pkg']
+[1.095s] Level 1:colcon.colcon_core.package_identification:_identify(exploration_runs) by extension 'colcon_pkg'
+[1.095s] Level 1:colcon.colcon_core.package_identification:_identify(exploration_runs) by extensions ['colcon_meta']
+[1.095s] Level 1:colcon.colcon_core.package_identification:_identify(exploration_runs) by extension 'colcon_meta'
+[1.095s] Level 1:colcon.colcon_core.package_identification:_identify(exploration_runs) by extensions ['ros']
+[1.095s] Level 1:colcon.colcon_core.package_identification:_identify(exploration_runs) by extension 'ros'
+[1.095s] Level 1:colcon.colcon_core.package_identification:_identify(exploration_runs) by extensions ['cmake', 'python']
+[1.095s] Level 1:colcon.colcon_core.package_identification:_identify(exploration_runs) by extension 'cmake'
+[1.095s] Level 1:colcon.colcon_core.package_identification:_identify(exploration_runs) by extension 'python'
+[1.096s] Level 1:colcon.colcon_core.package_identification:_identify(exploration_runs) by extensions ['python_setup_py']
+[1.096s] Level 1:colcon.colcon_core.package_identification:_identify(exploration_runs) by extension 'python_setup_py'
+[1.096s] Level 1:colcon.colcon_core.package_identification:_identify(exploration_runs/1796364303733-6294) by extensions ['ignore', 'ignore_ament_install']
+[1.096s] Level 1:colcon.colcon_core.package_identification:_identify(exploration_runs/1796364303733-6294) by extension 'ignore'
+[1.096s] Level 1:colcon.colcon_core.package_identification:_identify(exploration_runs/1796364303733-6294) by extension 'ignore_ament_install'
+[1.097s] Level 1:colcon.colcon_core.package_identification:_identify(exploration_runs/1796364303733-6294) by extensions ['colcon_pkg']
+[1.097s] Level 1:colcon.colcon_core.package_identification:_identify(exploration_runs/1796364303733-6294) by extension 'colcon_pkg'
+[1.097s] Level 1:colcon.colcon_core.package_identification:_identify(exploration_runs/1796364303733-6294) by extensions ['colcon_meta']
+[1.097s] Level 1:colcon.colcon_core.package_identification:_identify(exploration_runs/1796364303733-6294) by extension 'colcon_meta'
+[1.097s] Level 1:colcon.colcon_core.package_identification:_identify(exploration_runs/1796364303733-6294) by extensions ['ros']
+[1.097s] Level 1:colcon.colcon_core.package_identification:_identify(exploration_runs/1796364303733-6294) by extension 'ros'
+[1.097s] Level 1:colcon.colcon_core.package_identification:_identify(exploration_runs/1796364303733-6294) by extensions ['cmake', 'python']
+[1.098s] Level 1:colcon.colcon_core.package_identification:_identify(exploration_runs/1796364303733-6294) by extension 'cmake'
+[1.098s] Level 1:colcon.colcon_core.package_identification:_identify(exploration_runs/1796364303733-6294) by extension 'python'
+[1.098s] Level 1:colcon.colcon_core.package_identification:_identify(exploration_runs/1796364303733-6294) by extensions ['python_setup_py']
+[1.098s] Level 1:colcon.colcon_core.package_identification:_identify(exploration_runs/1796364303733-6294) by extension 'python_setup_py'
+[1.098s] Level 1:colcon.colcon_core.package_identification:_identify(exploration_runs/failure-1796377424679128024-9933) by extensions ['ignore', 'ignore_ament_install']
+[1.099s] Level 1:colcon.colcon_core.package_identification:_identify(exploration_runs/failure-1796377424679128024-9933) by extension 'ignore'
+[1.099s] Level 1:colcon.colcon_core.package_identification:_identify(exploration_runs/failure-1796377424679128024-9933) by extension 'ignore_ament_install'
+[1.099s] Level 1:colcon.colcon_core.package_identification:_identify(exploration_runs/failure-1796377424679128024-9933) by extensions ['colcon_pkg']
+[1.099s] Level 1:colcon.colcon_core.package_identification:_identify(exploration_runs/failure-1796377424679128024-9933) by extension 'colcon_pkg'
+[1.099s] Level 1:colcon.colcon_core.package_identification:_identify(exploration_runs/failure-1796377424679128024-9933) by extensions ['colcon_meta']
+[1.099s] Level 1:colcon.colcon_core.package_identification:_identify(exploration_runs/failure-1796377424679128024-9933) by extension 'colcon_meta'
+[1.099s] Level 1:colcon.colcon_core.package_identification:_identify(exploration_runs/failure-1796377424679128024-9933) by extensions ['ros']
+[1.100s] Level 1:colcon.colcon_core.package_identification:_identify(exploration_runs/failure-1796377424679128024-9933) by extension 'ros'
+[1.100s] Level 1:colcon.colcon_core.package_identification:_identify(exploration_runs/failure-1796377424679128024-9933) by extensions ['cmake', 'python']
+[1.100s] Level 1:colcon.colcon_core.package_identification:_identify(exploration_runs/failure-1796377424679128024-9933) by extension 'cmake'
+[1.100s] Level 1:colcon.colcon_core.package_identification:_identify(exploration_runs/failure-1796377424679128024-9933) by extension 'python'
+[1.100s] Level 1:colcon.colcon_core.package_identification:_identify(exploration_runs/failure-1796377424679128024-9933) by extensions ['python_setup_py']
+[1.100s] Level 1:colcon.colcon_core.package_identification:_identify(exploration_runs/failure-1796377424679128024-9933) by extension 'python_setup_py'
+[1.101s] Level 1:colcon.colcon_core.package_identification:_identify(install) by extensions ['ignore', 'ignore_ament_install']
+[1.101s] Level 1:colcon.colcon_core.package_identification:_identify(install) by extension 'ignore'
+[1.101s] Level 1:colcon.colcon_core.package_identification:_identify(install) ignored
+[1.101s] Level 1:colcon.colcon_core.package_identification:_identify(log) by extensions ['ignore', 'ignore_ament_install']
+[1.102s] Level 1:colcon.colcon_core.package_identification:_identify(log) by extension 'ignore'
+[1.102s] Level 1:colcon.colcon_core.package_identification:_identify(log) ignored
+[1.102s] Level 1:colcon.colcon_core.package_identification:_identify(src) by extensions ['ignore', 'ignore_ament_install']
+[1.102s] Level 1:colcon.colcon_core.package_identification:_identify(src) by extension 'ignore'
+[1.103s] Level 1:colcon.colcon_core.package_identification:_identify(src) by extension 'ignore_ament_install'
+[1.103s] Level 1:colcon.colcon_core.package_identification:_identify(src) by extensions ['colcon_pkg']
+[1.103s] Level 1:colcon.colcon_core.package_identification:_identify(src) by extension 'colcon_pkg'
+[1.103s] Level 1:colcon.colcon_core.package_identification:_identify(src) by extensions ['colcon_meta']
+[1.103s] Level 1:colcon.colcon_core.package_identification:_identify(src) by extension 'colcon_meta'
+[1.103s] Level 1:colcon.colcon_core.package_identification:_identify(src) by extensions ['ros']
+[1.103s] Level 1:colcon.colcon_core.package_identification:_identify(src) by extension 'ros'
+[1.104s] Level 1:colcon.colcon_core.package_identification:_identify(src) by extensions ['cmake', 'python']
+[1.104s] Level 1:colcon.colcon_core.package_identification:_identify(src) by extension 'cmake'
+[1.104s] Level 1:colcon.colcon_core.package_identification:_identify(src) by extension 'python'
+[1.104s] Level 1:colcon.colcon_core.package_identification:_identify(src) by extensions ['python_setup_py']
+[1.104s] Level 1:colcon.colcon_core.package_identification:_identify(src) by extension 'python_setup_py'
+[1.104s] Level 1:colcon.colcon_core.package_identification:_identify(src/autonomous_exploration) by extensions ['ignore', 'ignore_ament_install']
+[1.105s] Level 1:colcon.colcon_core.package_identification:_identify(src/autonomous_exploration) by extension 'ignore'
+[1.105s] Level 1:colcon.colcon_core.package_identification:_identify(src/autonomous_exploration) by extension 'ignore_ament_install'
+[1.105s] Level 1:colcon.colcon_core.package_identification:_identify(src/autonomous_exploration) by extensions ['colcon_pkg']
+[1.105s] Level 1:colcon.colcon_core.package_identification:_identify(src/autonomous_exploration) by extension 'colcon_pkg'
+[1.105s] Level 1:colcon.colcon_core.package_identification:_identify(src/autonomous_exploration) by extensions ['colcon_meta']
+[1.105s] Level 1:colcon.colcon_core.package_identification:_identify(src/autonomous_exploration) by extension 'colcon_meta'
+[1.105s] Level 1:colcon.colcon_core.package_identification:_identify(src/autonomous_exploration) by extensions ['ros']
+[1.106s] Level 1:colcon.colcon_core.package_identification:_identify(src/autonomous_exploration) by extension 'ros'
+[1.118s] DEBUG:colcon.colcon_core.package_identification:Package 'src/autonomous_exploration' with type 'ros.ament_cmake' and name 'autonomous_exploration'
+[1.118s] Level 1:colcon.colcon_core.package_discovery:discover_packages(recursive) using defaults
+[1.119s] Level 1:colcon.colcon_core.package_discovery:discover_packages(ignore) discover
+[1.119s] Level 1:colcon.colcon_core.package_discovery:discover_packages(ignore) using defaults
+[1.119s] Level 1:colcon.colcon_core.package_discovery:discover_packages(path) discover
+[1.119s] Level 1:colcon.colcon_core.package_discovery:discover_packages(path) using defaults
+[1.128s] Level 5:colcon.colcon_core.verb:set package 'autonomous_exploration' test argument 'ctest_args' from command line to 'None'
+[1.128s] Level 5:colcon.colcon_core.verb:set package 'autonomous_exploration' test argument 'python_testing' from command line to 'None'
+[1.128s] Level 5:colcon.colcon_core.verb:set package 'autonomous_exploration' test argument 'pytest_args' from command line to 'None'
+[1.128s] Level 5:colcon.colcon_core.verb:set package 'autonomous_exploration' test argument 'pytest_with_coverage' from command line to 'False'
+[1.128s] Level 5:colcon.colcon_core.verb:set package 'autonomous_exploration' test argument 'unittest_args' from command line to 'None'
+[1.128s] Level 5:colcon.colcon_core.verb:set package 'autonomous_exploration' test argument 'retest_until_pass' from command line to '0'
+[1.128s] Level 5:colcon.colcon_core.verb:set package 'autonomous_exploration' test argument 'retest_until_fail' from command line to '0'
+[1.129s] DEBUG:colcon.colcon_core.verb.test:Testing package 'autonomous_exploration' with the following arguments: {'build_base': '/home/cat/robot_vision/ros2_ws/build/autonomous_exploration', 'ctest_args': None, 'install_base': '/home/cat/robot_vision/ros2_ws/install/autonomous_exploration', 'path': '/home/cat/robot_vision/ros2_ws/src/autonomous_exploration', 'pytest_args': None, 'pytest_with_coverage': False, 'python_testing': None, 'retest_until_fail': 0, 'retest_until_pass': 0, 'test_result_base': None, 'unittest_args': None}
+[1.129s] INFO:colcon.colcon_core.executor:Executing jobs using 'parallel' executor
+[1.132s] DEBUG:colcon.colcon_parallel_executor.executor.parallel:run_until_complete
+[1.134s] INFO:colcon.colcon_ros.task.ament_cmake.test:Testing ROS package in '/home/cat/robot_vision/ros2_ws/src/autonomous_exploration' with build type 'ament_cmake'
+[1.134s] INFO:colcon.colcon_cmake.task.cmake.test:Testing CMake package in '/home/cat/robot_vision/ros2_ws/src/autonomous_exploration'
+[1.141s] INFO:colcon.colcon_core.plugin_system:Skipping extension 'colcon_core.shell.bat': Not used on non-Windows systems
+[1.142s] INFO:colcon.colcon_core.shell:Skip shell extension 'powershell' for command environment: Not usable outside of PowerShell
+[1.143s] DEBUG:colcon.colcon_core.shell:Skip shell extension 'dsv' for command environment
+[1.219s] DEBUG:colcon.colcon_core.event_handler.log_command:Invoking command in '/home/cat/robot_vision/ros2_ws/build/autonomous_exploration': /usr/bin/ctest -C Release -D ExperimentalTest --no-compress-output -V --force-new-ctest-process
+[46.276s] DEBUG:colcon.colcon_parallel_executor.executor.parallel:closing loop
+[46.281s] DEBUG:colcon.colcon_core.event_handler.log_command:Invoked command in '/home/cat/robot_vision/ros2_ws/build/autonomous_exploration' returned '0': /usr/bin/ctest -C Release -D ExperimentalTest --no-compress-output -V --force-new-ctest-process
+[46.283s] DEBUG:colcon.colcon_parallel_executor.executor.parallel:loop closed
+[46.283s] DEBUG:colcon.colcon_parallel_executor.executor.parallel:run_until_complete finished with '0'
+[46.286s] DEBUG:colcon.colcon_core.event_reactor:joining thread
+[46.293s] DEBUG:colcon.colcon_core.event_reactor:joined thread

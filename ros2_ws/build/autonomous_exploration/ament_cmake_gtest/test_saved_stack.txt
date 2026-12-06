@@ -2,16 +2,18 @@
  - /home/cat/robot_vision/ros2_ws/build/autonomous_exploration/test_saved_stack --gtest_output=xml:/home/cat/robot_vision/ros2_ws/build/autonomous_exploration/test_results/autonomous_exploration/test_saved_stack.gtest.xml
 
 Running main() from /opt/ros/humble/src/gtest_vendor/src/gtest_main.cc
-[==========] Running 1 test from 1 test suite.
+[==========] Running 2 tests from 1 test suite.
 [----------] Global test environment set-up.
-[----------] 1 test from Recovery
+[----------] 2 tests from Recovery
 [ RUN      ] Recovery.ArchivedBacktrackRetainsOwnerUntilPhysicalArrival
-[       OK ] Recovery.ArchivedBacktrackRetainsOwnerUntilPhysicalArrival (132 ms)
-[----------] 1 test from Recovery (132 ms total)
+[       OK ] Recovery.ArchivedBacktrackRetainsOwnerUntilPhysicalArrival (143 ms)
+[ RUN      ] Recovery.InterruptedViewRouteRetainsViewUntilItsRetryBudgetExpires
+[       OK ] Recovery.InterruptedViewRouteRetainsViewUntilItsRetryBudgetExpires (139 ms)
+[----------] 2 tests from Recovery (282 ms total)
 
 [----------] Global test environment tear-down
-[==========] 1 test from 1 test suite ran. (132 ms total)
-[  PASSED  ] 1 test.
+[==========] 2 tests from 1 test suite ran. (282 ms total)
+[  PASSED  ] 2 tests.
 
 
 -- run_test.py: return code 0

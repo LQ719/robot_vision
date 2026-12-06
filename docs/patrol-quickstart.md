@@ -42,7 +42,7 @@ env ROS_DOMAIN_ID=20 ./scripts/start-patrol --mode auto --wait-input 30 --durati
 cd /home/cat/robot_vision/ros2_ws
 source /opt/ros/humble/setup.bash
 source install/setup.bash
-env ROS_DOMAIN_ID=20 ros2 launch autonomous_exploration exploration_imu.launch.py
+env ROS_DOMAIN_ID=20 ros2 launch autonomous_exploration exploration.launch.py
 ```
 
 **鲁班猫终端二**运行视觉记录。这里的 `manual` 表示视觉进程只收图和识别，车辆仍由终端一的探索节点自动驾驶。
@@ -69,7 +69,7 @@ ros2 service call /exploration/save std_srvs/srv/Trigger '{}'
 ros2 service call /vision/stop std_srvs/srv/Trigger '{}'
 ```
 
-任务自行进入 `COMPLETED` 时，直接执行保存和结束视觉日志的命令。电脑端的 RViz 可使用固定系 `odom`，添加 Map 话题 `/exploration/map` 与 Path 话题 `/exploration/trajectory`。蓝图上未知区域和实际行车轨迹应分别查看。默认的纯轮式里程计入口仍可使用 `exploration.launch.py`。
+任务自行进入 `COMPLETED` 时，直接执行保存和结束视觉日志的命令。电脑端的 RViz 固定系使用 `ros2 param get /autonomous_exploration fixed_frame` 返回的名称，添加 Map 话题 `/exploration/map` 与 Path 话题 `/exploration/trajectory`。蓝图上未知区域和实际行车轨迹应分别查看。纯轮式里程计对照实验可在启动命令末尾加 `localization:=wheel`。
 
 ## 3. 在电脑上打开实时画面
 

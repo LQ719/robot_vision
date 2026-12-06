@@ -7,12 +7,16 @@ struct PlanReport {
   std::string final_failure;
   int safe_candidates{};
   int tested_candidates{};
+  int continuous_candidates{};
   bool used_tolerance{};
+  bool used_continuous{};
 };
 std::vector<Point> plan(const Grid&, Point start, Point goal, std::string* failure = nullptr);
-// 在原目标的位置容差内寻找安全可达的格心，不改变最终到达判定。
+// 在原目标的位置容差内寻找安全可达的格心或连续落点，不改变最终到达判定。
 std::vector<Point> planWithinTolerance(const Grid&, Point start, Point goal, double tolerance,
                                        PlanReport* report = nullptr);
+// 回溯目标受阻时，寻找不同方位、可视目标的安全观察路线；落点不是回溯目标。
+std::vector<Point> planReobservation(const Grid&, Point start, Point goal, const Config&);
 std::vector<double> travelCosts(const Grid&, Point start);
 std::vector<Frontier> frontiers(const Grid&, Point start, const Config&,
                                 const std::vector<double>& costs,

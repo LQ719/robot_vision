@@ -105,6 +105,9 @@ class Explorer {
   const std::optional<FailureContext>& lastFailure() const { return last_failure_; }
   Guidance guidance() const { return guidance_; }
   Point target() const { return target_; }
+  bool reobserving() const { return reobserving_; }
+  int reobservationAttempts() const { return reobservation_attempts_; }
+  const std::optional<Point>& reobservationView() const { return reobservation_view_; }
   double lastScanStamp() const { return scan_.stamp; }
 
  private:
@@ -123,6 +126,7 @@ class Explorer {
   void dispatch(Point, Motion, double);
   void planTick(double);
   void motionTick(double);
+  void retryRoute(double now, const std::string& reason);
   void reached(double);
   void failed(double, const std::string&);
   void backtrack(double, Motion);
@@ -165,10 +169,14 @@ class Explorer {
   Guidance guidance_;
   std::size_t next_{}, frontier_trace_begin_{};
   Point target_, last_branch_check_;
+  std::optional<Point> reobservation_view_;
+  double view_arrival_stamp_{-1};
   int active_path_{-1}, inspecting_{-1}, align_node_{-1}, plan_attempts_{}, max_known_{};
+  int reobservation_attempts_{};
   double retry_at_{}, last_progress_{}, last_map_progress_{}, best_remaining_{infinity};
   double arrival_stamp_{-1}, last_tick_{}, paused_at_{};
   bool loop_return_{}, relocated_{}, clock_invalid_{}, revisit_pending_{}, refresh_feature_{true};
+  bool reobserving_{};
   std::string reason_, partial_reason_;
   std::chrono::steady_clock::time_point wall_start_;
   std::clock_t cpu_start_{-1};

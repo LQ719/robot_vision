@@ -7,6 +7,7 @@ from collections import deque
 import rclpy
 from geometry_msgs.msg import TransformStamped
 from nav_msgs.msg import Odometry
+from rclpy.executors import ExternalShutdownException
 from rclpy.node import Node
 from rclpy.qos import qos_profile_sensor_data
 from rclpy.time import Time
@@ -62,7 +63,6 @@ class HeadingOdometry(Node):
         self.wheels = deque(maxlen=50)
         self.previous = None
         self.xy = (0., 0.)
-        self.heading_offset = 0.
         self.stopped = False
         self.sim_sources = False
         self.create_timer(.5, self.check_sources)
@@ -118,8 +118,7 @@ class HeadingOdometry(Node):
             if not all(math.isfinite(v) for v in (p.x, p.y, a, msg.twist.twist.linear.x, msg.twist.twist.angular.z)):
                 continue
             if self.previous is None:
-                self.xy = p.x, p.y
-                self.heading_offset = wrap(wheel - a)
+                self.xy = (0., 0.)
             else:
                 last_t, x0, y0, wheel0, a0 = self.previous
                 if t <= last_t:
@@ -131,14 +130,15 @@ class HeadingOdometry(Node):
                         (dt > .30 and (math.hypot(dx, dy) > .005 or abs(da) > .02))):
                     self.fail("定位输入中断或跳变，本次坐标系已冻结")
                     return
-                mid = a0 + da / 2 + self.heading_offset
+                # Wheel displacement is expressed in the wheel odometry frame. Rotate it
+                # into the IMU axes at the midpoint of the same measurement interval.
+                mid = a0 + da / 2
                 wheel_mid = wheel0 + wrap(wheel - wheel0) / 2
                 dx, dy = rotate(dx, dy, mid - wheel_mid)
                 self.xy = self.xy[0] + dx, self.xy[1] + dy
             self.previous = (t, p.x, p.y, wheel, a)
-            estimate = wrap(a + self.heading_offset)
             # Publish odom -> exploration_imu_odom. The simulator owns odom -> base_link.
-            frame_yaw = wrap(wheel - estimate)
+            frame_yaw = wrap(wheel - a)
             rx, ry = rotate(*self.xy, frame_yaw)
             tf = TransformStamped()
             tf.header.stamp = msg.header.stamp
@@ -152,7 +152,7 @@ class HeadingOdometry(Node):
             p.x, p.y = self.xy
             q = msg.pose.pose.orientation
             q.x = q.y = 0.
-            q.z, q.w = math.sin(estimate / 2), math.cos(estimate / 2)
+            q.z, q.w = math.sin(a / 2), math.cos(a / 2)
             self.publisher.publish(msg)
 
 
@@ -161,7 +161,7 @@ def main():
     node = HeadingOdometry()
     try:
         rclpy.spin(node)
-    except KeyboardInterrupt:
+    except (KeyboardInterrupt, ExternalShutdownException):
         pass
     finally:
         node.destroy_node()

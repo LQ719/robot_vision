@@ -82,6 +82,35 @@ TEST(Navigation, FindsDetourAroundWall) {
   for (std::size_t i = 1; i < route.size(); ++i)
     EXPECT_TRUE(g.line(route[i - 1], route[i]));
 }
+TEST(Navigation, ReobservationUsesSafeDifferentViewWithoutClaimingGoal) {
+  auto c = config();
+  c.safety_margin = .1;
+  c.frontier_view_range = 1.0;
+  c.validate();
+  Grid g(c, {.2, .15}, {0, 0});
+  clearRect(g, 5, 5, 58, 58);
+  const Point start = g.point({22, 30}), goal = g.point({30, 30});
+  obstacle(g, {30, 28});
+  ASSERT_TRUE(planWithinTolerance(g, start, goal, c.goal_position_tolerance).empty());
+  const auto route = planReobservation(g, start, goal, c);
+  ASSERT_GT(route.size(), 1u);
+  EXPECT_GT(distance(route.back(), goal), c.goal_position_tolerance);
+  EXPECT_LE(distance(route.back(), goal), c.frontier_view_range);
+  EXPECT_GE(std::abs(wrap(bearing(goal, route.back()) - bearing(goal, start))), pi / 4);
+  EXPECT_TRUE(g.line(route.back(), goal, false));
+  for (std::size_t i = 1; i < route.size(); ++i)
+    EXPECT_TRUE(g.clearSegment(route[i - 1], route[i]));
+}
+TEST(Navigation, ReobservationRejectsUnobservedOrOccupiedGoal) {
+  auto c = config();
+  Grid g(c, body(), {0, 0});
+  clearRect(g, 10, 10, 25, 25);
+  const Point start = g.point({20, 20});
+  EXPECT_TRUE(planReobservation(g, start, g.point({40, 40}), c).empty());
+  const Point occupied = g.point({24, 24});
+  obstacle(g, {24, 24});
+  EXPECT_TRUE(planReobservation(g, start, occupied, c).empty());
+}
 TEST(Navigation, RejectsUnsafeContinuousPoseEvenWhenCellCenterIsSafe) {
   auto c = config();
   Grid g(c, body(), {0, 0});
@@ -140,6 +169,40 @@ TEST(Frontier, ClustersAndRequiresReachableKnownView) {
   ASSERT_TRUE(f.front().reachable);
   EXPECT_TRUE(g.safe(g.cell(f.front().view)));
   EXPECT_TRUE(std::isfinite(costs[g.index(g.cell(f.front().view))]));
+}
+TEST(Frontier, EnclosedPocketRequiresBothFootprintExclusionAndNoSensorView) {
+  const auto c = config();
+  struct Scenario { bool window, small_robot; };
+  for (const auto [window, small_robot] : {Scenario{false, false}, {true, false}, {false, true}}) {
+    // An occupied rim surrounds a patch of unknown cells. One row inside the rim
+    // has already been measured free, leaving an apparent exploration boundary.
+    SCOPED_TRACE(::testing::Message() << "window=" << window << " small_robot=" << small_robot);
+    Grid grid(c, small_robot ? body() : Footprint{.35, .23}, {0, 0});
+    clearRect(grid, 10, 10, 29, 45);
+    clearRect(grid, 36, 10, 45, 45);
+    clearRect(grid, 30, 10, 35, 27);
+    clearRect(grid, 30, 33, 35, 45);
+    for (int x = 30; x <= 35; ++x) {
+      obstacle(grid, {x, 28});
+      obstacle(grid, {x, 32});
+    }
+    for (int y = 29; y <= 31; ++y) {
+      if (window && y == 30)
+        clearRect(grid, 30, y, 30, y);
+      else
+        obstacle(grid, {30, y});
+      obstacle(grid, {35, y});
+    }
+    clearRect(grid, 31, 29, 34, 29);
+    const auto start = grid.point({20, 30});
+    const auto found = frontiers(grid, start, c, travelCosts(grid, start));
+    const auto pocket = std::find_if(found.begin(), found.end(),
+                                     [](const Frontier& f) { return !f.touches_map_border; });
+    ASSERT_NE(pocket, found.end());
+    EXPECT_EQ(pocket->reachable, window);
+    EXPECT_EQ(pocket->occluded_pocket, !window && !small_robot);
+    EXPECT_EQ(grid.at({32, 30}), Space::Unknown);
+  }
 }
 TEST(Topology, MatchingPersistenceAndCycles) {
   auto c = config();
@@ -368,6 +431,52 @@ TEST(Navigation, UsesEntireConfiguredToleranceForSafeReachableGoal) {
   EXPECT_TRUE(grid.clearFootprint(route.back()));
   for (std::size_t i = 1; i < route.size(); ++i)
     EXPECT_TRUE(grid.line(route[i - 1], route[i]));
+}
+TEST(Navigation, ReachesSafeContinuousGoalWhenNoGridCenterFitsTolerance) {
+  Config c;
+  c.map_cells = 128;
+  Grid grid(c, {.355, .2275}, {0, 0});
+  clearRect(grid, 4, 4, 123, 123);
+  for (int x = 60; x <= 80; ++x)
+    obstacle(grid, {x, 75});
+  const Point wall = grid.point({70, 75});
+  const Point target{wall.x - .003732318438952, wall.y - .259277122314374};
+  const Point start = grid.point({70, 50});
+  PlanReport report;
+  const auto route = planWithinTolerance(grid, start, target, c.goal_position_tolerance, &report);
+  ASSERT_FALSE(route.empty()) << report.final_failure;
+  EXPECT_EQ(report.safe_candidates, 0);
+  EXPECT_GT(report.continuous_candidates, 0);
+  EXPECT_TRUE(report.used_continuous);
+  EXPECT_LT(distance(route.back(), target), c.goal_position_tolerance);
+  EXPECT_TRUE(grid.clearFootprint(route.back()));
+  EXPECT_FALSE(grid.safe(grid.cell(route.back())));
+  for (std::size_t i = 1; i < route.size(); ++i)
+    EXPECT_TRUE(grid.clearSegment(route[i - 1], route[i]));
+  ASSERT_GE(route.size(), 2u);
+  const Point anchor = route[route.size() - 2];
+  const Point near_goal{anchor.x * .1 + route.back().x * .9,
+                        anchor.y * .1 + route.back().y * .9};
+  ASSERT_TRUE(grid.clearFootprint(near_goal));
+  std::size_t next = route.size() - 1;
+  EXPECT_TRUE(followRoute(grid, route, next, {near_goal, 0}, c).active);
+}
+TEST(Navigation, ContinuousGoalDoesNotBypassDisconnectedSafetyMap) {
+  Config c;
+  c.map_cells = 128;
+  Grid grid(c, {.355, .2275}, {0, 0});
+  clearRect(grid, 4, 4, 123, 123);
+  for (int x = 60; x <= 80; ++x)
+    obstacle(grid, {x, 75});
+  for (int x = 4; x <= 123; ++x)
+    obstacle(grid, {x, 35});
+  const Point wall = grid.point({70, 75});
+  const Point target{wall.x - .003732318438952, wall.y - .259277122314374};
+  PlanReport report;
+  EXPECT_TRUE(planWithinTolerance(grid, grid.point({70, 20}), target,
+                                  c.goal_position_tolerance, &report).empty());
+  EXPECT_GT(report.continuous_candidates, 0);
+  EXPECT_FALSE(report.used_continuous);
 }
 TEST(Navigation, UnsafeToleranceAreaNeverGeneratesARoute) {
   Config c;

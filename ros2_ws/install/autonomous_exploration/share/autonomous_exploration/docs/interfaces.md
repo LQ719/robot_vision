@@ -35,7 +35,7 @@
 | /exploration/status | std_msgs/msg/String，可靠、transient-local。内容是 YAML，包括当前和前一状态、节点、父节点、路径、DFS 栈、规划尝试次数、已完成路径数、最后一次全局检查时间和可达前沿数、最近错误与任务耗时。 |
 | /exploration/start、pause、resume、recover、stop、save | 均为 std_srvs/srv/Trigger，完整路径以 /exploration/ 开头。`recover` 读取 `recovery_directory`，对故障现场、地图和 DFS 栈复核后重新规划。响应 success 与 message 说明是否生效、失败原因或保存位置。 |
 
-地图、节点、规划和轨迹默认均在 `odom` 系。节点只消费现有的里程计与 TF。仿真速度链存在其他指令发布者时，启动会拒绝接管；运行中失去时钟、模型或有效数据会制动。更换命名空间时同时配置节点全名、话题、frame ID 和 RViz 显示项。
+默认入口用 `/exploration/imu_odom` 为地图、规划和轨迹提供统一位姿。IMU 绝对航向经安装变换校正，在轮式测量时间插值。车体的平移增量按同一时间段的中点航向积分。每次启动定位节点均建立独立固定系，可用 `ros2 param get /autonomous_exploration fixed_frame` 查询。选用 `localization:=wheel` 时，固定系由原始轮式里程计提供。仿真速度链存在其他指令发布者时，启动会拒绝接管；运行中失去时钟、模型或有效数据会制动。更换命名空间时同时配置节点全名、话题、frame ID 和 RViz 显示项。
 
 IMU 启动文件每次生成独立的里程计坐标系。运行 `ros2 param get /autonomous_exploration fixed_frame` 可读取本次名称，将其填入 RViz 的 Fixed Frame 可以观察该定位系中的固定墙面与回溯轨迹。
 

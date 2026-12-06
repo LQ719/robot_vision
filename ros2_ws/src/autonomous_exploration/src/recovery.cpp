@@ -199,7 +199,9 @@ std::unique_ptr<Explorer> Explorer::recover(Config cfg, Footprint body,
       event.report.final_failure = item["final_failure"].as<std::string>();
       event.report.safe_candidates = item["safe_candidates"].as<int>();
       event.report.tested_candidates = item["tested_candidates"].as<int>();
+      event.report.continuous_candidates = item["continuous_candidates"].as<int>(0);
       event.report.used_tolerance = item["used_tolerance"].as<bool>();
+      event.report.used_continuous = item["used_continuous"].as<bool>(false);
       explorer->planning_events_.push_back(std::move(event));
     }
   }
@@ -230,6 +232,15 @@ std::unique_ptr<Explorer> Explorer::recover(Config cfg, Footprint body,
   }
   explorer->scan_ = current;
   explorer->target_ = context.goal;
+  explorer->reobservation_attempts_ = saved["reobservation_attempts"].as<int>(0);
+  if (explorer->reobservation_attempts_ < 0 || explorer->reobservation_attempts_ > 1)
+    throw std::invalid_argument("快照重新观察次数无效");
+  if (auto view = saved["reobservation_view"]; view && view.IsMap()) {
+    explorer->reobservation_view_ = Point{view["x"].as<double>(), view["y"].as<double>()};
+    if (!std::isfinite(explorer->reobservation_view_->x) ||
+        !std::isfinite(explorer->reobservation_view_->y))
+      throw std::invalid_argument("快照重新观察位置无效");
+  }
   explorer->active_path_ = context.active_path;
   explorer->previous_state_ = State::Error;
   explorer->state_ = State::Planning;
