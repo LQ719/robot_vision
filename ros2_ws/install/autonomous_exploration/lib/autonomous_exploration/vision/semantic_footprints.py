@@ -52,7 +52,8 @@ def cabinet_shapes(parts, resolution):
             tips, support = [], [points]
             for end in (lo[0], hi[0]):
                 candidates = [
-                    (p, side * q[:, 1]) for p, q in projected
+                    (p, side * q[:, 1])
+                    for p, q in projected
                     if np.max(abs(q[:, 0] - end)) <= max(2.2 * resolution, 0.10)
                     and np.min(side * q[:, 1]) >= -resolution
                     and np.max(side * q[:, 1]) <= 1.25

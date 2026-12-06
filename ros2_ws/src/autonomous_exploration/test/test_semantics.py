@@ -13,6 +13,7 @@ from PIL import Image
 pkg = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(pkg / "scripts"), str(pkg.parents[2])]
 from render_trajectory import publish_latest, room_layer  # noqa: E402
+from vision.semantic_footprints import measured_shapes  # noqa: E402
 from vision.semantic_fusion import fuse, stable_ids  # noqa: E402
 from vision.semantic_grid import OccupancySupport  # noqa: E402
 from vision.semantic_report import export_report, load_frames  # noqa: E402
@@ -49,6 +50,29 @@ def exposures(objects, positions, start=1, ids=None, score=0.91):
             )
         )
     return frames
+
+
+class MeasuredFurniture(unittest.TestCase):
+    def test_chair_requires_four_consistent_short_legs(self):
+        parts = [np.array([[x, y]]) for x in (0.3, 0.66) for y in (1.0, 1.34)]
+        shapes = list(measured_shapes(parts, "chair", 0.05))
+        self.assertEqual(len(shapes), 1)
+        np.testing.assert_allclose(shapes[0][0], [0.48, 1.17])
+        self.assertFalse(list(measured_shapes(parts[:3], "chair", 0.05)))
+        too_long = [np.array([[x, y]]) for x in (0.3, 1.45) for y in (1.0, 1.34)]
+        self.assertFalse(list(measured_shapes(too_long, "chair", 0.05)))
+
+    def test_fragmented_cabinet_needs_both_ends_even_when_rotated(self):
+        a = 0.62
+        rotation = np.array([[np.cos(a), -np.sin(a)], [np.sin(a), np.cos(a)]])
+        centre = np.array([-1.3, 2.2])
+        face = np.column_stack([np.linspace(-0.55, 0.55, 23), np.zeros(23)])
+        parts = [face, np.array([[-0.55, 0.30], [-0.55, 0.48]]), np.array([[0.55, 0.28], [0.55, 0.52]])]
+        parts = [p @ rotation.T + centre for p in parts]
+        shapes = list(measured_shapes(parts, "cabinet", 0.05))
+        self.assertEqual(len(shapes), 1)
+        np.testing.assert_allclose(shapes[0][0], rotation @ [0, 0.25] + centre)
+        self.assertFalse(list(measured_shapes(parts[:2], "cabinet", 0.05)))
 
 
 class Association(unittest.TestCase):

@@ -104,7 +104,15 @@ def summarize(frames, segments, errors, summary, grid):
     labels += sorted(set(boxes) - set(labels))
     performance = {
         k: percentiles([f["metrics"][k] for f in frames if f["metrics"].get(k) is not None])
-        for k in ("inference_ms", "detection_ms", "cpu_percent", "rss_mib", "npu_load_percent")
+        for k in (
+            "inference_ms",
+            "full_inference_ms",
+            "detail_inference_ms",
+            "detection_ms",
+            "cpu_percent",
+            "rss_mib",
+            "npu_load_percent",
+        )
     }
     spans = []
     for seg in segments:
@@ -133,7 +141,17 @@ def summarize(frames, segments, errors, summary, grid):
         scope="since_recovery" if summary.get("semantic_recovered_segment") else "current_exploration",
         navigation={
             k: summary.get(k)
-            for k in ("state", "returned_home", "distance_m", "elapsed_sim_s", "home_error_m", "reason")
+            for k in (
+                "state",
+                "returned_home",
+                "distance_m",
+                "elapsed_sim_s",
+                "home_error_m",
+                "reason",
+                "visual_stations_completed",
+                "visual_stations_skipped",
+                "visual_distance_m",
+            )
         },
         vision_status=state,
         models=[s["model"] for s in segments],

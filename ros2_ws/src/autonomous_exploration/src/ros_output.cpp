@@ -280,7 +280,10 @@ void ExplorationNode::publishOutputs(const Explorer& explorer) {
       << "confirmed_revisits" << YAML::Value << explorer.statistics().confirmed_revisits << YAML::Key
       << "plans" << YAML::Value << explorer.statistics().plans << YAML::Key << "distance_m"
       << YAML::Value << explorer.statistics().distance << YAML::Key << "backtrack_distance_m"
-      << YAML::Value << explorer.statistics().backtrack_distance << YAML::Key << "failed_goals"
+      << YAML::Value << explorer.statistics().backtrack_distance << YAML::Key << "visual_stations_completed"
+      << YAML::Value << explorer.statistics().visual_stations << YAML::Key << "visual_stations_skipped"
+      << YAML::Value << explorer.statistics().visual_skipped << YAML::Key << "visual_distance_m"
+      << YAML::Value << explorer.statistics().visual_distance << YAML::Key << "failed_goals"
       << YAML::Value << explorer.statistics().failed_goals << YAML::EndMap;
   std::ostringstream auxiliary;
   {

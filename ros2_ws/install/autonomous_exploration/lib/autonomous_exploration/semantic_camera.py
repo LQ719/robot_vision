@@ -86,15 +86,15 @@ def detect_room(engine, rgb, detail_classes, number):
     for d in extra:
         if d["class"] not in detail_classes:
             continue
-        l, t, r, b = d["bbox_xyxy"]
+        left, top, right, bottom = d["bbox_xyxy"]
         if (
-            (x and l < 3)
-            or (y and t < 3)
-            or (x + tw < width and r > tw - 3)
-            or (y + th < height and b > th - 3)
+            (x and left < 3)
+            or (y and top < 3)
+            or (x + tw < width and right > tw - 3)
+            or (y + th < height and bottom > th - 3)
         ):
             continue
-        d["bbox_xyxy"] = [round(l + x, 2), round(t + y, 2), round(r + x, 2), round(b + y, 2)]
+        d["bbox_xyxy"] = [round(left + x, 2), round(top + y, 2), round(right + x, 2), round(bottom + y, 2)]
         d["source_view"] = "detail"
         candidates.append(d)
     kept = []
@@ -105,6 +105,12 @@ def detect_room(engine, rgb, detail_classes, number):
                 continue
         kept.append(d)
     return kept[: engine.cfg["max_detections"]], metrics
+
+
+def accepted_boxes(found, classes, thresholds, default):
+    return [
+        d for d in found if d["class"] in classes and d["confidence"] >= thresholds.get(d["class"], default)
+    ]
 
 
 class Mission:
@@ -412,13 +418,9 @@ class SemanticCamera(Node):
                     found, metrics = detect_room(
                         engine, rgb, spec.get("detail_classes", []), state.measurements
                     )
-                    found = [
-                        d
-                        for d in found
-                        if d["class"] in model["classes"]
-                        and d["confidence"]
-                        >= model["min_confidence_by_class"].get(d["class"], cfg["confidence"])
-                    ]
+                    found = accepted_boxes(
+                        found, model["classes"], model["min_confidence_by_class"], cfg["confidence"]
+                    )
                     # Leave a bounded window for the IMU/wheel and laser samples bracketing this exposure.
                     time.sleep(max(0.0, 0.12 - (time.monotonic() - arrival)))
                     camera, origin, status, calibration = self.geometry(

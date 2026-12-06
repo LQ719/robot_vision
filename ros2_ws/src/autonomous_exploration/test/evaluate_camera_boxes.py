@@ -18,9 +18,10 @@ from vision.settings import atomic_json  # noqa: E402
 
 
 def compare(model, cfg, profile, group):
-    files = images(group / "images")
+    all_files = images(group / "images")
+    files = [p for p in all_files if (group / "labels" / (p.stem + ".txt")).is_file()]
     if not files:
-        raise ValueError(f"没有待评分的相机图像 {group}")
+        raise ValueError(f"没有已标注的相机图像 {group}")
     classes = profile.get("classes", model.labels)
     truth = {label: {} for label in classes}
     predictions = {mode: {label: [] for label in classes} for mode in ("full_frame", "deployed")}
@@ -33,24 +34,32 @@ def compare(model, cfg, profile, group):
         for cid, x, y, w, h in label_rows(group / "labels" / (path.stem + ".txt"), len(model.labels)):
             label = model.labels[cid]
             if label in truth:
-                truth[label].setdefault(path.name, []).append([
-                    (x - w / 2) * width, (y - h / 2) * height,
-                    (x + w / 2) * width, (y + h / 2) * height,
-                ])
+                truth[label].setdefault(path.name, []).append(
+                    [
+                        (x - w / 2) * width,
+                        (y - h / 2) * height,
+                        (x + w / 2) * width,
+                        (y + h / 2) * height,
+                    ]
+                )
         full, _ = model.detect(rgb)
         detail, _ = detect_room(model, rgb, profile.get("detail_classes", []), number)
         for mode, boxes, floors in (
-            ("full_frame", full, {}), ("deployed", detail, profile.get("min_confidence_by_class", {}))
+            ("full_frame", full, {}),
+            ("deployed", detail, profile.get("min_confidence_by_class", {})),
         ):
             for d in accepted_boxes(boxes, classes, floors, cfg["confidence"]):
                 predictions[mode][d["class"]].append((d["confidence"], path.name, d["bbox_xyxy"]))
-    result = {"images": len(files)}
+    result = {"images": len(files), "unlabelled_images_excluded": len(all_files) - len(files)}
     for mode, per_class in predictions.items():
         rows = {}
         for label, predicted in per_class.items():
             scores = class_metrics(predicted, truth[label], cfg["confidence"])
             rows[label] = {k: scores[k] for k in ("tp", "fp", "fn")}
-        result[mode] = {"per_class": rows, **{k: sum(r[k] for r in rows.values()) for k in ("tp", "fp", "fn")}}
+        result[mode] = {
+            "per_class": rows,
+            **{k: sum(r[k] for r in rows.values()) for k in ("tp", "fp", "fn")},
+        }
     return result
 
 
@@ -68,8 +77,11 @@ def main():
     model = Detector(dict(cfg, backend=args.backend, manifest=args.manifest.resolve()))
     try:
         report = {
-            "backend": model.backend, "model_sha256": model.sha, "match_iou": 0.5,
-            "confidence": cfg["confidence"], "profile": args.profile,
+            "backend": model.backend,
+            "model_sha256": model.sha,
+            "match_iou": 0.5,
+            "confidence": cfg["confidence"],
+            "profile": args.profile,
             "groups": {str(g): compare(model, cfg, cfg["profiles"][args.profile], g) for g in args.groups},
         }
         atomic_json(args.output, report)

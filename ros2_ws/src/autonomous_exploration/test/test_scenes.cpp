@@ -127,6 +127,7 @@ Coverage evaluate(const Scene& s, const Grid& grid) {
 
 const std::vector<Scene> scenes{
     {"room", {-2, -1.6, 2, 1.6}, {{0, 0}, 0}, {}, 8, 0},
+    {"survey", {-2, -1.6, 2, 1.6}, {{0, 0}, 0}, {}, 8, 0},
     {"rooms", {-3, -2, 3, 2}, {{-1.8, -.9}, 0}, {{-.08, -2, .08, -.5}, {-.08, .5, .08, 2}}, 3, 0},
     {"junction",
      {-3, -2, 3, 2},
@@ -162,6 +163,7 @@ TEST_P(SceneTest, SensorOnlyClosedLoop) {
   const Scene scene = GetParam();
   Config cfg;
   cfg.map_cells = scene.name == "bounded" ? 96 : 256;
+  cfg.visual_survey = scene.name == "survey";
   if (scene.name == "bounded")
     cfg.map_max_cells = cfg.map_cells;  // 显式模拟达到地图上限的故障场景。
   cfg.lidar_max_range = scene.range;
@@ -251,6 +253,13 @@ TEST_P(SceneTest, SensorOnlyClosedLoop) {
   }
   EXPECT_TRUE(stats.home_error.has_value());
   EXPECT_LE(error, cfg.goal_position_tolerance + .04);
+  if (cfg.visual_survey) {
+    EXPECT_GE(stats.visual_stations, 2);
+    EXPECT_GT(stats.visual_distance, .5);
+  } else {
+    EXPECT_EQ(stats.visual_stations, 0);
+    EXPECT_DOUBLE_EQ(stats.visual_distance, 0.);
+  }
   if (scene.name == "open") {
     EXPECT_GT(stats.frontier_visits, 0);
   }

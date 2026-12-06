@@ -7,7 +7,8 @@ namespace {
 std::vector<Point> stations(const Grid& grid, Point origin, const Config& cfg) {
   const auto travel = travelCosts(grid, origin);
   const int stride = std::max(1, static_cast<int>(std::round(0.35 / grid.resolution())));
-  const int radius = static_cast<int>(std::ceil(cfg.visual_station_radius / (stride * grid.resolution())));
+  const auto sample_radius = std::ceil(cfg.visual_station_radius / (stride * grid.resolution()));
+  const int radius = static_cast<int>(std::min(sample_radius, double(grid.size() / stride + 1)));
   std::vector<Cell> cells;
   std::vector<int> lookup(grid.count(), -1);
   for (int y = 0; y < grid.size(); y += stride)
@@ -38,7 +39,8 @@ std::vector<Point> stations(const Grid& grid, Point origin, const Config& cfg) {
     double best_score = 0;
     for (std::size_t i = 0; i < cells.size(); ++i) {
       // Even in a narrow passage, a station must cover enough new floor to justify a sweep.
-      const auto gain = std::count_if(neighbors[i].begin(), neighbors[i].end(), [&](int j) {return !covered[j];});
+      const auto gain = std::count_if(neighbors[i].begin(), neighbors[i].end(),
+                                      [&](int j) { return !covered[j]; });
       if (gain < 3)
         continue;
       const double score = gain + (grid.comfortable(cells[i]) ? 0.8 : 0.0);
