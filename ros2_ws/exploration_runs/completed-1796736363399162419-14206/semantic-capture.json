@@ -1,0 +1,345 @@
+{
+  "segments": [
+    {
+      "id": "1796733313976278420-14206",
+      "directory": "/home/cat/robot_vision/ros2_ws/exploration_runs/.semantic-sessions/1796733313976278420-14206",
+      "frame": "exploration_imu_odom_767fa0299015",
+      "start_ns": 23458024000,
+      "active": true,
+      "segment": "7ebedd4a7a3c",
+      "model": {
+        "profile": "indoor",
+        "backend": "npu",
+        "classes": [
+          "table",
+          "chair",
+          "cardboard_box",
+          "cabinet",
+          "bottle"
+        ],
+        "confidence_threshold": 0.35,
+        "min_confidence_by_class": {
+          "chair": 0.75,
+          "table": 0.7,
+          "cabinet": 0.6
+        },
+        "detail_classes": [
+          "bottle"
+        ],
+        "name": "Gazebo indoor YOLOv8n INT8",
+        "sha256": "52eb55bf79371f390b352bf893d9000e8f3cad85f9f0edbc6c04fb948cf94821",
+        "runtime": "==============================================\nRKNN VERSION:\n  API: 2.1.0 (967d001cc8@2024-08-07T19:28:19)\n  DRV: 0.9.8\n=============================================="
+      },
+      "error": null
+    }
+  ],
+  "errors": {},
+  "identities": {
+    "next": 12,
+    "stamp": 1894402138000,
+    "entries": {
+      "OBJ-0001": {
+        "class": "table",
+        "xy": [
+          1.0,
+          3.58
+        ],
+        "tracks": [
+          "7ebedd4a7a3c/30",
+          "7ebedd4a7a3c/3",
+          "7ebedd4a7a3c/127",
+          "7ebedd4a7a3c/151",
+          "7ebedd4a7a3c/134",
+          "7ebedd4a7a3c/125",
+          "7ebedd4a7a3c/133",
+          "7ebedd4a7a3c/147",
+          "7ebedd4a7a3c/141",
+          "7ebedd4a7a3c/156",
+          "7ebedd4a7a3c/145",
+          "7ebedd4a7a3c/124"
+        ]
+      },
+      "OBJ-0002": {
+        "class": "chair",
+        "xy": [
+          1.0,
+          2.74
+        ],
+        "tracks": [
+          "7ebedd4a7a3c/126",
+          "7ebedd4a7a3c/29",
+          "7ebedd4a7a3c/4",
+          "7ebedd4a7a3c/143",
+          "7ebedd4a7a3c/158",
+          "7ebedd4a7a3c/135",
+          "7ebedd4a7a3c/137",
+          "7ebedd4a7a3c/132",
+          "7ebedd4a7a3c/140",
+          "7ebedd4a7a3c/149",
+          "7ebedd4a7a3c/146",
+          "7ebedd4a7a3c/157",
+          "7ebedd4a7a3c/5",
+          "7ebedd4a7a3c/154",
+          "7ebedd4a7a3c/123"
+        ]
+      },
+      "OBJ-0003": {
+        "class": "cardboard_box",
+        "xy": [
+          6.21,
+          -0.64
+        ],
+        "tracks": [
+          "7ebedd4a7a3c/34",
+          "7ebedd4a7a3c/53",
+          "7ebedd4a7a3c/11",
+          "7ebedd4a7a3c/40",
+          "7ebedd4a7a3c/62",
+          "7ebedd4a7a3c/25",
+          "7ebedd4a7a3c/100",
+          "7ebedd4a7a3c/45",
+          "7ebedd4a7a3c/121",
+          "7ebedd4a7a3c/84",
+          "7ebedd4a7a3c/107",
+          "7ebedd4a7a3c/116",
+          "7ebedd4a7a3c/161",
+          "7ebedd4a7a3c/331",
+          "7ebedd4a7a3c/1"
+        ]
+      },
+      "OBJ-0004": {
+        "class": "bottle",
+        "xy": [
+          6.21,
+          -0.63
+        ],
+        "tracks": [
+          "7ebedd4a7a3c/35",
+          "7ebedd4a7a3c/54",
+          "7ebedd4a7a3c/12",
+          "7ebedd4a7a3c/41",
+          "7ebedd4a7a3c/63",
+          "7ebedd4a7a3c/101",
+          "7ebedd4a7a3c/26",
+          "7ebedd4a7a3c/46",
+          "7ebedd4a7a3c/98",
+          "7ebedd4a7a3c/122",
+          "7ebedd4a7a3c/86",
+          "7ebedd4a7a3c/108",
+          "7ebedd4a7a3c/117",
+          "7ebedd4a7a3c/162",
+          "7ebedd4a7a3c/332",
+          "7ebedd4a7a3c/2"
+        ]
+      },
+      "OBJ-0005": {
+        "class": "chair",
+        "xy": [
+          3.3,
+          -3.79
+        ],
+        "tracks": [
+          "7ebedd4a7a3c/159",
+          "7ebedd4a7a3c/43",
+          "7ebedd4a7a3c/219",
+          "7ebedd4a7a3c/165",
+          "7ebedd4a7a3c/186",
+          "7ebedd4a7a3c/8",
+          "7ebedd4a7a3c/263",
+          "7ebedd4a7a3c/294",
+          "7ebedd4a7a3c/174",
+          "7ebedd4a7a3c/318",
+          "7ebedd4a7a3c/27",
+          "7ebedd4a7a3c/180",
+          "7ebedd4a7a3c/283",
+          "7ebedd4a7a3c/323",
+          "7ebedd4a7a3c/192",
+          "7ebedd4a7a3c/199",
+          "7ebedd4a7a3c/321",
+          "7ebedd4a7a3c/136",
+          "7ebedd4a7a3c/197",
+          "7ebedd4a7a3c/16",
+          "7ebedd4a7a3c/204",
+          "7ebedd4a7a3c/211",
+          "7ebedd4a7a3c/260",
+          "7ebedd4a7a3c/268",
+          "7ebedd4a7a3c/300",
+          "7ebedd4a7a3c/307",
+          "7ebedd4a7a3c/315",
+          "7ebedd4a7a3c/200",
+          "7ebedd4a7a3c/277",
+          "7ebedd4a7a3c/280",
+          "7ebedd4a7a3c/311",
+          "7ebedd4a7a3c/130",
+          "7ebedd4a7a3c/270",
+          "7ebedd4a7a3c/297",
+          "7ebedd4a7a3c/38",
+          "7ebedd4a7a3c/233",
+          "7ebedd4a7a3c/248",
+          "7ebedd4a7a3c/253",
+          "7ebedd4a7a3c/266",
+          "7ebedd4a7a3c/32",
+          "7ebedd4a7a3c/244",
+          "7ebedd4a7a3c/257",
+          "7ebedd4a7a3c/113",
+          "7ebedd4a7a3c/328",
+          "7ebedd4a7a3c/14",
+          "7ebedd4a7a3c/170"
+        ]
+      },
+      "OBJ-0006": {
+        "class": "cardboard_box",
+        "xy": [
+          0.27,
+          -3.1
+        ],
+        "tracks": [
+          "7ebedd4a7a3c/15",
+          "7ebedd4a7a3c/279",
+          "7ebedd4a7a3c/287",
+          "7ebedd4a7a3c/282",
+          "7ebedd4a7a3c/269",
+          "7ebedd4a7a3c/47",
+          "7ebedd4a7a3c/265",
+          "7ebedd4a7a3c/327",
+          "7ebedd4a7a3c/171",
+          "7ebedd4a7a3c/169",
+          "7ebedd4a7a3c/196",
+          "7ebedd4a7a3c/202",
+          "7ebedd4a7a3c/221",
+          "7ebedd4a7a3c/234",
+          "7ebedd4a7a3c/247",
+          "7ebedd4a7a3c/252",
+          "7ebedd4a7a3c/256",
+          "7ebedd4a7a3c/262",
+          "7ebedd4a7a3c/276",
+          "7ebedd4a7a3c/296",
+          "7ebedd4a7a3c/316",
+          "7ebedd4a7a3c/326",
+          "7ebedd4a7a3c/164",
+          "7ebedd4a7a3c/190",
+          "7ebedd4a7a3c/209",
+          "7ebedd4a7a3c/216",
+          "7ebedd4a7a3c/225",
+          "7ebedd4a7a3c/245",
+          "7ebedd4a7a3c/259",
+          "7ebedd4a7a3c/275",
+          "7ebedd4a7a3c/299",
+          "7ebedd4a7a3c/306",
+          "7ebedd4a7a3c/309",
+          "7ebedd4a7a3c/313",
+          "7ebedd4a7a3c/322",
+          "7ebedd4a7a3c/173",
+          "7ebedd4a7a3c/179",
+          "7ebedd4a7a3c/37"
+        ]
+      },
+      "OBJ-0007": {
+        "class": "table",
+        "xy": [
+          4.7,
+          -3.69
+        ],
+        "tracks": [
+          "7ebedd4a7a3c/292",
+          "7ebedd4a7a3c/44",
+          "7ebedd4a7a3c/17",
+          "7ebedd4a7a3c/187",
+          "7ebedd4a7a3c/264",
+          "7ebedd4a7a3c/193",
+          "7ebedd4a7a3c/220",
+          "7ebedd4a7a3c/222",
+          "7ebedd4a7a3c/303",
+          "7ebedd4a7a3c/24",
+          "7ebedd4a7a3c/198",
+          "7ebedd4a7a3c/284",
+          "7ebedd4a7a3c/167",
+          "7ebedd4a7a3c/317",
+          "7ebedd4a7a3c/175",
+          "7ebedd4a7a3c/181",
+          "7ebedd4a7a3c/308",
+          "7ebedd4a7a3c/314",
+          "7ebedd4a7a3c/319",
+          "7ebedd4a7a3c/272",
+          "7ebedd4a7a3c/278",
+          "7ebedd4a7a3c/281",
+          "7ebedd4a7a3c/302",
+          "7ebedd4a7a3c/243",
+          "7ebedd4a7a3c/254",
+          "7ebedd4a7a3c/258",
+          "7ebedd4a7a3c/261",
+          "7ebedd4a7a3c/249",
+          "7ebedd4a7a3c/298",
+          "7ebedd4a7a3c/39",
+          "7ebedd4a7a3c/310",
+          "7ebedd4a7a3c/33",
+          "7ebedd4a7a3c/166",
+          "7ebedd4a7a3c/212",
+          "7ebedd4a7a3c/201",
+          "7ebedd4a7a3c/330",
+          "7ebedd4a7a3c/206",
+          "7ebedd4a7a3c/324"
+        ]
+      },
+      "OBJ-0008": {
+        "class": "cabinet",
+        "xy": [
+          7.88,
+          3.45
+        ],
+        "tracks": [
+          "7ebedd4a7a3c/67",
+          "7ebedd4a7a3c/70",
+          "7ebedd4a7a3c/56",
+          "7ebedd4a7a3c/74",
+          "7ebedd4a7a3c/77",
+          "7ebedd4a7a3c/71",
+          "7ebedd4a7a3c/80",
+          "7ebedd4a7a3c/89",
+          "7ebedd4a7a3c/60",
+          "7ebedd4a7a3c/93",
+          "7ebedd4a7a3c/103"
+        ]
+      },
+      "OBJ-0009": {
+        "class": "cardboard_box",
+        "xy": [
+          6.72,
+          2.11
+        ],
+        "tracks": [
+          "7ebedd4a7a3c/79",
+          "7ebedd4a7a3c/66",
+          "7ebedd4a7a3c/76",
+          "7ebedd4a7a3c/61",
+          "7ebedd4a7a3c/104",
+          "7ebedd4a7a3c/87",
+          "7ebedd4a7a3c/92"
+        ]
+      },
+      "OBJ-0010": {
+        "class": "cardboard_box",
+        "xy": [
+          5.69,
+          1.02
+        ],
+        "tracks": [
+          "7ebedd4a7a3c/96",
+          "7ebedd4a7a3c/109"
+        ]
+      },
+      "OBJ-0011": {
+        "class": "table",
+        "xy": [
+          3.79,
+          -3.62
+        ],
+        "tracks": [
+          "7ebedd4a7a3c/160",
+          "7ebedd4a7a3c/131"
+        ]
+      }
+    }
+  },
+  "laser_height_m": 0.238
+}

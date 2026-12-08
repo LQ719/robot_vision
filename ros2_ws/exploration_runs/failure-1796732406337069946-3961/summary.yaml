@@ -1,0 +1,942 @@
+snapshot_version: 1
+state: INCOMPLETE
+reason: 用户停止任务
+previous_state: EMERGENCY_STOP
+home_pose:
+  x: -2.8384833879579877e-18
+  y: -3.0452777656307852e-34
+  yaw: 1.4694773431180735e-16
+return_to_initial_node: false
+require_home_yaw: true
+returned_home: false
+elapsed_sim_s: 489.90796199999994
+distance_m: 51.71150412806648
+backtrack_distance_m: 18.324699447793176
+dfs_distance_m: 14.735574701628314
+frontier_distance_m: 18.651229978645013
+visual_distance_m: 0
+visual_stations_completed: 0
+visual_stations_skipped: 0
+visual_survey_started: false
+visual_sweep_xy_m: []
+visual_table_centres_m: []
+home_distance_m: 0
+unclassified_distance_m: 0
+phase_history_complete: true
+repeated_failed_travel_m: 0.019871703741094617
+planning_failures: 3
+entrances: 19
+connected_edges: 10
+completed_paths: 10
+observed_paths: 12
+unreachable_paths: 0
+topological_processing_fraction: 1
+frontier_check_stamp: 511.60230000000001
+reachable_frontiers_at_last_check: 2
+failure_reason: 用户停止任务
+reachable_free_coverage: ~
+robot_center_coverage: ~
+backtracks: 9
+plans: 29
+failed_goals: 2
+emergency_stops: 1
+obstacle_stops: 0
+nodes: 11
+paths: 22
+node_matches: 9
+match_attempts: 19
+match_pose_candidates: 9
+match_feature_rejections: 0
+confirmed_revisits: 9
+frontier_visits: 6
+map_clipped: false
+last_scan_clipped: false
+map_cells: 512
+map_origin_x: -12.850000000000001
+map_origin_y: -12.800000000000001
+unknown_cells_in_map: 223396
+footprint_width_m: 0.35500000000000004
+rotation_radius_m: 0.22750000000000004
+safety_margin_m: 0.10000000000000001
+free_evidence: 3
+hit_evidence: 8
+evidence_limit: 32
+goal_position_tolerance_m: 0.10000000000000001
+goal_yaw_tolerance_rad: 0.10000000000000001
+partial_reason: ""
+home_error_m: ~
+observable_free_coverage: ~
+collisions: ~
+process_peak_rss_kib: 39752
+process_cpu_percent_since_start: 37.008560913713637
+last_scan_stamp: 608.20161599999994
+robot_pose:
+  x: 6.5891626254669893
+  y: 1.0125394425015393
+  yaw: 1.4797356418815819
+target:
+  x: 7.375
+  y: 2.4250000000000003
+current_motion: NONE
+reobserving: false
+reobservation_attempts: 0
+last_scan_signature:
+  ranges:
+    - 0.9869391918182373
+    - 2.8742709159851074
+    - 1.5841828584671021
+    - 1.4656445980072021
+    - 2.0286080837249756
+    - 2.2054736614227295
+    - 1.8608419895172119
+    - 0.41316026449203491
+    - 0.41317567229270935
+    - 1.8626552820205688
+    - 1.0341780185699463
+    - 0.82861316204071045
+    - 0.81136643886566162
+    - 4.2094473838806152
+    - 3.4073052406311035
+    - 0.98690241575241089
+  openings: 25214
+  free_mask: 65535
+  known_mask: 65535
+dfs_stack:
+  - node_id: 10
+    entered_path_id: -1
+last_failure:
+  scan_stamp: 528.10226599999999
+  time: 528.20895399999995
+  robot_x: 6.5876076420881322
+  robot_y: 0.99467606218265381
+  robot_yaw: 1.4884066897419308
+  goal_x: 7.375
+  goal_y: 2.4250000000000003
+  motion: FRONTIER
+  state: EXPLORING_FRONTIER
+  previous_state: PLANNING
+  reason: 里程计缺失、超时或坐标系不符 (valid=1, wall_age_s=0.300904, sensor_age_s=0.046676)
+  planning_failure: ""
+  current_node: 10
+  parent_node: -1
+  active_path_id: -1
+  plan_attempts: 1
+  stack_depth: 1
+  stack:
+    - 10
+navigation_failures:
+  - scan_stamp: 315.50308799999999
+    time: 315.70312799999999
+    robot_x: 0.96816230910064882
+    robot_y: -1.5141822910741083
+    robot_yaw: 0.72426953069718591
+    goal_x: 5.5749999999999993
+    goal_y: 0.625
+    motion: FRONTIER
+    state: EXPLORING_FRONTIER
+    previous_state: PLANNING
+    reason: 路径已受阻
+    planning_failure: ""
+    current_node: 6
+    parent_node: -1
+    active_path_id: -1
+    plan_attempts: 1
+    stack_depth: 1
+    stack:
+      - 6
+  - scan_stamp: 316.503288
+    time: 316.703328
+    robot_x: 0.99080840895049094
+    robot_y: -1.4941243009949721
+    robot_yaw: 0.72534794916196976
+    goal_x: 5.5749999999999993
+    goal_y: 0.625
+    motion: FRONTIER
+    state: PLANNING
+    previous_state: EXPLORING_FRONTIER
+    reason: 目标格的膨胀足迹包含障碍物或未知区域
+    planning_failure: 目标格的膨胀足迹包含障碍物或未知区域
+    current_node: 6
+    parent_node: -1
+    active_path_id: -1
+    plan_attempts: 2
+    stack_depth: 1
+    stack:
+      - 6
+  - scan_stamp: 317.60017399999998
+    time: 317.706862
+    robot_x: 0.99080840895049094
+    robot_y: -1.4941243009949721
+    robot_yaw: 0.72534794933068447
+    goal_x: 5.5749999999999993
+    goal_y: 0.625
+    motion: FRONTIER
+    state: PLANNING
+    previous_state: EXPLORING_FRONTIER
+    reason: 已知安全空间内规划失败：目标格的膨胀足迹包含障碍物或未知区域
+    planning_failure: 目标格的膨胀足迹包含障碍物或未知区域
+    current_node: 6
+    parent_node: -1
+    active_path_id: -1
+    plan_attempts: 3
+    stack_depth: 1
+    stack:
+      - 6
+  - scan_stamp: 370.10067199999997
+    time: 370.30071199999998
+    robot_x: 1.8324181892140756
+    robot_y: -0.68782621282486689
+    robot_yaw: 0.51685730339894442
+    goal_x: 6.4749999999999996
+    goal_y: -0.025000000000000001
+    motion: FRONTIER
+    state: EXPLORING_FRONTIER
+    previous_state: PLANNING
+    reason: 路径已受阻
+    planning_failure: ""
+    current_node: 6
+    parent_node: -1
+    active_path_id: -1
+    plan_attempts: 1
+    stack_depth: 1
+    stack:
+      - 6
+  - scan_stamp: 457.70152200000001
+    time: 457.81154400000003
+    robot_x: 6.5053470248891321
+    robot_y: 0.00067579166953178279
+    robot_yaw: -0.27184998660318288
+    goal_x: 6.9249999999999998
+    goal_y: -0.47500000000000003
+    motion: FRONTIER
+    state: EXPLORING_FRONTIER
+    previous_state: PLANNING
+    reason: 路径已受阻
+    planning_failure: ""
+    current_node: 7
+    parent_node: -1
+    active_path_id: -1
+    plan_attempts: 1
+    stack_depth: 1
+    stack:
+      - 7
+  - scan_stamp: 459.601902
+    time: 459.72525999999999
+    robot_x: 6.5617619133453902
+    robot_y: -0.023952324082626104
+    robot_yaw: -0.51258884287049089
+    goal_x: 6.9249999999999998
+    goal_y: -0.47500000000000003
+    motion: FRONTIER
+    state: EXPLORING_FRONTIER
+    previous_state: PLANNING
+    reason: 路径已受阻
+    planning_failure: ""
+    current_node: 7
+    parent_node: -1
+    active_path_id: -1
+    plan_attempts: 2
+    stack_depth: 1
+    stack:
+      - 7
+  - scan_stamp: 487.90089399999999
+    time: 488.100934
+    robot_x: 6.6498280528254075
+    robot_y: 1.2240497902169662
+    robot_yaw: 1.0992769553398807
+    goal_x: 7.375
+    goal_y: 1.925
+    motion: FRONTIER
+    state: EXPLORING_FRONTIER
+    previous_state: PLANNING
+    reason: 路径已受阻
+    planning_failure: ""
+    current_node: 10
+    parent_node: -1
+    active_path_id: -1
+    plan_attempts: 1
+    stack_depth: 1
+    stack:
+      - 10
+  - scan_stamp: 490.90149400000001
+    time: 491.01485000000002
+    robot_x: 6.6904590176608307
+    robot_y: 1.3211778729252963
+    robot_yaw: 1.243391151348108
+    goal_x: 7.375
+    goal_y: 1.925
+    motion: FRONTIER
+    state: EXPLORING_FRONTIER
+    previous_state: PLANNING
+    reason: 路径已受阻
+    planning_failure: ""
+    current_node: 10
+    parent_node: -1
+    active_path_id: -1
+    plan_attempts: 2
+    stack_depth: 1
+    stack:
+      - 10
+  - scan_stamp: 492.00171399999999
+    time: 492.20175399999999
+    robot_x: 6.6935756182594197
+    robot_y: 1.3303863408491488
+    robot_yaw: 1.245180850452398
+    goal_x: 7.375
+    goal_y: 1.925
+    motion: FRONTIER
+    state: PLANNING
+    previous_state: EXPLORING_FRONTIER
+    reason: 已知安全空间内规划失败：目标格的膨胀足迹包含障碍物或未知区域
+    planning_failure: 目标格的膨胀足迹包含障碍物或未知区域
+    current_node: 10
+    parent_node: -1
+    active_path_id: -1
+    plan_attempts: 3
+    stack_depth: 1
+    stack:
+      - 10
+  - scan_stamp: 528.10226599999999
+    time: 528.20895399999995
+    robot_x: 6.5876076420881322
+    robot_y: 0.99467606218265381
+    robot_yaw: 1.4884066897419308
+    goal_x: 7.375
+    goal_y: 2.4250000000000003
+    motion: FRONTIER
+    state: EXPLORING_FRONTIER
+    previous_state: PLANNING
+    reason: 里程计缺失、超时或坐标系不符 (valid=1, wall_age_s=0.300904, sensor_age_s=0.046676)
+    planning_failure: ""
+    current_node: 10
+    parent_node: -1
+    active_path_id: -1
+    plan_attempts: 1
+    stack_depth: 1
+    stack:
+      - 10
+braking_rejections: []
+planning_events:
+  - time: 39.271186
+    robot_x: -3.2842210299485091e-18
+    robot_y: -3.7212903753348429e-34
+    robot_yaw: 1.5598964512217561e-16
+    goal_x: 0.22518953010610135
+    goal_y: 2.4898372789261956
+    selected_x: 0.22518953010610135
+    selected_y: 2.4898372789261956
+    motion: BRANCH
+    attempt: 1
+    planned: true
+    direct_failure: ""
+    final_failure: ""
+    safe_candidates: 0
+    tested_candidates: 0
+    continuous_candidates: 0
+    used_tolerance: false
+    used_continuous: false
+  - time: 59.871972
+    robot_x: 0.22064866107521519
+    robot_y: 2.4350403242038028
+    robot_yaw: 1.4877066722606223
+    goal_x: 0.14388839218095761
+    goal_y: 0.50470058583681643
+    selected_x: 0.14388839218095761
+    selected_y: 0.50470058583681643
+    motion: BRANCH
+    attempt: 1
+    planned: true
+    direct_failure: ""
+    final_failure: ""
+    safe_candidates: 0
+    tested_candidates: 0
+    continuous_candidates: 0
+    used_tolerance: false
+    used_continuous: false
+  - time: 79.092482000000004
+    robot_x: 0.14608820599034208
+    robot_y: 0.54938370495187927
+    robot_yaw: -1.6203765440541633
+    goal_x: 2.2412939032663699
+    goal_y: -0.56653104546705058
+    selected_x: 2.2412939032663699
+    selected_y: -0.56653104546705058
+    motion: BRANCH
+    attempt: 1
+    planned: true
+    direct_failure: ""
+    final_failure: ""
+    safe_candidates: 0
+    tested_candidates: 0
+    continuous_candidates: 0
+    used_tolerance: false
+    used_continuous: false
+  - time: 98.096282000000002
+    robot_x: 2.176051045420782
+    robot_y: -0.53282874762822796
+    robot_yaw: -0.4796037173710142
+    goal_x: 0.1460882059904906
+    goal_y: 0.54938370495488587
+    selected_x: 0.1460882059904906
+    selected_y: 0.54938370495488587
+    motion: BACKTRACK
+    attempt: 1
+    planned: true
+    direct_failure: ""
+    final_failure: ""
+    safe_candidates: 0
+    tested_candidates: 0
+    continuous_candidates: 0
+    used_tolerance: false
+    used_continuous: false
+  - time: 120.30739
+    robot_x: 0.17647699634381442
+    robot_y: 0.53404695940174995
+    robot_yaw: 2.6743037915967927
+    goal_x: 1.934117657631985
+    goal_y: -1.8595477345174631
+    selected_x: 1.934117657631985
+    selected_y: -1.8595477345174631
+    motion: BRANCH
+    attempt: 1
+    planned: true
+    direct_failure: ""
+    final_failure: ""
+    safe_candidates: 0
+    tested_candidates: 0
+    continuous_candidates: 0
+    used_tolerance: false
+    used_continuous: false
+  - time: 147.01273
+    robot_x: 1.9036997233788759
+    robot_y: -1.8141315646036638
+    robot_yaw: -0.9853637593793505
+    goal_x: 4.5519494491572958
+    goal_y: -2.5552613709904817
+    selected_x: 4.5519494491572958
+    selected_y: -2.5552613709904817
+    motion: BRANCH
+    attempt: 1
+    planned: true
+    direct_failure: ""
+    final_failure: ""
+    safe_candidates: 0
+    tested_candidates: 0
+    continuous_candidates: 0
+    used_tolerance: false
+    used_continuous: false
+  - time: 168.603714
+    robot_x: 4.5205245695537535
+    robot_y: -2.5466962922249841
+    robot_yaw: -0.26637020290876523
+    goal_x: 1.9036997233778068
+    goal_y: -1.8141315646020579
+    selected_x: 1.9036997233778068
+    selected_y: -1.8141315646020579
+    motion: BACKTRACK
+    attempt: 1
+    planned: true
+    direct_failure: ""
+    final_failure: ""
+    safe_candidates: 0
+    tested_candidates: 0
+    continuous_candidates: 0
+    used_tolerance: false
+    used_continuous: false
+  - time: 193.89877200000001
+    robot_x: 1.9658493988138277
+    robot_y: -1.8309604659706686
+    robot_yaw: 2.8768724612116663
+    goal_x: 0.1460882059904906
+    goal_y: 0.54938370495488587
+    selected_x: 0.1460882059904906
+    selected_y: 0.54938370495488587
+    motion: BACKTRACK
+    attempt: 1
+    planned: true
+    direct_failure: ""
+    final_failure: ""
+    safe_candidates: 0
+    tested_candidates: 0
+    continuous_candidates: 0
+    used_tolerance: false
+    used_continuous: false
+  - time: 217.800218
+    robot_x: 0.16960783438945715
+    robot_y: 0.50095380663268962
+    robot_yaw: 2.0246559600663714
+    goal_x: 0.22064866107500175
+    goal_y: 2.4350403242012395
+    selected_x: 0.22064866107500175
+    selected_y: 2.4350403242012395
+    motion: BACKTRACK
+    attempt: 1
+    planned: true
+    direct_failure: ""
+    final_failure: ""
+    safe_candidates: 0
+    tested_candidates: 0
+    continuous_candidates: 0
+    used_tolerance: false
+    used_continuous: false
+  - time: 232.31312
+    robot_x: 0.21888775522086903
+    robot_y: 2.3881050070198659
+    robot_yaw: 1.532906342453167
+    goal_x: -3.04001754050531e-18
+    goal_y: -3.3454104057904522e-34
+    selected_x: -3.04001754050531e-18
+    selected_y: -3.3454104057904522e-34
+    motion: BACKTRACK
+    attempt: 1
+    planned: true
+    direct_failure: ""
+    final_failure: ""
+    safe_candidates: 0
+    tested_candidates: 0
+    continuous_candidates: 0
+    used_tolerance: false
+    used_continuous: false
+  - time: 254.89430200000001
+    robot_x: 0.0039039608608487097
+    robot_y: 0.046771543739766955
+    robot_yaw: -1.6545088746891636
+    goal_x: -0.52500000000000069
+    goal_y: -3.0750000000000002
+    selected_x: -0.52500000000000069
+    selected_y: -3.0750000000000002
+    motion: FRONTIER
+    attempt: 1
+    planned: true
+    direct_failure: ""
+    final_failure: ""
+    safe_candidates: 0
+    tested_candidates: 0
+    continuous_candidates: 0
+    used_tolerance: false
+    used_continuous: false
+  - time: 293.78541200000001
+    robot_x: -0.50344310547438931
+    robot_y: -3.0147464054115534
+    robot_yaw: -1.9150067359255636
+    goal_x: 5.5749999999999993
+    goal_y: 0.625
+    selected_x: 5.5749999999999993
+    selected_y: 0.625
+    motion: FRONTIER
+    attempt: 1
+    planned: true
+    direct_failure: ""
+    final_failure: ""
+    safe_candidates: 0
+    tested_candidates: 0
+    continuous_candidates: 0
+    used_tolerance: false
+    used_continuous: false
+  - time: 316.703328
+    robot_x: 0.99080840895049094
+    robot_y: -1.4941243009949721
+    robot_yaw: 0.72534794916196976
+    goal_x: 5.5749999999999993
+    goal_y: 0.625
+    selected_x: 5.5749999999999993
+    selected_y: 0.625
+    motion: FRONTIER
+    attempt: 2
+    planned: false
+    direct_failure: 目标格的膨胀足迹包含障碍物或未知区域
+    final_failure: 目标格的膨胀足迹包含障碍物或未知区域
+    safe_candidates: 0
+    tested_candidates: 0
+    continuous_candidates: 0
+    used_tolerance: false
+    used_continuous: false
+  - time: 317.706862
+    robot_x: 0.99080840895049094
+    robot_y: -1.4941243009949721
+    robot_yaw: 0.72534794933068447
+    goal_x: 5.5749999999999993
+    goal_y: 0.625
+    selected_x: 5.5749999999999993
+    selected_y: 0.625
+    motion: FRONTIER
+    attempt: 3
+    planned: false
+    direct_failure: 目标格的膨胀足迹包含障碍物或未知区域
+    final_failure: 目标格的膨胀足迹包含障碍物或未知区域
+    safe_candidates: 0
+    tested_candidates: 0
+    continuous_candidates: 0
+    used_tolerance: false
+    used_continuous: false
+  - time: 317.80021399999998
+    robot_x: 0.99080840895049094
+    robot_y: -1.4941243009949721
+    robot_yaw: 0.72534794933068447
+    goal_x: -0.49880478874840273
+    goal_y: -3.0018158215355326
+    selected_x: -0.49880478874840273
+    selected_y: -3.0018158215355326
+    motion: FAILED_RETURN
+    attempt: 1
+    planned: true
+    direct_failure: ""
+    final_failure: ""
+    safe_candidates: 0
+    tested_candidates: 0
+    continuous_candidates: 0
+    used_tolerance: false
+    used_continuous: false
+  - time: 340.00132000000002
+    robot_x: -0.4766407279485807
+    robot_y: -2.9309668560334279
+    robot_yaw: -1.8864874156553471
+    goal_x: 6.4749999999999996
+    goal_y: -0.025000000000000001
+    selected_x: 6.4749999999999996
+    selected_y: -0.025000000000000001
+    motion: FRONTIER
+    attempt: 1
+    planned: true
+    direct_failure: ""
+    final_failure: ""
+    safe_candidates: 0
+    tested_candidates: 0
+    continuous_candidates: 0
+    used_tolerance: false
+    used_continuous: false
+  - time: 371.30091199999998
+    robot_x: 1.8505317378824515
+    robot_y: -0.67790958931080325
+    robot_yaw: 0.48583824481258131
+    goal_x: 6.4749999999999996
+    goal_y: -0.025000000000000001
+    selected_x: 6.4749999999999996
+    selected_y: -0.025000000000000001
+    motion: FRONTIER
+    attempt: 2
+    planned: true
+    direct_failure: ""
+    final_failure: ""
+    safe_candidates: 0
+    tested_candidates: 0
+    continuous_candidates: 0
+    used_tolerance: false
+    used_continuous: false
+  - time: 408.11493999999999
+    robot_x: 6.390821964770371
+    robot_y: -0.01644707404573403
+    robot_yaw: -0.098172903877708162
+    goal_x: 5.5821511681657396
+    goal_y: 2.6103330948839543
+    selected_x: 5.5821511681657396
+    selected_y: 2.6103330948839543
+    motion: BRANCH
+    attempt: 1
+    planned: true
+    direct_failure: ""
+    final_failure: ""
+    safe_candidates: 0
+    tested_candidates: 0
+    continuous_candidates: 0
+    used_tolerance: false
+    used_continuous: false
+  - time: 418.9171
+    robot_x: 6.2643232602658259
+    robot_y: 1.0101708374888969
+    robot_yaw: 1.8943501814284773
+    goal_x: 5.3943552816512703
+    goal_y: 2.1419446515478495
+    selected_x: 5.3943552816512703
+    selected_y: 2.1419446515478495
+    motion: BRANCH
+    attempt: 1
+    planned: true
+    direct_failure: ""
+    final_failure: ""
+    safe_candidates: 0
+    tested_candidates: 0
+    continuous_candidates: 0
+    used_tolerance: false
+    used_continuous: false
+  - time: 429.71259199999997
+    robot_x: 5.4294999280543257
+    robot_y: 2.0973624752029658
+    robot_yaw: 2.2383323781830842
+    goal_x: 6.2679752773696933
+    goal_y: 0.99926786632483133
+    selected_x: 6.2679752773696933
+    selected_y: 0.99926786632483133
+    motion: BACKTRACK
+    attempt: 1
+    planned: true
+    direct_failure: ""
+    final_failure: ""
+    safe_candidates: 0
+    tested_candidates: 0
+    continuous_candidates: 0
+    used_tolerance: false
+    used_continuous: false
+  - time: 445.60243600000001
+    robot_x: 6.2321544553673887
+    robot_y: 1.0446011214897393
+    robot_yaw: -0.9021194752119488
+    goal_x: 6.388073617564757
+    goal_y: -0.016176750095770215
+    selected_x: 6.388073617564757
+    selected_y: -0.016176750095770215
+    motion: BACKTRACK
+    attempt: 1
+    planned: true
+    direct_failure: ""
+    final_failure: ""
+    safe_candidates: 0
+    tested_candidates: 0
+    continuous_candidates: 0
+    used_tolerance: false
+    used_continuous: false
+  - time: 454.79760800000003
+    robot_x: 6.368493181893176
+    robot_y: 0.049607071160079841
+    robot_yaw: -1.2842420237998462
+    goal_x: 6.9249999999999998
+    goal_y: -0.47500000000000003
+    selected_x: 6.9249999999999998
+    selected_y: -0.47500000000000003
+    motion: FRONTIER
+    attempt: 1
+    planned: true
+    direct_failure: ""
+    final_failure: ""
+    safe_candidates: 0
+    tested_candidates: 0
+    continuous_candidates: 0
+    used_tolerance: false
+    used_continuous: false
+  - time: 458.89509399999997
+    robot_x: 6.5181235472972858
+    robot_y: -0.003403189161233687
+    robot_yaw: -0.34951861646442406
+    goal_x: 6.9249999999999998
+    goal_y: -0.47500000000000003
+    selected_x: 6.9249999999999998
+    selected_y: -0.47500000000000003
+    motion: FRONTIER
+    attempt: 2
+    planned: true
+    direct_failure: ""
+    final_failure: ""
+    safe_candidates: 0
+    tested_candidates: 0
+    continuous_candidates: 0
+    used_tolerance: false
+    used_continuous: false
+  - time: 460.802142
+    robot_x: 6.5773024075029971
+    robot_y: -0.033064210459977879
+    robot_yaw: -0.54986303087891764
+    goal_x: 6.9249999999999998
+    goal_y: -0.47500000000000003
+    selected_x: 6.9249999999999998
+    selected_y: -0.47500000000000003
+    motion: FRONTIER
+    attempt: 3
+    planned: true
+    direct_failure: ""
+    final_failure: ""
+    safe_candidates: 0
+    tested_candidates: 0
+    continuous_candidates: 0
+    used_tolerance: false
+    used_continuous: false
+  - time: 468.19028600000001
+    robot_x: 6.9097753176917198
+    robot_y: -0.42563803966225489
+    robot_yaw: -1.2653729552974824
+    goal_x: 7.375
+    goal_y: 1.925
+    selected_x: 7.375
+    selected_y: 1.925
+    motion: FRONTIER
+    attempt: 1
+    planned: true
+    direct_failure: ""
+    final_failure: ""
+    safe_candidates: 0
+    tested_candidates: 0
+    continuous_candidates: 0
+    used_tolerance: false
+    used_continuous: false
+  - time: 489.101134
+    robot_x: 6.6583181902210917
+    robot_y: 1.2399529446907922
+    robot_yaw: 1.0616952641647646
+    goal_x: 7.375
+    goal_y: 1.925
+    selected_x: 7.375
+    selected_y: 1.925
+    motion: FRONTIER
+    attempt: 2
+    planned: true
+    direct_failure: ""
+    final_failure: ""
+    safe_candidates: 0
+    tested_candidates: 0
+    continuous_candidates: 0
+    used_tolerance: false
+    used_continuous: false
+  - time: 492.20175399999999
+    robot_x: 6.6935756182594197
+    robot_y: 1.3303863408491488
+    robot_yaw: 1.245180850452398
+    goal_x: 7.375
+    goal_y: 1.925
+    selected_x: 7.375
+    selected_y: 1.925
+    motion: FRONTIER
+    attempt: 3
+    planned: false
+    direct_failure: 目标格的膨胀足迹包含障碍物或未知区域
+    final_failure: 目标格的膨胀足迹包含障碍物或未知区域
+    safe_candidates: 0
+    tested_candidates: 0
+    continuous_candidates: 0
+    used_tolerance: false
+    used_continuous: false
+  - time: 492.401794
+    robot_x: 6.6935756182594197
+    robot_y: 1.3303863408491488
+    robot_yaw: 1.2451808505992137
+    goal_x: 6.9070640098433618
+    goal_y: -0.41704383078260587
+    selected_x: 6.9070640098433618
+    selected_y: -0.41704383078260587
+    motion: FAILED_RETURN
+    attempt: 1
+    planned: true
+    direct_failure: ""
+    final_failure: ""
+    safe_candidates: 0
+    tested_candidates: 0
+    continuous_candidates: 0
+    used_tolerance: false
+    used_continuous: false
+  - time: 511.91236199999997
+    robot_x: 6.8926201296247704
+    robot_y: -0.34109454664570876
+    robot_yaw: -1.3743403063101527
+    goal_x: 7.375
+    goal_y: 2.4250000000000003
+    selected_x: 7.375
+    selected_y: 2.4250000000000003
+    motion: FRONTIER
+    attempt: 1
+    planned: true
+    direct_failure: ""
+    final_failure: ""
+    safe_candidates: 0
+    tested_candidates: 0
+    continuous_candidates: 0
+    used_tolerance: false
+    used_continuous: false
+frontier_visits_history:
+  - boundary_x: -0.12500000000000072
+    boundary_y: -3.2750000000000004
+    view_x: -0.52500000000000069
+    view_y: -3.0750000000000002
+    attempts: 1
+    failures: 0
+    last_time: 254.71426600000001
+    normal_rad: 0.32175055439664219
+    unknown_cells: 61
+    reason: ""
+  - boundary_x: 6.9749999999999996
+    boundary_y: 1.8250000000000002
+    view_x: 5.5749999999999993
+    view_y: 0.625
+    attempts: 0
+    failures: 0
+    last_time: 293.70206200000001
+    normal_rad: 2.0778948311872334
+    unknown_cells: 64
+    reason: 已知安全空间内规划失败：目标格的膨胀足迹包含障碍物或未知区域
+  - boundary_x: 6.8249999999999993
+    boundary_y: -0.77500000000000002
+    view_x: 6.4749999999999996
+    view_y: -0.025000000000000001
+    attempts: 0
+    failures: 0
+    last_time: 339.91130199999998
+    normal_rad: 2.2142974355881808
+    unknown_cells: 53
+    reason: ""
+  - boundary_x: 6.3249999999999993
+    boundary_y: -0.82500000000000007
+    view_x: 6.9249999999999998
+    view_y: -0.47500000000000003
+    attempts: 1
+    failures: 0
+    last_time: 454.614238
+    normal_rad: 2.158798930342464
+    unknown_cells: 53
+    reason: ""
+  - boundary_x: 7.0249999999999995
+    boundary_y: 2.2250000000000001
+    view_x: 7.375
+    view_y: 1.925
+    attempts: 1
+    failures: 1
+    last_time: 468.01691799999998
+    normal_rad: -2.8632929945846817
+    unknown_cells: 61
+    reason: 已知安全空间内规划失败：目标格的膨胀足迹包含障碍物或未知区域
+  - boundary_x: 6.9749999999999996
+    boundary_y: 2.2250000000000001
+    view_x: 7.375
+    view_y: 2.4250000000000003
+    attempts: 1
+    failures: 0
+    last_time: 511.80234000000002
+    normal_rad: -2.819842099193151
+    unknown_cells: 56
+    reason: ""
+frontiers:
+  - boundary_x: 6.9749999999999996
+    boundary_y: 2.2250000000000001
+    view_x: 7.375
+    view_y: 2.4250000000000003
+    reachable: true
+    occluded_pocket: false
+    gain_m2: 0.34000000000000002
+    reason: ""
+    cells: 8
+    path_cost_m: 3.3813708498984729
+    unknown_region: enclosed_in_current_map
+  - boundary_x: 7.9749999999999996
+    boundary_y: 4.2750000000000004
+    view_x: 7.2749999999999995
+    view_y: 4.0750000000000002
+    reachable: true
+    occluded_pocket: false
+    gain_m2: 0.51000000000000001
+    reason: ""
+    cells: 12
+    path_cost_m: 5.1435028842544313
+    unknown_region: extends_to_map_border
+  - boundary_x: 6.1749999999999998
+    boundary_y: -0.82500000000000007
+    view_x: 6.1749999999999998
+    view_y: -0.82500000000000007
+    reachable: false
+    occluded_pocket: true
+    gain_m2: 0.34000000000000002
+    reason: occluded_footprint_blocked_pocket
+    cells: 8
+    path_cost_m: .inf
+    unknown_region: enclosed_in_current_map
+fixed_frame: exploration_imu_odom_8fe8c52dc8c6
+base_frame: base_link
+semantic_session_id: 1796731541485795698-3961
+semantic_start_ns: 38300992000
+semantic_recovered_segment: false
+semantic_cutoff_ns: 608404990000
