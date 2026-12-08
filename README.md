@@ -35,13 +35,13 @@ ros2 launch robot_bringup simulation.launch.py
 启动算法：
 
 打开两个终端。
-终端 1 启动探索节点，运行后保持这个终端打开
+终端 1 在鲁班猫开发板的第一个终端启动探索和识别
 
 ```bash
 cd ~/robot_vision/ros2_ws
 source /opt/ros/humble/setup.bash
 source install/setup.bash
-export ROS_DOMAIN_ID=20
+export ROS_DOMAIN_ID=20 ROS_LOCALHOST_ONLY=0 RMW_IMPLEMENTATION=rmw_fastrtps_cpp
 ros2 launch autonomous_exploration exploration.launch.py
 ```
 终端 2 让小车开始按算法行动。
