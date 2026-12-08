@@ -31,6 +31,7 @@ del sys.argv[1:3]
 
 
 class RosSafety(unittest.TestCase):
+    # 测试创建独立 ROS 域、传感器和保护端点，并启动被测节点，所有控制交互都在夹具内发生。
     def setUp(self):
         rclpy.init()
         self.temp = tempfile.TemporaryDirectory()
@@ -103,6 +104,7 @@ class RosSafety(unittest.TestCase):
         self.commands.append((msg.linear.x, msg.angular.z))
         self.output.publish(msg)
 
+    # 由夹具发布时钟、位姿和扫描，可以单独制造断流、时间回拨或异常读数。
     def sensors(self):
         if not self.frozen:
             self.t = self.sim_offset + time.monotonic() - self.epoch
@@ -169,6 +171,7 @@ class RosSafety(unittest.TestCase):
                 semantic.verify()
         return image
 
+    # 通过终态快照和导出图检查服务、后台线程以及退出写盘是否正确衔接。
     def test_completed_snapshot(self):
         self.closed_room = True
         self.wait_for(lambda: self.status.get("input_ready") and self.status.get("state") == "IDLE")
@@ -199,6 +202,7 @@ class RosSafety(unittest.TestCase):
         self.assertEqual(yaml.safe_load((snapshots[0] / "summary.yaml").read_text())["state"], "INCOMPLETE")
         self.check_image(snapshots[0])
 
+    # 按服务和传感器变化推进状态，逐次核对速度门控与故障后的恢复条件。
     def test_lifecycle_and_faults(self):
         self.state("IDLE")
         self.call("recover", False)

@@ -19,6 +19,7 @@ def digest(path):
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
+# 将训练模型固定到推理模式，导出三个尺度的原始检测分支，再用同一图像比较 PyTorch 与 ONNX。
 def export(weights, dest, size, check_image):
     import onnx
     import onnxruntime as ort
@@ -34,6 +35,7 @@ def export(weights, dest, size, check_image):
         raise ValueError("导出器支持三尺度 YOLOv8 Detect")
     names = [model.names[i] for i in range(head.nc)]
 
+    # 每一尺度依次导出四边距离分布、已做 sigmoid 的分类分数和截断的概率和。
     def branches(self, features):
         values = []
         for level in range(self.nl):
@@ -61,6 +63,7 @@ def export(weights, dest, size, check_image):
             output_names=out_names,
             do_constant_folding=True,
         )
+    # 图结构检查通过后，还需比对九个张量的数值，才能发现输出顺序、布局或归一化错误。
     onnx.checker.check_model(str(path))
     options = ort.SessionOptions()
     options.intra_op_num_threads = 2
@@ -96,6 +99,7 @@ def export(weights, dest, size, check_image):
     )
 
 
+# 先验证 ONNX 清单与摘要，随后按目标芯片配置转换器。INT8 分支需要能代表部署输入的校准图。
 def convert(manifest, dest, calibration, count, precision):
     from rknn.api import RKNN
 
@@ -132,6 +136,7 @@ def convert(manifest, dest, calibration, count, precision):
                     bgr = cv2.imread(str(p))
                     if bgr is None:
                         raise ValueError(f"校准图读取失败 {p}")
+                    # 校准输入采用部署时相同的缩放和补边，保持像素分布与运行时一致。
                     rgb, _ = letterbox(
                         cv2.cvtColor(bgr, cv2.COLOR_BGR2RGB), spec["input_size"], spec["pad_rgb"]
                     )
@@ -175,6 +180,7 @@ def convert(manifest, dest, calibration, count, precision):
     )
 
 
+# 从预训练权重微调，取训练器选出的 best 权重在独立 test 划分计算逐类指标。
 def train(args):
     from ultralytics import YOLO
 
@@ -226,6 +232,7 @@ def train(args):
     )
 
 
+# 训练、导出、转换各有入口，后两步先写临时目录，所有产物齐备后再提交到指定位置。
 def main():
     p = argparse.ArgumentParser()
     sub = p.add_subparsers(dest="cmd", required=True)

@@ -6,6 +6,7 @@
 #include <unordered_map>
 
 namespace ae {
+// 状态反映当前决策步骤，行驶阶段另用于累计实测里程。一次回溯可以经历多次规划。
 enum class State {
   Initializing,
   Idle,
@@ -43,6 +44,7 @@ struct Statistics {
   int backtracks{}, plans{}, obstacle_stops{}, failed_goals{}, frontier_visits{}, emergencies{};
   int match_attempts{}, match_pose_candidates{}, match_feature_rejections{}, confirmed_revisits{};
 };
+// 每次求路都保留原请求、选中落点与失败原因，便于比较相邻扫描的不同决策。
 struct PlanningEvent {
   double time{};
   Pose robot;
@@ -73,6 +75,7 @@ struct BrakingEvent {
 
 // 单写者状态机。ingest 输入同一里程计坐标系下、已按采集时刻变换的扫描。
 // tick 只推进一个决策或导航步骤。图、栈、规划结果由同一个工作线程管理。
+// 核心状态机持有地图、拓扑和路线。ROS 层送入扫描，并定时取出跟踪引导。
 class Explorer {
  public:
   Explorer(Config, Footprint);

@@ -21,6 +21,7 @@ from vision.semantic_grid import OccupancySupport
 from vision.semantic_report import COLORS, load_frames
 
 
+# 独立进程读取同一任务的逐帧文件，将多视角融合结果发布成可查询物体和 RViz 标记。
 class SemanticMap(Node):
     def __init__(self):
         super().__init__("exploration_semantic_map")
@@ -36,6 +37,7 @@ class SemanticMap(Node):
         )
         self.create_timer(25.0, self.refresh)
 
+    # 任务 ID 改变时切换数据范围，防止两个房间的检测记录被合并。
     def mission(self, msg):
         event = yaml.safe_load(msg.data)
         if not self.event or event["id"] != self.event["id"]:
@@ -43,6 +45,7 @@ class SemanticMap(Node):
         self.event = event
         self.final = False
 
+    # 发布前清除旧的可视标记，让这次已经消失的候选也从 RViz 中移除。
     def publish(self, event, objects, classes):
         frame = event["frame"]
         msg = MarkerArray(markers=[Marker(action=Marker.DELETEALL)])
@@ -52,7 +55,7 @@ class SemanticMap(Node):
             color = COLORS[classes.index(cls) % len(COLORS)].lstrip("#")
             for kind, ns, z in ((Marker.SPHERE, "objects", 0.13), (Marker.TEXT_VIEW_FACING, "labels", 0.36)):
                 m = Marker(ns=ns, id=ident, type=kind, action=Marker.ADD)
-                # Landmarks already use the fixed map frame. Zero is RViz's latest display transform.
+                # 物体已在固定坐标系中，零时间戳让 RViz 采用最新可用的显示变换。
                 m.header.frame_id = frame
                 m.pose.position.x, m.pose.position.y = obj["map_xy_m"]
                 m.pose.position.z, m.pose.orientation.w = z, 1.0
@@ -71,6 +74,7 @@ class SemanticMap(Node):
             )
         )
 
+    # 汇总时按任务时段取帧，把同一时刻的重复记录去掉，再用可用栅格检查几何支撑。
     def refresh(self):
         if not self.event or self.final:
             return

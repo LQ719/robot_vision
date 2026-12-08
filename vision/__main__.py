@@ -12,6 +12,7 @@ from .detector import Detector
 from .settings import DEFAULT_CONFIG, atomic_json, config
 
 
+# 对同一张静态图预热和重复计时。这个入口适合先独立验证模型与后处理。
 def one(cfg, args):
     bgr = cv2.imread(str(args.image))
     if bgr is None:
@@ -69,6 +70,7 @@ def one(cfg, args):
         engine.close()
 
 
+# 子命令在这里分流到静态推理、在线服务、相机探测或预览，各自有不同输入来源。
 def main():
     parser = argparse.ArgumentParser(description="鲁班猫 ROS 2 视觉工具")
     sub = parser.add_subparsers(dest="cmd", required=True)

@@ -1,0 +1,74 @@
+diff --git a/simulation_ws/src/robot_bringup/launch/simulation.launch.py b/simulation_ws/src/robot_bringup/launch/simulation.launch.py
+--- a/simulation_ws/src/robot_bringup/launch/simulation.launch.py
++++ b/simulation_ws/src/robot_bringup/launch/simulation.launch.py
+@@ -22,2 +22,3 @@
+ def setup(context):
++    # 启动器从已安装的描述包读取车体，随后用同一份模型生成仿真车并发布关节坐标系。
+     description = package("robot_description")
+@@ -47,2 +48,3 @@
+     launch_args["spawn_z"] = str(mechanical["spawn_clearance"])
++    # 将选定的世界与出生位姿传给 Fortress，后续传感器读数都来自这个世界实例。
+     gazebo = IncludeLaunchDescription(
+diff --git a/simulation_ws/src/robot_sim_control/src/control_guard.cpp b/simulation_ws/src/robot_sim_control/src/control_guard.cpp
+--- a/simulation_ws/src/robot_sim_control/src/control_guard.cpp
++++ b/simulation_ws/src/robot_sim_control/src/control_guard.cpp
+@@ -35,2 +35,3 @@
+     safe_ = create_publisher<Twist>("/sim/cmd_vel_safe", qos);
++    // 上游请求从这个订阅进入，底盘执行的是下方定时器发布到保护话题的速度。
+     cmd_ = create_subscription<Twist>("/cmd_vel", qos, [this](Twist::ConstSharedPtr msg) {
+@@ -77,2 +78,3 @@
+       const bool active = guard_.armed();
++      // 按本机单调时钟复核有效期。即使 /clock 停止推进，保护输出也会继续刷新。
+       const auto cmd = guard_.output(rc::Steady::now());
+diff --git a/simulation_ws/src/robot_description/urdf/robot.urdf.xacro b/simulation_ws/src/robot_description/urdf/robot.urdf.xacro
+--- a/simulation_ws/src/robot_description/urdf/robot.urdf.xacro
++++ b/simulation_ws/src/robot_description/urdf/robot.urdf.xacro
+@@ -30,2 +30,3 @@
+   <!-- 以均匀长方体的质心主轴计算惯量，xyz 给出质心在该连杆坐标系的位置。 -->
++  <!-- 由尺寸和质量计算惯性张量，Gazebo 用它求解刚体响应。 -->
+   <xacro:macro name="box_inertia" params="m x y z xyz">
+@@ -66,2 +67,3 @@
+   <!-- REP-103 双轮均绕 +Y 旋转，轴线与地面平行，正转驱动底盘沿 +X。 -->
++  <!-- 同一个轮子宏用左右符号生成对称关节，使轮距和关节命名与差速插件一致。 -->
+   <xacro:macro name="wheel" params="side sign">
+@@ -98,2 +100,3 @@
+   <!-- Gazebo 相机沿 +X 渲染。ROS 光学轴为 +Z 向前、+X 向右、+Y 向下。 -->
++  <!-- 板端把像素还原为射线时以这个光学系为基准。 -->
+   <link name="camera_optical_frame"/>
+diff --git a/simulation_ws/src/robot_description/urdf/gazebo.xacro b/simulation_ws/src/robot_description/urdf/gazebo.xacro
+--- a/simulation_ws/src/robot_description/urdf/gazebo.xacro
++++ b/simulation_ws/src/robot_description/urdf/gazebo.xacro
+@@ -24,2 +24,3 @@
+         <ignition_frame_id>camera_optical_frame</ignition_frame_id>
++        <!-- 水平视场和图像尺寸共同决定像素射线的角度，标定与像素必须配套。 -->
+         <camera><horizontal_fov>${p.camera_hfov}</horizontal_fov>
+@@ -33,2 +34,3 @@
+         <always_on>true</always_on><update_rate>${p.laser_hz}</update_rate><topic>/scan</topic>
++        <!-- 雷达采样在激光连杆坐标系中生成，建图时需要这个坐标系到车体的外参。 -->
+         <ignition_frame_id>laser_link</ignition_frame_id>
+@@ -53,2 +55,3 @@
+         <left_joint>left_wheel_joint</left_joint><right_joint>right_wheel_joint</right_joint>
++        <!-- 差速插件依据轮距和轮半径将车体前进、转向速度换成左右轮运动。 -->
+         <wheel_separation>${p.wheel_separation}</wheel_separation><wheel_radius>${p.wheel_radius}</wheel_radius>
+diff --git a/simulation_ws/src/robot_gazebo/config/bridge.yaml b/simulation_ws/src/robot_gazebo/config/bridge.yaml
+--- a/simulation_ws/src/robot_gazebo/config/bridge.yaml
++++ b/simulation_ws/src/robot_gazebo/config/bridge.yaml
+@@ -14,2 +14,3 @@
+   publisher_queue: 2
++# 此处是建图使用的扫描入口，消息流向开发板侧的 ROS 订阅者。
+ - ros_topic_name: /scan
+@@ -46,2 +47,3 @@
+   publisher_queue: 30
++# 仿真时间单独从世界桥接出来，曝光、雷达和里程计的源时间均与它对齐。
+ - ros_topic_name: /clock
+diff --git a/simulation_ws/src/robot_gazebo/config/bridge_qos.yaml b/simulation_ws/src/robot_gazebo/config/bridge_qos.yaml
+--- a/simulation_ws/src/robot_gazebo/config/bridge_qos.yaml
++++ b/simulation_ws/src/robot_gazebo/config/bridge_qos.yaml
+@@ -11,2 +11,3 @@
+           reliability: best_effort
++      # 雷达由桥发布 Best Effort，板端订阅时若要求可靠传输便无法匹配。
+       /scan:
+@@ -21,2 +22,3 @@
+       # 速度流向 Gazebo，因此在桥的 ROS 订阅端设置可靠性。
++      # 保护后的速度从 ROS 流向仿真，因此可靠性需配置在桥的订阅端。
+       /sim/cmd_vel_safe:

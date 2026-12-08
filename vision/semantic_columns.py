@@ -6,6 +6,7 @@ from dataclasses import dataclass
 import numpy as np
 
 
+# 瓶子上下被画面截断时仍可能保留完整的左右轮廓，单独保存这种水平方位测量。
 @dataclass
 class ColumnView:
     origin: np.ndarray
@@ -18,6 +19,7 @@ class ColumnView:
     confidence: float
 
 
+# 根据框是否碰到上下边缘标记观测，保留相机位置、投影和未截断的像素列。
 def record_column(samples, frame, det, origin):
     cal = frame.get("calibration", {})
     if det["confidence"] < 0.65 or not cal.get("K"):
@@ -37,7 +39,7 @@ def record_column(samples, frame, det, origin):
     u = (left + right) * 0.5
     normal = projection[0] - u * projection[2]
     normal /= np.linalg.norm(normal)
-    # A pan supplies fresh measurements of one bearing, without creating a new baseline.
+    # 原地转向能重复测量同一方位，但不会增加用于估计距离的平移基线。
     key = (*np.round(origin[:2] / 0.09).astype(int), int(12 * u / width), cut)
     if key not in samples or det["confidence"] > samples[key].confidence:
         samples[key] = ColumnView(
@@ -53,6 +55,7 @@ def limited(samples, cut):
     return selected
 
 
+# 把候选点重新投影到各帧，按哪一边被截断决定哪些像素约束仍然有效。
 def reprojection(point, views, physical_height=None):
     widths, heights = [], []
     for v in views:
@@ -68,8 +71,8 @@ def reprojection(point, views, physical_height=None):
         if not v.cut and abs(y - (top + bottom) / 2) > 2.0 + 0.25 * h:
             continue
         if v.cut:
-            # The centre may lie past the cropped edge. The visible part must still
-            # overlap the projected height measured from the intact view.
+            # 中心可能落在被裁掉的边缘外，仍可检查留在图内的部分
+            # 是否与完整视角量出的物体高度投影重叠。
             half = 0.72 * physical_height * v.focal[1] / depth + 3
             if bottom < y - half or top > y + half or h > 2.1 * half:
                 continue
@@ -80,6 +83,7 @@ def reprojection(point, views, physical_height=None):
     return float(np.median(widths)), float(np.median(heights))
 
 
+# 完整视图与截边视图共同约束位置，基线和方位条件不足时保留歧义。
 def estimate_columns(full, cropped):
     seeds, angles, origins = [], [], []
     for a in full:
@@ -117,6 +121,7 @@ def estimate_columns(full, cropped):
     )
 
 
+# 只有列测量与现有物体的位置和证据相容时才并入对应实例。
 def add_column_groups(groups, tracks, grid):
     claimed = {t for g in groups for t in g["tracks"]}
     usable = [t for t in tracks if t not in claimed and len(t.seen) >= 3]

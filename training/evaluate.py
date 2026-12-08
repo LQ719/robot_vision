@@ -12,6 +12,7 @@ from vision.settings import DEFAULT_CONFIG, atomic_json, config
 from .dataset import images, label_rows
 
 
+# 将同类预测按置信度排序。每个 IoU 门限单独做一对一匹配，一个真值只计一次。
 def class_metrics(predictions, truth, operating_conf):
     total = sum(map(len, truth.values()))
     predictions = sorted(predictions, key=lambda row: -row[0])
@@ -58,6 +59,7 @@ def class_metrics(predictions, truth, operating_conf):
     }
 
 
+# 先以较低分数收集 PR 曲线所需候选，再用实际工作阈值汇报 TP、FP 和 FN。
 def evaluate(cfg, dataset, split, out):
     operating = cfg["confidence"]
     cfg = {**cfg, "confidence": 0.001}

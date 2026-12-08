@@ -12,6 +12,7 @@
 namespace ae {
 constexpr double pi = 3.14159265358979323846;
 constexpr double infinity = std::numeric_limits<double>::infinity();
+// Point 和 Pose 使用固定坐标系下的米与弧度，Cell 保存离散格子的整数下标。
 struct Point {
   double x{}, y{};
 };
@@ -33,6 +34,7 @@ inline Point transform(Pose pose, Point local) {
   const double c = std::cos(pose.yaw), s = std::sin(pose.yaw);
   return {pose.p.x + c * local.x - s * local.y, pose.p.y + s * local.x + c * local.y};
 }
+// 角度沿跨越正负 π 的短弧插值，避免相邻姿态被解释为反向旋转一整圈。
 inline Pose interpolate(Pose a, Pose b, double t) {
   return {{a.p.x + t * (b.p.x - a.p.x), a.p.y + t * (b.p.y - a.p.y)},
           wrap(a.yaw + t * wrap(b.yaw - a.yaw))};
@@ -42,6 +44,7 @@ struct Footprint {
   double width{}, radius{};
   void validate() const;
 };
+// 同一份参数表被用于生成成员、声明 ROS 参数和保存配置，新增字段必须保持三处含义一致。
 struct Config {
 #define AE_PARAM(type, name, value) type name = value;
 #include "autonomous_exploration/config.def"
@@ -51,6 +54,7 @@ struct Config {
 struct Velocity {
   double linear{}, angular{};
 };
+// carrot 是跟踪前视点，remaining 是沿余下路线的长度，最后一段还能约束航向。
 struct Guidance {
   bool active{};
   Point carrot;
@@ -59,6 +63,7 @@ struct Guidance {
   double tolerance{};  // 接近历史节点容差圆内的替代落点时使用更小的跟踪误差
 };
 enum class Echo { Invalid, Clear, Hit };
+// 每束都有自己的起点和终点，可表达车辆转动期间不同采样时刻的投影。
 struct Ray {
   Point origin, end;
   double angle{}, range{};

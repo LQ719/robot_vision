@@ -4,6 +4,7 @@
 
 namespace ae {
 // 供里程计、EKF 或扫描匹配适配器共用。保存时间有界的平面位姿，跨越缺测不外推。
+// 位姿历史以传感器时间排序，扫描每一束的几何计算依赖它覆盖对应时刻。
 struct TimedPose {
   double stamp;
   Pose pose;

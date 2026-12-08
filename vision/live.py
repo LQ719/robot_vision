@@ -21,6 +21,7 @@ from .scene import Recorder, Scene
 from .spatial import Coverage, Spatial
 
 
+# 这个通用入口连接图像、检测、跟踪、记录和预览。独立巡检通过子类扩充每帧记录。
 class DetectionService:
     def __init__(self, node, cfg, recorder_factory=Recorder):
         self.node, self.cfg = node, cfg
@@ -49,6 +50,7 @@ class DetectionService:
         )
         node.get_logger().info(f"后端 {self.detector.backend}，场景记录 {self.recorder.directory}")
 
+    # 同一个曝光戳串联检测框、轨迹、几何位置和 JPEG 预览，可据此在不同话题间对帧。
     def consume(self, msg, topic, gen, arrival, rgb, dropped):
         stamp = stamp_ns(msg.header)
         identity = (topic, gen, msg.header.frame_id, rgb.shape[:2])
@@ -145,6 +147,7 @@ class DetectionService:
             self.detector.close()
 
 
+# 图像中继在 CPU 上压缩收到的 RGB，供另一端以较低带宽订阅。
 class Relay:
     def __init__(self, node, cfg):
         self.pub = node.create_publisher(CompressedImage, cfg["relay_topic"], SENSOR_QOS)
@@ -160,6 +163,7 @@ class Relay:
         pass
 
 
+# ROS 回调只提交最近帧。后台线程按帧率预算解码和推理，收尾时先唤醒再回收线程。
 def run_camera(cfg, make_handler, node_name, excluded=(), max_frames=0, stop_event=None):
     from rclpy.signals import SignalHandlerOptions
 

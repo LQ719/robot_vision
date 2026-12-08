@@ -15,6 +15,7 @@ from .settings import ROOT, atomic_json
 EXPECTED = {"table", "chair", "cardboard_box", "cabinet", "bottle"}
 
 
+# YOLO 类别下标取决于训练时的排列。读取字典标签时按数值索引整理。
 def ordered_names(names):
     if isinstance(names, dict):
         values = {int(k): v for k, v in names.items()}
@@ -30,6 +31,7 @@ def digest(path):
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
+# 将权重、类别顺序和解码约定一起装入清单，先核对发布摘要再让新文件可见。
 def install(weights, data=None, release=None, pc_sha=None, pad=None, nms=None):
     weights = weights.resolve()
     meta = json.loads(release.read_text()) if release else {}
@@ -99,6 +101,7 @@ def install(weights, data=None, release=None, pc_sha=None, pad=None, nms=None):
             or meta.get("input") != "RGB uint8 NHWC"
         ):
             raise ValueError("发布包的输入、芯片、类别数或输出张量不符")
+        # 发布版后处理也属于模型协议。按原始 SHA256SUMS 确认来源，再生成带内容摘要的文件名。
         source = weights.parent / "detector.py"
         checksum_file = weights.parent / "SHA256SUMS"
         if not source.is_file() and release:

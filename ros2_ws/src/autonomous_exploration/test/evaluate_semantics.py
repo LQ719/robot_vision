@@ -27,6 +27,7 @@ CLASSES = {
 }
 
 
+# 递归组合场景对象及父对象的位姿，为每个物体得到独立的世界坐标真值。
 def truth(scene):
     objects = scene["objects"]
 
@@ -51,9 +52,10 @@ def rotate(points, a):
     return points @ np.array([[c, s], [-s, c]])
 
 
+# 用实测静止扫描对齐参考雷达地图，位姿对齐完成后才比较物体位置。
 def register(scan, raster):
-    # Fit the measured launch scan against the independent 5 cm lidar reference.
-    # IMU heading axes are aligned with the Gazebo world. Refine their residual yaw.
+    # 将启动时的实测激光扫描与独立的 5 厘米参考栅格做配准。
+    # IMU 航向轴已与仿真世界轴对齐，这里再拟合剩余的小偏航差。
     origin = np.asarray(scan["origin"][:2])
     points = np.asarray(scan["xy"]) - origin
     if len(points) < 40 or not np.isfinite(points).all():
@@ -91,6 +93,7 @@ def register(scan, raster):
     return offset, fit.x[2], [round(median, 4), round(p90, 4)]
 
 
+# 按类别建立估计与真值的距离矩阵，门限内的一对一匹配用于统计命中、漏报和重复。
 def evaluate(snapshot, scene_path, lidar_ref, gate):
     inventory = json.loads((snapshot / "objects.json").read_text())
     session = snapshot.parent / ".semantic-sessions" / inventory["mission_id"]
@@ -118,7 +121,7 @@ def evaluate(snapshot, scene_path, lidar_ref, gate):
             d = np.linalg.norm(
                 np.array([p for _, p in pred])[:, None, :] - np.array([p for _, p in ref]), axis=2
             )
-            # Penalize an out-of-gate assignment more than any combination of valid distances.
+            # 给越过门限的配对足够大代价，防止优化器为了缩短总距离而牺牲有效配对数。
             ii, jj = linear_sum_assignment(np.where(d <= gate, d, (len(pred) + len(ref) + 1) * gate))
             for i, j in zip(ii, jj):
                 if d[i, j] <= gate:
@@ -170,6 +173,7 @@ def evaluate(snapshot, scene_path, lidar_ref, gate):
     )
 
 
+# 将给定位置的真值点反投影到已记录画面，区分“当时没拍到”和“拍到了却没出框”。
 def probe_exposures(snapshot, scene, transform, requested):
     """Offline image evidence at user-specified heights above the Gazebo floor."""
     locations = {name: (label, xy) for name, label, xy in truth(scene)}

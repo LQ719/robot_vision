@@ -10,6 +10,7 @@ from PIL import Image, ImageTk
 from .dataset import classes, images, label_rows
 
 
+# 从已有采集组读图和标签，编辑器在缩放后的画布显示原图的归一化框。
 class Editor:
     def __init__(self, group, names):
         self.names, self.group = names, group
@@ -80,6 +81,7 @@ class Editor:
         if self.start:
             self.canvas.coords(self.outline, *self.start, event.x, event.y)
 
+    # 把鼠标拖动的两个角点换算成相对宽高，保证标注换到不同分辨率仍指向同一区域。
     def end(self, event):
         if not self.start:
             return
@@ -110,6 +112,7 @@ class Editor:
             self.index += 1
             self.load()
 
+    # 以 YOLO 标签格式写回当前图的所有框，撤销和保存是两步独立操作。
     def save(self):
         if not self.rows and not messagebox.askyesno("空标注", "确认这张图没有选定类别的目标？"):
             return

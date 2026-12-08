@@ -16,6 +16,7 @@ class Capture:
         self.quality = 95
         node.get_logger().info(f"采集到 {self.directory}，人工或实例掩膜标注后才进入数据集")
 
+    # 将原图与对应的曝光戳、采集组一同保存，训练时可按组拆分相邻帧。
     def consume(self, msg, topic, gen, arrival, rgb, dropped):
         stamp = stamp_ns(msg.header)
         name = f"{stamp}-{uuid.uuid4().hex[:12]}.jpg"

@@ -3,6 +3,7 @@
 #include <filesystem>
 using namespace ae;
 namespace {
+// 统一给小型夹具设置栅格与车体尺寸，使测试只改变想验证的几何或时序条件。
 Config config() {
   Config c;
   c.map_resolution = .1;
@@ -77,6 +78,7 @@ TEST(Grid, RayHitAndNoReturn) {
   EXPECT_EQ(g.at({20, 25}), Space::Free);
   EXPECT_EQ(g.at({26, 20}), Space::Unknown);
 }
+// 同一扫描内一束命中、另一束穿过同格时，墙的证据应保留。
 TEST(Grid, HitDominatesCrossingFreeRayWithinOneScan) {
   auto c = config();
   Grid g(c, body(), {0, 0});
@@ -138,6 +140,7 @@ TEST(Navigation, ReobservationRejectsUnobservedOrOccupiedGoal) {
   obstacle(g, {24, 24});
   EXPECT_TRUE(planReobservation(g, start, occupied, c).empty());
 }
+// 让机器人偏离格心，专门检查离散安全与实际连续足迹给出不同判定的情形。
 TEST(Navigation, RejectsUnsafeContinuousPoseEvenWhenCellCenterIsSafe) {
   auto c = config();
   Grid g(c, body(), {0, 0});
@@ -172,6 +175,7 @@ TEST(Navigation, RejectsUnsafeSweptFootprintBetweenSafeEndpoints) {
   EXPECT_FALSE(g.clearSegment(a, b));
   EXPECT_FALSE(g.line(a, b));
 }
+// 分别改变地图龄期与剩余净空，验证速度候选能否安全制动。
 TEST(Control, RequiresSafeBrakingSweepAndFreshMap) {
   auto c = config();
   Grid g(c, body(), {0, 0});
@@ -197,12 +201,13 @@ TEST(Frontier, ClustersAndRequiresReachableKnownView) {
   EXPECT_TRUE(g.safe(g.cell(f.front().view)));
   EXPECT_TRUE(std::isfinite(costs[g.index(g.cell(f.front().view))]));
 }
+// 一个口袋须同时缺少容纳车体的空间和可达观察视线，才可以判作封闭前沿。
 TEST(Frontier, EnclosedPocketRequiresBothFootprintExclusionAndNoSensorView) {
   const auto c = config();
   struct Scenario { bool window, small_robot; };
   for (const auto [window, small_robot] : {Scenario{false, false}, {true, false}, {false, true}}) {
-    // An occupied rim surrounds a patch of unknown cells. One row inside the rim
-    // has already been measured free, leaving an apparent exploration boundary.
+    // 用一圈占据格围住未知区域，在围栏内侧留一排已测自由格，
+    // 形成表面上仍有新空间可探索的边界。
     SCOPED_TRACE(::testing::Message() << "window=" << window << " small_robot=" << small_robot);
     Grid grid(c, small_robot ? body() : Footprint{.35, .23}, {0, 0});
     clearRect(grid, 10, 10, 29, 45);
@@ -315,6 +320,7 @@ TEST(Sensors, DistinguishesClearHitInvalidAndBelowMinimum) {
   EXPECT_DOUBLE_EQ(decodeRange(5, .12, 8, c).range, 3);
   EXPECT_EQ(decodeRange(5, .12, 8, c).echo, Echo::Clear);
 }
+// 让航向跨过正负 π 的接缝，核对插值选取短弧。
 TEST(Sensors, TimestampInterpolationAcrossHeadingSeam) {
   std::deque<TimedPose> poses{{2, {{1, 2}, pi - .1}}, {2.1, {{3, 2}, -pi + .1}}};
   auto mid = poseAt(poses, 2.05, .3);
@@ -437,6 +443,7 @@ TEST(Topology, RetryDoesNotAddAnUntraveledDistance) {
   EXPECT_DOUBLE_EQ(graph.paths.at(id).length, 1.5);
   EXPECT_EQ(graph.paths.at(id).attempt_starts, (std::vector<std::size_t>{0, 2}));
 }
+// 在历史目标容差边缘布置可达落点，防止规划器悄悄缩小允许范围。
 TEST(Navigation, UsesEntireConfiguredToleranceForSafeReachableGoal) {
   Config c;
   c.map_cells = 128;
@@ -459,6 +466,7 @@ TEST(Navigation, UsesEntireConfiguredToleranceForSafeReachableGoal) {
   for (std::size_t i = 1; i < route.size(); ++i)
     EXPECT_TRUE(grid.line(route[i - 1], route[i]));
 }
+// 构造安全点完全位于格心之间的例子，考查连续候选搜索。
 TEST(Navigation, ReachesSafeContinuousGoalWhenNoGridCenterFitsTolerance) {
   Config c;
   c.map_cells = 128;
@@ -549,6 +557,7 @@ TEST(Grid, ReportsClippingAtConfiguredExpansionLimit) {
   EXPECT_TRUE(grid.lastScanClipped());
 }
 
+// 车仍有前速时降低请求速度，核对制动条件是否继续使用实测值。
 TEST(Control, SlowsACommandOnlyWhenMeasuredBrakingIsSafe) {
   auto cfg = config();
   Grid grid(cfg, body(), {0, 0});

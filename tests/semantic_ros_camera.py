@@ -19,8 +19,9 @@ from vision.rosio import SCENE_QOS, SENSOR_QOS
 ROOT = Path(__file__).resolve().parents[1]
 
 
+# 用本地 ROS 消息构造任务和图像，核对相机节点发布的框以及写入磁盘的分段证据。
 def main():
-    # A separate localhost-only graph exercises inference without a motion or simulator node.
+    # 使用独立的本机 ROS 域测试推理，图中仅包含本测试需要的端点。
     os.environ["ROS_DOMAIN_ID"] = str(80 + os.getpid() % 24)
     os.environ["ROS_LOCALHOST_ONLY"] = "1"
     rclpy.init()

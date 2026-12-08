@@ -1,6 +1,7 @@
 #include <gtest/gtest.h>
 #include "autonomous_exploration/footprint.hpp"
 
+// 在 URDF 夹具中同时放入固定部件和可转动车轮，核对投影后的宽度与外接半径。
 TEST(Footprint, IncludesFixedParentAndWheelProjection) {
   std::string model = R"(<robot name="trial">
 <link name="body"><collision><geometry><box size=".4 .34 .1"/></geometry></collision></link>
@@ -12,6 +13,7 @@ TEST(Footprint, IncludesFixedParentAndWheelProjection) {
   EXPECT_NEAR(body.width, .37, 1e-8);
   EXPECT_GE(body.radius, std::hypot(.2, .17) - 1e-9);
 }
+// 缺少可用的碰撞几何时应拒绝给出运动足迹。
 TEST(Footprint, MissingGeometryDeniesMotion) {
   EXPECT_THROW(ae::footprintFromUrdf("<robot name='r'><link name='base_link'/></robot>", "base_link"),
                std::invalid_argument);

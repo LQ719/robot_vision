@@ -18,6 +18,7 @@ from vision.detector import Detector  # noqa: E402
 from vision.settings import atomic_json  # noqa: E402
 
 
+# 按原图曝光戳索引逐帧检测，缺失或重复时无法同手工标注逐张配对。
 def recorded_boxes(path, images):
     """Bind labels to the original exposure, independent of JPEG encoding or crop order."""
     stamps = {int(p.stem.rsplit("-", 1)[-1]): p.name for p in images}
@@ -38,6 +39,7 @@ def recorded_boxes(path, images):
     return found
 
 
+# 同一张图分别走整图和部署检测流程，必要时再与当场日志对齐，隔离裁剪与类别门槛的影响。
 def compare(model, cfg, profile, group, journal=None):
     all_files = images(group / "images")
     files = [p for p in all_files if (group / "labels" / (p.stem + ".txt")).is_file()]

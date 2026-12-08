@@ -15,6 +15,7 @@ int bitCount(std::uint16_t x) {
   return n;
 }
 }  // namespace
+// 在固定坐标系里将一圈扫描分成 16 个方向，记录量程、开口和已知自由方向以供重访匹配。
 Signature signature(const Scan& scan, const Grid& grid, const Config& cfg) {
   Signature result;
   result.ranges.fill(-1);
@@ -41,6 +42,7 @@ Signature signature(const Scan& scan, const Grid& grid, const Config& cfg) {
   }
   return result;
 }
+// 只在两次都有量测的方向上计算距离差，共同有效方向太少时拒绝匹配。
 double signatureDifference(const Signature& a, const Signature& b) {
   double err = 0;
   int n = 0;
@@ -61,6 +63,7 @@ double signatureDifference(const Signature& a, const Signature& b) {
   return 0.60 * scan_error + 0.25 * openings + 0.15 * occupancy;
 }
 // 每项归一到 [0,1]。射线遇到墙或第一层未知即停止；安全足迹与可达性由调用者硬筛。
+// 将净空、可见范围和行驶代价放在同一候选观察点上比较。
 static double observationQuality(const Grid& grid, Point p, const Config& cfg, double travel) {
   constexpr int directions = 16;
   double area = 0, mean_range = 0, unknown = 0, clearance = cfg.branch_range;
@@ -95,6 +98,7 @@ static double observationQuality(const Grid& grid, Point p, const Config& cfg, d
 }
 // 在基座坐标原点周围构造极坐标截面。除了固定近截面，还在遮挡边缘的
 // 远侧取截面，这样距离机器人两米的门不会被一米处的开阔空间掩盖。
+// 按方位梳理光束并找有宽度的通道，在候选深度检查车身能否通过。
 std::vector<Entrance> detectEntrances(const Scan& scan, const Grid& grid, const Config& cfg) {
   struct Beam {
     double angle, range;
@@ -204,6 +208,7 @@ std::vector<Entrance> detectEntrances(const Scan& scan, const Grid& grid, const 
 
 // 只从候选停靠点沿已知自由空间查看第一层未知格，不能穿过墙体计算收益。
 // 以一格深的扇带面积近似潜在增益，用于区分进入遮挡区和重走已全见的通道。
+// 从候选位置向不同方向采样，估计可观察的未知区域，供观察点和前沿排序。
 double visibleGain(const Grid& grid, Point view, const Config& cfg) {
   constexpr int directions = 64;
   double area = 0;
@@ -220,6 +225,7 @@ double visibleGain(const Grid& grid, Point view, const Config& cfg) {
   }
   return area;
 }
+// 先计算从当前位姿可达的栅格，再给候选观察点打分，避免选到隔墙位置。
 std::optional<Point> findObservation(const Grid& grid, const Scan& scan, const Config& cfg,
                                      const std::vector<double>& costs) {
   if (!grid.clearFootprint(scan.base.p))

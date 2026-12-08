@@ -11,6 +11,7 @@ def read_json(path):
     return json.loads(Path(path).read_text(encoding="utf-8"))
 
 
+# 先在同目录写完整临时 JSON，再替换目标，读者能看到一份完整快照。
 def atomic_json(path, data):
     path = Path(path)
     path.parent.mkdir(parents=True, exist_ok=True)
@@ -26,6 +27,7 @@ def atomic_json(path, data):
             Path(f.name).unlink(missing_ok=True)
 
 
+# 相对路径以配置文件所在目录为基准解析，并在启动前核对检测门限和空间话题是否兼容。
 def config(path=DEFAULT_CONFIG):
     path = Path(path).resolve()
     cfg = read_json(path)

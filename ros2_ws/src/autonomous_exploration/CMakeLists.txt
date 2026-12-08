@@ -12,12 +12,14 @@ find_package(yaml-cpp REQUIRED)
 foreach(dependency rclcpp sensor_msgs nav_msgs geometry_msgs visualization_msgs std_msgs std_srvs tf2 tf2_ros tf2_geometry_msgs urdf)
   find_package(${dependency} REQUIRED)
 endforeach()
+# 栅格、规划和状态机编入共享的算法目标，节点和离线回放程序链接同一套实现。
 add_library(exploration_core
   src/types.cpp src/sensors.cpp src/grid.cpp src/navigation.cpp src/perception.cpp src/topology.cpp src/explorer.cpp src/visual_survey.cpp src/save.cpp src/recovery.cpp)
 target_include_directories(exploration_core PUBLIC
   $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
   $<INSTALL_INTERFACE:include>)
 target_link_libraries(exploration_core yaml-cpp)
+# ROS 消息、TF、URDF 和回调线程放在节点目标内，纯算法测试可以单独链接核心库。
 add_executable(exploration_node src/ros_node.cpp src/ros_scan.cpp src/ros_control.cpp
   src/ros_output.cpp src/footprint.cpp src/main.cpp)
 target_link_libraries(exploration_node exploration_core)
@@ -26,6 +28,7 @@ install(TARGETS exploration_node DESTINATION lib/${PROJECT_NAME})
 install(PROGRAMS scripts/imu_odometry.py scripts/render_trajectory.py DESTINATION lib/${PROJECT_NAME})
 set(vision_root "${CMAKE_CURRENT_SOURCE_DIR}/../../..")
 install(PROGRAMS scripts/semantic_camera.py scripts/semantic_map.py scripts/render_semantic.py DESTINATION lib/${PROJECT_NAME})
+# 安装 Python 依赖时使用显式模块列表。新增 import 也要核对这里，旧安装可能掩盖漏项。
 set(semantic_modules __init__ detector patrol_log patrol_sensors render rosio scene settings spatial
     semantic_footprints semantic_fusion semantic_grid semantic_report)
 foreach(module IN LISTS semantic_modules)
@@ -41,6 +44,7 @@ install(FILES README.md DESTINATION share/${PROJECT_NAME})
 install(DIRECTORY config launch rviz docs DESTINATION share/${PROJECT_NAME} PATTERN "__pycache__" EXCLUDE)
 ament_export_targets(exploration_targets HAS_LIBRARY_TARGET)
 ament_export_dependencies(yaml_cpp_vendor)
+# 按验证范围分别注册纯算法测试、归档地图回放，以及带 ROS 话题的集成测试。
 if(BUILD_TESTING)
   find_package(ament_cmake_gtest REQUIRED)
   find_package(ament_cmake_test REQUIRED)

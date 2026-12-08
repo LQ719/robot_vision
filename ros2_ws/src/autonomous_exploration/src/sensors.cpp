@@ -1,6 +1,7 @@
 #include "autonomous_exploration/sensors.hpp"
 
 namespace ae {
+// 查找包围扫描时刻的相邻位姿，按比例插值。时间不在历史范围内时返回空值。
 std::optional<Pose> poseAt(const std::deque<TimedPose>& history, double stamp, double max_gap) {
   auto after = std::lower_bound(history.begin(), history.end(), stamp,
                                 [](const TimedPose& sample, double t) { return sample.stamp < t; });
@@ -17,6 +18,7 @@ std::optional<Pose> poseAt(const std::deque<TimedPose>& history, double stamp, d
   return interpolate(before->pose, after->pose, (stamp - before->stamp) / gap);
 }
 
+// 把驱动的量程上限、无穷、过近及无效读数映射成不同回波语义，供投图和近障保护分别使用。
 Reading decodeRange(double raw, double sensor_min, double sensor_max, const Config& cfg) {
   const double limit = std::min(sensor_max, cfg.lidar_max_range);
   if (raw == infinity)

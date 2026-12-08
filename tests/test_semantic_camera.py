@@ -18,8 +18,9 @@ from vision.rosio import jpeg, rgb_image  # noqa: E402
 
 
 class CameraContract(unittest.TestCase):
+    # 用可控的检测器返回局部框，检查偏移还原、裁剪边缘与重复框抑制。
     def test_detail_tile_remaps_boxes_drops_cut_edges_and_deduplicates(self):
-        # Bottom-right tile starts at (37, 32) in a 100 x 100 image.
+        # 100×100 的输入图中，右下裁剪窗口的左上角是 (37, 32)。
         def box(label, score, bounds):
             return {"class": label, "confidence": score, "bbox_xyxy": bounds}
 
@@ -66,6 +67,7 @@ class CameraContract(unittest.TestCase):
         self.assertTrue(x < 240 < x + w and y < 180 < y + h and w < 200)
         self.assertEqual([d["class"] for d in found], ["table"])
 
+    # 让压缩图的尺寸、时间或畸变与标定不一致，检查二维检测和几何可用性各自的判定。
     def test_compressed_dimensions_time_and_distortion(self):
         header = Header(frame_id="optical")
         header.stamp.sec = 10
@@ -127,6 +129,7 @@ class CameraContract(unittest.TestCase):
         info.p[3] = -5.0
         self.assertFalse(calibrated(info, msg, 64, 48, node.tolerance, rectified=True))
 
+    # 重启后应建立新的分段，同时保留同一任务已写出的证据图。
     def test_restart_evidence_and_screenshot(self):
         with tempfile.TemporaryDirectory() as directory:
             event = {"id": "100-2", "start_ns": 5, "frame": "map", "directory": directory}

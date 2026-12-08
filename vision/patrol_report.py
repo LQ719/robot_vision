@@ -12,7 +12,7 @@ from .settings import ROOT, atomic_json, read_json
 
 
 def write_plot(path, title, series, unit, bar=False):
-    # Pillow is already deployed on the inference board; rendering happens after parking.
+    # 板端已安装 Pillow，绘图留到停车之后，以免与实时推理争用资源。
     img = Image.new("RGB", (820, 310), "white")
     draw = ImageDraw.Draw(img)
     draw.text((40, 12), title, fill="#213547")
@@ -53,6 +53,7 @@ def write_plot(path, title, series, unit, bar=False):
     img.save(path)
 
 
+# 统计仅使用已取得的样本。没有样本时保留空值，以区分缺测与实际数值零。
 def stats(values):
     if not values:
         return {"mean": None, "median": None, "p95": None, "min": None, "max": None, "samples": 0}
@@ -75,6 +76,7 @@ def metric(value, digits=3):
     return show(round(value, digits) if value is not None else None)
 
 
+# 从同一目录的任务元数据、逐帧文件与证据图重建报告，分别展示检测计数、运行速度和停车反馈。
 def make_report(root):
     root = Path(root)
     mission = read_json(root / "mission.json")

@@ -1,3 +1,4 @@
 #!/usr/bin/env bash
 set -e
+# 启动通用相机检测服务，模型与话题由传入的视觉配置决定。
 exec "$(dirname "$0")/run" serve "$@"

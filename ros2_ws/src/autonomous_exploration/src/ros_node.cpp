@@ -6,6 +6,7 @@
 #include <functional>
 #include <yaml-cpp/yaml.h>
 namespace ae {
+// 在一个 ROS 节点中组装订阅、控制定时器和任务服务，地图与状态机由独立工作线程推进。
 ExplorationNode::ExplorationNode(const rclcpp::NodeOptions& options)
     : Node("autonomous_exploration", options) {
 #define AE_PARAM(type, name, value) cfg_.name = declare_parameter<type>(#name, value);
@@ -88,6 +89,7 @@ ExplorationNode::ExplorationNode(const rclcpp::NodeOptions& options)
   description_sub_ = create_subscription<std_msgs::msg::String>(
       description_topic, rclcpp::QoS(1).reliable().transient_local(),
       std::bind(&ExplorationNode::onDescription, this, std::placeholders::_1), io);
+  // 每个 Trigger 服务交给相应生命周期方法，调用方通过 success 和 message 获得判定理由。
   auto service = [this](const char* name, auto method) {
     services_.push_back(create_service<Trigger>(
         name, std::bind(method, this, std::placeholders::_1, std::placeholders::_2),
@@ -98,7 +100,7 @@ ExplorationNode::ExplorationNode(const rclcpp::NodeOptions& options)
   service("/exploration/resume", &ExplorationNode::resume);
   service("/exploration/recover", &ExplorationNode::recover);
   service("/exploration/stop", &ExplorationNode::stop);
-  // A manual report can take seconds. The graph watchdog and stop service must keep running.
+  // 手动导出可能耗时数秒，图连接检查和停止服务需要能在此期间继续处理。
   services_.push_back(create_service<Trigger>(
       "/exploration/save", std::bind(&ExplorationNode::save, this, std::placeholders::_1,
                                      std::placeholders::_2), rmw_qos_profile_services_default, save_group_));
@@ -116,10 +118,11 @@ ExplorationNode::~ExplorationNode() {
   quiesce();
   if (worker_.joinable())
     worker_.join();
-  // The executor and worker have stopped. A task still claimed here did not get a terminal snapshot.
+  // 执行器和工作线程均已停止。若仍持有任务控制权，说明任务尚未保存终态快照。
   if (claimed_.exchange(false) && manager_)
     saveFinalSnapshot();
 }
+// 关停时先禁止新的非零输出并唤醒工作线程，使退出不依赖下一帧扫描到来。
 void ExplorationNode::quiesce() noexcept {
   inhibited_ = true;
   if (!running_.exchange(false))
@@ -133,6 +136,7 @@ void ExplorationNode::quiesce() noexcept {
     }
   }
 }
+// 只接受属于当前任务的已定位桌面坐标，作为选择视觉补拍位置的输入。
 void ExplorationNode::onSemanticObjects(std_msgs::msg::String::ConstSharedPtr msg) {
   try {
     const auto data = YAML::Load(msg->data);
@@ -159,6 +163,7 @@ void ExplorationNode::onSemanticObjects(std_msgs::msg::String::ConstSharedPtr ms
   }
 }
 
+// 机器人描述可能在运行后才收到，解析的碰撞外形决定是否可以接管运动。
 void ExplorationNode::onDescription(const std_msgs::msg::String::SharedPtr msg) {
   std::lock_guard<std::mutex> lock(manager_mutex_);
   if (description_ == msg->data && model_valid_)
@@ -183,6 +188,7 @@ void ExplorationNode::onDescription(const std_msgs::msg::String::SharedPtr msg) 
     RCLCPP_ERROR(get_logger(), "无法解析机器人碰撞模型: %s", e.what());
   }
 }
+// 位姿须属于当前固定系和 base_frame，并符合时间与位移连续性后才能进入插值历史。
 void ExplorationNode::onOdom(const nav_msgs::msg::Odometry::SharedPtr msg) {
   const auto& p = msg->pose.pose.position;
   const auto& q = msg->pose.pose.orientation;
@@ -219,6 +225,7 @@ void ExplorationNode::onOdom(const nav_msgs::msg::Odometry::SharedPtr msg) {
       odometry_.pop_front();
   }
 }
+// 核对请求速度、保护速度的实际收发端以及 guard 参数，发现竞争速度源时拒绝接管。
 void ExplorationNode::checkGraph() {
   auto belongs = [](const auto& endpoint, const std::string& full) {
     std::string ns = endpoint.node_namespace();

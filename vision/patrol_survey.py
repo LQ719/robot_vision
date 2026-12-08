@@ -16,6 +16,7 @@ from .patrol_report import metric, stats
 from .settings import ROOT, atomic_json, read_json
 
 
+# 按原始运行记录生成多段巡检报告，列出各段的开始结束、停止依据和可用指标。
 def write_report(out, runs, summary):
     parts = summary["segments"]
 
@@ -109,9 +110,10 @@ def write_report(out, runs, summary):
     (out / "report.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
 
 
+# 跨段合并同类表面时要求匹配无歧义，互相竞争的近邻应留作不同候选。
 def merge_surfaces(groups, observations):
-    # A candidate can only join one prior group, once per run. Wider ambiguous
-    # matches are preserved for inspection but excluded from the supported count.
+    # 每段巡检里的候选只能唯一并入一个历史组。范围较宽且存在歧义的匹配
+    # 会保留供复核，汇总有支撑的地标数时单独排除。
     proposals = []
     for item in observations:
         near = [
@@ -149,6 +151,7 @@ def merge_surfaces(groups, observations):
             groups.append(item)
 
 
+# 将合并后的地标放回覆盖栅格，位置和图例共享同一米制投影。
 def map_plot(grid_file, groups, path):
     with np.load(grid_file, allow_pickle=False) as grid:
         odds = grid["log_odds"]
@@ -197,6 +200,7 @@ def map_plot(grid_file, groups, path):
     cv2.imwrite(str(path), canvas)
 
 
+# 合并前核对模型摘要与覆盖图继承关系，再按各段真实活动时长累计帧率。
 def summarize(runs, out):
     out.mkdir(parents=True, exist_ok=True)
     totals = Counter()

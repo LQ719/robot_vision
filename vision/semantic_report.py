@@ -71,12 +71,14 @@ def load_yaml(path):
         return yaml.load(f, Loader=getattr(yaml, "CSafeLoader", yaml.SafeLoader))
 
 
+# 只对实际采到的值求分位数，缺测时让报告保留空值。
 def percentiles(values):
     if not values:
         return None
     return dict(zip(("median", "p95", "max"), np.round(np.percentile(values, [50, 95, 100]), 2).tolist()))
 
 
+# 视觉进程可能在一趟任务中重启。按时间窗合并分段文件并去掉相同曝光戳。
 def load_frames(files, start, end):
     frames, errors = {}, Counter()
     for path in files:
@@ -92,11 +94,12 @@ def load_frames(files, start, end):
                 if "error" in row:
                     errors[row["error"]] += 1
                 else:
-                    # A restarted subscriber can receive the same exposure.
+                    # 订阅者重启后可能再次收到同一曝光帧，按时间戳消重。
                     frames.setdefault(row["stamp_ns"], row)
     return sorted(frames.values(), key=lambda r: r["stamp_ns"]), errors
 
 
+# 将逐帧检测、已定位实例、未决轨迹和硬件计时分开汇总，各自的分母不同。
 def summarize(frames, segments, errors, summary, grid):
     objects, pending, boxes = fuse(frames, grid)
     counts = Counter(o["class"] for o in objects)
@@ -183,6 +186,7 @@ def summarize(frames, segments, errors, summary, grid):
     )
 
 
+# 把导航快照、轨迹与语义坐标投在同一张房间图上，标签布局另行计算以减少遮挡。
 def render_summary(snapshot, data):
     from render_trajectory import PHASE_COLORS, room_layer
 
@@ -230,7 +234,7 @@ def render_summary(snapshot, data):
             canvas.line((x - 5, y, x, y), fill=MUTED)
             label(x - 8, y, f"{i * step:g}", 19, MUTED, "rm")
         label(ox + room.width + 9, oy + room.height + 8, "m", 19, MUTED)
-    # Place callouts around nearby objects with a leader back to the measured position.
+    # 在相邻物体旁错开标签，再用引线连回实测位置。
     points = [tuple(np.array(project(*o["map_xy_m"])) + [ox, oy]) for o in objects]
     reserved = [(x - 11, y - 11, x + 11, y + 11) for x, y in points]
     for obj, (x, y) in zip(objects, points):
@@ -357,6 +361,7 @@ def _font_available(name):
         return False
 
 
+# 重新导出时先锁住快照，核对任务 ID 与坐标系，再从分段或归档副本重建结果。
 def export_report(snapshot, latest=False):
     snapshot = Path(snapshot).resolve()
     summary = load_yaml(snapshot / "summary.yaml")

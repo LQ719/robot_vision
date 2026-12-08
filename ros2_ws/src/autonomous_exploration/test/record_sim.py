@@ -13,6 +13,7 @@ from rclpy.qos import qos_profile_sensor_data
 from std_msgs.msg import String
 
 
+# 订阅运行状态、请求速度、受保护速度与里程计，按同一时间线写出可离线对照的观测。
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("output", type=Path)
@@ -26,6 +27,7 @@ def main():
     def velocity(key, msg):
         values[key] = [msg.linear.x, msg.angular.z]
 
+    # 里程计提供位姿和实际速度，可与保护后的速度话题比较响应是否跟上。
     def odometry(msg):
         p = msg.pose.pose.position
         stamp = msg.header.stamp

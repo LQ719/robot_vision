@@ -2,8 +2,9 @@
 
 namespace ae {
 namespace {
-// Cover reachable free space with overlapping camera viewpoints. Walls separate nearby
-// samples. Only live occupancy and the measured robot pose enter station selection.
+// 用可互相补充的相机站位覆盖可达自由区，隔墙的近邻位置要分别判断。
+// 选站依据当前占据图与实测位姿。
+// 每次优先选能覆盖最多尚未覆盖采样格的站点，之后只更新从该处可见的格子。
 std::vector<Point> stations(const Grid& grid, Point origin, const Config& cfg) {
   const auto travel = travelCosts(grid, origin);
   const int stride = std::max(1, static_cast<int>(std::round(0.35 / grid.resolution())));
@@ -38,7 +39,7 @@ std::vector<Point> stations(const Grid& grid, Point origin, const Config& cfg) {
     int best = -1;
     double best_score = 0;
     for (std::size_t i = 0; i < cells.size(); ++i) {
-      // Even in a narrow passage, a station must cover enough new floor to justify a sweep.
+      // 即使在窄道里，新增可见地面也要足够多，才值得停下来环视一圈。
       const auto gain = std::count_if(neighbors[i].begin(), neighbors[i].end(),
                                       [&](int j) { return !covered[j]; });
       if (gain < 3)
@@ -62,8 +63,9 @@ bool nearAny(Point p, const std::vector<Point>& sites, double separation) {
   return std::any_of(sites.begin(), sites.end(), [=](Point q) { return distance(p, q) < separation; });
 }
 
-// A camera below a tabletop can be too close to see its upper surface. Look from
-// several separated, measured lines of sight around a table confirmed by vision.
+// 低于桌面的相机靠得太近时看不到桌面。对于相机已确认的桌子，
+// 从几处相互分开的可达位置补拍，使不同方向都有真实视线。
+// 从已定位桌子周围的不同方向挑可达且能看到桌面的站位，为低相机补足视角。
 std::vector<Point> tableStations(const Grid& grid, Point origin, const Config& cfg,
                                  const std::vector<Point>& tables, const std::vector<Point>& sweeps,
                                  int budget) {
@@ -71,7 +73,7 @@ std::vector<Point> tableStations(const Grid& grid, Point origin, const Config& c
   std::vector<Point> result;
   constexpr int sectors = 16;
   for (int sector = 0; sector < sectors && static_cast<int>(result.size()) < budget; ++sector) {
-    // Interleave opposite directions so a limited budget still provides a baseline.
+    // 优先交错尝试相反方向，站点数受限时也尽量保留三角定位所需的基线。
     const int direction = sector / 2 + (sector % 2) * sectors / 2;
     for (const Point centre : tables) {
       double best_score = infinity;
@@ -104,6 +106,7 @@ std::vector<Point> tableStations(const Grid& grid, Point origin, const Config& c
 }
 }  // namespace
 
+// 完成导航探索后根据任务配置决定是否补拍，保留后续返航流程。
 void Explorer::surveyOrHome(double now) {
   if (cfg_.visual_survey && !visual_started_ && partial_reason_.empty()) {
     visual_started_ = true;
@@ -114,6 +117,7 @@ void Explorer::surveyOrHome(double now) {
   dispatch(returnPose().p, Motion::Home, now);
 }
 
+// 将新发现桌子的站点与待拍和已拍位置去重，再从当前可达站点中选择下一站。
 void Explorer::nextVisualStation(double now) {
   visual_turning_ = false;
   guidance_ = {};
@@ -155,6 +159,7 @@ void Explorer::nextVisualStation(double now) {
   dispatch(returnPose().p, Motion::Home, now);
 }
 
+// 到站后根据连续扫描的实测航向累加转角，完成一圈再换站。
 void Explorer::visualTick(double now) {
   if (!visual_turning_) {
     motionTick(now);
@@ -182,7 +187,7 @@ void Explorer::visualTick(double now) {
     failed(now, "视觉观察站转向未取得进展");
     return;
   }
-  // Use the normal pose controller, footprint sweep and command guard for every yaw step.
+  // 环视的每一小步转向仍走常规位置控制、足迹扫掠和速度保护。
   guidance_ = {true, scan_.base.p, 0, wrap(scan_.base.yaw + 0.55), cfg_.goal_position_tolerance};
 }
 }  // namespace ae

@@ -2,6 +2,7 @@
 #include <yaml-cpp/yaml.h>
 #include <sstream>
 namespace ae {
+// 把同一个探索状态输出为地图、计划路线、实测轨迹、拓扑标记和状态，RViz 只负责呈现。
 void ExplorationNode::publishOutputs(const Explorer& explorer) {
   if (!explorer.grid()) {
     std_msgs::msg::String waiting;
@@ -42,6 +43,7 @@ void ExplorationNode::publishOutputs(const Explorer& explorer) {
   };
   path_pub_->publish(path(explorer.route()));
   trajectory_pub_->publish(path(explorer.trajectory()));
+  // 目标只在存在引导或正在规划时发布，便于和实际轨迹分开显示。
   if (explorer.guidance().active || explorer.state() == State::Planning) {
     geometry_msgs::msg::PoseStamped target;
     target.header = header;

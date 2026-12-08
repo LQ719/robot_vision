@@ -16,6 +16,7 @@ from vision.patrol_survey import merge_surfaces
 from vision.scene import Scene
 
 
+# 构造可控的 LaserScan 夹具，针对无效距离、盲区和正前方障碍分别验证。
 def scan_fixture(ranges):
     return SimpleNamespace(
         ranges=ranges,
@@ -27,6 +28,7 @@ def scan_fixture(ranges):
 
 
 class PatrolTests(unittest.TestCase):
+    # 两个相近物体竞争同一个跨任务表面匹配时，应保留歧义。
     def test_cross_session_landmarks_reject_competing_surface_matches(self):
         def item(label, x):
             return {
@@ -97,6 +99,7 @@ class PatrolTests(unittest.TestCase):
         self.assertAlmostEqual(s.tf("laser", "odom", when)[1][0], -1.7)
         self.assertIsNone(s.tf("odom", "laser", Time(seconds=3).to_msg()))
 
+    # 只有上次停车与当前姿态、时间连续时，历史覆盖图才能接着用。
     def test_continue_coverage_requires_same_stopped_pose(self):
         old = SurveyGrid(0.15, 81)
         old.scan(np.array([0.0, 0.0, 0.2]), np.eye(3), scan_fixture(np.full(360, 3.0)), 1000)
@@ -137,6 +140,7 @@ class PatrolTests(unittest.TestCase):
         partial.angle_increment /= 2
         self.assertEqual(scan_clearance(partial)["all"], 0)
 
+    # 把未知区和墙放在目标附近，核对规划路线的每一步仍有足够净空。
     def test_inflated_route_never_crosses_unknown_or_wall(self):
         grid = SurveyGrid(0.1, 81)
         grid.origin = np.array([-4.0, -4.0])
@@ -184,6 +188,7 @@ class PatrolTests(unittest.TestCase):
             laser_support(scan_fixture(r), optical, odom, info, [box, box]), [None, None]
         )
 
+    # 改变相机基线与激光归属，区分可定位实例和只有检测框的候选。
     def test_multiview_estimates_need_baseline_and_unique_support(self):
         landmarks = Landmarks()
 
@@ -210,6 +215,7 @@ class PatrolTests(unittest.TestCase):
         self.assertEqual(add(2, 0.35), first)
         self.assertEqual(len(landmarks.confirmed()), 1)
 
+    # 伪造额外速度发布者或错误桥接端点，检验独立巡检的控制权判定。
     def test_velocity_requires_exclusive_simulator_chain(self):
         p = PatrolMotion.__new__(PatrolMotion)
         p.node = Mock()

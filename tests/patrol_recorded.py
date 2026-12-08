@@ -20,6 +20,7 @@ from vision.scene import Scene
 from vision.settings import ROOT, atomic_json, config, read_json
 
 
+# 按档案中的真实曝光戳重放 PNG 并在板端推理，只评价这组画面和本次后端耗时。
 def replay(source, out):
     cfg = config(ROOT / "config/patrol.json")
     spec = read_json(cfg["manifest"])

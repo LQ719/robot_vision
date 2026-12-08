@@ -9,6 +9,7 @@ import numpy as np
 from .settings import read_json
 
 
+# 等比缩放后居中补边，同时返回实际偏移和横纵缩放率，解码时用它们还原原图坐标。
 def letterbox(rgb, size, color):
     """Return RGB uint8 and the exact inverse of the rounded pixel resize."""
     h, w = rgb.shape[:2]
@@ -31,6 +32,7 @@ def iou_one(box, others):
     return inter / np.maximum(area - inter, 1e-8)
 
 
+# 每个尺度有四边距离分布和类别概率。把距离分布的期望换成像素距离，再构造候选框。
 def decode(outputs, labels, size, transform, image_shape, confidence, nms_iou, limit):
     if outputs is None or len(outputs) not in (6, 9):
         raise ValueError("需要 YOLOv8 的三组 DFL、分类分支 (6/9 输出)")
@@ -45,6 +47,7 @@ def decode(outputs, labels, size, transform, image_shape, confidence, nms_iou, l
             raise ValueError("类别汇总张量形状错误")
         if not np.isfinite(cls).all() or cls.min() < -0.03 or cls.max() > 1.03:
             raise ValueError("分类输出必须是 sigmoid 后的浮点概率")
+        # 每个格点先取最可信的类别，用置信阈值缩小后续解码和 NMS 的候选集。
         scores = cls[0].max(axis=0)
         y, x = np.nonzero(scores >= confidence)
         if not len(x):
@@ -85,6 +88,7 @@ def decode(outputs, labels, size, transform, image_shape, confidence, nms_iou, l
     return found
 
 
+# 从模型清单确定输入布局、类别顺序和对应的解码器，这三者必须与权重配套。
 class Detector:
     def __init__(self, cfg):
         self.cfg = cfg
@@ -95,6 +99,7 @@ class Detector:
         self.size = tuple(self.spec["input_size"])
         self.labels = self.spec["labels"]
         self.release_decoder = None
+        # 五类发布解码器按文件摘要校验，确保运行的后处理与训练发布时的约定一致。
         if self.spec.get("release_decoder"):
             source = path.parent / self.spec["release_decoder"]
             if (
@@ -161,6 +166,7 @@ class Detector:
                 self.close()
                 raise
 
+    # 对外接收 RGB 的 H×W×3 字节数组。在 CPU 和 NPU 分支分别组装后端要求的布局。
     def detect(self, rgb):
         if rgb.ndim != 3 or rgb.shape[2] != 3 or rgb.dtype != np.uint8:
             raise ValueError("检测器需要 RGB HWC uint8")
@@ -210,6 +216,7 @@ class Detector:
         if "outputs" not in self.io:
             self.io["outputs"] = [list(o.shape) for o in outputs]
         done = time.perf_counter()
+        # 预处理、后端调用与后处理分开计时，便于分辨慢在数据搬运还是模型本身。
         return found, {
             "preprocess_ms": round((tick - start) * 1000, 2),
             "inference_ms": round((finish - tick) * 1000, 2),

@@ -24,15 +24,15 @@
 
 鲁班猫 3 的 RK3576 包含四核 Cortex-A72、四核 Cortex-A53 和 NPU。厂商给出 6 TOPS 规格。实际模型帧率依赖算子、量化、带宽和输入调度。项目能证实的选型理由是这块板已可用、能运行 Humble、部署 RKNN 和直接测端侧资源。没有与其他 SoC 同条件的功耗、成本或延迟对比。归档记录 Ubuntu 22.04.5、内核 6.1.99-rk3576、Lite2 2.3.2、Runtime 2.1.0、驱动 0.9.8，属于那次实验环境。[野火板卡手册](https://doc.embedfire.com/linux/rk3576/quick_start/zh/latest/doc/lubancat/lubancat3.html)、[field-validation.md L22](../../validation/patrol/mission/field-validation.md#L22)。
 
-以本项目 640×480 RGB8 为例，一帧 $640·480·3=921600$ B。假设 10 Hz，裸负载约 9.216 MB/s 或 73.73 Mbit/s，尚不含 DDS 分片与网络头。`pixels` 通过只读视图处理 stride。`letterbox` 分配/缩放目标画布，ONNX 分支转 NCHW 浮点，板端给 RKNNLite 喂 NHWC uint8。程序没有保证从 DDS 网卡到 NPU 的端到端零拷贝。JPEG 节省传输量，却增加 CPU 编解码、损失和时延。[pixels · rosio.py L28](../../vision/rosio.py#L28)、[letterbox · detector.py L12](../../vision/detector.py#L12)、[Detector.detect · detector.py L164](../../vision/detector.py#L164)、[Relay.consume · live.py L153](../../vision/live.py#L153)。
+以本项目 640×480 RGB8 为例，一帧 $640·480·3=921600$ B。假设 10 Hz，裸负载约 9.216 MB/s 或 73.73 Mbit/s，尚不含 DDS 分片与网络头。`pixels` 通过只读视图处理 stride。`letterbox` 分配/缩放目标画布，ONNX 分支转 NCHW 浮点，板端给 RKNNLite 喂 NHWC uint8。程序没有保证从 DDS 网卡到 NPU 的端到端零拷贝。JPEG 节省传输量，却增加 CPU 编解码、损失和时延。[pixels · rosio.py L29](../../vision/rosio.py#L29)、[letterbox · detector.py L13](../../vision/detector.py#L13)、[Detector.detect · detector.py L170](../../vision/detector.py#L170)、[Relay.consume · live.py L156](../../vision/live.py#L156)。
 
-DDS 中间件负责发现、序列化和网络传输。业务函数接收已构造的 ROS 消息。`pixels` 根据 `height/width/step/is_bigendian` 恢复布局。Socket 是 OS 的通信端点，此主链没有手写 socket 协议。补充练习可用本机 UDP 传带序号、时间戳和长度的模拟小包，统计乱序和丢失。JSON 适合稀疏结果，逐像素转 JSON 会极大增加开销。[rgb_image · rosio.py L41](../../vision/rosio.py#L41)、[DetectionService.consume · live.py L52](../../vision/live.py#L52)、[active-graph.json L1](../../validation/patrol/active-graph.json#L1)。
+DDS 中间件负责发现、序列化和网络传输。业务函数接收已构造的 ROS 消息。`pixels` 根据 `height/width/step/is_bigendian` 恢复布局。Socket 是 OS 的通信端点，此主链没有手写 socket 协议。补充练习可用本机 UDP 传带序号、时间戳和长度的模拟小包，统计乱序和丢失。JSON 适合稀疏结果，逐像素转 JSON 会极大增加开销。[rgb_image · rosio.py L43](../../vision/rosio.py#L43)、[DetectionService.consume · live.py L54](../../vision/live.py#L54)、[active-graph.json L1](../../validation/patrol/active-graph.json#L1)。
 
 ### Linux 进程、调度与部署
 
-进程隔离地址空间，线程共享堆和文件描述符。RSS 含共享页并受分配器影响，一段上升曲线不足以证明泄漏。普通 Linux 调度下 DDS 接收、Python 和 C++ 控制可能竞争 CPU 与内存带宽，缺页、分配、磁盘写入和动态调频都影响最慢帧。`os.nice(5)` 降低统计进程竞争权重，launch 约束推理/统计的 BLAS 和 OpenMP 线程。20 Hz 定时器的目标周期为 50 ms，代码没有最坏响应时间证明。硬实时需建立截止期限、最坏执行与阻塞时间预算，配合独立底层控制器验证。[main · semantic_map.py L104](../../ros2_ws/src/autonomous_exploration/scripts/semantic_map.py#L104)、[nodes · exploration.launch.py L16](../../ros2_ws/src/autonomous_exploration/launch/exploration.launch.py#L16)、[ExplorationNode::controlTick · ros_control.cpp L122](../../ros2_ws/src/autonomous_exploration/src/ros_control.cpp#L122)。
+进程隔离地址空间，线程共享堆和文件描述符。RSS 含共享页并受分配器影响，一段上升曲线不足以证明泄漏。普通 Linux 调度下 DDS 接收、Python 和 C++ 控制可能竞争 CPU 与内存带宽，缺页、分配、磁盘写入和动态调频都影响最慢帧。`os.nice(5)` 降低统计进程竞争权重，launch 约束推理/统计的 BLAS 和 OpenMP 线程。20 Hz 定时器的目标周期为 50 ms，代码没有最坏响应时间证明。硬实时需建立截止期限、最坏执行与阻塞时间预算，配合独立底层控制器验证。[main · semantic_map.py L108](../../ros2_ws/src/autonomous_exploration/scripts/semantic_map.py#L108)、[nodes · exploration.launch.py L17](../../ros2_ws/src/autonomous_exploration/launch/exploration.launch.py#L17)、[ExplorationNode::controlTick · ros_control.cpp L126](../../ros2_ws/src/autonomous_exploration/src/ros_control.cpp#L126)。
 
-此仓的板端路线是在 ARM64 上用 colcon 原生编译，Python 安装器按角色和架构装环境。若研究交叉编译，x86 主机需 AArch64 工具链、与板相配的 sysroot 和 ROS 依赖。产物用 `file`、`readelf -h`、依赖/ABI 对照与板端离线冒烟验收。x86 虚拟环境不能整体复制当 ARM64 运行时。部署还须核对模型、解码器摘要和 Python 搜索路径。[install L1](../../scripts/install#L1)、[find_package(ament_cmake REQUIRED) · CMakeLists.txt L8](../../ros2_ws/src/autonomous_exploration/CMakeLists.txt#L8)、[install · patrol_model.py L33](../../vision/patrol_model.py#L33)。
+此仓的板端路线是在 ARM64 上用 colcon 原生编译，Python 安装器按角色和架构装环境。若研究交叉编译，x86 主机需 AArch64 工具链、与板相配的 sysroot 和 ROS 依赖。产物用 `file`、`readelf -h`、依赖/ABI 对照与板端离线冒烟验收。x86 虚拟环境不能整体复制当 ARM64 运行时。部署还须核对模型、解码器摘要和 Python 搜索路径。[install L1](../../scripts/install#L1)、[find_package(ament_cmake REQUIRED) · CMakeLists.txt L8](../../ros2_ws/src/autonomous_exploration/CMakeLists.txt#L8)、[install · patrol_model.py L35](../../vision/patrol_model.py#L35)。
 
 ### 可直接使用的只读观测
 
@@ -47,7 +47,7 @@ DDS 中间件负责发现、序列化和网络传输。业务函数接收已构�
 | `cat /sys/kernel/debug/rknpu/load` | 驱动挂载且有读取权限时代表采样时刻利用率。不可读时记录缺测。不能据此填 0。 |
 | `journalctl -k -b \| tail -60` | 权限允许时查设备复位、内存不足或驱动错误，再对齐进程日志。 |
 
-使用同一输入固定预热、线程数与采样窗口，记录源码和模型 SHA、采样数、P50/P95/P99、丢帧和墙钟吞吐。异常退出后应检查新的任务 ID、最后成功写入的快照及保护输出，断电丢失内存状态与普通进程退出是两种条件。[SystemStats.sample · patrol_log.py L55](../../vision/patrol_log.py#L55)、[percentiles · semantic_report.py L74](../../vision/semantic_report.py#L74)、[ExplorationNode::saveFinalSnapshot · ros_control.cpp L491](../../ros2_ws/src/autonomous_exploration/src/ros_control.cpp#L491)。
+使用同一输入固定预热、线程数与采样窗口，记录源码和模型 SHA、采样数、P50/P95/P99、丢帧和墙钟吞吐。异常退出后应检查新的任务 ID、最后成功写入的快照及保护输出，断电丢失内存状态与普通进程退出是两种条件。[SystemStats.sample · patrol_log.py L57](../../vision/patrol_log.py#L57)、[percentiles · semantic_report.py L75](../../vision/semantic_report.py#L75)、[ExplorationNode::saveFinalSnapshot · ros_control.cpp L501](../../ros2_ws/src/autonomous_exploration/src/ros_control.cpp#L501)。
 
 ## 设计原因
 

@@ -13,6 +13,7 @@ from launch.substitutions import LaunchConfiguration
 from launch_ros.actions import Node
 
 
+# Launch 参数在运行时才取值。先合并通用与节点专属配置，再据此选择定位与相机进程。
 def nodes(context, share):
     path = LaunchConfiguration("params_file").perform(context)
     with open(path, encoding="utf-8") as stream:
@@ -29,6 +30,7 @@ def nodes(context, share):
                   ("base_frame", "odom_topic", "imu_topic", "bridge_node", "use_sim_time")
                   if key in settings}
         local_frame = "exploration_imu_odom_" + uuid.uuid4().hex[:12]
+        # 每次启动产生独立的定位坐标系，避免上一趟的变换被新任务误用。
         inputs.update(wheel_frame=frame, local_frame=local_frame)
         actions.append(Node(package="autonomous_exploration", executable="imu_odometry.py",
                             output="screen", parameters=[inputs]))
@@ -58,6 +60,7 @@ def nodes(context, share):
     return actions
 
 
+# 默认同时开启室内识别与视觉补查。相机所用解释器需要包含对应的推理后端。
 def generate_launch_description():
     share = get_package_share_directory("autonomous_exploration")
     python = next((str(p / ".venv/bin/python") for p in Path(share).parents

@@ -6,6 +6,7 @@ from itertools import combinations
 import numpy as np
 
 
+# 从占据栅格提取相连的实测格子，作为检查家具截面形状的候选集合。
 def measured_components(grid):
     yy, xx = np.where(grid.cells >= 65)
     remaining = set(zip(xx.tolist(), yy.tolist()))
@@ -28,6 +29,7 @@ def measured_components(grid):
     return sorted(parts, key=lambda p: tuple(p.mean(axis=0)))
 
 
+# 同一个箱子从窄边和宽边看会形成两组框，只有共同的实测轮廓支持时才允许合并。
 def shared_box_contour(first, second, components, grid):
     """Can a narrow silhouette and a wider one belong to one measured solid footprint?"""
     wide, narrow = sorted((first, second), key=lambda e: e["width"], reverse=True)
@@ -40,8 +42,8 @@ def shared_box_contour(first, second, components, grid):
     centres = np.array([wide["point"][:2], narrow["point"][:2]])
     if np.linalg.norm(centres[1] - centres[0]) > 0.58 * width + resolution:
         return False
-    # Project the actual occupied contour onto several axes. Its convex extent
-    # must contain both centres and fit the size of one full image observation.
+    # 将实测的占据轮廓投到多个轴上。其凸范围应能容下两个候选中心，
+    # 同时还要与某一完整画面中量得的单个物体尺寸相容。
     angles = np.arange(12) * (np.pi / 12)
     normals = np.column_stack((np.cos(angles), np.sin(angles)))
     for points in components:
@@ -63,13 +65,14 @@ def shared_box_contour(first, second, components, grid):
     return False
 
 
+# 对狭长轮廓拟合方向和端点，利用几何尺寸筛选柜子的候选截面。
 def cabinet_shapes(parts, resolution):
     for points in parts:
         if len(points) < 5:
             continue
         origin = points.mean(axis=0)
         _, axes = np.linalg.eigh(np.cov((points - origin).T))
-        # Coordinates along the long face and perpendicular to it.
+        # 分别沿长边和垂直长边的方向表示轮廓上的各点。
         basis = axes[:, ::-1]
         local = (points - origin) @ basis
         lo, hi = local.min(axis=0), local.max(axis=0)
@@ -79,8 +82,8 @@ def cabinet_shapes(parts, resolution):
             yield (low + high) * 0.5, points, float(np.linalg.norm(high - low)), 1.0
         if not (0.45 <= length <= 2.4 and thickness <= min(length * 0.18, 0.20)):
             continue
-        # Slant observations can leave gaps between one long face and its two
-        # side faces. Require measured returns extending from BOTH ends on the same side.
+        # 斜视时，柜子的长面与两侧之间可能出现测量断口。
+        # 长面的两端都应在同一侧出现实测侧面支撑。
         neighbors = [p for p in parts if p is not points and np.linalg.norm(p.mean(axis=0) - origin) < 2.0]
         projected = [(p, (p - origin) @ basis) for p in neighbors]
         for side in (-1, 1):
@@ -109,6 +112,7 @@ def cabinet_shapes(parts, resolution):
                 yield centre, np.vstack(support), float(np.hypot(length, depth)), 0.95
 
 
+# 根据类别寻找相符的实测轮廓，例如椅脚的位置关系，随后再接受相机证据。
 def measured_shapes(parts, label, resolution):
     if label in ("cabinet", "refrigerator"):
         yield from cabinet_shapes(parts, resolution)
@@ -126,7 +130,7 @@ def measured_shapes(parts, label, resolution):
                 continue
             if chair and max(distance[j], distance[k]) > 2 * min(distance[j], distance[k]):
                 continue
-            # A measured right angle gives a footprint centre along the opposite diagonal.
+            # 由实测直角的两边得到对角线，沿这条对角线可求足迹中心。
             fourth = legs[j] + legs[k] - origin
             dist = np.linalg.norm(legs - fourth, axis=1)
             other = int(dist.argmin())
@@ -150,6 +154,7 @@ def measured_shapes(parts, label, resolution):
             )
 
 
+# 检查从相机位置到候选位置的地图遮挡，同一对位置的查询可以复用。
 def visible(grid, origin, target, cache):
     key = (*np.round(origin[:2] / 0.12).astype(int), *np.round(target / grid.resolution).astype(int))
     if key not in cache:
@@ -166,6 +171,7 @@ def visible(grid, origin, target, cache):
     return cache[key]
 
 
+# 把几何候选投回原图，与当时的框及可见边界比较，得到匹配分数。
 def projected_match(probe, support, grid, cache):
     origin, matrix, box, width, _ = probe
     h = (support - origin) @ matrix.T
@@ -191,6 +197,7 @@ def projected_match(probe, support, grid, cache):
     return float(iou)
 
 
+# 在多个观察位置验证同一轮廓，记录已占用的支撑点，以免一块回波重复生成家具。
 def locate_footprints(pool, parts, grid):
     available = [t for t in pool if t.probes and t.peak >= 0.65 and len(t.seen) >= 3]
     available.sort(key=lambda t: -len(t.seen))
@@ -218,9 +225,9 @@ def locate_footprints(pool, parts, grid):
                     scores.append(q)
                     left_seen |= p[2][0] > 3.0
                     right_seen |= p[2][2] < p[3] - 3.0
-        # Legs of a chair beside a table can form another rectangle in the scan.
-        # A table cut off on the same side in every supporting image has no
-        # measured extent on that side. It can still support an existing landmark.
+        # 桌旁的椅腿也可能在激光图上凑出矩形。
+        # 若所有相机画面都只截到桌子的同一侧，另一侧的范围就缺乏测量依据，
+        # 此时可补充已知地标的证据，但不能仅凭这段轮廓新建桌子。
         if pool[0].label in ("table", "dining table") and not (left_seen and right_seen):
             continue
         if not origins or np.linalg.norm(np.ptp(origins, axis=0)) < 0.18:
@@ -242,7 +249,7 @@ def locate_footprints(pool, parts, grid):
     groups, taken, possible = [], set(), set()
     prior_supports = []
     for _, strong, weak, estimate, supports in sorted(proposals, key=lambda v: -v[0]):
-        # Overlapping boxes and partial hypotheses for the same supports compete for their image tracks.
+        # 轮廓重叠且共享支撑点的候选须竞争图像轨迹，避免重复认领。
         if any(t in taken for t in strong) or any(
             len(supports & previous) >= 2 for previous in prior_supports
         ):

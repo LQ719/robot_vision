@@ -2,6 +2,8 @@
 set -eo pipefail
 patrol_root=$(cd "$(dirname "$0")/.." && pwd)
 cd "$patrol_root"
+# 限制默认 BLAS 线程数，给传感器回调和控制定时器保留 CPU 时间。
 export OPENBLAS_NUM_THREADS=${OPENBLAS_NUM_THREADS:-1}
 if [[ -z "${ROS_DISTRO:-}" ]]; then source /opt/ros/humble/setup.bash; fi
+# 这里进入独立巡检程序，其目标选择和日志与 ROS 探索包分别维护。
 exec "${VISION_PYTHON:-$patrol_root/.venv/bin/python}" -m vision.patrol "$@"

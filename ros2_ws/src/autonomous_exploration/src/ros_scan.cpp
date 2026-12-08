@@ -2,6 +2,7 @@
 #include <tf2_geometry_msgs/tf2_geometry_msgs.hpp>
 #include <tf2/utils.h>
 namespace ae {
+// 把带时间戳的 ROS LaserScan 变成固定坐标系的光束集合，供控制器和建图线程分别消费。
 void ExplorationNode::processScan() {
   if (processing_scan_.exchange(true))
     return;
@@ -37,6 +38,7 @@ void ExplorationNode::processScan() {
       signalFault(why);
     RCLCPP_WARN_THROTTLE(get_logger(), *get_clock(), 3000, "%s", why.c_str());
   };
+  // 先验证整圈覆盖、角分辨率和量程。字段彼此矛盾时无法可靠解释某一束的方向。
   if (n < 32 || n > 20000 || !std::isfinite(step) || std::abs(step) < 1e-6 ||
       !std::isfinite(msg->angle_min) || !std::isfinite(msg->angle_max) ||
       std::abs(msg->angle_min + (n - 1) * step - msg->angle_max) > std::abs(step) * 1.1 ||
@@ -62,6 +64,7 @@ void ExplorationNode::processScan() {
       pop();
       return;
     }
+    // 首束和末束各需要一个能由历史插值得到的位姿，缺少后端样本时等下一次回调。
     std::optional<Pose> first, last;
     {
       std::lock_guard<std::mutex> lock(sensor_mutex_);
@@ -97,6 +100,7 @@ void ExplorationNode::processScan() {
     // base 是首末位姿的中点，因此其时间戳也必须对应扫描中点。
     scan.stamp = (t0.seconds() + t1.seconds()) / 2;
     scan.rays.reserve(n);
+    // 扫描首尾在空间上相邻，因此要把两端的连续无效束合并计算最大盲区。
     int invalid = 0, longest = 0, prefix = 0, suffix = 0;
     bool in_prefix = true;
     for (std::size_t i = 0; i < n; ++i) {

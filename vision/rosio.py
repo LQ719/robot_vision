@@ -25,6 +25,7 @@ def stamp_ns(header):
     return header.stamp.sec * 1_000_000_000 + header.stamp.nanosec
 
 
+# Image.step 是整行字节数，可能含行尾填充。用显式步幅和字节序构造视图以避免行错位。
 def pixels(msg, dtype, channels):
     pixel = np.dtype(dtype).newbyteorder(">" if msg.is_bigendian else "<")
     row = msg.width * channels * pixel.itemsize
@@ -38,6 +39,7 @@ def pixels(msg, dtype, channels):
     )
 
 
+# 将原始或压缩的可见光消息统一为 RGB，识别器据此固定颜色通道顺序。
 def rgb_image(msg):
     if isinstance(msg, CompressedImage):
         if "compresseddepth" in msg.format.lower():
@@ -71,6 +73,7 @@ def jpeg(rgb, quality):
     return data.tobytes()
 
 
+# 单槽只保存最近一帧。相机比推理更快时覆盖等待中的旧帧，并统计跳过了多少帧。
 class Latest:
     """A single overwriteable slot. Image callbacks never wait for inference."""
 
@@ -88,6 +91,7 @@ class Latest:
             self.item = item
             self.cv.notify()
 
+    # 按单调时钟等待最早处理时刻，同时重查槽和关闭标志以处理提前唤醒。
     def take(self, earliest=0):
         with self.cv:
             while not self.closed:
@@ -98,6 +102,7 @@ class Latest:
                 self.cv.wait(max(0, delay) if self.item is not None else None)
             return None
 
+    # 关停持锁丢弃待处理帧，再唤醒等待者，使后台线程能退出。
     def close(self):
         with self.cv:
             self.closed = True
@@ -114,11 +119,12 @@ def camera_candidates(node):
     return found
 
 
+# 原始与压缩话题可能来自同一相机。排除本节点输出后仍有多个来源时需显式指定。
 def choose_camera(candidates, requested, excluded):
     available = {name: typ for name, typ in candidates.items() if name not in excluded}
     if requested:
         return (requested, available[requested]) if requested in available else None
-    # Treat ROS image_transport's raw/compressed pair as one camera.
+    # 同一相机的 raw 与 compressed 是两种传输形式，自动发现时只计一个相机源。
     for name, typ in list(available.items()):
         if typ == RAW and available.get(name + "/compressed") == COMPRESSED:
             del available[name]
@@ -140,6 +146,7 @@ class CameraSource:
         self.generation = 0
         self.timer = node.create_timer(1, self.refresh)
 
+    # 发布者或话题改变时递增代号，下游可识别仍从旧订阅返回的帧。
     def refresh(self):
         found = camera_candidates(self.node)
         chosen = choose_camera(found, self.cfg["camera_topic"], self.excluded)

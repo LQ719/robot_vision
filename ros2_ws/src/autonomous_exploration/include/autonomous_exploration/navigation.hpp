@@ -2,6 +2,7 @@
 #include "autonomous_exploration/grid.hpp"
 namespace ae {
 // A* 用于单目标，Dijkstra 距离场用于一次比较多个前沿；二者使用完全相同的通行边。
+// 将直接求路、格心替代与连续落点尝试分别记录，离线才能看到失败发生在哪一步。
 struct PlanReport {
   std::string direct_failure;
   std::string final_failure;
@@ -21,6 +22,7 @@ std::vector<double> travelCosts(const Grid&, Point start);
 std::vector<Frontier> frontiers(const Grid&, Point start, const Config&,
                                 const std::vector<double>& costs,
                                 const std::vector<Point>& tried_views = {});
+// next 保存跨控制周期的路径进度，返回的引导信息交给速度控制器。
 Guidance followRoute(const Grid&, const std::vector<Point>&, std::size_t& next, Pose, const Config&,
                      std::optional<double> final_yaw = {});
 // 验证当前及制动期间的完整占据栅格扫掠，不接受未知格。

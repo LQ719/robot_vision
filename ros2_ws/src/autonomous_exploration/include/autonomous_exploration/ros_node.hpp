@@ -21,6 +21,7 @@
 #include <mutex>
 #include <thread>
 namespace ae {
+// 这一层把 ROS 订阅、服务和定时器连接到不依赖 ROS 的 Explorer 核心。
 class ExplorationNode : public rclcpp::Node {
  public:
   explicit ExplorationNode(const rclcpp::NodeOptions& options = rclcpp::NodeOptions());
@@ -77,6 +78,7 @@ class ExplorationNode : public rclcpp::Node {
   std::vector<rclcpp::Service<Trigger>::SharedPtr> services_;
   rclcpp::TimerBase::SharedPtr scan_timer_, control_timer_, graph_timer_;
   rclcpp::AsyncParametersClient::SharedPtr guard_client_;
+  // 传感器缓存、任务状态和速度发布各有一把锁，慢速地图更新与高频控制在不同线程上运行。
   std::mutex sensor_mutex_, manager_mutex_, command_mutex_;
   std::condition_variable wake_;
   std::deque<sensor_msgs::msg::LaserScan::SharedPtr> scans_;

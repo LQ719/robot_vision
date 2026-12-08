@@ -22,6 +22,7 @@ def download(url):
             time.sleep(1 + attempt)
 
 
+# 获取公开校准图并核对已有文件，一致的输入便于复测量化流程。
 def public_calibration(dest):
     base = "https://raw.githubusercontent.com/airockchip/rknn_model_zoo/837db8e992815ff8647eadb709f07067f4bc3a71/datasets/COCO/"
     files = download(base + "coco_subset_20.txt").decode().splitlines()
@@ -37,6 +38,7 @@ def public_calibration(dest):
     (dest / "images.txt").write_text("\n".join(local) + "\n")
 
 
+# 从经过摘要验证的数据包构造小型分组数据，供训练和评测流程冒烟使用。
 def smoke_dataset(dest, archive):
     if not archive:
         archive = dest / "coco128.zip"

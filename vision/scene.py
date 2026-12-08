@@ -12,6 +12,7 @@ from .detector import iou_one
 from .settings import atomic_json
 
 
+# 根据本帧相机朝向重投影旧框，使原地转向时同一个物体仍有机会匹配。
 def rotate_track_box(track, camera):
     box = track["box"]
     earlier = track.get("camera")
@@ -38,6 +39,7 @@ class Scene:
         self.previous = None
         self.identity = None
 
+    # 先匹配相邻帧的短期轨迹，再用空间位置关联长期实例，分别统计当前可见与历史记录。
     def update(self, detections, stamp, arrival, identity, camera=None):
         if self.identity != identity or (self.previous is not None and stamp < self.previous):
             self.active.clear()
@@ -71,7 +73,7 @@ class Scene:
                 used.add(track)
 
         claimed = set()
-        # Reserve active identities before spatially linking newly visible tracks.
+        # 先保留当前活跃轨迹占用的实例编号，再为空间位置相符的新轨迹分配实例。
         radius = self.cfg["spatial"]["association_m"]
         for index, t in list(matched.items()):
             old = self.objects[self.active[t]["object"]]
@@ -120,7 +122,7 @@ class Scene:
                         "confidence": 0,
                     }
                 else:
-                    # An old image track must not reclaim this object in a later frame.
+                    # 解绑旧图像轨迹，避免它在后续帧中再次认领同一物体。
                     self.active = {t: a for t, a in self.active.items() if a["object"] != oid}
                 self.objects[oid]["track_ids"].append(track)
             d["track_id"], d["object_id"] = track, oid
@@ -147,6 +149,7 @@ class Scene:
         }
 
 
+# 逐帧写日志并定期保存物体清单，回读时按会话与曝光戳对应现场图像。
 class Recorder:
     def __init__(self, root, metadata, interval):
         name = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ-") + uuid.uuid4().hex[:8]

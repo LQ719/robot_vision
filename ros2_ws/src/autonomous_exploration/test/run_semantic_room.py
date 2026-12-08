@@ -15,6 +15,7 @@ from std_msgs.msg import String
 from std_srvs.srv import Trigger
 
 
+# 这是主动驱动仿真探索的集成入口，会等待输入、调用启动服务并检查返航后的语义产物。
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--timeout", type=int, default=1800, help="wall seconds")
@@ -33,6 +34,7 @@ def main():
         String, "/exploration/semantic_mission", lambda msg: events.append(yaml.safe_load(msg.data)), qos
     )
 
+    # 保存状态消息用于追踪任务阶段，和最后的房间图、任务摘要共同判断是否完成。
     def record_status(msg):
         current = yaml.safe_load(msg.data)
         if current.get("state") != status.get("state"):
@@ -55,7 +57,7 @@ def main():
     try:
         if not start.wait_for_service(timeout_sec=10):
             raise RuntimeError("探索服务未就绪")
-        # Drain retained lifecycle state before taking ownership of a new run.
+        # 接管新任务前先消费保留下来的旧状态消息。
         until = time.monotonic() + 1.0
         while time.monotonic() < until:
             rclpy.spin_once(node, timeout_sec=0.1)

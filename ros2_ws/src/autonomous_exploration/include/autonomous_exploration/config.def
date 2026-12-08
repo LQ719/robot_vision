@@ -1,3 +1,4 @@
+// AE_PARAM 由包含本表的代码定义，同一行可展开成 C++ 成员、参数读取或快照输出。
 AE_PARAM(double, map_resolution, 0.05)  // 栅格边长，米
 AE_PARAM(bool, visual_survey, false)  // 语义探索时，在安全实测区域内采集有平移基线的全向相机视角
 AE_PARAM(double, visual_station_radius, 1.45)  // 一个全向观察站覆盖的可视地面半径，米

@@ -20,6 +20,7 @@ from vision.semantic_grid import OccupancySupport  # noqa: E402
 from vision.semantic_report import export_report, load_frames  # noqa: E402
 
 
+# 合成带标定的多视角曝光，独立控制物体位置、相机位姿和轮廓遮挡。
 def exposures(objects, positions, start=1, ids=None, score=0.91):
     frames = []
     for i, y in enumerate(positions):
@@ -54,6 +55,7 @@ def exposures(objects, positions, start=1, ids=None, score=0.91):
 
 
 class MeasuredFurniture(unittest.TestCase):
+    # 只有几何一致的腿部回波才支持椅子，借此区分杂散激光点。
     def test_chair_requires_four_consistent_short_legs(self):
         parts = [np.array([[x, y]]) for x in (0.3, 0.66) for y in (1.0, 1.34)]
         shapes = list(measured_shapes(parts, "chair", 0.05))
@@ -77,6 +79,7 @@ class MeasuredFurniture(unittest.TestCase):
 
 
 class Association(unittest.TestCase):
+    # 把瓶子裁到画面上沿，检查算法仅使用仍完整的水平观测约束。
     def test_top_cropped_bottle_uses_only_intact_horizontal_bearing(self):
         target = np.array([2.4, 0.5, 0.90])
         optical = np.array([[0, -1, 0], [0, 0, -1], [1, 0, 0]])
@@ -111,6 +114,7 @@ class Association(unittest.TestCase):
             f["detections"][0]["bbox_xyxy"][0] = 0
         self.assertFalse(fuse(full + partial)[0])
 
+    # 窄轮廓与宽轮廓只能在共享实测箱体截面时合并，保护靠近的不同实例。
     def test_partial_carton_only_merges_with_one_shared_measured_outline(self):
         centre = np.array([2.6, 0.0, 0.24])
         edge = centre + [0, 0.22, 0]
@@ -130,8 +134,8 @@ class Association(unittest.TestCase):
         items = fuse(whole + partial, grid)[0]
         self.assertEqual(len(items), 1)
         self.assertEqual(items[0]["observations"], 30)
-        # Two boxes visible in the same exposure stay separate even when their
-        # silhouettes overlap one laser component.
+        # 同一曝光中分别可见的两个箱子即使投到同一片激光轮廓，
+        # 仍应保留两个实例。
         for a, b in zip(whole, reversed(partial)):
             a["detections"].extend(b["detections"])
         self.assertEqual(len(fuse(whole, grid)[0]), 2)
@@ -172,6 +176,7 @@ class Association(unittest.TestCase):
             stable_ids(found, Path(root), 68)
             self.assertEqual([o["id"] for o in earlier], [o["id"] for o in found])
 
+    # 只提供单帧或无平移基线的观测，核对无法定位时的输出。
     def test_unobservable_and_single_frame(self):
         still = exposures([(3.0, 1.0, 0.5)], [0.0] * 12)
         self.assertFalse(fuse(still)[0])
@@ -250,9 +255,9 @@ class Report(unittest.TestCase):
             self.assertTrue(any(math.dist(obj["map_xy_m"], [2.5, y]) < 0.06 for y in centre_y))
         self.assertEqual(fuse([], grid)[0], [])
 
-        # Crop the left edge of the first table from every calibrated exposure.
-        # Its remaining legs still project inside the box, but the hidden extent
-        # must not create a separate ID from a partial rectangle of scan returns.
+        # 将第一张桌子在每次已标定曝光里的左侧都裁掉。
+        # 剩余桌腿依然落在框内，但这侧宽度缺乏实测。
+        # 仅凭部分回波组成的矩形不能再生成一个独立编号。
         for f in frames:
             det = f["detections"][0]
             left, top, right, bottom = det["bbox_xyxy"]
@@ -276,8 +281,8 @@ class Report(unittest.TestCase):
 
     def test_doorway_edge_can_hide_part_of_a_complete_image_box(self):
         cells = np.zeros((160, 160), dtype=np.int8)
-        cells[:, 110] = 100  # rear wall at x=4 m
-        cells[:75, 35] = 100  # right jamb at x=1 m
+        cells[:, 110] = 100  # 后墙位于 x = 4 米
+        cells[:75, 35] = 100  # 右门柱位于 x = 1 米
         grid = OccupancySupport(cells, [-0.4, -3.0, 0], 0.04, 0.24)
         camera = np.array([0.0, 0.0, 0.2])
         optical = np.array([[0, -1, 0], [0, 0, -1], [1, 0, 0]])
@@ -288,6 +293,7 @@ class Report(unittest.TestCase):
         grid.cells[:75, 35] = -1
         self.assertFalse(grid.occluded_box_edge(camera, matrix, [200, 120, 320, 360], 640))
 
+    # 先后导出不同时间的快照，较早的手动导出不应覆盖较新的完成报告。
     def test_earlier_manual_report_cannot_replace_a_later_completion(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
@@ -330,7 +336,7 @@ class Report(unittest.TestCase):
             self.assertEqual(
                 json.loads((snapshot / "objects.json").read_text())["vision_status"], "no_frames"
             )
-            # A portable report rebuild uses the embedded raw detections and manifest.
+            # 可移植报告从随快照归档的原始检测和清单重新生成。
             frames = exposures([(2.0, 0, 0.5)], np.linspace(-1, 1, 9))
             session = root / ".semantic-sessions" / "100-7"
             session.mkdir(parents=True)

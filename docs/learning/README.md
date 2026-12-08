@@ -2,6 +2,8 @@
 
 第一次阅读可以直接打开 [项目整体架构](01_项目整体架构.md)。想追一趟实际失败，打开 [失败实验与故障诊断](12_失败实验与故障诊断.md)。闭卷练习从 [独立编程与实验练习](16_独立编程与实验练习.md) 开始。
 
+要在 IDE 对照中文注释读代码，可从 [源码注释入口](源码注释/README.md) 进入探索、视觉或控制链。
+
 ## 学习目标
 
 从目录找到当天可读的源码、可做的练习和可核验的实验。
@@ -50,9 +52,9 @@
 
 ### 这份手册采用的版本与证据
 
-本地工作树 `optimization@e3b2b5d`。本地远端引用 `origin/optimization@5ceb718` 多一条 README 更新。PC 仿真工程按独立公开提交 `4b06a38a` 核对控制保护、桥和 DiffDrive。实验记录中的原场景按各次报告的哈希识别。源码链接是相对当前仓库的文件和行号。外部 PC 文件用固定 commit 链接。`runs/` 部分材料只存在于本机，迁移阅读时优先保留包内归档。[setup · simulation.launch.py L22](https://github.com/LQ719/rk3576_robot/blob/4b06a38a65e852adbc3f14bef1575fbf8b58e7e5/simulation_ws/src/robot_bringup/launch/simulation.launch.py#L22)、[room-accuracy.json L1](../../ros2_ws/src/autonomous_exploration/docs/validation/room-accuracy.json#L1)。
+初稿核查时工作树为 `optimization@e3b2b5d`。当时的本地远端引用 `origin/optimization@5ceb718` 多一条 README 更新。PC 仿真工程按独立公开提交 `4b06a38a` 核对控制保护、桥和 DiffDrive。实验记录中的原场景按各次报告的哈希识别。仓内源码行号已按 `dfbe759` 上的中文注释工作树更新。外部 PC 文件用固定 commit 链接。`runs/` 部分材料只存在于本机，迁移阅读时优先保留包内归档。[setup · simulation.launch.py L22](https://github.com/LQ719/rk3576_robot/blob/4b06a38a65e852adbc3f14bef1575fbf8b58e7e5/simulation_ws/src/robot_bringup/launch/simulation.launch.py#L22)、[room-accuracy.json L1](../../ros2_ws/src/autonomous_exploration/docs/validation/room-accuracy.json#L1)。
 
-**复核记录**　将当前源码构建、安装到临时空前缀，重新编译的 C++ 核心测试 32 项和 Python 语义测试 15 项均通过。新前缀的独立导入也复现了语义模块缺项，详见第 12 章案例 10。历史硬件在环数据取自原归档。本次验证使用离线输入，教材例程中的 ROS 发布订阅只在本机独立域传输学习序号。第 17 章七段 Python/C++ 参考程序已逐一运行，包括单槽关停、图搜索和一次小网络训练。[test_core.cpp L1](../../ros2_ws/src/autonomous_exploration/test/test_core.cpp#L1)、[Association · test_semantics.py L79](../../ros2_ws/src/autonomous_exploration/test/test_semantics.py#L79)、[set(semantic_modules · CMakeLists.txt L29](../../ros2_ws/src/autonomous_exploration/CMakeLists.txt#L29)。
+**复核记录**　将当前源码构建、安装到临时空前缀，重新编译的 C++ 核心测试 32 项和 Python 语义测试 15 项均通过。新前缀的独立导入也复现了语义模块缺项，详见第 12 章案例 10。历史硬件在环数据取自原归档。本次验证使用离线输入，教材例程中的 ROS 发布订阅只在本机独立域传输学习序号。第 17 章七段 Python/C++ 参考程序已逐一运行，包括单槽关停、图搜索和一次小网络训练。[test_core.cpp L1](../../ros2_ws/src/autonomous_exploration/test/test_core.cpp#L1)、[Association · test_semantics.py L81](../../ros2_ws/src/autonomous_exploration/test/test_semantics.py#L81)、[set(semantic_modules · CMakeLists.txt L32](../../ros2_ws/src/autonomous_exploration/CMakeLists.txt#L32)。
 
 **如何交作业**　每份练习附输入及其版本、手算预期、程序、实际输出和最小反例。先交题卷结果，再翻答案卷。研究任务还要注明预算、测试集、失败分母和能推翻假设的结果。
 

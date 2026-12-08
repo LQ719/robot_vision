@@ -19,6 +19,7 @@ from vision.patrol_report import stats
 from vision.settings import ROOT, atomic_json, config, read_json
 
 
+# 用人工复核的小组图像分别核对类别、框的位置及误报，保留每张图的配对依据。
 def evaluate_review(group, truth_names, out, scope):
     cfg = config(ROOT / "config/patrol.json")
     spec = read_json(cfg["manifest"])

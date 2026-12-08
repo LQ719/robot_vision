@@ -19,6 +19,7 @@ COLORS = {"UNKNOWN": "#437eae", "DFS": "#086baf", "BACKTRACK": "#d77619",
           "FRONTIER": "#9b4fa8", "HOME": "#14856f"}
 
 
+# 读取任务自报统计和独立地图评价，用同一参考系比较两趟路线与覆盖情况。
 def read_case(directory, lidar, floor):
     summary = yaml.safe_load((directory / "summary.yaml").read_text())
     independent = yaml.safe_load((directory / "truth_metrics.yaml").read_text())
@@ -38,6 +39,7 @@ def read_case(directory, lidar, floor):
     return summary, independent, metrics, estimate, xy, [p.get("phase", "UNKNOWN") for p in points]
 
 
+# 将参考场景、估计地图和分阶段轨迹放到相同的世界坐标范围内绘制。
 def panel(ax, case, version, scene, bounds):
     s, _, _, grid, xy, phases = case
     x, y, _ = grid.origin

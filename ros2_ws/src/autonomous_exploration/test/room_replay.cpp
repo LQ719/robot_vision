@@ -8,6 +8,7 @@
 
 namespace {
 using namespace ae;
+// Reference 持有独立房间几何，为仿真读数和评价提供参照。
 class Reference {
  public:
   explicit Reference(const std::filesystem::path& meta) {
@@ -77,6 +78,7 @@ class Reference {
   int w{}, h{};
   std::vector<unsigned char> data;
 };
+// 沿真值地图投射每条光束，只把生成的扫描交给探索器。
 Scan scanAt(const Reference& ref, Pose pose, double t, double range) {
   Scan scan;
   scan.base = pose;
@@ -91,6 +93,7 @@ Scan scanAt(const Reference& ref, Pose pose, double t, double range) {
   return scan;
 }
 }  // namespace
+// 将快照输出放在指定目录，用固定起点比较状态、轨迹与可重复的终止条件。
 int main(int argc, char** argv) {
   if (argc != 7) {
     std::cerr << "Usage: room_replay REFERENCE_DIR CONFIG.yaml START_X START_Y START_YAW OUTPUT_DIR\n";

@@ -10,6 +10,7 @@ from std_msgs.msg import Header
 from .rosio import Latest, SENSOR_QOS, jpeg
 
 
+# 将仿真器给出的 RGB 缓冲接入 ROS 发布端，消息继续使用原始采样时间。
 class CameraPublisher:
     def __init__(self, existing_ros_node, cfg):
         self.pub = existing_ros_node.create_publisher(
@@ -21,6 +22,7 @@ class CameraPublisher:
         self.thread = threading.Thread(target=self._encode)
         self.thread.start()
 
+    # 交给异步线程之前复制像素，避免模拟器复用同一块缓冲后改写上一帧。
     def offer_rgb(self, rgb, sec, nanosec, optical_frame):
         if not self.pub.get_subscription_count():
             return

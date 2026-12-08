@@ -10,7 +10,7 @@ from .semantic_footprints import locate_footprints, measured_components, shared_
 
 FOOTPRINT_CLASSES = {"chair", "table", "dining table", "cabinet", "refrigerator"}
 
-# Reject implausibly tiny triangulated furniture. These lower bounds never set a range.
+# 拒绝三角定位后尺寸过小的家具。类别宽度下限只用于检验，不用来反推距离。
 MIN_WIDTH = {
     "table": 0.18,
     "dining table": 0.18,
@@ -23,6 +23,7 @@ MIN_WIDTH = {
 }
 
 
+# Track 保存一次短期轨迹的证据。之后还要判断不同时段的轨迹是否指向同一物体。
 class Track:
     def __init__(self, key, label):
         self.key, self.label = key, label
@@ -36,6 +37,7 @@ class Track:
         self.peak = 0.0
         self.score_sum = 0.0
 
+    # 每个带框观测带有曝光戳与相机位置。同一位置反复拍摄只保留代表视图，防止静止高帧率放大权重。
     def add(self, frame, det):
         stamp, score = frame["stamp_ns"], det["confidence"]
         if stamp in self.seen:
@@ -65,7 +67,7 @@ class Track:
                 self.probes[site] = probe
         if det.get("clipped") or not det.get("ray"):
             return
-        # Repeated images from a stationary camera are one geometric viewpoint.
+        # 相机静止时连续拍摄的多帧只代表一个几何视点。
         cell = tuple(np.floor(origin / 0.09).astype(int))
         view = (
             score,
@@ -84,6 +86,7 @@ class Track:
                 self.bearing_boxes.pop(cell, None)
 
 
+# 将多个轨迹的代表视图放进同一组数组，便于同时计算它们到候选点的几何误差。
 def view_arrays(tracks):
     cells = {}
     for track in tracks:
@@ -94,6 +97,7 @@ def view_arrays(tracks):
     return tuple(np.array(v) for v in zip(*values)) if values else None
 
 
+# 对“相机到候选点”的向量作沿视线和垂直视线分解，分别得到深度和横向残差。
 def ray_errors(point, origins, rays):
     offsets = point - origins
     depth = np.einsum("ij,ij->i", offsets, rays)
@@ -101,6 +105,7 @@ def ray_errors(point, origins, rays):
     return depth, error
 
 
+# 检查激光落点能否稳定聚在一起，离散度太大时保留为待判轨迹。
 def laser_estimate(track):
     if len(track.hits) < 3:
         return None
@@ -124,12 +129,13 @@ def laser_estimate(track):
     )
 
 
+# 两条轨迹若曾同时可见，合并时必须处理它们属于两个实例的可能性。
 def overlaps_observations(a, b):
     return any(not x.seen.isdisjoint(y.seen) for x in a for y in b)
 
 
 def radius(width):
-    # A surface return and a box centre can differ by a fraction of the object's extent.
+    # 激光打在表面，框中心接近物体中部，两种估计可相差一部分物体宽度。
     return min(0.85, 0.20 + 0.34 * width)
 
 
@@ -140,6 +146,7 @@ def same_location(a, b):
     return np.linalg.norm(a["point"][:2] - b["point"][:2]) <= gate
 
 
+# 用候选三维位置回看原始视线，检验多数观测的方向、距离与外观尺寸能否相容。
 def compatible_view(track, estimate):
     values = view_arrays([track])
     if values is None or track.peak < 0.55:
@@ -147,7 +154,7 @@ def compatible_view(track, estimate):
     _, origins, rays, widths, _ = values
     depth, errors = ray_errors(estimate["point"], origins, rays)
     width = estimate["width"]
-    # Laser supplies a point at scan height, so compare horizontal bearing to its surface.
+    # 激光只给扫描高度处的表面点，因此以水平面上的观测方位进行比较。
     if estimate["method"] in ("laser_surface", "multiview_lidar_footprint"):
         rel = estimate["point"][:2] - origins[:, :2]
         horizontal = rays[:, :2] / np.maximum(1.0e-6, np.linalg.norm(rays[:, :2], axis=1)[:, None])
@@ -164,8 +171,9 @@ def compatible_view(track, estimate):
     return good.mean() >= 0.75
 
 
+# 两条视线需要足够的移动基线和夹角才能产生候选，几乎平行时深度对噪声很敏感。
 def ray_seeds(origins, rays):
-    # Bound pair generation; all measured viewpoints still score each proposed location.
+    # 限制参与两两组合的数量以控制开销，提出候选点后仍用全部实测视角评分。
     ids = np.linspace(0, len(rays) - 1, min(len(rays), 180), dtype=int)
     origins, rays = origins[ids], rays[ids]
     seeds = {}
@@ -192,6 +200,7 @@ def ray_seeds(origins, rays):
     return list(seeds.values())
 
 
+# 先提出位置再寻找共同支持它的轨迹。求解交点后还要重查观测一致性与激光约束。
 def resolve_class(pool, grid=None, box_parts=()):
     eligible = [t for t in pool if len(t.seen) >= 3 and t.peak >= 0.65]
     groups = []
@@ -203,7 +212,7 @@ def resolve_class(pool, grid=None, box_parts=()):
             owners = np.array([i for i, _ in pool_views])
             _, origins, rays, widths, heights = (np.array(v) for v in zip(*(v for _, v in pool_views)))
             sizes = np.bincount(owners, minlength=len(eligible))
-            # Count translated camera locations once even after multiple yaw sweeps.
+            # 在同一地面位置做几次环视也只算一个平移视点。
             _, sites = np.unique(np.round(origins[:, :2] / 0.20).astype(int), axis=0, return_inverse=True)
             for point in ray_seeds(origins, rays):
                 depth, err = ray_errors(point, origins, rays)
@@ -238,7 +247,7 @@ def resolve_class(pool, grid=None, box_parts=()):
                 support = grid.footprint(point, w, float(np.median(height[mask]))) if grid else 1.0
                 if not support:
                     continue
-                # If a track observes a compact isolated laser surface, require metric agreement.
+                # 若轨迹已有集中且独立的激光表面支撑，候选位置还须与实测距离相符。
                 measured = [np.median([p for _, p in t.hits], axis=0) for t in source if len(t.hits) >= 3]
                 consistent = sum(np.linalg.norm(p[:2] - point[:2]) < radius(w) + 0.08 for p in measured)
                 if measured and not consistent:
@@ -249,7 +258,7 @@ def resolve_class(pool, grid=None, box_parts=()):
                 score = sites_n + min(4, len(source)) * 0.65 + min(4, consistent) * 1.7
                 score *= support * min(1.0, angle / 0.29) / (1.0 + 2.8 * jitter + 0.38 * accuracy)
                 if best is None or score > best[0]:
-                    # Fit from the inliers; a drifting partial box must not pull the solution.
+                    # 只用满足一致性条件的观测拟合，避免被截断而偏移的框拉偏位置。
                     rr, oo = rays[mask], origins[mask]
                     mats = np.eye(3) - rr[:, :, None] * rr[:, None, :]
                     weight = 1 / np.maximum(0.035, tol[mask]) ** 2
@@ -264,8 +273,8 @@ def resolve_class(pool, grid=None, box_parts=()):
                         continue
                     w = float(np.median(widths[mask] * final_depth))
                     h = float(np.median(heights[mask] * final_depth))
-                    # An edge occluded by a wall can give a valid seed on the wall, yet
-                    # the fitted box centre lies in measured empty space at laser height.
+                    # 墙遮住一侧轮廓时，墙面上的初始候选也可能通过筛选，
+                    # 最终还要检查拟合出的物体中心是否落入激光高度处实测的空地。
                     if w < MIN_WIDTH.get(source[0].label, 0.025) or (
                         grid and not grid.footprint(refined, w, h)
                     ):
@@ -337,6 +346,7 @@ def resolve_class(pool, grid=None, box_parts=()):
     return groups
 
 
+# 按类别收集轨迹证据，分别处理家具轮廓、可三角定位的物体与未决轨迹。
 def fuse(frames, grid=None):
     tracks = {}
     raw = Counter()
@@ -360,8 +370,8 @@ def fuse(frames, grid=None):
             anchors, claimed = locate_footprints(pool, parts, grid)
             groups.extend(anchors)
             pool = [t for t in pool if t not in claimed]
-            # A silhouette visible only through a doorway has an image centre tied to
-            # the occluding wall. Keep the detection and its range evidence for later association.
+            # 门洞遮挡会使可见轮廓的中心跟着墙边移动。
+            # 仍保留此框及测距证据，供后续视角关联。
             for track in pool:
                 for cell, probe in track.bearing_boxes.items():
                     if grid.occluded_box_edge(*probe[:4]):
@@ -431,13 +441,14 @@ def fuse(frames, grid=None):
     return objects, unresolved, dict(raw)
 
 
+# 将本次估计和上次发布的实例配对，复用稳定编号。重算一次地图不应给所有物体换名。
 def stable_ids(objects, session, stamp, fallback=None):
     """Keep public IDs through new sightings, including worker restarts and manual saves."""
     import fcntl
     import json
     from .settings import atomic_json
 
-    # Both the live map and the PNG exporter can materialize the same sensor timestamp.
+    # 在线地图和 PNG 导出器可能同时处理同一个传感器时间戳。
     session.mkdir(parents=True, exist_ok=True)
     registry = session / "object-ids.json"
     with (session / ".object-ids.lock").open("a") as lock:

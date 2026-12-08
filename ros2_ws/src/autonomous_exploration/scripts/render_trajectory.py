@@ -41,6 +41,7 @@ def labels(state, resolution, distance):
             f"White: observed free space. Black: obstacle. Gray: unknown. Cell: {resolution:g} m.")
 
 
+# 用地图 YAML 的原点、朝向和分辨率把世界坐标转成图像坐标，统一裁剪地图和轨迹。
 def room_layer(snapshot, max_scale=3., max_edge=930, extra_xy=()):
     loader = getattr(yaml, "CSafeLoader", yaml.SafeLoader)
     meta = yaml.load((snapshot / "map.yaml").read_text(encoding="utf-8"), Loader=loader)
@@ -65,7 +66,7 @@ def room_layer(snapshot, max_scale=3., max_edge=930, extra_xy=()):
             phase = row.get("phase")
             phases.append(phase if phase in PHASE_COLORS else "UNKNOWN")
 
-    # Crop to the observed cells and track, keeping seven cells of context.
+    # 按已观测格和车辆轨迹裁图，边缘多留七格供辨认周围环境。
     mask = grid.point([0 if value == 205 else 255 for value in range(256)])
     bounds = ImageDraw.Draw(mask)
     if points:
@@ -83,7 +84,7 @@ def room_layer(snapshot, max_scale=3., max_edge=930, extra_xy=()):
     track = [((x - left) * room.width / crop.width, (y - top) * room.height / crop.height)
              for x, y in points]
     draw = ImageDraw.Draw(room)
-    # A sample stores the phase of the segment ending at that sample.
+    # 每个采样点记录的是通向该点的上一段行程所属阶段。
     for i in range(1, len(track)):
         draw.line((track[i - 1], track[i]), fill=PHASE_COLORS[phases[i]], width=2)
     if track:
@@ -102,6 +103,7 @@ def room_layer(snapshot, max_scale=3., max_edge=930, extra_xy=()):
     return room, project, axes, yaw, resolution, phases, report
 
 
+# 在同一投影上绘出不同运动阶段，回溯和返航的路程可以单独辨认。
 def render(snapshot):
     room, _, axes, yaw, resolution, phases, report = room_layer(snapshot)
     title, legend, heading, names, marks, map_key = labels(report["state"], resolution,
@@ -112,7 +114,7 @@ def render(snapshot):
     draw = ImageDraw.Draw(result)
     draw.text((14, 10), heading, font=title, fill="#233240")
     if abs(yaw) < 1e-9:
-        # The saved occupancy grid origin and pixel scale define these local-frame metre ticks.
+        # 图上的米制刻度由已存地图的原点和像素比例推算。
         xmin, ymax, px, py = axes
         unit = 10 ** math.floor(math.log10(65 / min(px, py)))
         step = next(n * unit for n in (1, 2, 5, 10) if n * unit * min(px, py) >= 65)
@@ -137,6 +139,7 @@ def render(snapshot):
     return result
 
 
+# 更新“最新轨迹”链接时检查已有结果的顺序，避免较早的导出抢占新结果。
 def publish_latest(output, link_name, tmp):
     snapshot = output.parent
     link = snapshot.parent / link_name

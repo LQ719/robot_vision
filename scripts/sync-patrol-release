@@ -21,6 +21,7 @@ def call_remote(host, port, args, capture=False):
     )
 
 
+# 电脑端先从发布产物确定权重摘要及类别顺序，板端再与本地资产逐项核对。
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--project", type=Path, default=Path("/home/lzl1/rk3576_robot"))
@@ -58,6 +59,7 @@ def main():
     if manifest is None and (weight.parent / "model.json").is_file():
         manifest = weight.parent / "model.json"
     release_dir = None
+    # 用权重的实际摘要定位配套发布清单，防止从另一次训练拿到同名解码器。
     candidates = ([manifest.parent / "SHA256SUMS"] if manifest else []) + sorted(
         (work / "releases").glob("*/SHA256SUMS")
     )
@@ -78,7 +80,7 @@ def main():
     if a.nms_iou is not None:
         metadata["nms_iou"] = a.nms_iou
     root = a.board_project
-    # Pass only YAML, release settings and the host digest. OpenSSH handles interactive authentication.
+    # 只传训练 YAML、发布配置和主机摘要，交互认证由 OpenSSH 处理。
     folder = call_remote(
         a.board, a.port, ["mktemp", "-d", root + "/release-input-XXXXXXXX"], True
     ).stdout.strip()

@@ -5,6 +5,7 @@ import math
 import numpy as np
 
 
+# 将地图原点、方向、分辨率与激光高度放在一起，使语义模块能在世界坐标下查询证据。
 class OccupancySupport:
     def __init__(self, cells, origin, resolution, laser_height):
         self.cells, self.origin = np.asarray(cells), np.asarray(origin[:2])
@@ -14,6 +15,7 @@ class OccupancySupport:
         yy, xx = np.where(self.cells >= 65)
         self.occupied = self.origin + ((np.column_stack((xx, yy)) + 0.5) * resolution) @ self.rotation.T
 
+    # 沿框的水平方向查询视线遇到的障碍，检查近处遮挡能否解释缺失的一侧轮廓。
     def occluded_box_edge(self, origin, projection, box, image_width):
         left, top, right, bottom = box
         margin = np.clip((right - left) * 0.13, 5.0, 25.0)
@@ -22,7 +24,7 @@ class OccupancySupport:
             (2 * left + right) / 3, (left + 2 * right) / 3, right - margin,
             right + 0.6 * margin, right + 1.6 * margin,
         ])
-        # At each pixel column intersect its vertical image plane with the horizontal scan.
+        # 每个像素列对应一个竖直平面，将它与水平激光切片相交来检查遮挡。
         planes = projection[0] - pixels[:, None] * projection[2]
         normals = planes[:, :2]
         directions = np.column_stack([-normals[:, 1], normals[:, 0]])
@@ -47,7 +49,7 @@ class OccupancySupport:
         columns = np.arange(len(pixels))
         hit = stopped & valid[columns, index] & (values[columns, index] >= 65)
         inside = np.median(depth[2:6])
-        # Check that this is the height range actually covered by the image detection.
+        # 核对实际扫描高度是否落在这个图像框所覆盖的高度范围内。
         xyz = np.array([*(offsets[3] + directions[3] * inside), dz])
         uvz = projection @ xyz
         if uvz[2] <= 0 or not top - 4 <= uvz[1] / uvz[2] <= bottom + 4:
@@ -58,8 +60,9 @@ class OccupancySupport:
             or (pixels[-1] < image_width and hit[-2:].all() and depth[-2:].max() < threshold)
         )
 
+    # 只有物体的高度范围与激光切片相交时，才能用这层栅格支持或质疑它的位置。
     def footprint(self, point, width, height):
-        # The horizontal slice gives evidence only for boxes spanning the measured scan height.
+        # 只有当物体跨过激光实际扫描高度时，水平切片才能提供位置证据。
         if not point[2] - 0.52 * height - 0.035 <= self.z <= point[2] + 0.52 * height + 0.035:
             return 1.0
         half = min(1.7, 0.64 * width + 0.12)
@@ -75,12 +78,13 @@ class OccupancySupport:
         nearby = nearby[np.linalg.norm(nearby, axis=1) <= half]
         if not len(nearby):
             return 0.0
-        # More support for an object whose footprint encloses returns on multiple sides.
+        # 物体足迹多个方向都有实测回波时，给予更强的支撑分数。
         lo, hi = nearby.min(axis=0), nearby.max(axis=0)
         outside = np.linalg.norm(np.maximum(0, np.maximum(lo, -hi)))
         return 0.85 + 0.9 * max(0.0, 1.0 - outside / (half * 0.8))
 
 
+# ROS 栅格与保存的地图图像上下方向不同，加载时统一行序及占据值。
 def from_snapshot(snapshot, meta, z):
     from PIL import Image
 

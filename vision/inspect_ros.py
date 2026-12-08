@@ -12,6 +12,7 @@ from .rosio import CameraSource, rgb_image, stamp_ns
 from .settings import atomic_json
 
 
+# 在给定时间窗发现发布者并采样，分别记录相机源时间和本机收到图像的时间。
 def inspect_graph(cfg, seconds, output, image):
     rclpy.init()
     node = rclpy.create_node("robot_vision_inspect", start_parameter_services=False)
@@ -68,6 +69,7 @@ def inspect_graph(cfg, seconds, output, image):
             topic, generation, _, _, size, encoding, frame = samples[-1]
             batch = [s for s in samples if s[:2] == (topic, generation)]
 
+            # 同一批样本按两种时间轴分别求帧率，能看出消息产生节奏与到达节奏的差异。
             def rate(index):
                 delta = batch[-1][index] - batch[0][index]
                 return (

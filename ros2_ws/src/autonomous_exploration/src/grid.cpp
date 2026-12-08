@@ -3,6 +3,7 @@
 #include <iomanip>
 #include <yaml-cpp/yaml.h>
 namespace ae {
+// 把车体外接圆和安全余量换算成栅格偏移核，后续可快速判断某个格心能否容纳整车。
 Grid::Grid(const Config& cfg, Footprint body, Point first)
     : cfg_(cfg), body_(body), size_(cfg.map_cells) {
   cfg_.validate();
@@ -23,6 +24,7 @@ Grid::Grid(const Config& cfg, Footprint body, Point first)
         kernel_.push_back({x, y});
     }
 }
+// 先覆盖这次扫描需要的范围再投射，扩图时同时平移旧数据的索引，使同一世界坐标仍对应原证据。
 void Grid::expandFor(const Scan& scan) {
   int min_x = 0, min_y = 0, max_x = size() - 1, max_y = size() - 1;
   for (const auto& ray : scan.rays) {
@@ -83,6 +85,7 @@ void Grid::expandFor(const Scan& scan) {
   free_cover_.swap(coverage);
   ++revision_;
 }
+// 原点是地图边界。向下取整后，负方向和正方向的点都按所在格归类。
 Cell Grid::cell(Point p) const {
   if (!std::isfinite(p.x) || !std::isfinite(p.y))
     return {-1, -1};
@@ -108,6 +111,7 @@ bool Grid::comfortable(Cell c) const {
       return false;
   return safe(c);
 }
+// 当前位姿可落在格子任意位置，用圆与邻近完整方格的距离核查实际足迹。
 bool Grid::clearFootprint(Point p) const {
   const double radius = body_.radius + cfg_.safety_margin, r = resolution();
   const Cell lo = cell({p.x - radius, p.y - radius}), hi = cell({p.x + radius, p.y + radius});
@@ -125,6 +129,7 @@ bool Grid::clearFootprint(Point p) const {
     }
   return true;
 }
+// 将沿线运动视为圆盘扫过一段线段，核查包围框内每个未知或占据方格。
 bool Grid::clearSegment(Point from, Point to, double extra_radius) const {
   if (!std::isfinite(from.x) || !std::isfinite(from.y) || !std::isfinite(to.x) ||
       !std::isfinite(to.y) || !std::isfinite(extra_radius) || extra_radius < 0)
@@ -199,6 +204,7 @@ bool Grid::safeDeparture(Point from, Point to) const {
     }
   return true;
 }
+// 走对角线还要验证两个正交邻格，避免在格点处抄近路。
 bool Grid::step(Cell a, Cell b) const {
   if (!safe(a) || !safe(b) || std::abs(a.x - b.x) > 1 || std::abs(a.y - b.y) > 1)
     return false;
@@ -211,6 +217,7 @@ bool Grid::seesUnknown(Point from, Cell unknown) const {
   return contains(unknown) && at(unknown) == Space::Unknown &&
          traceLine(from, point(unknown), false, true);
 }
+// 按下一条横、纵格线的交点向前走。恰好穿过格角时，两侧格也会影响可视或可行判定。
 bool Grid::traceLine(Point from, Point to, bool inflated, bool allow_unknown_end) const {
   // 遍历线段实际穿过的格子。恰过格角时同时检查两个侧格，避免抄近路切墙角。
   Cell a = cell(from), b = cell(to);
@@ -261,6 +268,7 @@ int Grid::unknownNear(Point center, double radius) const {
         ++count;
   return count;
 }
+// 同一帧的一格只记一次票，命中优先于穿过，避免密集光束把墙反复冲成自由格。
 void Grid::vote(Cell c, bool hit) {
   const int i = index(c);
   if (!votes_[i])
@@ -268,6 +276,7 @@ void Grid::vote(Cell c, bool hit) {
   if (hit || !votes_[i])
     votes_[i] = hit ? 2 : 1;
 }
+// 证据发生分类变化才更新已知格数和周围的足迹覆盖计数。
 void Grid::apply(int i, int inc) {
   const auto before = classify(odds_[i]);
   odds_[i] =
@@ -287,6 +296,7 @@ void Grid::apply(int i, int inc) {
   }
   ++revision_;
 }
+// 从光束起点逐格清空，到命中端点改投障碍票。无回波时只积累自由证据。
 void Grid::cast(Point origin, Point end, bool hit) {
   Cell p = cell(origin);
   const double dx = end.x - origin.x, dy = end.y - origin.y, r = resolution();
@@ -330,10 +340,10 @@ void Grid::cast(Point origin, Point end, bool hit) {
   last_scan_clipped_ = true;
 }
 
-// At a flat surface close to a grid line, the endpoint and many passing rays
-// can vote on opposite parts of the same cell. Keep the measured return and
-// give its interior half-cell support only when three actual echoes agree on
-// a local face. Missing beams, corners and isolated returns provide no normal.
+// 墙面贴近格线时，命中墙面的光束和掠过墙面的光束可能穿过同一格的不同部分。
+// 先保留实测命中。只有相邻三次真实回波共同支持一个局部平面时，
+// 才沿墙面内侧补充半格的占据证据。
+// 缺束、墙角和孤立回波均不足以确定朝向墙内的法向。
 static std::optional<Point> surfaceInterior(const Ray& before, const Ray& ray, const Ray& after,
                                             double resolution, double max_angle, double max_span) {
   if (before.echo != Echo::Hit || ray.echo != Echo::Hit || after.echo != Echo::Hit)
@@ -356,6 +366,7 @@ static std::optional<Point> surfaceInterior(const Ray& before, const Ray& ray, c
   return Point{ray.end.x + inset * n.x, ray.end.y + inset * n.y};
 }
 
+// 先汇总各束端点和相邻束之间的补充观测，再统一更新本帧触及的格子。
 void Grid::integrate(const Scan& scan) {
   if (!scan.reliable)
     return;
@@ -407,6 +418,7 @@ std::vector<std::int8_t> Grid::data() const {
     result.push_back(static_cast<std::int8_t>(classify(v)));
   return result;
 }
+// PGM 供人查看三值地图。恢复任务还需要带符号的原始证据，才能继续累加观测。
 void Grid::save(const std::filesystem::path& dir) const {
   std::ofstream image(dir / "map.pgm", std::ios::binary), yaml(dir / "map.yaml");
   image.exceptions(std::ios::badbit | std::ios::failbit);
@@ -428,6 +440,7 @@ void Grid::save(const std::filesystem::path& dir) const {
   raw.write(reinterpret_cast<const char*>(odds_.data()), static_cast<std::streamsize>(odds_.size()));
   raw.close();
 }
+// 用图像与原始证据交叉核对几何和分类，并重建自由足迹计数。
 std::unique_ptr<Grid> Grid::loadSnapshot(const Config& cfg, Footprint body,
                                          const std::filesystem::path& dir, bool clipped) {
   const auto metadata = YAML::LoadFile((dir / "map.yaml").string());

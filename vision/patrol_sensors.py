@@ -17,6 +17,7 @@ from .rosio import SENSOR_QOS, stamp_ns
 from .spatial import rotation
 
 
+# 扇区内的无效距离按无可用净空处理，原地转向还需要接近整圈的观测。
 def scan_clearance(msg):
     ranges = np.asarray(msg.ranges)
     angles = msg.angle_min + np.arange(len(ranges)) * msg.angle_increment
@@ -28,11 +29,12 @@ def scan_clearance(msg):
         vals = masked[a]
         return float(vals.min()) if vals.size else 0.0
 
-    # Pivots need full angular coverage. Invalid returns invalidate the relevant sector.
+    # 原地转向需要整圈净空，某扇区有无效读数就不能认定该扇区安全。
     full = angles.size >= 8 and abs(msg.angle_increment) * angles.size >= math.radians(350)
     return {"front": sector(-0.48, 0.48), "all": float(masked.min()) if full else 0.0}
 
 
+# 将雷达点同时投到图像和里程计系，只有框内支撑明确的回波才可作为物体的测距证据。
 def laser_support(msg, optical, odom, info, boxes):
     """Accept isolated laser clusters only when both depth edges and image extents agree."""
     ranges = np.array(msg.ranges, dtype=float)
@@ -123,6 +125,7 @@ class PatrolSensors:
             self.clock_ns = n
             self.arrived["clock"] = time.monotonic()
 
+    # 以源时间保存位姿和速度，检查回拨或异常跳变，后续查询才可以对应到曝光时刻。
     def odom(self, msg):
         ns = stamp_ns(msg.header)
         q = msg.pose.pose.orientation
@@ -186,6 +189,7 @@ class PatrolSensors:
             with self.lock:
                 self.infos.append(msg)
 
+    # 在指定时刻查 TF，必要时把底盘静态外参与缓存的里程计变换组合起来。
     def tf(self, target, source, stamp):
         when = Time.from_msg(stamp)
 
@@ -199,8 +203,8 @@ class PatrolSensors:
             return lookup(self.buffer, target, source)
         except (TransformException, ValueError):
             pass
-        # The Gazebo bridge may deliver /tf later than /odom. TF2 interpolates the
-        # measured Odometry at the exact requested stamp and rejects extrapolation.
+        # 仿真桥可能先送达里程计，再送达 TF。用带戳的里程计在请求时刻插值，
+        # 超出历史范围时不能外推。
         try:
             if target == "odom":
                 r1, t1 = lookup(self.odom_buffer, "odom", "base_link")
@@ -214,6 +218,7 @@ class PatrolSensors:
         except (TransformException, ValueError):
             return None
 
+    # 将新的扫描在激光采样时刻投到巡检栅格，避免在图像回调里重复投同一帧。
     def update_grid(self):
         with self.lock:
             for msg in reversed(self.scans):
@@ -226,6 +231,7 @@ class PatrolSensors:
                     self.mapped_stamp = ns
                     break
 
+    # 相机内参和曝光时的旋转共同确定旧轨迹在新画面中的位置。
     def tracking_camera(self, msg):
         ns = stamp_ns(msg.header)
         with self.lock:
@@ -251,6 +257,7 @@ class PatrolSensors:
                 return None
             return k @ r, r.T @ np.linalg.inv(k), -r.T @ t
 
+    # 从缓存中选与本帧相近的位姿、内参和激光，证据不足时仍可保留二维检测。
     def context(self, msg, detections):
         header = msg.header
         ns = stamp_ns(header)
@@ -282,7 +289,7 @@ class PatrolSensors:
                 if x is not None:
                     self.grid.observe(ns, x, info)
                     self.last_visual = now
-            # Both transforms use their respective sensor times to compensate for base motion.
+            # 两个变换分别采用各自传感器的采样时刻，补偿先后测量期间的底盘运动。
             camera = self.tf(header.frame_id, "odom", header.stamp)
             laser = self.tf("odom", scan.header.frame_id, scan.header.stamp)
             if (

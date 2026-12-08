@@ -11,6 +11,7 @@ from vision.simulator import CameraPublisher
 
 
 class PublisherTests(unittest.TestCase):
+    # 把仿真器的原始缓冲立刻清零，再检查异步发布的图像仍来自采样时刻且原戳保留。
     def test_native_simulator_buffer_timestamp_and_ownership(self):
         rgb = cv2.cvtColor(cv2.imread(str(ROOT / "assets/meeting.jpg")), cv2.COLOR_BGR2RGB)
         original = rgb.copy()

@@ -12,6 +12,7 @@ from .rosio import SCENE_QOS, SENSOR_QOS, stamp_ns
 from .settings import atomic_json
 
 
+# 同时订阅预览、逐帧检测和场景清单，按显示模式决定保存文件或更新窗口。
 def view(cfg, headless, save, frames, scene_json):
     rclpy.init()
     node = rclpy.create_node("robot_vision_viewer")
@@ -106,6 +107,7 @@ def view(cfg, headless, save, frames, scene_json):
         listing.pack(fill="both", expand=True)
         state["shown"] = -1
 
+        # GUI 定时器只绘制新到的图像版本，展示反馈可按曝光戳与板端记录配对。
         def tick():
             for _ in range(4):
                 rclpy.spin_once(node, timeout_sec=0)

@@ -1,5 +1,6 @@
 autonomous_exploration:
   ros__parameters:
+    # 仿真时间用于对齐带戳传感器，控制器另用本地单调时钟检查收包是否及时。
     use_sim_time: true
     fixed_frame: odom
     base_frame: base_link
@@ -8,6 +9,7 @@ autonomous_exploration:
     imu_topic: /imu
     joints_topic: /joint_states
     description_topic: /robot_description
+    # command_topic 传递请求速度，guarded_topic 提供电脑保护节点实际输出的速度。
     command_topic: /cmd_vel
     guarded_topic: /sim/cmd_vel_safe
     guard_node: /control_guard

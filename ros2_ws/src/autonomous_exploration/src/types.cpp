@@ -4,6 +4,7 @@ void Footprint::validate() const {
   if (!std::isfinite(width) || !std::isfinite(radius) || width <= 0 || radius < width * 0.5)
     throw std::invalid_argument("碰撞外形宽度或转动半径无效");
 }
+// 参数组合也要满足物理关系，例如制动余量、回溯容差和节点间距必须彼此相容。
 void Config::validate() const {
 #define AE_PARAM(type, name, value)              \
   if (!std::isfinite(static_cast<double>(name))) \

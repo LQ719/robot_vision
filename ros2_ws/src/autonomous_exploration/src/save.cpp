@@ -31,6 +31,7 @@ static YAML::Node failureRecord(const FailureContext& failure) {
   for (const auto& frame : failure.stack) item["stack"].push_back(frame.node);
   return item;
 }
+// 保存足够的中间证据，让离线程序能重放规划并区分原目标、实际位姿与替代落点。
 void Explorer::save(const std::filesystem::path& dir) const {
   if (!grid_)
     throw std::runtime_error("地图尚无数据");
@@ -186,6 +187,7 @@ void Explorer::save(const std::filesystem::path& dir) const {
   report["last_scan_signature"]["free_mask"] = feature.free_mask;
   report["last_scan_signature"]["known_mask"] = feature.known_mask;
   YAML::Node stack(YAML::NodeType::Sequence);
+  // 存栈时同时保存节点和来边，恢复时要由这两项核对父子连接。
   for (const auto& frame : graph_.stack) {
     YAML::Node item;
     item["node_id"] = frame.node;
@@ -197,6 +199,7 @@ void Explorer::save(const std::filesystem::path& dir) const {
     report["last_failure"] = failureRecord(*last_failure_);
   report["navigation_failures"] = YAML::Node(YAML::NodeType::Sequence);
   for (const auto& f : failures_) report["navigation_failures"].push_back(failureRecord(f));
+  // 保留制动拒绝时的速度和地图龄期，便于比较静态可行路线与当时能否安全停车。
   report["braking_rejections"] = YAML::Node(YAML::NodeType::Sequence);
   for (const auto& e : braking_events_) {
     YAML::Node item;

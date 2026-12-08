@@ -23,7 +23,7 @@ void renderTrajectory(const std::filesystem::path& dir) {
   auto snapshot = dir.string();
   char latest[] = "--latest";
   char* args[] = {script.data(), snapshot.data(), latest, nullptr};
-  // Do not forward the terminal's Ctrl+C to an in-progress PNG export.
+  // 将 PNG 导出子进程放进独立进程组，终端发送 Ctrl+C 时仍能完成正在写入的图片。
   posix_spawnattr_t attr;
   int error = posix_spawnattr_init(&attr);
   if (error)
@@ -44,6 +44,7 @@ void renderTrajectory(const std::filesystem::path& dir) {
     throw std::runtime_error("轨迹图导出失败，可在已保存的目录重新运行 render_trajectory.py");
 }
 }  // namespace
+// 用任务 ID、起始时间与工作目录把异步相机和统计节点关联到同一次探索。
 void ExplorationNode::beginSemanticSession(bool recovered) {
   if (!semantic_pub_)
     return;
@@ -77,6 +78,7 @@ void ExplorationNode::publishSemanticSession(bool active) {
   }
 }
 
+// 零速与普通速度共用命令锁，避免关停和控制回调各自写一条相互冲突的命令。
 void ExplorationNode::publishZero() {
   std::lock_guard<std::mutex> lock(command_mutex_);
   previous_ = {};
@@ -92,6 +94,7 @@ void ExplorationNode::signalFault(const std::string& why) {
   }
   wake_.notify_one();
 }
+// 同时核对传感器时间戳和本机收包间隔。仿真时钟暂停时，仅看消息戳会漏掉断流。
 bool ExplorationNode::inputReady(std::string& why) {
   std::lock_guard<std::mutex> lock(sensor_mutex_);
   const double sim = get_clock()->now().seconds();
@@ -119,6 +122,7 @@ bool ExplorationNode::inputReady(std::string& why) {
   }
   return false;
 }
+// 控制定时器独立于耗时的规划工作，优先检查时钟、输入与制动条件。
 void ExplorationNode::controlTick() {
   const auto wall = Steady::now();
   const double sim = get_clock()->now().seconds();
@@ -183,6 +187,7 @@ void ExplorationNode::controlTick() {
     return;
   }
   // 工作线程持有地图的唯一写锁；不能等待它而延误控制保护链的停车消息。
+  // 控制周期不等待规划锁，拿不到一致的地图时先发零速。
   std::unique_lock<std::mutex> manager_lock(manager_mutex_, std::try_to_lock);
   if (!manager_lock || !manager_ || !manager_->grid()) {
     publishZero();
@@ -231,6 +236,7 @@ void ExplorationNode::controlTick() {
   if (emergency)
     signalFault("激光障碍进入紧急制动范围");
 }
+// 从受锁保护的传感器缓存取一帧，再由工作线程推进地图、状态机和引导。
 void ExplorationNode::work() {
   auto last_tick = Steady::now(), last_output = Steady::time_point{};
   while (running_) {
@@ -310,6 +316,7 @@ void ExplorationNode::work() {
     }
   }
 }
+// 服务在碰撞模型和扫描就绪后建立任务。接管标志与语义会话均在启动成功后更新。
 void ExplorationNode::start(const std::shared_ptr<Trigger::Request>,
                             std::shared_ptr<Trigger::Response> response) {
   std::string why;
@@ -382,6 +389,7 @@ void ExplorationNode::pause(const std::shared_ptr<Trigger::Request>,
   response->success = manager_->pause(response->message);
   // 重复暂停或急停中的暂停请求仍保持制动。
 }
+// 暂停恢复前重新检查保护链和定位，保留原任务和拓扑栈。
 void ExplorationNode::resume(const std::shared_ptr<Trigger::Request>,
                              std::shared_ptr<Trigger::Response> response) {
   if (!inputReady(response->message))
@@ -411,6 +419,7 @@ void ExplorationNode::resume(const std::shared_ptr<Trigger::Request>,
     inhibited_ = false;
   }
 }
+// 从快照重建的是导航状态。重新接管前还须让存档与此刻机器人观测对上。
 void ExplorationNode::recover(const std::shared_ptr<Trigger::Request>,
                               std::shared_ptr<Trigger::Response> response) {
   if (!inputReady(response->message))
@@ -465,6 +474,7 @@ void ExplorationNode::recover(const std::shared_ptr<Trigger::Request>,
     response->message = e.what();
   }
 }
+// 停止先抑制速度，再写出现场状态。主动结束会保留未走完的分支。
 void ExplorationNode::stop(const std::shared_ptr<Trigger::Request>,
                            std::shared_ptr<Trigger::Response> response) {
   inhibited_ = true;
@@ -506,6 +516,7 @@ std::filesystem::path ExplorationNode::saveFinalSnapshot() {
   }
 }
 
+// 将一整套快照先写到临时目录，再提交为最终目录，读者只应消费提交后的结果。
 std::filesystem::path ExplorationNode::saveSnapshot(const Explorer& explorer,
                                                     const std::string& prefix) {
   const auto stamp = std::chrono::duration_cast<std::chrono::nanoseconds>(

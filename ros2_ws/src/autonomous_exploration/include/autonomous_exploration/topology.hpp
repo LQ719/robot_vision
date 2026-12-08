@@ -5,6 +5,7 @@
 namespace ae {
 enum class PathState { Unexplored, Exploring, Explored, Blocked, Unreachable, Observed };
 const char* pathStateName(PathState);
+// 每个观察节点保存进入时的位姿、父节点和相连边的 ID。
 struct TopoNode {
   int id{}, parent{-1};
   Pose pose;
@@ -26,6 +27,7 @@ struct TopoPath {
   int entrance_id{-1};             // 全局开口编号；全局补查转场没有几何入口
   std::optional<bool> passable{};  // 最近一次实际通行/受阻证据，独立于分支处理状态
 };
+// 一帧同时记录当前节点和进入它的边，物理回溯确认后才弹栈。
 struct Frame {
   int node{}, entered{-1};
 };

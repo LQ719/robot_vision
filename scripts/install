@@ -4,6 +4,7 @@ root=$(cd "$(dirname "$0")/.." && pwd)
 role=${1:?用法: scripts/install board|pc|train|cpu}
 case "$role" in board|pc|train|cpu) ;; *) exit 2 ;; esac
 cd "$root"
+# 训练与板端运行各用一个虚拟环境，依赖和 Python 架构应与实际角色匹配。
 py=${VISION_SYSTEM_PYTHON:-python3}
 envdir=.venv
 [[ "$role" != train ]] || envdir=.trainenv
@@ -14,6 +15,7 @@ fi
 apt_install() {
   if [[ "$(id -u)" == 0 ]]; then apt-get install -y "$@"; else sudo apt-get install -y "$@"; fi
 }
+# 板端和预览电脑都要能导入系统 ROS 消息；只训练模型时可以跳过这组依赖。
 if [[ "$role" == board || "$role" == pc ]]; then
   if [[ -z "${ROS_DISTRO:-}" && ! -r /opt/ros/humble/setup.bash ]]; then
     apt_install ros-humble-ros-base
@@ -46,8 +48,8 @@ if [[ "$role" == train ]]; then
     'onnx==1.16.2' 'onnxruntime==1.20.1' 'opencv-python==4.10.0.84' \
     'protobuf==4.25.4' 'rknn-toolkit2==2.5.0' 'ultralytics==8.3.168' 'PyYAML>=5.4'
   if ! "$python" -c 'import cv2' 2>/dev/null; then
-    # The trainer declares the GUI OpenCV wheel even on Linux boards without libGL.
-    # Isolate the headless build so pip's installed files never overlap.
+    # 训练框架声明依赖带 GUI 的 OpenCV wheel，某些 Linux 板卡没有 libGL。
+    # 将 headless 版本装入独立路径，避免两种 wheel 写到同一批文件。
     "$python" -m pip install --no-deps --target "$envdir/headless" 'opencv-python-headless==4.10.0.84'
     "$python" - "$root/$envdir/headless" <<'PY'
 import site, sys

@@ -18,6 +18,7 @@ import numpy as np
 from vision.settings import DEFAULT_CONFIG, ROOT, atomic_json, read_json
 
 
+# 使用独立话题前缀和临时配置，把发图、识别、查看和结果订阅串成可重复的 ROS 回环。
 def exercise(directory, backend, domain, manifest, gui=False, frames_per_phase=20):
     os.environ.update(ROS_LOCALHOST_ONLY="1", ROS_DOMAIN_ID=str(domain))
     import rclpy
@@ -63,6 +64,7 @@ def exercise(directory, backend, domain, manifest, gui=False, frames_per_phase=2
         processes.append(proc)
         return proc
 
+    # 先给子进程正常退出的机会，再处理超时，以便区分关闭问题与识别结果错误。
     def stop(proc):
         if proc.poll() is None:
             proc.send_signal(signal.SIGTERM)
@@ -163,7 +165,7 @@ def exercise(directory, backend, domain, manifest, gui=False, frames_per_phase=2
             assert repeated[0] and all(ids == repeated[0] for ids in repeated), (target, repeated)
             stop(relay)
             assert relay.returncode == 0
-            # Let DDS report disappearance to the periodic graph observer.
+            # 给 DDS 留出发现端点下线的时间，让周期性观察者能看到这次变更。
             end = time.monotonic() + 2.4
             while time.monotonic() < end:
                 rclpy.spin_once(node, timeout_sec=0.05)

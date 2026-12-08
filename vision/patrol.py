@@ -26,6 +26,7 @@ from .rosio import SCENE_QOS
 from .settings import ROOT, atomic_json, config, read_json
 
 
+# 这一入口把通用图像检测接到独立巡检状态机。巡检目录内的传感器、速度和逐帧日志属于同一趟任务。
 class PatrolVision(DetectionService):
     def __init__(self, node, cfg, directory, log, stop, options):
         self.directory, self.log, self.stop, self.options = directory, log, stop, options
@@ -89,6 +90,7 @@ class PatrolVision(DetectionService):
         atomic_json(directory / "model.json", spec)
         self.send_status("waiting_for_camera")
 
+    # 动态更新阈值前检查范围，后续按帧保存实际使用的阈值，以便离线复现。
     def parameters(self, params):
         values = dict(zip(("confidence", "nms_iou"), self.requested))
         for p in params:
@@ -101,6 +103,7 @@ class PatrolVision(DetectionService):
         self.requested = values["confidence"], values["nms_iou"]
         return SetParametersResult(successful=True)
 
+    # 将显示端回报的图像戳与本次已发出的帧匹配，防止用无关画面计算时延。
     def display_sample(self, msg):
         if self.closing or self.recorder.last is None:
             return
@@ -143,6 +146,7 @@ class PatrolVision(DetectionService):
             )
         )
 
+    # 记录第一项终止原因并通知运动层停车，随后的反馈单独核实。
     def end(self, reason):
         if not self.reason:
             self.reason = reason
@@ -163,6 +167,7 @@ class PatrolVision(DetectionService):
         response.message = "已请求停止本次巡检"
         return response
 
+    # 巡检调度定时器检查任务期限、输入新鲜度和运动阶段；图像处理走独立的消费路径。
     def tick(self):
         if self.closing or self.stop.is_set():
             return
@@ -229,6 +234,7 @@ class PatrolVision(DetectionService):
         self.track_reference = "odometry_rotation_and_iou" if camera is not None else "image_iou"
         return camera
 
+    # 给曝光时刻的检测追加位姿、控制状态和耗时，诊断时可区分采样延迟与推理耗时。
     def prepare_record(self, f, msg, rgb):
         now = time.monotonic()
         pose, lag = self.sensors.context(msg, f["detections"])
@@ -287,6 +293,7 @@ class PatrolVision(DetectionService):
         if self.first_image is None:
             self.first_image = now
 
+    # 关停时短暂处理反馈以核实是否已停车，日志会区分发过零速和见到停车证据。
     def close(self):
         self.closing = True
         self.reason = self.reason or "manual_signal"

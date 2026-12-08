@@ -16,6 +16,7 @@ import yaml
 from vision.settings import atomic_json, read_json
 
 
+# 类名列表的顺序就是模型类别索引，标注、训练与推理必须共同遵守。
 def classes(path):
     names = read_json(path)
     if (
@@ -28,6 +29,7 @@ def classes(path):
     return names
 
 
+# 一个 YOLO 框由类别和归一化中心、宽高组成，空标签文件用于明确确认过的负样本。
 def label_rows(path, count):
     if not path.is_file():
         raise ValueError(f"缺少标注 {path}。确认的负样本应提供空 txt")
@@ -61,6 +63,7 @@ def images(directory):
     )
 
 
+# 以每个实例在掩膜中的可见像素取包围框，忽略规则由实例 ID 到类名的映射给出。
 def mask_labels(mask, mapping, names, min_pixels=1):
     if mask.ndim != 2 or mask.dtype.kind not in "ui":
         raise ValueError("实例掩膜必须是单通道整数 ID")
@@ -85,6 +88,7 @@ def mask_labels(mask, mapping, names, min_pixels=1):
     return "\n".join(lines) + ("\n" if lines else "")
 
 
+# 新生成的标签与已有标注比较，避免重新生成时覆盖人工修订。
 def from_masks(group, names, mapping_path, min_pixels):
     labels = group / "labels"
     labels.mkdir(exist_ok=True)
@@ -109,6 +113,7 @@ def from_masks(group, names, mapping_path, min_pixels):
                 Path(f.name).unlink(missing_ok=True)
 
 
+# 以采集组为拆分单位，同段连续帧留在同一集合，降低训练和测试互相泄漏的风险。
 def split_groups(groups, seed):
     if len(groups) < 3:
         raise ValueError("至少需要三个独立采集组，分别划入 train、val、test")
@@ -123,6 +128,7 @@ def split_groups(groups, seed):
     }
 
 
+# 按分组计划生成可复现的数据目录，再检查图片摘要是否跨集合重复。
 def prepare(source, out, names, seed, assignment=None):
     groups = {p.name: p for p in source.iterdir() if (p / "images").is_dir()}
     plan = read_json(assignment) if assignment else split_groups(groups, seed)

@@ -6,6 +6,7 @@ import cv2
 import numpy as np
 
 
+# 独立巡检的局部栅格分别记录激光测到的区域、相机看过的位置和车体走过的位置。
 class SurveyGrid:
     def __init__(self, resolution=0.16, cells=321):
         self.res = resolution
@@ -28,6 +29,7 @@ class SurveyGrid:
     def inside(self, pt):
         return 0 <= pt[0] < self.n and 0 <= pt[1] < self.n
 
+    # 把有效的激光束投到平面，将终点前的自由空间与障碍端点分开记账。
     def scan(self, origin, rotation, msg, stamp):
         if self.origin is None:
             self.origin = np.array(origin[:2]) - self.n * self.res / 2
@@ -55,6 +57,7 @@ class SurveyGrid:
         np.clip(self.odds - clear + 5 * obstacles, -8, 12, out=self.odds)
         self.last_rays = (stamp, start, endpoints, pixels)
 
+    # 只有实际相机观测与激光证据配得上时才增加视觉覆盖，沿路走过不能代替看过。
     def observe(self, ns, optical_from_odom, info):
         if self.last_rays is None or self.origin is None:
             return
@@ -77,11 +80,13 @@ class SurveyGrid:
             if self.inside(pt):
                 self.visited[pt[1], pt[0]] = 1
 
+    # 到障碍或未知边界的距离乘分辨率得到米，用要求的净空筛出可行格。
     def walkable(self, clearance):
         free = self.odds < 0
         separation = cv2.distanceTransform(free.astype(np.uint8), cv2.DIST_L2, 5)
         return free & (separation * self.res >= clearance)
 
+    # 以当前位置为起点作连通搜索，在可行区域选择前沿并沿父格回溯路线。
     def plan(self, xy, clearance):
         if self.origin is None:
             return [], "waiting_for_laser_map"
@@ -89,7 +94,7 @@ class SurveyGrid:
         allowed = self.walkable(clearance)
         if not self.inside(start) or not allowed[start[1], start[0]]:
             return [], "insufficient_local_clearance"
-        # Restrict searches to the component the robot can reach through measured free cells.
+        # 只搜索从车当前位置经已观测自由格能够连通的区域。
         parent = {start: None}
         todo = deque([start])
         while todo:
@@ -128,6 +133,7 @@ class SurveyGrid:
         if self.origin is not None:
             cv2.circle(self.goal_visits, self.cell(xy), max(1, round(0.45 / self.res)), 1, -1)
 
+    # 恢复覆盖前核对上一趟的停车位姿、时间与栅格形状，避免拼接不连续的地图。
     def restore(self, directory, mission, pose):
         old = mission.get("final_pose") or {}
         if not (
@@ -163,6 +169,7 @@ class SurveyGrid:
         self.clipped = mission["coverage"]["grid_clipped"]
         self.last_rays = None
 
+    # 报告区分已观察、已访问和局部网格分母，不能据此推断整个房间的真值面积。
     def summary(self):
         free = self.odds < 0
         known = free | (self.odds >= 2)

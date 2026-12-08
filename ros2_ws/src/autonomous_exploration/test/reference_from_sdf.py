@@ -23,6 +23,7 @@ def pose(element):
     return values[0], values[1], values[2], values[5]
 
 
+# 沿模型、连杆和几何体的层级组合平移和偏航，把每个障碍统一到世界系。
 def compose(parent, child):
     x, y, z, yaw = parent
     a, b, c, turn = child
@@ -48,6 +49,7 @@ def geometries(model, parent, kind):
             yield link.get("name"), geometry.tag, size, compose(link_pose, pose(element))
 
 
+# 将栅格采样点变换到几何体局部坐标，判断是否落入矩形或圆形截面。
 def mask(shape, size, p, xs, ys):
     x, y, _, yaw = p
     dx, dy = xs - x, ys - y
@@ -74,6 +76,7 @@ def write_map(path, free, occupied, resolution, origin):
     path.with_suffix(".yaml").write_text(yaml.safe_dump(metadata, sort_keys=False))
 
 
+# 从归档读取静态模型，按高度分别生成底盘碰撞平面和激光扫描平面的参考图。
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("archive", type=Path)

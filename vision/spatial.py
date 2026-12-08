@@ -29,11 +29,13 @@ def rotation(q):
     )
 
 
+# 由像素、相机内参和光轴深度反投影为相机坐标下的三维点，长度单位与深度一致。
 def camera_point(u, v, z, projection):
     fx, fy, cx, cy = projection
     return np.array([(u - cx) * z / fx, (v - cy) * z / fy, z])
 
 
+# 在框内部取有效的深度样本，减少边界像素混入背景的机会。
 def surface_point(box, depth, projection, cfg):
     x1, y1, x2, y2 = box
     u, v = int((x1 + x2) / 2), int((y1 + y2) / 2)
@@ -60,6 +62,7 @@ class Coverage:
         self.key = self.grid = self.seen = self.visited = None
         self.had_depth = False
 
+    # 接受新地图时核对坐标系和几何，已访问位置只有在几何兼容时才能沿用。
     def use_grid(self, msg):
         meta = msg.info
         if (
@@ -97,6 +100,7 @@ class Coverage:
             if 0 <= x < msg.info.width and 0 <= y < msg.info.height and self.grid[y, x] == 0:
                 self.visited[y, x] = True
 
+    # 沿深度可见范围标记已观测格，访问格与相机看过的格分别统计。
     def add(self, msg, depth, projection, matrix, origin, cfg):
         if not self.use_grid(msg):
             return
@@ -175,7 +179,7 @@ class Spatial:
                 with self.lock:
                     self.grid = msg
 
-            # Latched static maps and periodically published volatile maps are both supported.
+            # 同时处理为晚加入订阅者保留的静态图和定期重新发布的易失地图。
             for durability in (DurabilityPolicy.TRANSIENT_LOCAL, DurabilityPolicy.VOLATILE):
                 qos = QoSProfile(
                     depth=1, reliability=ReliabilityPolicy.BEST_EFFORT, durability=durability
@@ -184,8 +188,9 @@ class Spatial:
                     node.create_subscription(OccupancyGrid, cfg["occupancy_topic"], set_grid, qos)
                 )
 
+    # 仿真时钟回拨后清理带时间的历史，避免上一时间段的数据被当成本帧观测。
     def reset_clock(self):
-        # Timed transforms and depth samples may otherwise match an old simulation epoch.
+        # 时间回拨后清理带戳的变换与深度缓存，防止意外匹配到上一轮仿真数据。
         self.buffer.clear()
         with self.lock:
             self.depths.clear()
@@ -213,6 +218,7 @@ class Spatial:
             pass
         return None
 
+    # 围绕图像曝光戳匹配深度和标定，再用同一时刻的 TF 把表面点换算到目标坐标系。
     def locate(self, header, shape, detections):
         base = self.transform(self.cfg["base_frame"], header.stamp)
         pose = {"xyz": base[1].tolist(), "quaternion_xyzw": base[2]} if base else None

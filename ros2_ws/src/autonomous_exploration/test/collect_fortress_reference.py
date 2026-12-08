@@ -7,6 +7,7 @@ import tarfile
 from pathlib import Path
 
 
+# 在仿真电脑收集本次实际世界与模型资源，离线评价时可按文件摘要追溯来源。
 def main():
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("workspace", type=Path)
@@ -23,6 +24,7 @@ def main():
                 ".launch", ".yaml", ".yml", ".pgm", ".xml", ".py", ".png"}
     skip = {".git", "__pycache__", ".venv", "site-packages", "node_modules", "log"}
 
+    # 把真实文件路径和归档内名称分开记录，使资料移动后仍能定位模型。
     def add(path, name):
         if path.is_file():
             assets[name] = path

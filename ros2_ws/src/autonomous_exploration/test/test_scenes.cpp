@@ -56,6 +56,7 @@ double raycast(const Scene& s, Point p, double angle) {
   return best;
 }
 
+// 从二维参考场景生成激光端点，车辆真值和送入算法的里程计可以分别设置。
 Scan scanAt(const Scene& scene, Pose truth, Pose odom, double stamp) {
   Scan scan;
   scan.reliable = true;
@@ -75,6 +76,7 @@ Scan scanAt(const Scene& scene, Pose truth, Pose odom, double stamp) {
 struct Coverage {
   int visible{}, mapped{}, hidden{}, inaccessible{};
 };
+// 用独立场景几何统计哪些位置真正可达，避免探索器用自己的地图给自己打分。
 Coverage evaluate(const Scene& s, const Grid& grid) {
   // 评价栅格覆盖整个真值场景，即使被测地图尺寸不足，分母也不能缩小。
   const double r = grid.resolution();
@@ -160,6 +162,7 @@ const std::vector<Scene> scenes{
     {"bounded", {-5, -5, 5, 5}, {{0, 0}, 0}, {}, 8, 0}};
 
 class SceneTest : public testing::TestWithParam<Scene> {};
+// 离线闭环把算法给出的速度积分成新姿态，再由场景产生下一帧扫描。
 TEST_P(SceneTest, SensorOnlyClosedLoop) {
   const Scene scene = GetParam();
   Config cfg;
@@ -295,6 +298,7 @@ TEST_P(SceneTest, SensorOnlyClosedLoop) {
     EXPECT_GT(stats.backtracks, 0);
   }
 }
+// 起点和首观察节点刻意设为不同位置，检验返航按配置回到正确目标。
 TEST(Home, KeepsStartAndObservationPosesIndependent) {
   Scene scene = scenes.front();
   scene.start = {{-1.45, -.90}, .75};
@@ -352,6 +356,7 @@ INSTANTIATE_TEST_SUITE_P(Indoor, SceneTest, testing::ValuesIn(scenes),
                          [](const testing::TestParamInfo<Scene>& info) { return info.param.name; });
 }  // namespace
 
+// 让规划有路但机器人卡住，确认 DFS 不会因为已经发过引导就弹栈。
 TEST(Backtrack, AStuckRobotDoesNotPopAnUnconfirmedParent) {
   const auto room = std::find_if(scenes.begin(), scenes.end(),
                                  [](const Scene& scene) { return scene.name == "rooms"; });

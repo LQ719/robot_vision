@@ -37,6 +37,7 @@ def logger(directory):
     return log
 
 
+# 资源统计按间隔采样并缓存，避免每处理一张图就重复读取系统接口。
 class SystemStats:
     def __init__(self):
         self.temperature = {}
@@ -52,6 +53,7 @@ class SystemStats:
         self.values = {}
         psutil.cpu_percent()
 
+    # 系统计数、温度或 NPU 负载可能缺测。报告记录读数来源和可用性。
     def sample(self):
         if time.monotonic() - self.last < 1:
             return self.values
@@ -101,6 +103,7 @@ class SystemStats:
         return self.values
 
 
+# 把单帧激光表面候选跨视角关联，位置靠近且有足够观测才可成为确认地标。
 class Landmarks:
     """Conservative cross-track association of isolated laser surfaces in one odometry epoch."""
 
@@ -176,6 +179,7 @@ class Landmarks:
         ]
 
 
+# 把截图写盘放到后台，队列已满时让推理继续，并由调用方记录本次截图是否入队。
 class Snapshots:
     def __init__(self, directory, log):
         self.directory, self.log = directory, log
@@ -242,6 +246,7 @@ PERF = [
 ]
 
 
+# 一趟巡检的逐帧、逐框、性能和状态表分别写入，以曝光戳等字段对齐。
 class Journal:
     def __init__(self, directory, metadata, interval, labels, log):
         self.directory, self.metadata, self.interval = directory, metadata, interval
@@ -318,6 +323,7 @@ class Journal:
         self.last_save = time.monotonic()
         return data
 
+    # 单帧可包含多个检测或完全无框，统计时分别累加帧数、框数与轨迹次数。
     def append(self, frame, scene, coverage):
         now = time.monotonic()
         if self.first_at is None:
@@ -382,6 +388,7 @@ class Journal:
         if now - self.last_save >= self.interval:
             return self.save(scene)
 
+    # 关闭时汇总轨迹和地标，落盘后逐个关闭文件句柄。
     def close(self, scene, coverage):
         try:
             self.viewer_snapshots.close()

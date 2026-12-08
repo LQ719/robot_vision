@@ -10,6 +10,7 @@ from evaluate_map import Raster, evaluate, line_free, observable_free
 
 
 class ReferenceTest(unittest.TestCase):
+    # 设置旋转的参考栅格并包含图外区域，检验配准后自由、未知等计数是否正确。
     def test_rotated_reference_includes_unknown_and_outside(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
@@ -34,6 +35,7 @@ class ReferenceTest(unittest.TestCase):
             self.assertEqual(stats["observable_unknown_cells"], 25)
             self.assertEqual(stats["observable_marked_occupied_cells"], 1)
 
+    # 在遮挡后放置不相连自由区，检查覆盖分母只包含可观测部分。
     def test_occluded_disconnected_free_space_is_excluded(self):
         free = np.ones((7, 9), dtype=bool)
         free[:, 4] = False

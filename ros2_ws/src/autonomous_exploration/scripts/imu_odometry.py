@@ -19,6 +19,7 @@ def wrap(angle):
     return math.remainder(angle, math.tau)
 
 
+# ROS 四元数按 x、y、z、w 存放，这里只提取绕竖直轴的平面航向。
 def heading(q):
     if not 0.98 <= sum(a * a for a in (q.x, q.y, q.z, q.w)) <= 1.02:
         raise ValueError("orientation quaternion")
@@ -29,6 +30,7 @@ def rotate(x, y, a):
     return x * math.cos(a) - y * math.sin(a), x * math.sin(a) + y * math.cos(a)
 
 
+# 在轮里程计的时间戳两侧寻找 IMU 观测，用最短角差插值以跨越正负 π。
 def phase_at(history, t):
     i = bisect_left(history, (t,))
     if i < len(history) and history[i][0] == t:
@@ -42,6 +44,7 @@ def phase_at(history, t):
     return a0 + (t - t0) / (t1 - t0) * wrap(a1 - a0)
 
 
+# 轮里程计给出平移，IMU 提供航向。两种测量在独立的探索坐标系中组合。
 class HeadingOdometry(Node):
     def __init__(self):
         super().__init__("exploration_imu_odometry")
@@ -67,6 +70,7 @@ class HeadingOdometry(Node):
         self.sim_sources = False
         self.create_timer(.5, self.check_sources)
 
+    # 只接受配置的仿真桥提供的两路数据，以免把另一套定位源混入同一历史。
     def check_sources(self):
         def owned(topic):
             endpoints = self.get_publishers_info_by_topic(topic)
@@ -74,6 +78,7 @@ class HeadingOdometry(Node):
                     endpoints[0].node_namespace.rstrip("/") + "/" + endpoints[0].node_name == self.bridge)
         self.sim_sources = all(owned(t) for t in (self.wheel_topic, self.imu_topic, "/clock"))
 
+    # 先核对 IMU 安装方向和量测有效性，再把航向按采样时间加入历史。
     def on_imu(self, msg):
         if self.stopped or not self.sim_sources or msg.orientation_covariance[0] < 0:
             return
@@ -93,6 +98,7 @@ class HeadingOdometry(Node):
         self.angles.append((t, a))
         self.drain()
 
+    # 将轮位姿暂存，等待对应时刻已经有可用的 IMU 航向。
     def on_wheel(self, msg):
         if (self.stopped or not self.sim_sources or msg.header.frame_id != self.wheel_frame
                 or msg.child_frame_id != self.base):
@@ -104,6 +110,7 @@ class HeadingOdometry(Node):
         self.stopped = True
         self.get_logger().error(reason)
 
+    # 按时间消费挂起的轮位姿。相邻轮测量给出位移长度和方向，航向增量取自 IMU。
     def drain(self):
         while self.wheels and self.angles and self.wheels[0][0] <= self.angles[-1][0]:
             t, msg = self.wheels.popleft()
@@ -125,19 +132,20 @@ class HeadingOdometry(Node):
                     continue
                 dt = (t - last_t) * 1e-9
                 dx, dy = p.x - x0, p.y - y0
+                # 连续性门限随采样间隔放宽。若长时间失去输入却有明显位移或转角，就冻结这次定位。
                 da = wrap(a - a0)
                 if (math.hypot(dx, dy) > .025 + .4 * dt or abs(da) > .04 + 1.1 * dt or
                         (dt > .30 and (math.hypot(dx, dy) > .005 or abs(da) > .02))):
                     self.fail("定位输入中断或跳变，本次坐标系已冻结")
                     return
-                # Wheel displacement is expressed in the wheel odometry frame. Rotate it
-                # into the IMU axes at the midpoint of the same measurement interval.
+                # 轮位移最初在轮式里程计系中表达。同一测量区间内，
+                # 用区间中点的两种航向之差，把它转到 IMU 提供的方向。
                 mid = a0 + da / 2
                 wheel_mid = wheel0 + wrap(wheel - wheel0) / 2
                 dx, dy = rotate(dx, dy, mid - wheel_mid)
                 self.xy = self.xy[0] + dx, self.xy[1] + dy
             self.previous = (t, p.x, p.y, wheel, a)
-            # Publish odom -> exploration_imu_odom. The simulator owns odom -> base_link.
+            # 此处发布 odom 到独立探索系的变换，仿真器仍负责 odom 到 base_link。
             frame_yaw = wrap(wheel - a)
             rx, ry = rotate(*self.xy, frame_yaw)
             tf = TransformStamped()

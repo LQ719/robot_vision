@@ -15,6 +15,7 @@ class Grid {
   double shortcutLength() const { return cfg_.shortcut_length; }
   Footprint footprint() const { return body_; }
   bool contains(Cell c) const { return c.x >= 0 && c.y >= 0 && c.x < size() && c.y < size(); }
+  // 展平时横坐标变化最快。点转格与格中心转世界坐标是独立的两步。
   int index(Cell c) const { return c.y * size() + c.x; }
   Cell cell(int i) const { return {i % size(), i / size()}; }
   Cell cell(Point) const;
@@ -51,6 +52,7 @@ class Grid {
   Footprint body_;
   Point origin_;
   int size_{};
+  // odds_ 跨帧积累证据，votes_ 和 touched_ 只描述当前扫描，free_cover_ 用于快速查足迹。
   std::vector<std::int8_t> odds_, votes_;
   std::vector<int> touched_, free_cover_;
   std::vector<Cell> kernel_;

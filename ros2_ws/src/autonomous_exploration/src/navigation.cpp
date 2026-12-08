@@ -5,11 +5,13 @@ namespace ae {
 namespace {
 constexpr std::array<Cell, 8> neighbors{
     {{1, 0}, {0, 1}, {-1, 0}, {0, -1}, {1, 1}, {1, -1}, {-1, 1}, {-1, -1}}};
+// 堆中分别保留排序用的 f 和已走代价 g，同一格可能有多次入堆记录。
 struct Work {
   double priority, cost;
   int id;
   bool operator<(const Work& b) const { return priority > b.priority; }
 };
+// 八邻域搜索共用这一段松弛循环。有目标时启用欧氏启发式，无目标时计算起点的距离场。
 std::vector<double> search(const Grid& g, Cell start, std::optional<Cell> goal,
                            std::vector<int>* parent) {
   std::vector<double> d(g.count(), infinity);
@@ -25,6 +27,7 @@ std::vector<double> search(const Grid& g, Cell start, std::optional<Cell> goal,
   while (!queue.empty()) {
     auto cur = queue.top();
     queue.pop();
+    // 堆不支持原地降低优先级。已被更短路线替代的旧条目出堆时直接跳过。
     if (cur.cost > d[cur.id])
       continue;
     Cell c = g.cell(cur.id);
@@ -32,6 +35,7 @@ std::vector<double> search(const Grid& g, Cell start, std::optional<Cell> goal,
       break;
     for (Cell offset : neighbors) {
       Cell n{c.x + offset.x, c.y + offset.y};
+      // step 同时检查目标格和对角线两侧，阻止车体从两个障碍的夹角穿过。
       if (!g.step(c, n))
         continue;
       const double length = (offset.x && offset.y ? std::sqrt(2.0) : 1.0) * g.resolution();
@@ -83,12 +87,14 @@ static std::optional<Point> startAnchor(const Grid& g, Point start) {
   }
   return anchor;
 }
+// 前沿与拍摄站比较可达路程时，只需各格代价，无需保存父节点。
 std::vector<double> travelCosts(const Grid& g, Point start) {
   const auto anchor = startAnchor(g, start);
   if (!anchor)
     return std::vector<double>(g.count(), infinity);
   return search(g, g.cell(*anchor), {}, nullptr);
 }
+// 输入是连续世界坐标。先鉴别起点、终点和接入格，再对栅格搜索结果做连续足迹检查。
 std::vector<Point> plan(const Grid& g, Point start, Point goal, std::string* failure) {
   if (failure)
     failure->clear();
@@ -120,6 +126,7 @@ std::vector<Point> plan(const Grid& g, Point start, Point goal, std::string* fai
   int target = g.index(g.cell(goal));
   if (!std::isfinite(costs[target]))
     return fail("起点与目标之间不存在已知安全连通路径");
+  // 从目标沿父格索引回到起点，随后按行驶方向排列航点，保留原始连续端点。
   std::vector<Point> path{goal};
   for (int i = target; i != -1; i = parent[i]) {
     const Point center = g.point(g.cell(i));
@@ -146,6 +153,7 @@ std::vector<Point> plan(const Grid& g, Point start, Point goal, std::string* fai
   }
   return simplified;
 }
+// 目标中心受阻时，在原到达容差内寻找可实测抵达的替代点。报告保留各阶段的失败原因。
 std::vector<Point> planWithinTolerance(const Grid& g, Point start, Point goal, double tolerance,
                                        PlanReport* report) {
   PlanReport local;
@@ -171,6 +179,7 @@ std::vector<Point> planWithinTolerance(const Grid& g, Point start, Point goal, d
   }
   const Cell center = g.cell(goal);
   const int extent = static_cast<int>(std::ceil(tolerance / g.resolution()));
+  // 先尝试安全格心，便于直接复用栅格搜索。容差圆还可能只覆盖格子的一角。
   std::vector<std::pair<double, Point>> candidates;
   for (int dy = -extent; dy <= extent; ++dy) {
     for (int dx = -extent; dx <= extent; ++dx) {
@@ -283,6 +292,7 @@ std::vector<Point> planWithinTolerance(const Grid& g, Point start, Point goal, d
     *report = local;
   return {};
 }
+// 新观察点需要已知自由通路和对原目标的视线。它提供新的扫描角度，原目标仍由调用方保存。
 std::vector<Point> planReobservation(const Grid& g, Point start, Point goal, const Config& cfg) {
   // 全程只经过已知安全空间，并且视点必须从明显不同的方位看见原目标。
   // 该点只是新的观测位置，不参与原目标的到达判定。
@@ -337,6 +347,7 @@ static bool cannotFitInCell(const Grid& grid, Cell cell) {
   return false;
 }
 
+// 先标记未知连通域，再把相邻自由边界聚成簇。一个前沿包含边界位置和实际可驶达的观测位置。
 std::vector<Frontier> frontiers(const Grid& g, Point start, const Config& cfg,
                                 const std::vector<double>& costs,
                                 const std::vector<Point>& tried_views) {
@@ -529,6 +540,7 @@ std::vector<Frontier> frontiers(const Grid& g, Point start, const Config& cfg,
   });
   return result;
 }
+// next 由调用者跨周期保存，carrot 是本周期有通行证据的前视点。
 Guidance followRoute(const Grid& g, const std::vector<Point>& path, std::size_t& next, Pose pose,
                      const Config& cfg, std::optional<double> yaw) {
   // safe(cell) 只证明格心安全；机器人偏离格心时仍可能压入膨胀区。
@@ -576,6 +588,7 @@ bool safelyStoppable(const Grid& g, Pose pose, const Config& c, Velocity previou
   if (map_age < 0 || map_age > c.scan_timeout || measured < -0.005 || previous.linear < -0.005 ||
       requested.linear < -0.005)
     return false;  // 当前控制器只规划前进；意外后退时不推测其安全性。
+  // 用实测、上一条命令和候选中的最大前速估计停距，刚发零速时车仍可能向前滑行。
   const double speed = std::max({0., measured, previous.linear, requested.linear});
   const double reaction = c.reaction_time + map_age;
   const double travel = speed * reaction + speed * speed / (2 * c.brake_deceleration);
@@ -623,6 +636,7 @@ bool limitBrakingSpeed(const Grid& grid, Pose pose, const Config& cfg, Velocity 
   requested.linear = low;
   return true;
 }
+// 先把雷达点变到车头方向检查前方净距，再将前视点的角度误差换算为限幅速度。
 ControlResult control(const Guidance& guide, Pose pose, const Scan& scan, Footprint body,
                       const Config& c, Velocity previous, double dt, double measured) {
   if (!scan.reliable || scan.near_return)

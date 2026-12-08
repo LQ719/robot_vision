@@ -8,6 +8,7 @@
 // 用晚一个周期的同一扫描验证恢复兼容性；整个测试都没有 ROS 速度发布者。
 namespace {
 using namespace ae;
+// 用保存的失败现场和扫描重建状态机，使修订后的程序面对同一个父节点目标。
 void recoverArchive(Config& cfg, Scan& scan, std::unique_ptr<Explorer>& robot) {
   const std::filesystem::path dir(SAVED_SNAPSHOT);
   const auto summary = YAML::LoadFile((dir / "summary.yaml").string());
@@ -39,6 +40,7 @@ void recoverArchive(Config& cfg, Scan& scan, std::unique_ptr<Explorer>& robot) {
   robot = Explorer::recover(cfg, body, dir, scan, scan.stamp);
 }
 
+// 回放途中只改变仿真时间与输入，检查物理到达前栈顶的所有者是否保持一致。
 TEST(Recovery, ArchivedBacktrackRetainsOwnerUntilPhysicalArrival) {
   Config cfg;
   Scan scan;
@@ -62,6 +64,7 @@ TEST(Recovery, ArchivedBacktrackRetainsOwnerUntilPhysicalArrival) {
   EXPECT_EQ(robot->trajectory().size(), robot->trajectoryPhases().size());
 }
 
+// 临时重观察路线的重试次数单独计数，原回溯目标仍需要之后抵达。
 TEST(Recovery, InterruptedViewRouteRetainsViewUntilItsRetryBudgetExpires) {
   Config cfg;
   Scan scan;

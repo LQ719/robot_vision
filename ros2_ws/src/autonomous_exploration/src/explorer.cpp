@@ -1,5 +1,6 @@
 #include "autonomous_exploration/explorer.hpp"
 namespace ae {
+// 状态名写入 /exploration/status 和任务快照，故障时可用同一个名称查两处记录。
 const char* stateName(State s) {
   switch (s) {
     case State::Initializing:
@@ -84,11 +85,13 @@ void Explorer::transition(State next) {
     state_ = next;
   }
 }
+// 配置决定返航目标取启动位姿还是首个观察节点 N0，两者可能相距一段路。
 Pose Explorer::returnPose() const {
   if (home_pose_ && (!cfg_.return_to_initial_node || graph_.nodes.empty()))
     return *home_pose_;
   return graph_.nodes.at(0).pose;
 }
+// 同时留存当前位姿、原目标、活动边和栈，离线才能重建失败发生在哪一步。
 void Explorer::recordFailure(double now, const std::string& why) {
   FailureContext f{};
   f.time = scan_.stamp;
@@ -132,6 +135,7 @@ const char* phaseName(TravelPhase phase) {
       return "UNKNOWN";
   }
 }
+// 同一位置在不同目标阶段被再次经过时，计入重访统计。
 void Explorer::noteVisited(Point p, double length) {
   // 世界格坐标不随地图扩展移动；只把当前目标发出之前已经走过的路段计入重合部分。
   const auto x =
@@ -144,6 +148,7 @@ void Explorer::noteVisited(Point p, double length) {
   if (!inserted && it->second < goal_serial_)
     repeated_goal_distance_ += length;
 }
+// 用相邻实测位姿累加各阶段里程。规划折线长度和实际走过的距离分别统计。
 void Explorer::recordTravel(bool force) {
   if (trajectory_.empty())
     return;
@@ -180,6 +185,7 @@ void Explorer::recordTravel(bool force) {
   trajectory_.push_back(p);
   phases_.push_back(phase_);
 }
+// 一帧可靠扫描同时为栅格、位姿和行程统计提供同一时间的观测。
 void Explorer::ingest(const Scan& scan) {
   if (!scan.reliable || clock_invalid_ || terminal(state_) || scan.stamp <= 0 ||
       (grid_ && scan.stamp <= scan_.stamp))
@@ -198,6 +204,7 @@ void Explorer::ingest(const Scan& scan) {
     graph_.record(active_path_, scan.base.p, cfg_.trajectory_spacing);
 }
 
+// 接管前验证扫描与起点足迹，并保存当下位姿供返航核对。
 bool Explorer::start(double now, std::string& reason) {
   if (state_ != State::Idle || !grid_ || clock_invalid_) {
     reason = "等待同一时段的有效地图与定位";
@@ -238,6 +245,7 @@ bool Explorer::pause(std::string& why) {
   return true;
 }
 
+// 恢复时要补偿暂停占用的计时，再按中断前的运动目的恢复引导或规划。
 bool Explorer::resume(std::string& why) {
   if (clock_invalid_) {
     why = "仿真时钟已回退，需要停止旧任务并重新启动";
@@ -296,6 +304,7 @@ void Explorer::finish(State state, const std::string& why) {
 }
 void Explorer::stop() { finish(State::Incomplete, "用户停止任务"); }
 
+// 急停会抑制引导，同时保留故障前状态，供恢复时判断下一步。
 void Explorer::emergency(const std::string& why, bool obstacle) {
   if (state_ == State::Idle || state_ == State::Initializing || terminal(state_) ||
       state_ == State::Paused || state_ == State::EmergencyStop)
@@ -320,6 +329,7 @@ void Explorer::clockReset() {
   }
 }
 
+// 制动层拒绝某条速度后把实测速度、地图龄期等证据交回规划层。
 void Explorer::requestSafetyReplan(const BrakingEvent& event) {
   if (motion_ == Motion::None || state_ == State::Planning || state_ == State::Paused ||
       state_ == State::EmergencyStop || terminal(state_))
@@ -351,6 +361,7 @@ void Explorer::retryRoute(double now, const std::string& why) {
   retry_at_ = now + cfg_.retry_delay;
 }
 
+// 为新目标建立独立的重试和进展记录，同一套规划器服务分支、前沿、回溯和返航。
 void Explorer::dispatch(Point goal, Motion purpose, double now) {
   recordTravel(true);  // 在任务用途变化处截断轨迹，避免把回程计入探索距离。
   if (motion_ != purpose || distance(target_, goal) > 1e-9 || !goal_serial_) {
@@ -379,6 +390,7 @@ void Explorer::dispatch(Point goal, Motion purpose, double now) {
   transition(State::Planning);
 }
 
+// 规划只产出路线。抵达替代观察点后要等下一帧扫描，再尝试原目标。
 void Explorer::planTick(double now) {
   if (now < retry_at_ || (view_arrival_stamp_ >= 0 && scan_.stamp <= view_arrival_stamp_))
     return;
@@ -468,6 +480,7 @@ void Explorer::planTick(double now) {
   }
 }
 
+// 从 DFS 栈取真实来边和父节点，将父节点的历史坐标交给规划器，此处仍保留栈顶。
 void Explorer::backtrack(double now, Motion purpose) {
   const auto& stack = graph_.stack;
   // 栈顶代表逻辑上的分支所有者。环路和失败的探查都必须先回到该所有者。
@@ -495,6 +508,7 @@ void Explorer::backtrack(double now, Motion purpose) {
   dispatch(graph_.nodes[parent].pose.p, purpose, now);
 }
 
+// 跟踪路线期间用当前扫描位姿重新计算位置与角度误差，地图变动可能使上一帧路线失效。
 void Explorer::motionTick(double now) {
   const std::optional<double> yaw = motion_ == Motion::Home && cfg_.require_home_yaw
                                         ? std::optional<double>(returnPose().yaw)
@@ -584,6 +598,7 @@ void Explorer::motionTick(double now) {
   }
 }
 
+// 以配置指定的返航位姿复核位置、航向和足迹，随后才写任务终态。
 void Explorer::finishHome() {
   const Pose home = returnPose();
   if (distance(scan_.base.p, home.p) > cfg_.goal_position_tolerance ||
@@ -596,6 +611,7 @@ void Explorer::finishHome() {
   finish(partial_reason_.empty() ? State::Completed : State::Incomplete,
          partial_reason_.empty() ? "所有可达分支和有效前沿已处理，已到达返航位姿" : partial_reason_);
 }
+// 运动目的决定到达后的动作。只有已确认的父节点回溯才消耗对应栈帧。
 void Explorer::reached(double now) {
   if ((returning() || motion_ == Motion::Home) &&
       (distance(scan_.base.p, target_) > cfg_.goal_position_tolerance ||
@@ -664,6 +680,7 @@ void Explorer::reached(double now) {
   transition(State::Scanning);
 }
 
+// 分支失败记在该边上。返航或回溯失败时保留逻辑位置，便于从现场快照重试。
 void Explorer::failed(double now, const std::string& why) {
   recordTravel(true);
   recordFailure(now, why);
@@ -705,6 +722,7 @@ void Explorer::failed(double now, const std::string& why) {
   }
 }
 
+// 用当前扫描查入口并登记到拓扑图。多次看到同一开口应复用已有边。
 void Explorer::discover(double now) {
   const int node = inspecting_ >= 0 ? inspecting_ : current();
   for (const auto& e : detectEntrances(scan_, *grid_, cfg_)) {
@@ -730,6 +748,7 @@ void Explorer::discover(double now) {
   transition(State::SelectingPath);
 }
 
+// 在当前节点的候选边中比较包角顺序，受阻边还要等到允许重试的时刻。
 void Explorer::selectPath(double now) {
   auto& node = graph_.nodes[current()];
   int selected = -1;
@@ -789,6 +808,7 @@ int Explorer::matchObservation(const Signature& feature) {
     ++graph_.matches;
   return id;
 }
+// 用位置、扫描特征和可通行性识别重访，区分新节点、回到祖先和前沿补查转场。
 void Explorer::matchNode(double now) {
   if (scan_.stamp <= arrival_stamp_)
     return;  // 等到停靠后的扫描，再比较特征。
@@ -894,6 +914,7 @@ void Explorer::visitFrontier(Point view, double now) {
   dispatch(view, Motion::Frontier, now);
 }
 
+// 局部 DFS 耗尽后，再检查可达已知区旁的未知边界。多帧确认必须来自新的扫描。
 void Explorer::checkFrontiers(double now) {
   if (scan_.stamp <= frontier_check_stamp_)
     return;
@@ -968,8 +989,8 @@ void Explorer::checkFrontiers(double now) {
     relocated_ = false;
     align_node_ = -1;
     if (return_to_root) {
-      // Keep the frontier admitted at home while returning to its logical DFS owner.
-      // The regular planner verifies the full route against the map again at departure.
+      // 先保留在返航点确认的前沿，再回到负责该分支的 DFS 节点。
+      // 真正出发去前沿前，规划器会依据届时的地图重新验证整条路。
       frontier_after_return_ = f.view;
       backtrack(now, Motion::FailedReturn);
     } else {
@@ -985,8 +1006,8 @@ void Explorer::checkFrontiers(double now) {
   if (++frontier_confirmed_ < cfg_.frontier_confirmations)
     return;
   if (!final_home_check_ && cfg_.visual_survey && !visual_started_) {
-    // Surveying can expose a new opening. Re-evaluate unresolved frontiers at home
-    // on fresh scans instead of carrying a pre-survey classification to the report.
+    // 视觉补查可能暴露新的开口。回家后用新扫描再检查未决前沿，
+    // 避免把补查之前的分类直接写进最终报告。
     active_path_ = -1;
     surveyOrHome(now);
     return;
@@ -1004,6 +1025,7 @@ void Explorer::checkFrontiers(double now) {
     dispatch(returnPose().p, Motion::Home, now);
 }
 
+// 每次调用只推进当前阶段。先处理时间与任务进展异常，再进入各状态对应的处理函数。
 void Explorer::tick(double now) {
   if (!grid_ || terminal(state_) || state_ == State::Idle || state_ == State::Initializing)
     return;

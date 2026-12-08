@@ -1,6 +1,7 @@
 import cv2
 
 
+# 在图像副本上画检测框与文字，预览图和用于后续算法的原图可分别使用。
 def preview(rgb, frame):
     im = rgb.copy()
     h, w = im.shape[:2]

@@ -7,6 +7,7 @@ from pathlib import Path
 from vision.semantic_report import export_report
 
 
+# 这个离线入口从已保存的快照重建房间总结图，读取的是该任务的检测记录。
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("snapshot", type=Path)

@@ -1,8 +1,10 @@
 #!/usr/bin/env bash
 set -eo pipefail
+# 先切到仓库根目录，使相对配置与模块入口在任意启动目录下都能找到。
 root=$(cd "$(dirname "$0")/.." && pwd)
 cd "$root"
 if [[ -z "${ROS_DISTRO:-}" && -f /opt/ros/humble/setup.bash ]]; then
   source /opt/ros/humble/setup.bash
 fi
+# 用 exec 将信号与退出状态直接交给选中的 Python 进程。
 exec "${VISION_PYTHON:-$root/.venv/bin/python}" -m vision "$@"

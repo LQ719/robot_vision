@@ -12,6 +12,7 @@ tf2::Transform convert(const urdf::Pose& p) {
   return tf2::Transform(q, tf2::Vector3(p.position.x, p.position.y, p.position.z));
 }
 }  // namespace
+// 读 URDF 中的碰撞几何，将各连杆尺寸换算到底盘坐标系，得到宽度和绕转动中心的外接半径。
 Footprint footprintFromUrdf(const std::string& xml, const std::string& base) {
   urdf::Model model;
   if (!model.initString(xml))
@@ -21,6 +22,7 @@ Footprint footprintFromUrdf(const std::string& xml, const std::string& base) {
     throw std::invalid_argument("URDF 中缺少 base_frame 对应的 link");
   double ymin = infinity, ymax = -infinity, radius = 0;
   int shapes = 0;
+  // 逐形状累积最左、最右的投影和最大半径，包含底盘以外伸出的部件。
   auto include = [&](double min_y, double max_y, double r) {
     if (!std::isfinite(min_y) || !std::isfinite(max_y) || !std::isfinite(r))
       throw std::invalid_argument("碰撞形状尺寸无效");

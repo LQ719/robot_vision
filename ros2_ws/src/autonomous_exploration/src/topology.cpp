@@ -20,11 +20,13 @@ const char* pathStateName(PathState state) {
   }
   return "UNREACHABLE";
 }
+// 节点保存实际观察位姿和扫描特征，parent 记录第一次进入时的父节点。
 int Topology::createNode(Pose p, int parent, double stamp, const Signature& feature) {
   const int id = static_cast<int>(nodes.size());
   nodes.push_back({id, parent, p, stamp, true, false, feature, {}});
   return id;
 }
+// 邻近只缩小候选范围。墙的另一侧也可能很近，因此还要验证通行几何和扫描相似度。
 int Topology::match(Pose p, const Signature& f, const Config& cfg, MatchReport* report,
                     const Grid* grid) const {
   int best = -1;
@@ -48,6 +50,7 @@ int Topology::match(Pose p, const Signature& f, const Config& cfg, MatchReport* 
     *report = local;
   return best;
 }
+// 比较入口几何及可视性，复用同一开口的边编号，避免重访时重复创建分支。
 int Topology::addPath(int from, const Entrance& e, const Config& cfg, const Grid* grid) {
   // 入口位置、轴向、宽度和墙体可见性共同约束身份。未确认的通道只在同侧去重。
   // 到达反端后使用实走轨迹的局部切向，弯曲通道的端点连线可能指向墙内。
@@ -98,6 +101,7 @@ int Topology::newPath(int from, const Entrance& e, bool opens_branch) {
     node.complete = false;
   return id;
 }
+// 两端共享同一条拓扑边，回访时还可以利用反方向已经确认的开口。
 void Topology::connect(int path, int to, const Config* cfg) {
   auto& edge = paths.at(path);
   if (to == edge.from)
@@ -131,6 +135,7 @@ void Topology::connect(int path, int to, const Config* cfg) {
   if (std::find(ids.begin(), ids.end(), path) == ids.end())
     ids.push_back(path);
 }
+// 记录已实测连通的端点，判断是否还需将该节点加入当前 DFS 栈。
 bool Topology::arriveVia(int path, int node, const Config& cfg) {
   connect(path, node, &cfg);
   if (onStack(node))
@@ -138,6 +143,7 @@ bool Topology::arriveVia(int path, int node, const Config& cfg) {
   stack.push_back({node, path});
   return true;
 }
+// 新一次尝试单独标出起点，统计边长时能避开两次尝试之间的跳变。
 void Topology::beginAttempt(int path, Point start) {
   auto& edge = paths.at(path);
   // 两次探查之间经历了回程，不能把前次停点与下次出发点连成一段虚构的运动距离。
@@ -176,6 +182,7 @@ std::vector<int> Topology::neighbors(int node) const {
 bool Topology::onStack(int node) const {
   return std::any_of(stack.begin(), stack.end(), [node](auto f) { return f.node == node; });
 }
+// 终止判定需要检查该节点剩余的可尝试边，单个 visited 标记不足以表示分支已耗尽。
 bool Topology::hasPending(int node) const {
   for (int id : nodes.at(node).paths) {
     auto s = paths.at(id).state;
@@ -235,6 +242,7 @@ void Topology::save(const std::filesystem::path& file) const {
   output << out.c_str();
   output.close();
 }
+// 从文件恢复节点、边和栈后验证它们互相引用的 ID，防止旧快照接错父节点。
 Topology Topology::load(const std::filesystem::path& file) {
   auto root = YAML::LoadFile(file.string());
   const int version = root["version"].as<int>();

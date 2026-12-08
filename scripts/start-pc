@@ -1,3 +1,4 @@
 #!/usr/bin/env bash
 set -e
+# 电脑端订阅识别结果和预览图，命令行参数原样传给查看器。
 exec "$(dirname "$0")/run" view "$@"

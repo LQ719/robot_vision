@@ -33,6 +33,7 @@ from vision.settings import atomic_json
 from vision.spatial import rotation
 
 
+# 标定信息要与本帧尺寸、坐标系和曝光时间相符，原始像素与矫正像素使用不同投影模型。
 def calibrated(info, msg, width, height, tolerance, rectified=False):
     if info is None or (info.width, info.height, info.header.frame_id) != (
         width,
@@ -66,18 +67,19 @@ def calibrated(info, msg, width, height, tolerance, rectified=False):
     return np.allclose(k, p[:, :3]) and np.allclose(info.d, 0) and np.allclose(rotation_rect, np.eye(3))
 
 
+# 先在整帧找物体，再用局部放大补充小物体。局部框必须加回裁剪窗口偏移后才能与整图去重。
 def detect_room(engine, rgb, detail_classes, number):
     found, metrics = engine.detect(rgb)
     if not detail_classes:
         return found, metrics
     height, width = rgb.shape[:2]
-    # Overlapping high-resolution tiles revisit every image region as the robot moves.
+    # 局部窗口相互重叠，随着小车移动轮流检查整幅图的各个区域。
     tw, th = max(1, round(width * 0.63)), max(1, round(height * 0.68))
     x = (number % 2) * (width - tw)
     y = (number // 2 % 2) * (height - th)
     region = "image"
-    # A low camera sees small tabletop objects just above the table's top image edge.
-    # Use a detector-confirmed table to allocate one detail pass, with regular full-frame coverage.
+    # 相机位置较低时，桌面小物体常出现在桌子检测框上边缘附近。
+    # 用已经检出的桌子安排一次局部推理，同时保留周期性的全图覆盖。
     tables = [
         d["bbox_xyxy"]
         for d in found
@@ -125,18 +127,20 @@ def detect_room(engine, rgb, detail_classes, number):
     return kept[: engine.cfg["max_detections"]], metrics
 
 
+# 不同类别的误检分布不同，按类别门槛筛选，再交给跟踪和定位。
 def accepted_boxes(found, classes, thresholds, default):
     return [
         d for d in found if d["class"] in classes and d["confidence"] >= thresholds.get(d["class"], default)
     ]
 
 
+# 一次导航任务可含多次相机进程启动，每次写自己的分段文件，按任务 ID 归并。
 class Mission:
     def __init__(self, event, model, config, error):
         self.event = event
         self.path = Path(event["directory"])
         self.path.mkdir(parents=True, exist_ok=True)
-        # A node restarted mid-mission gets a new track namespace and append-only segment.
+        # 进程中途重启时使用新的轨迹编号前缀与只追加的分段日志。
         self.segment = uuid.uuid4().hex[:12]
         self.log = (self.path / ("frames-" + self.segment + ".jsonl")).open("x", buffering=1)
         self.metadata = dict(event, segment=self.segment, model=model, error=error)
@@ -164,6 +168,7 @@ class Mission:
         self.last_review = stamp
         return str(path.relative_to(self.path))
 
+    # 为同一轨迹挑证据图，用副本绘框以保留原始像素。
     def photo(self, image, d, stamp):
         track, score = d["track_id"], d["confidence"]
         previous = self.best.get(track, 0.0)
@@ -198,6 +203,7 @@ class Mission:
         )
 
 
+# 图像回调与推理线程通过最近帧槽交接，ROS 收包不必等候 NPU。
 class SemanticCamera(Node):
     def __init__(self, args, cfg):
         super().__init__("exploration_semantic_camera")
@@ -231,11 +237,13 @@ class SemanticCamera(Node):
             if history is self.scans:
                 self.scan_arrival = time.monotonic()
 
+    # 导航节点广播任务开始或结束，唤醒推理线程以切换本次证据写入目录。
     def mission(self, msg):
         event = yaml.safe_load(msg.data)
         self.desired = event if event["active"] else None
         self.slot.put((self.desired, None, 0.0))
 
+    # 只缓存当前任务坐标系下有时戳的车体位姿，供曝光时刻的几何查询使用。
     def odometry(self, msg):
         if (
             not self.desired
@@ -260,6 +268,7 @@ class SemanticCamera(Node):
         if event and stamp_ns(msg.header) >= event["start_ns"]:
             self.slot.put((event, msg, time.monotonic()))
 
+    # 优先按曝光时间从 TF 查询，不足时用带戳底盘位姿和传感器外参拼接。
     def transform(self, frame, header):
         when = Time.from_msg(header.stamp)
 
@@ -273,8 +282,8 @@ class SemanticCamera(Node):
                 return r, pos
         except (TransformException, ValueError):
             pass
-        # The camera stream occasionally precedes the corresponding bridge TF. Interpolate
-        # the navigator's own odometry, bounded on both sides of the same exposure.
+        # 图像偶尔早于对应的桥接 TF 到达。可以使用导航节点自己的里程计插值，
+        # 前提是曝光时刻前后都有位姿测量。
         with self.lock:
             stamps = tuple(self.pose_stamps)
         ns = when.nanoseconds
@@ -291,6 +300,7 @@ class SemanticCamera(Node):
                 pass
         return None
 
+    # 同一检测同时需要像素标定、曝光时位姿和附近的扫描。缺哪项就在本帧记录相应原因。
     def geometry(self, state, msg, found, width, height):
         ns = stamp_ns(msg.header)
         with self.lock:
@@ -312,7 +322,7 @@ class SemanticCamera(Node):
         r, origin = camera
         k = np.asarray(info.p).reshape(3, 4)[:, :3] if self.rectified else np.asarray(info.k).reshape(3, 3)
         if self.rectified:
-            # CameraInfo.R maps physical optical directions into the rectified pixel frame.
+            # CameraInfo.R 将物理光学系的方向旋转到矫正图像使用的坐标系。
             r = r @ np.asarray(info.r).reshape(3, 3).T
         kinv = np.linalg.inv(k)
         scan = min(scans, key=lambda s: abs(stamp_ns(s.header) - ns), default=None)
@@ -330,7 +340,7 @@ class SemanticCamera(Node):
                     d["laser_xyz_m"] = hit["xyz_odom"]
                     d["laser_beams"] = hit["beams"]
             if not state.reference_saved:
-                # A measured scan for offline registration of the test room. Never consumed by tracking.
+                # 单独留存一帧实测扫描供离线房间配准，在线轨迹关联不使用这份归档。
                 ranges = np.asarray(scan.ranges)
                 angles = scan.angle_min + np.arange(len(ranges)) * scan.angle_increment
                 keep = np.isfinite(ranges) & (ranges >= scan.range_min) & (ranges < scan.range_max - 0.001)
@@ -367,6 +377,7 @@ class SemanticCamera(Node):
         status = "ok" if laser else "no_synchronized_laser_tf"
         return (k @ r.T, r @ kinv, origin), origin.round(6).tolist(), status, calibration
 
+    # 这一线程负责模型生命周期、取帧、检测、更新轨迹和写盘，异常也要结束当前分段。
     def run(self):
         engine, state, error = None, None, None
         cfg, args = self.cfg, self.args
@@ -413,6 +424,7 @@ class SemanticCamera(Node):
                     state = Mission(event, model, cfg, error)
                 if state is None or msg is None or error:
                     continue
+                # 后续投影和记录都以消息的曝光戳为准，到达本机的时刻另用于性能统计。
                 ns = stamp_ns(msg.header)
                 now = time.monotonic()
                 with self.lock:
@@ -421,8 +433,8 @@ class SemanticCamera(Node):
                         if self.scans and now - self.scan_arrival < 0.6
                         else None
                     )
-                # The navigation scan and camera share sensor time. Avoid subscribing a
-                # Python inference process to every simulation physics clock tick.
+                # 相机与导航扫描共享传感器时间，直接对比它们的采样戳，
+                # 可以省去 Python 推理进程订阅每一次仿真物理时钟更新的开销。
                 if (
                     ns <= state.last_stamp
                     or now - arrival > 0.6
@@ -439,7 +451,7 @@ class SemanticCamera(Node):
                     found = accepted_boxes(
                         found, model["classes"], model["min_confidence_by_class"], cfg["confidence"]
                     )
-                    # Leave a bounded window for the IMU/wheel and laser samples bracketing this exposure.
+                    # 留出有限等待窗口，让曝光前后的轮里程计、IMU 与激光样本有机会到齐。
                     time.sleep(max(0.0, 0.12 - (time.monotonic() - arrival)))
                     camera, origin, status, calibration = self.geometry(
                         state, msg, found, rgb.shape[1], rgb.shape[0]

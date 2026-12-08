@@ -32,6 +32,7 @@ def detection(box=(0, 0, 12, 12), pos=None):
 
 
 class ImageTests(unittest.TestCase):
+    # 故意在行尾增加填充字节，确认还原到 RGB 的通道顺序与行步幅正确。
     def test_raw_channels_and_padding(self):
         image = Image(
             width=1, height=2, step=4, encoding="bgr8", data=bytes([2, 3, 4, 0, 6, 7, 8, 0])
@@ -80,8 +81,9 @@ class ImageTests(unittest.TestCase):
         thread.join(1)
         self.assertEqual(got, [None])
 
+    # 在非正方形原图上同时检查 DFL 解码、NMS 和补边坐标还原。
     def test_dfl_nms_non_square_and_clipping(self):
-        # Unit-test tensors only. The transport test uses real model weights and photos.
+        # 此处显式构造张量便于手算，传输回环另用真实权重和照片验证。
         frame = np.zeros((31, 64, 3), np.uint8)
         _, inverse = letterbox(frame, (64, 64), [0] * 3)
         heads = []
@@ -125,6 +127,7 @@ class TrackingTests(unittest.TestCase):
         s.update([c], 0, 5.1, "cam")
         self.assertNotEqual(b["object_id"], c["object_id"])
 
+    # 给同一帧两个检测，检验二者不能同时占用同一个历史实例。
     def test_two_instances_cannot_claim_one_record(self):
         s = Scene(config())
         a = detection(pos=[1, 0, 0])
@@ -167,6 +170,7 @@ class GeometryTests(unittest.TestCase):
         depth = np.full((48, 64), np.nan, np.float32)
         self.assertIsNone(surface_point([20, 10, 44, 38], depth, intr, cfg))
 
+    # 用对齐与过期的深度样本对照，确保定位不会拿错曝光时刻。
     def test_aligned_depth_and_stamp_gate(self):
         s = Spatial.__new__(Spatial)
         s.cfg = config()["spatial"]
@@ -247,6 +251,7 @@ class DatasetTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             mask_labels(mask, {"800": "chair"}, ["chair"])
 
+    # 跨训练和测试集合放入重复图片，检查分组及内容泄漏防线。
     def test_group_split_and_leak_rejection(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)

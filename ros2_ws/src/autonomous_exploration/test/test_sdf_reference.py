@@ -8,6 +8,7 @@ from reference_from_sdf import compose, geometries, mask, vertical
 
 
 class SdfReferenceTest(unittest.TestCase):
+    # 同时旋转模型与连杆，可以暴露只应用一层变换造成的栅格错位。
     def test_rotated_link_uses_model_and_link_transforms(self):
         model = ET.fromstring("""
         <model name="sample">
@@ -28,6 +29,7 @@ class SdfReferenceTest(unittest.TestCase):
         inside = mask(shape, size, position, np.array([1., 1., 1.5]), np.array([3., 3.9, 3.]))
         np.testing.assert_array_equal(inside, [True, True, False])
 
+    # 用圆柱和嵌套位姿检查截面采样与层级坐标组合。
     def test_cylinder_and_nested_pose(self):
         position = compose((2, 3, .1, math.pi / 2), (1, 0, .4, 0))
         self.assertAlmostEqual(position[0], 2)

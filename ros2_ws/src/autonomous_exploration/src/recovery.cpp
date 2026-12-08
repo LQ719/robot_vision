@@ -23,6 +23,7 @@ static FailureContext loadFailure(const YAML::Node& failure) {
   for (const auto& id : failure["stack"]) context.stack.push_back({id.as<int>(), -1});
   return context;
 }
+// 用当前姿态、扫描和外形逐项核对旧快照，只有受支持的回溯或返航现场才能重建。
 std::unique_ptr<Explorer> Explorer::recover(Config cfg, Footprint body,
                                             const std::filesystem::path& dir, const Scan& current,
                                             double now) {
@@ -96,6 +97,7 @@ std::unique_ptr<Explorer> Explorer::recover(Config cfg, Footprint body,
   if (explorer->motion_ == Motion::Backtrack)
     context.active_path = explorer->graph_.stack.back().entered;
 
+  // 比较历史与现场的方向特征，防止在相似坐标的不同房间继续使用旧图。
   const auto stored_feature = saved["last_scan_signature"];
   if (!stored_feature || !stored_feature["ranges"] || stored_feature["ranges"].size() != 16)
     throw std::invalid_argument("快照缺少用于复核现场的激光特征");
@@ -267,6 +269,7 @@ std::unique_ptr<Explorer> Explorer::recover(Config cfg, Footprint body,
   }
   explorer->active_path_ = context.active_path;
   explorer->previous_state_ = State::Error;
+  // 校验完成后从规划阶段重新求路，旧引导不能直接恢复为速度输出。
   explorer->state_ = State::Planning;
   explorer->last_tick_ = explorer->last_map_progress_ = explorer->retry_at_ = now;
   explorer->max_known_ = explorer->grid_->known();

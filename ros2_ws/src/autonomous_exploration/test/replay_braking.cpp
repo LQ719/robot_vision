@@ -8,6 +8,7 @@
 
 using namespace ae;
 namespace {
+// 按冻结栅格沿 360 个方向采样，让控制器能在固定地图和指定图龄下重复运行。
 Scan syntheticScan(const Grid& map, Pose pose, double stamp, const Config& cfg) {
   Scan scan;
   scan.stamp = stamp;
@@ -24,6 +25,7 @@ Scan syntheticScan(const Grid& map, Pose pose, double stamp, const Config& cfg) 
   return scan;
 }
 }  // namespace
+// 用快照中的足迹、原目标与现场位姿重放，输出逐周期轨迹以定位首次制动拒绝。
 int main(int argc, char** argv) {
   if (argc != 4) {
     std::cerr << "Usage: replay_braking SNAPSHOT MAP_AGE_S OUTPUT_TRAJECTORY.csv\n";

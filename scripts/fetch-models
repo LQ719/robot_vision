@@ -10,6 +10,7 @@ from urllib.request import urlopen
 root = Path(__file__).resolve().parents[1]
 zoo = "https://raw.githubusercontent.com/airockchip/rknn_model_zoo/837db8e992815ff8647eadb709f07067f4bc3a71/"
 bundle = "https://huggingface.co/RKNNAI/RK3576-CNN-yolov8n/resolve/5062767692fac53f9d69125abf8edf9d891bff4e/"
+# 每种基线产物配有固定摘要，下载的模型和示例图可以分别核对版本。
 files = [
     (
         "models/yolov8n.onnx",
@@ -48,6 +49,7 @@ if a.weights:
             "f59b3d833e2ff32e194b5bb8e08d211dc7c5bdf144b90d2c8412c47ccfc83b36",
         )
     )
+# 已有目标先校验，新文件下载到同目录临时文件，完整校验后才替换进去。
 for rel, url, expected in files:
     target = root / rel
     if target.is_file():

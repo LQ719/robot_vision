@@ -28,6 +28,7 @@ class Raster:
         self.cells[probability < spec["free_thresh"]] = 0
         self.cells[probability > spec["occupied_thresh"]] = 100
 
+    # 评价图按格心采样，旋转过的地图要先用原点姿态换到世界坐标。
     def world(self, x, y):
         return transform((x + .5) * self.resolution, (y + .5) * self.resolution, self.origin)
 
@@ -48,6 +49,7 @@ def inverse(x, y, pose):
     return c * (x - tx) + s * (y - ty), -s * (x - tx) + c * (y - ty)
 
 
+# 在独立参考图上先留出车身半径，再求从起点连通的自由格，得到车能到达的分母。
 def reachable_centers(free, start, radius_cells):
     # 用物理转动包络确定可达基座，不把算法自己用的探索地图带入评价器。
     h, w = free.shape
@@ -93,6 +95,7 @@ def line_free(free, x, y, u, v):
     return True
 
 
+# 从可达格检查激光量程和遮挡，得到传感器能看见的分母，包含部分车身无法进入的位置。
 def observable_free(laser_free, centers, range_cells):
     views = centers & laser_free
     visible = views.copy()
@@ -120,6 +123,7 @@ def observable_free(laser_free, centers, range_cells):
     return visible
 
 
+# 把估计图配准到独立参考图后再计数，分别报告车体可达和传感器可见覆盖。
 def evaluate(reference, floor, estimate, start_world, world_from_odom, radius, max_range, truth_track=None):
     if (reference.cells.shape != floor.cells.shape or reference.origin != floor.origin or
             reference.resolution != floor.resolution):

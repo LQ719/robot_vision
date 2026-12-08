@@ -17,6 +17,7 @@ def wrap(angle):
     return math.atan2(math.sin(angle), math.cos(angle))
 
 
+# 独立巡检可以手动观察或申请自动运动。许可依赖速度通道的所有者和传感器新鲜度。
 class PatrolMotion:
     def __init__(self, node, cfg, sensors, mode):
         self.node, self.cfg, self.sensors, self.mode = node, cfg, sensors, mode
@@ -56,6 +57,7 @@ class PatrolMotion:
         self.watch_time = None
         self.hold_since = None
 
+    # 收集受保护速度的回报，配合里程计判断停车是否被独立观察到。
     def feedback(self, m):
         self.safe = (m.linear.x, m.angular.z)
         self.safe_time = time.monotonic()
@@ -86,6 +88,7 @@ class PatrolMotion:
             )
             self.query = None
 
+    # 同时检查请求、保护后速度和仿真桥的端点，避免两套控制器同时驱动同一底盘。
     def graph_ok(self):
         c = self.cfg
         board = self.node.get_name()
@@ -107,6 +110,7 @@ class PatrolMotion:
             else pubs.issubset({"controller_server", "velocity_smoother", "collision_monitor"})
         )
 
+    # 发现可用的地图与导航动作时走 Nav2，其他情况下由巡检配置决定采用本地路线或等待。
     def select_navigation(self):
         if self.nav is not None:
             return True
@@ -165,6 +169,7 @@ class PatrolMotion:
             m.angular.z = float(w)
             self.publisher.publish(m)
 
+    # 停车时还要取消已发送或仍在建立的导航目标，以免迟到的 Action 应答重新触发运动。
     def halt(self, reason):
         if self.halt_reason is None:
             self.halt_reason = reason
@@ -190,6 +195,7 @@ class PatrolMotion:
                 self.nav_future.add_done_callback(cancel_late)
             self.nav_future = None
 
+    # 各传感器按各自的到达时刻检查超时，把具体缺项带回终止原因。
     def missing_inputs(self, now, last_image):
         s = self.sensors
         missing = []
@@ -207,6 +213,7 @@ class PatrolMotion:
             missing.append("odom_time")
         return missing
 
+    # 管理异步导航目标从发送到返回的生命周期，失败目标会影响后续选点。
     def nav_step(self, pose):
         if self.nav_external:
             self.halt("other_navigation_goal_active")
@@ -256,6 +263,7 @@ class PatrolMotion:
         self.nav_future = self.nav.send_goal_async(goal, goal_uuid=UUID(uuid=list(self.nav_uuid)))
         self.state = "nav2"
 
+    # 每个控制周期先检查时钟、输入和控制权，随后才进入转向、跟踪路线或等待等阶段。
     def tick(self, last_image, small_centered):
         now = time.monotonic()
         grid_refreshed = now - self.last_grid > 0.23

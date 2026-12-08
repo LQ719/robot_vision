@@ -2,6 +2,7 @@ camera_topic: /camera/image_raw
 camera_transport: raw  # raw 或 compressed，压缩输入需保留原图 header 和尺寸
 camera_pixels: raw  # raw 接受无畸变图像。订阅 image_rect 时改为 rectified，使用 CameraInfo.P、R
 info_topic: /camera/camera_info
+# 同一帧几何使用曝光附近的相机参数和激光。限帧率控制推理负载，两者单位不同。
 max_fps: 5
 sync_tolerance_ms: 80
 confidence: 0.35
@@ -10,6 +11,7 @@ max_detections: 80
 cpu_threads: 2
 save_images: true
 review_interval_s: 0  # 正值保留等间隔的未标框相机原图，供离线复核
+# 启动时按模型名选择清单和类别规则。局部放大只对配置的类别补充候选。
 profiles:
   indoor:
     manifest: ../models/indoor-rk3576/model.json
