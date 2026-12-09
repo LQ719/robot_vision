@@ -40,6 +40,7 @@ def nodes(context, share):
                         sigterm_timeout="30",
                         parameters=[path, {"fixed_frame": frame, "use_imu_odometry": use_imu,
                                            "room_semantics": semantic,
+                                           "record_decisions": LaunchConfiguration("record_decisions").perform(context) == "true",
                                            "visual_survey": semantic and LaunchConfiguration("visual_survey").perform(context) == "true"}]))
     if semantic:
         actions.append(Node(package="autonomous_exploration", executable="semantic_map.py", output="screen",
@@ -69,6 +70,7 @@ def generate_launch_description():
         DeclareLaunchArgument("params_file", default_value=os.path.join(share, "config", "exploration.yaml")),
         DeclareLaunchArgument("rviz", default_value="false"),
         DeclareLaunchArgument("semantics", default_value="true", choices=["true", "false"]),
+        DeclareLaunchArgument("record_decisions", default_value="false", choices=["true", "false"]),
         DeclareLaunchArgument("visual_survey", default_value="true", choices=["true", "false"]),
         DeclareLaunchArgument("vision_model", default_value="indoor", choices=["indoor", "coco"]),
         DeclareLaunchArgument("vision_backend", default_value="npu", choices=["npu", "cpu"]),

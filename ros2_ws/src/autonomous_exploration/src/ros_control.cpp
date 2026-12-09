@@ -46,6 +46,7 @@ void renderTrajectory(const std::filesystem::path& dir) {
 }  // namespace
 // 用任务 ID、起始时间与工作目录把异步相机和统计节点关联到同一次探索。
 void ExplorationNode::beginSemanticSession(bool recovered) {
+  if (decision_tap_) decision_tap_->begin();
   if (!semantic_pub_)
     return;
   semantic_start_ns_ = get_clock()->now().nanoseconds();
@@ -135,7 +136,9 @@ bool ExplorationNode::inputReady(std::string& why) {
 // 控制定时器独立于耗时的规划工作，优先检查时钟、输入与制动条件。
 void ExplorationNode::controlTick() {
   const auto wall = Steady::now();
-  const double sim = get_clock()->now().seconds();
+  ControlProbe timing{control_timing_.get(),wall};
+  const auto source_time = get_clock()->now();
+  const double sim = source_time.seconds();
   bool reset = false;
   {
     std::lock_guard<std::mutex> lock(sensor_mutex_);
@@ -178,6 +181,7 @@ void ExplorationNode::controlTick() {
   Scan scan;
   Pose pose;
   double speed;
+  Decision sample;
   Guidance guide;
   Steady::time_point guide_wall;
   {
@@ -189,6 +193,11 @@ void ExplorationNode::controlTick() {
     scan = *live_scan_;
     pose = odom_pose_;
     speed = odom_speed_;
+    if (decision_tap_) {
+      sample.scan = decision_scan_;
+      sample.measured = {speed, observed_yaw_rate_};
+      sample.odom_stamp = odom_stamp_;
+    }
     guide = guidance_;
     guide_wall = guidance_wall_;
   }
@@ -233,6 +242,22 @@ void ExplorationNode::controlTick() {
     command.angular.z = previous_.angular;
     command_pub_->publish(command);
     observeCommand(command.linear.x == 0.0 && command.angular.z == 0.0);
+    if (decision_tap_) sample.requested = {command.linear.x, command.angular.z};
+  }
+  if (decision_tap_) {
+    sample.episode = decision_tap_->episode();
+    sample.source_ns = source_time.nanoseconds();
+    sample.mono_ns = std::chrono::duration_cast<std::chrono::nanoseconds>(wall.time_since_epoch()).count();
+    sample.pose = pose;
+    sample.goal = manager_->target();
+    sample.carrot = guide.carrot;
+    sample.active = guide.active;
+    sample.braking = safety_replan;
+    sample.emergency = emergency;
+    sample.prelimit = braking.requested;
+    sample.dt = dt;
+    sample.elapsed_ms = std::chrono::duration<double, std::milli>(Steady::now() - wall).count();
+    decision_tap_->offer(std::move(sample));
   }
   if (safety_replan) {
     manager_->requestSafetyReplan(braking);

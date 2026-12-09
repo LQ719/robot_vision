@@ -16,11 +16,13 @@ from urllib.parse import parse_qs, urlsplit
 from history import Writer, encode, read_db, wall_ms
 from hub import Hub
 from query import query
+from collection_view import Collections
 
 ROOT = Path(__file__).resolve().parents[1]
 ASSETS = {
     "/": ("index.html", "text/html; charset=utf-8"),
     "/app.js": ("app.js", "text/javascript"),
+    "/collection.js": ("collection.js", "text/javascript"),
     "/style.css": ("style.css", "text/css"),
 }
 
@@ -51,6 +53,40 @@ class Server(ThreadingHTTPServer):
 
 
 class Handler(BaseHTTPRequestHandler):
+    def do_POST(self):
+        try:
+            if self.path != "/api/collection":
+                self.reply(404, "text/plain", b"Not found")
+                return
+            origin = self.headers.get("Origin")
+            host = self.headers.get("Host", "")
+            if (
+                (hostname := urlsplit("//" + host).hostname) not in ("localhost", "127.0.0.1", "::1")
+                or origin
+                and urlsplit(origin).netloc != host
+            ):
+                raise PermissionError("loopback same-origin request required")
+            length = int(self.headers.get("Content-Length", "0"))
+            if not 0 < length <= 1024 or self.headers.get_content_type() != "application/json":
+                raise ValueError("expected bounded JSON request")
+            args = json.loads(self.rfile.read(length))
+            if not isinstance(args, dict):
+                raise ValueError("invalid request")
+            writer = self.server.writer
+            result = self.server.collection.change(
+                args,
+                self.headers.get("X-RobotScope-Token", ""),
+                writer.session if writer else None,
+                self.server.path,
+            )
+            self.reply(202, "application/json", encode(result).encode())
+        except (ValueError, TypeError) as exc:
+            self.reply(400, "application/json", encode(dict(error=str(exc))).encode())
+        except PermissionError as exc:
+            self.reply(403, "application/json", encode(dict(error=str(exc))).encode())
+        except OSError as exc:
+            self.reply(503, "application/json", encode(dict(error=str(exc))).encode())
+
     def log_message(self, *args):
         pass
 
@@ -83,6 +119,8 @@ class Handler(BaseHTTPRequestHandler):
                     server_ms=wall_ms(),
                     storage=w.status() if w else None,
                 )
+            elif url.path == "/api/collection":
+                result = self.server.collection.view(args.get("robot"), args.get("session"))
             elif url.path == "/api/live" and self.server.hub:
                 hub = self.server.hub
                 after = int(
@@ -130,6 +168,13 @@ class Handler(BaseHTTPRequestHandler):
 def run(options):
     os.umask(0o077)
     path = options.db.resolve()
+    if options.session_id and path.exists():
+        with closing(read_db(path)) as con:
+            if (
+                con.execute("SELECT 1 FROM sqlite_master WHERE name='sessions'").fetchone()
+                and con.execute("SELECT 1 FROM sessions WHERE id=?", (options.session_id,)).fetchone()
+            ):
+                raise ValueError("this telemetry session already exists")
     stop = threading.Event()
     reason = ["signal"]
 
@@ -142,6 +187,13 @@ def run(options):
     http = Server(("127.0.0.1", options.port), Handler)
     http.timeout = 0.15
     http.path, http.writer, http.hub = path, None, None
+    http.collection = Collections(
+        options.collection_root,
+        options.enable_recording and not options.history,
+        options.collection_robot,
+        options.collection_environment,
+        options.enable_replay,
+    )
     receiver = reader = writer = hub = None
 
     def receive():
@@ -165,7 +217,13 @@ def run(options):
             )
             if receiver.stdout.readline() != b'{"kind":"ready"}\n':
                 raise RuntimeError("telemetry receiver could not start")
-            writer = Writer(path, uuid.uuid4().hex, wall_ms(), options.max_mib, options.keep_sessions)
+            writer = Writer(
+                path,
+                options.session_id or uuid.uuid4().hex,
+                wall_ms(),
+                options.max_mib,
+                options.keep_sessions,
+            )
             hub = Hub(writer, options.pre, options.post)
             http.writer, http.hub = writer, hub
             writer.start()
@@ -182,6 +240,7 @@ def run(options):
                 hub.expire()
     finally:
         stop.set()
+        http.collection.close()
         if receiver:
             receiver.terminate()
             if reader:
@@ -208,6 +267,18 @@ def main():
     p = argparse.ArgumentParser(description="Read-only RobotScope dashboard")
     p.add_argument("--db", type=Path, default=ROOT / "data/history.sqlite")
     p.add_argument("--history", action="store_true")
+    p.add_argument("--collection-root", type=Path, default=ROOT / "data/sessions")
+    p.add_argument("--collection-robot", default="robot01")
+    p.add_argument(
+        "--collection-environment", choices=("simulation", "real_robot"), default="simulation"
+    )
+    p.add_argument(
+        "--enable-recording", action="store_true", help="enable local dashboard recording start/stop"
+    )
+    p.add_argument(
+        "--enable-replay", action="store_true", help="enable localhost isolated sensor playback"
+    )
+    p.add_argument("--session-id", help="use the recording manifest's Session ID")
     p.add_argument("--receiver", default=ROOT / "build/robotscope-receiver")
     p.add_argument("--port", type=int, default=9410)
     p.add_argument("--telemetry-port", type=int, default=9411)
@@ -221,7 +292,7 @@ def main():
         p.error("invalid window or history quota")
     try:
         return run(o)
-    except (OSError, RuntimeError, sqlite3.Error) as e:
+    except (OSError, RuntimeError, ValueError, sqlite3.Error) as e:
         print(e, file=sys.stderr)
         return 1
 

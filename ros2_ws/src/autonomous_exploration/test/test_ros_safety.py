@@ -82,7 +82,8 @@ class RosSafety(unittest.TestCase):
         self.semantics = self._testMethodName != "test_completed_snapshot"
         self.proc = subprocess.Popen([BINARY, "--ros-args", "--params-file", PARAMS,
                                       "-p", "room_semantics:=" + str(self.semantics).lower(),
-                                      "-p", "map_cells:=128", "-p", "save_directory:=" + self.temp.name],
+                                      "-p", "map_cells:=128", "-p", "save_directory:=" + self.temp.name,
+                                      *getattr(self, "extra_node_args", ())],
                                      stdout=self.log, stderr=subprocess.STDOUT)
         self.addCleanup(self.shutdown)
 

@@ -141,12 +141,14 @@ void ExplorationNode::processScan() {
       reject("雷达存在过大的连续盲区");
       return;
     }
+    auto features = decision_tap_ ? decisionScan(scan, t0.nanoseconds()) : nullptr;
     {
       std::lock_guard<std::mutex> lock(sensor_mutex_);
       if (epoch != epoch_)
         return;
       pop();
       live_scan_ = scan;
+      if (features) decision_scan_ = std::move(features);
       pending_core_scan_ = std::move(scan);
       scan_tf_wall_ = Steady::now();
     }

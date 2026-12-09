@@ -1,0 +1,210 @@
+{
+  "version": 1,
+  "topics": {
+    "clock": {
+      "name": "/clock",
+      "type": "rosgraph_msgs/msg/Clock",
+      "mode": "monitor"
+    },
+    "status": {
+      "name": "/exploration/status",
+      "type": "std_msgs/msg/String",
+      "mode": "monitor"
+    },
+    "vision_status": {
+      "name": "/vision/status",
+      "type": "std_msgs/msg/String",
+      "mode": "monitor"
+    },
+    "scan": {
+      "name": "/scan",
+      "type": "sensor_msgs/msg/LaserScan",
+      "mode": "navigation"
+    },
+    "wheel": {
+      "name": "/odom",
+      "type": "nav_msgs/msg/Odometry",
+      "mode": "navigation"
+    },
+    "fused": {
+      "name": "/exploration/imu_odom",
+      "type": "nav_msgs/msg/Odometry",
+      "mode": "navigation"
+    },
+    "imu": {
+      "name": "/imu",
+      "type": "sensor_msgs/msg/Imu",
+      "mode": "navigation"
+    },
+    "joints": {
+      "name": "/joint_states",
+      "type": "sensor_msgs/msg/JointState",
+      "mode": "navigation"
+    },
+    "tf": {
+      "name": "/tf",
+      "type": "tf2_msgs/msg/TFMessage",
+      "mode": "navigation"
+    },
+    "tf_static": {
+      "name": "/tf_static",
+      "type": "tf2_msgs/msg/TFMessage",
+      "mode": "navigation"
+    },
+    "description": {
+      "name": "/robot_description",
+      "type": "std_msgs/msg/String",
+      "mode": "navigation"
+    },
+    "goal": {
+      "name": "/exploration/target",
+      "type": "geometry_msgs/msg/PoseStamped",
+      "mode": "navigation"
+    },
+    "decision": {
+      "name": "/robotscope/decision",
+      "type": "std_msgs/msg/String",
+      "mode": "navigation"
+    },
+    "decision_scan": {
+      "name": "/robotscope/decision_scan",
+      "type": "std_msgs/msg/String",
+      "mode": "navigation"
+    },
+    "contact": {
+      "name": "/robotscope/contact",
+      "type": "std_msgs/msg/Bool",
+      "mode": "navigation"
+    },
+    "guard_status": {
+      "name": "/robotscope/guard_status",
+      "type": "std_msgs/msg/String",
+      "mode": "navigation"
+    },
+    "requested": {
+      "name": "/cmd_vel",
+      "type": "geometry_msgs/msg/Twist",
+      "mode": "navigation"
+    },
+    "guarded": {
+      "name": "/sim/cmd_vel_safe",
+      "type": "geometry_msgs/msg/Twist",
+      "mode": "navigation"
+    },
+    "camera": {
+      "name": "/camera/image_raw",
+      "type": "sensor_msgs/msg/Image",
+      "mode": "full"
+    },
+    "camera_info": {
+      "name": "/camera/camera_info",
+      "type": "sensor_msgs/msg/CameraInfo",
+      "mode": "full"
+    },
+    "camera_compressed": {
+      "name": "/robot_vision/camera/compressed",
+      "type": "sensor_msgs/msg/CompressedImage",
+      "mode": "full"
+    },
+    "preview": {
+      "name": "/robot_vision/preview/compressed",
+      "type": "sensor_msgs/msg/CompressedImage",
+      "mode": "full"
+    },
+    "annotated": {
+      "name": "/vision/image_annotated",
+      "type": "sensor_msgs/msg/CompressedImage",
+      "mode": "full"
+    },
+    "results": {
+      "name": "/robot_vision/results",
+      "type": "std_msgs/msg/String",
+      "mode": "full"
+    },
+    "scene": {
+      "name": "/robot_vision/scene",
+      "type": "std_msgs/msg/String",
+      "mode": "full"
+    },
+    "detections": {
+      "name": "/vision/detections",
+      "type": "std_msgs/msg/String",
+      "mode": "full"
+    },
+    "performance": {
+      "name": "/vision/performance",
+      "type": "std_msgs/msg/String",
+      "mode": "monitor"
+    },
+    "map": {
+      "name": "/exploration/map",
+      "type": "nav_msgs/msg/OccupancyGrid",
+      "mode": "full"
+    },
+    "path": {
+      "name": "/exploration/global_path",
+      "type": "nav_msgs/msg/Path",
+      "mode": "full"
+    },
+    "trajectory": {
+      "name": "/exploration/trajectory",
+      "type": "nav_msgs/msg/Path",
+      "mode": "full"
+    },
+    "topology": {
+      "name": "/exploration/topology",
+      "type": "visualization_msgs/msg/MarkerArray",
+      "mode": "full"
+    },
+    "frontiers": {
+      "name": "/exploration/frontiers",
+      "type": "visualization_msgs/msg/MarkerArray",
+      "mode": "full"
+    },
+    "rosout": {
+      "name": "/rosout",
+      "type": "rcl_interfaces/msg/Log",
+      "mode": "diagnostic"
+    }
+  },
+  "profiles": {
+    "simulation": {
+      "clock_domain": "ros_sim",
+      "names": {"contact": null, "guard_status": null},
+      "base_frame": "base_link"
+    },
+    "real_robot": {
+      "clock_domain": "robot_ros",
+      "source_clocks": {},
+      "names": {
+        "contact": null,
+        "guard_status": null,
+        "clock": null,
+        "guarded": null,
+        "fused": null
+      },
+      "base_frame": "base_link"
+    }
+  },
+  "budgets": {
+    "queue_mib": 16,
+    "queue_messages": 512,
+    "segment_mib": 64,
+    "segment_seconds": 60,
+    "quota_mib": 2048,
+    "free_mib": 256,
+    "cpu_high_pct": 85,
+    "cpu_low_pct": 65,
+    "control_warning_ms": 75
+  },
+  "fault_window": {"pre": 60, "post": 30},
+  "laser": {
+    "bins": 360,
+    "clip_m": 8,
+    "max_goal_m": 10,
+    "linear_scale": 0.5,
+    "angular_scale": 1.5,
+    "max_age_s": 0.25,
+    "min_coverage": 0.8
+  }
+}

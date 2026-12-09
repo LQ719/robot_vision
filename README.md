@@ -12,6 +12,8 @@ ROS 2 工作区中的 C++17 自主探索包使用 360° 激光、轮式里程计
 
 ## RobotScope 系统监控与故障诊断
 
+RobotScope 还可在电脑录制 ROS 2 原始传感器，并将探索控制器的决策导出为可供 Python/PyTorch 读取的导航 NPZ。采集、补传、故障窗口与隔离回放共用会话 ID。[录制入口](robotscope/README.md#传感器录制回放与导航训练) · [训练数据字段](docs/learning/RobotScope/数据采集与训练/03_决策与训练数据契约.md)
+
 RobotScope 使用独立 C++17 Agent 采集 Linux、进程线程、FD、网络与板端硬件，经带心跳和重连的 TCP 传给 Server。浏览器可查看实时曲线、回放 SQLite 会话，按时间线核对故障前后数据和 GDB 等诊断归档。ROS 2 观察器复用视觉性能与探索状态。三轮板内 RKNN 开关对照的六个 20 秒窗口各收到 158 条结果，开启组 Agent 单核平均 CPU 为 1.83%～2.04%。跨设备物理链路仍待联调。[核心源码与部署](robotscope/README.md) · [架构图](docs/learning/RobotScope/16_软件架构.md) · [学习专题](docs/learning/RobotScope/README.md) · [测试与性能条件](docs/learning/RobotScope/17_测试与验证.md)
 
 ```bash

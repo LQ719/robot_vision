@@ -7,7 +7,24 @@
 | P0 独立监控 | Linux 采集、有界队列、SQLite 会话、SSE 监控及离线回放均已在 RK3576 运行 | 24 小时以上资源曲线和真实掉电恢复待测 |
 | P1 业务集成 | 板内双 Agent、真实 DDS 端点、RKNN 结果、RK devfreq、探索状态与仿真安全回归 | PC/WSL 与板端的物理链路、真实底盘反馈待测 |
 | P2 故障与诊断 | 完整前后窗口、重连与配额故障、GDB core、strace、回环 iperf3、NPU 开关对照 | 现场 perf、特权抓包和厂商逐核数据依赖匹配工具和权限 |
-| P3 工程交付 | 启动与导出脚本、自动回归、真实浏览器测试、中文专题与架构图 | Agent 断网落盘和持久化确认列为后续扩展 |
+| P3 工程交付 | 启动与导出脚本、自动回归、浏览器测试；关键导航记录另有有界落盘、补传与确认 | 跨设备物理断网及断电恢复待验证 |
+
+## 传感器录制、回放与导航训练
+
+RK3576 同机隔离对照中，监控档的板端采集进程占用单核 1.46%，导航档含关键数据补传为 12.58%。导航两轮导出 477 / 528 条有效决策样本。[四档性能与验证边界](../docs/learning/RobotScope/数据采集与训练/06_板端验收.md)
+
+电脑可独立录制完整 LaserScan、里程计、IMU、关节、TF、模型、导航目标/状态和可选控制决策。full 模式增加相机、视觉结果、地图、轨迹和拓扑。每个 Session 会列出实际收到的话题、数量和缺失项。系统遥测沿用原 Agent。原始录制默认 SQLite3，可通过配置映射真实传感器。
+
+```bash
+source /opt/ros/humble/setup.bash
+robotscope/scripts/run collection record --robot r01 --session run01 --mode navigation --scene office --batch day01
+# 停止录制后执行
+S="$PWD/robotscope/data/sessions/r01/run01"
+robotscope/scripts/run collection verify "$S"
+robotscope/scripts/run collection dataset "$S" --out "$PWD/robotscope/data/datasets/nav01"
+```
+
+严格导航训练需要在现有探索启动参数中启用 `record_decisions:=true`。每条有效样本包括 360 维雷达、相对目标距离/角度、实际线/角速度，以及 2 维专家请求速度。未接入的保护反馈或碰撞真值会标注未知。电脑与板端使用各自的时钟字段；现场保留控制、保护与已有 DDS 配置。中文专题包含双机启动、可选板端缓存、故障定位、Dashboard 录制/回放和实测验收步骤。[审计](../docs/learning/RobotScope/数据采集与训练/01_审计与实施.md) · [操作手册](../docs/learning/RobotScope/数据采集与训练/02_分布式录制与会话.md) · [数据契约](../docs/learning/RobotScope/数据采集与训练/03_决策与训练数据契约.md) · [补传与故障](../docs/learning/RobotScope/数据采集与训练/04_背压补传与故障黑匣子.md) · [回放与性能](../docs/learning/RobotScope/数据采集与训练/05_隔离回放与性能实验.md)
 
 ## 本地启动
 

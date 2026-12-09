@@ -21,7 +21,7 @@ target_include_directories(exploration_core PUBLIC
 target_link_libraries(exploration_core yaml-cpp)
 # ROS 消息、TF、URDF 和回调线程放在节点目标内，纯算法测试可以单独链接核心库。
 add_executable(exploration_node src/ros_node.cpp src/ros_scan.cpp src/ros_control.cpp
-  src/ros_output.cpp src/footprint.cpp src/main.cpp)
+  src/ros_output.cpp src/footprint.cpp src/decision_tap.cpp src/main.cpp)
 target_link_libraries(exploration_node exploration_core)
 ament_target_dependencies(exploration_node ament_index_cpp rclcpp sensor_msgs nav_msgs geometry_msgs visualization_msgs std_msgs std_srvs tf2 tf2_ros tf2_geometry_msgs urdf)
 install(TARGETS exploration_node DESTINATION lib/${PROJECT_NAME})

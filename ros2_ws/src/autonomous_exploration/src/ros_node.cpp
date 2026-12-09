@@ -15,6 +15,10 @@ ExplorationNode::ExplorationNode(const rclcpp::NodeOptions& options)
   cfg_.validate();
   fixed_frame_ = declare_parameter<std::string>("fixed_frame", "odom");
   base_frame_ = declare_parameter<std::string>("base_frame", "base_link");
+  const auto timing_file=declare_parameter<std::string>("control_timing_file","");
+  if (!timing_file.empty()) control_timing_=std::make_unique<ControlTiming>(timing_file);
+  if (declare_parameter<bool>("record_decisions", false))
+    decision_tap_ = std::make_unique<DecisionTap>(*this, fixed_frame_, base_frame_);
   scan_topic_ = declare_parameter<std::string>("scan_topic", "/scan");
   odom_topic_ = declare_parameter<std::string>("odom_topic", "/odom");
   rcl_interfaces::msg::ParameterDescriptor startup_only;

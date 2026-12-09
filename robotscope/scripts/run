@@ -13,6 +13,7 @@ ROOT = Path(__file__).resolve().parents[1]
 BIN = Path(os.environ.get("ROBOTSCOPE_BIN", ROOT / "build"))
 PY = sys.executable
 commands = {
+    "collection": [PY, ROOT / "scripts/collection.py"],
     "agent": [BIN / "robotscope-agent"],
     "server": [PY, ROOT / "server/app.py", "--receiver", BIN / "robotscope-receiver"],
     "history": [PY, ROOT / "server/app.py", "--history"],
@@ -22,7 +23,7 @@ commands = {
 }
 if len(sys.argv) < 2 or sys.argv[1] not in {"local", *commands}:
     print(
-        "robotscope/scripts/run {local,agent,server,history,ros,export,diagnose} [--help]",
+        "robotscope/scripts/run {local,agent,server,history,ros,export,diagnose,collection} [--help]",
         file=sys.stderr,
     )
     sys.exit(2)
@@ -36,6 +37,12 @@ p.add_argument("--port", type=int, default=9410)
 p.add_argument("--telemetry-port", type=int, default=9411)
 p.add_argument("--config", default=ROOT / "config/agent.json")
 p.add_argument("--device")
+p.add_argument("--session-id")
+p.add_argument("--collection-root", type=Path, default=ROOT / "data/sessions")
+p.add_argument("--collection-robot", default="robot01")
+p.add_argument("--collection-environment", choices=("simulation", "real_robot"), default="simulation")
+p.add_argument("--enable-recording", action="store_true")
+p.add_argument("--enable-replay", action="store_true")
 p.add_argument("--ros-file")
 p.add_argument("--pid", type=int, action="append", default=[])
 args = p.parse_args(sys.argv[2:])
@@ -68,7 +75,18 @@ rc = 0
 try:
     server = subprocess.Popen(
         commands["server"]
-        + ["--db", args.db, "--port", str(args.port), "--telemetry-port", str(args.telemetry_port)],
+        + ["--db", args.db, "--port", str(args.port), "--telemetry-port", str(args.telemetry_port)]
+        + (["--session-id", args.session_id] if args.session_id else [])
+        + [
+            "--collection-root",
+            str(args.collection_root),
+            "--collection-environment",
+            args.collection_environment,
+            "--collection-robot",
+            args.collection_robot,
+        ]
+        + (["--enable-recording"] if args.enable_recording else [])
+        + (["--enable-replay"] if args.enable_replay else []),
         start_new_session=True,
     )
     children.append(server)

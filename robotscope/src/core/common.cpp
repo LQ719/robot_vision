@@ -85,7 +85,8 @@ Config configure(const Json& j) {
   c.names = j.value("names", c.names);
   c.pids = j.value("pids", c.pids);
   c.self = j.value("self", c.self);
-  std::set<std::string> known{"device", "host", "disk_path", "ros_file", "names", "pids", "self"};
+  c.adaptive = j.value("adaptive", c.adaptive);
+  std::set<std::string> known{"device", "host", "disk_path", "ros_file", "names", "pids", "self", "adaptive"};
   auto integer = [&](const char* name, int& field, int lo, int hi) {
     known.insert(name);
     if (!j.contains(name)) return;

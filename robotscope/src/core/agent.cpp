@@ -53,6 +53,8 @@ void collect(const Config& cfg, BoundedQueue<Frame>& output, const LinkStats& li
   NetworkCollector network;
   int64_t high_since = 0, oversized = 0;
   bool alerted = false;
+  bool slow = false;
+  int64_t low_since = 0;
   auto due = Clock::now();
   for (uint64_t seq = 1; !interrupted; ++seq) {
     const auto begin = Clock::now();
@@ -88,9 +90,23 @@ void collect(const Config& cfg, BoundedQueue<Frame>& output, const LinkStats& li
       alerted = false;
     }
     auto [depth, dropped] = output.stats();
+    if (cfg.adaptive && sys.is_object() && sys["cpu_pct"].is_number()) {
+      bool cool = sys["cpu_pct"].get<double>() < std::max(1,cfg.cpu_warn-10) &&
+                  depth < static_cast<size_t>(cfg.queue/2+1);
+      low_since = cool ? (low_since ? low_since : now) : 0;
+      if (!slow && (alerted || depth*4 >= static_cast<size_t>(cfg.queue)*3)) {
+        slow = true;
+        events.push_back(event("monitor_throttled","WARN","CPU or telemetry queue pressure"));
+      } else if (slow && low_since && now-low_since>=5000) {
+        slow = false;
+        events.push_back(event("monitor_restored","INFO","CPU and queue recovered"));
+      }
+    }
+    const int interval = slow ? std::min(60000,cfg.interval_ms*2) : cfg.interval_ms;
     sample["agent"] = {
         {"state", degraded || !link.connected ? "DEGRADED" : "RUNNING"},
         {"queue_depth", depth},
+        {"interval_ms", interval},
         {"queue_dropped", dropped},
         {"oversize_dropped", oversized},
         {"jitter_ms", std::chrono::duration<double, std::milli>(begin - due).count()},
@@ -112,8 +128,8 @@ void collect(const Config& cfg, BoundedQueue<Frame>& output, const LinkStats& li
       output.push({Kind::Sample, seq, std::move(body)});
     else
       ++oversized;
-    due += Millis(cfg.interval_ms);
-    if (due < Clock::now()) due = Clock::now() + Millis(cfg.interval_ms);
+    due += Millis(interval);
+    if (due < Clock::now()) due = Clock::now() + Millis(interval);
     while (!interrupted && Clock::now() < due)
       std::this_thread::sleep_until(std::min(due, Clock::now() + Millis(50)));
   }

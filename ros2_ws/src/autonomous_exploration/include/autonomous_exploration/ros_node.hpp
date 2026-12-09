@@ -1,5 +1,6 @@
 #pragma once
 #include "autonomous_exploration/explorer.hpp"
+#include "autonomous_exploration/decision_tap.hpp"
 #include "autonomous_exploration/sensors.hpp"
 #include "rclcpp/rclcpp.hpp"
 #include "sensor_msgs/msg/laser_scan.hpp"
@@ -89,6 +90,9 @@ class ExplorationNode : public rclcpp::Node {
   bool epoch_changed_{}, model_valid_{};
   std::uint64_t epoch_{};
   std::optional<Scan> pending_core_scan_, live_scan_;
+  std::unique_ptr<DecisionTap> decision_tap_;
+  std::unique_ptr<ControlTiming> control_timing_;
+  std::shared_ptr<const DecisionScan> decision_scan_;
   std::unique_ptr<Explorer> manager_;
   std::string description_, fault_, graph_reason_;
   Pose odom_pose_;

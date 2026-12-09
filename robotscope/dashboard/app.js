@@ -249,6 +249,10 @@ function replayBar(root, rows, index) {
 function render() {
   const root = $("view");
   root.replaceChildren();
+  if (ui.tab === "collection") {
+    renderCollection(root);
+    return;
+  }
   const available = selectedRows();
   const index = Math.min(
     ui.position ?? available.length - 1,
@@ -775,6 +779,7 @@ async function start() {
   switchMode($("mode").value, ui.status.session);
   await status();
   setInterval(() => {
+    if (ui.tab === "collection") loadCollection();
     status().catch(() => {
       $("connection").textContent = "服务未连接";
     });
@@ -791,6 +796,7 @@ document.querySelectorAll("nav button").forEach(
       document.querySelector("nav .selected")?.classList.remove("selected");
       b.classList.add("selected");
       ui.tab = b.dataset.tab;
+      if (ui.tab === "collection") loadCollection();
       ui.detail = null;
       $("heading").textContent = b.textContent;
       reload();

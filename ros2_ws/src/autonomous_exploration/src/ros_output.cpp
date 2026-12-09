@@ -295,6 +295,11 @@ void ExplorationNode::publishOutputs(const Explorer& explorer) {
   out << YAML::EndSeq << YAML::EndMap;
   std::ostringstream auxiliary;
   const auto& stats = explorer.statistics();
+  if (decision_tap_)
+    auxiliary << "\ndecision_episode: nav-" << decision_tap_->episode()
+              << "\ndecision_queue_dropped: " << decision_tap_->dropped()
+              << "\ndecision_first_drop_mono_ns: " << decision_tap_->firstDrop()
+              << "\ndecision_last_drop_mono_ns: " << decision_tap_->lastDrop();
   auxiliary << "\nplanning_failures: " << stats.planning_failures
             << "\nplanning_successes: " << stats.plans - stats.planning_failures;
   if (stats.last_plan_ms)

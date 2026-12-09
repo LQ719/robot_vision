@@ -32,6 +32,7 @@ struct Config {
   std::vector<int> pids;
   std::vector<std::string> names;
   bool self = true;
+  bool adaptive = false;
 };
 Config configure(const Json& settings);
 }  // namespace scope

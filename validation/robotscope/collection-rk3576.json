@@ -1,0 +1,1118 @@
+{
+  "schema": 1,
+  "board": "aarch64",
+  "kernel": "6.1.99-rk3576",
+  "ros": "Humble",
+  "storage": "sqlite3",
+  "baseline_commit": "e5cbadfe182405da5cffaf1341ca20d938ac6b3c",
+  "measured_tree": "working tree with collection changes",
+  "robot": "RK3576",
+  "control_target_hz": 20,
+  "input_camera_hz": 15,
+  "input_size": [
+    320,
+    240
+  ],
+  "image_sha256": "f90159f0241e3358ef8eed729247385f2e682eb48e803ddad9134f41b9d558f3",
+  "model_sha256": "dcd13f14741074625ffbedd7829eaceede3d3faab6cd6a333be616829ac2d197",
+  "params_sha256": "6d327985998170a1af7763995f6d27fa46ddd37af9193cef8ea9081e4f698d8a",
+  "label": "isolated_fixture",
+  "placement": "Board and PC processes on same RK3576 localhost. DDS may use shared memory. Camera fixed image; wheel pose fixed.",
+  "deadline_definition": "work duration > 50 ms; report one whole skipped period separately (entry gap >= 100 ms). Callback-to-callback jitter is separate.",
+  "unknown": [
+    "physical network bandwidth",
+    "per-process kernel I/O counters absent",
+    "Gazebo RTF",
+    "physical navigation success/collision and independent guard interventions"
+  ],
+  "checks": {
+    "monitor_cpu_at_most_3_pct": true,
+    "navigation_fps_loss_pct": 0.028,
+    "navigation_fps_within_5_pct": true,
+    "navigation_period_p99_increase_pct": -6.006,
+    "navigation_period_p99_within_5_pct": true
+  },
+  "averages": {
+    "off": {
+      "repetitions": 2,
+      "vision_hz": 7.9706,
+      "timer_period_p99_ms": 59.6795,
+      "timer_work_p99_ms": 2.6015,
+      "work_deadline_misses": 0,
+      "total_timer_ticks": 480,
+      "whole_period_misses": 0,
+      "robot_collection_cpu_one_core_pct": 0,
+      "pc_collection_cpu_one_core_pct": 0,
+      "valid_fraction": null
+    },
+    "monitor": {
+      "repetitions": 2,
+      "vision_hz": 7.9774,
+      "timer_period_p99_ms": 57.2105,
+      "timer_work_p99_ms": 1.9465,
+      "work_deadline_misses": 0,
+      "total_timer_ticks": 480,
+      "whole_period_misses": 0,
+      "robot_collection_cpu_one_core_pct": 1.458,
+      "pc_collection_cpu_one_core_pct": 24.1195,
+      "valid_fraction": null
+    },
+    "navigation": {
+      "repetitions": 2,
+      "vision_hz": 7.9684,
+      "timer_period_p99_ms": 56.095,
+      "timer_work_p99_ms": 1.5885,
+      "work_deadline_misses": 0,
+      "total_timer_ticks": 480,
+      "whole_period_misses": 0,
+      "robot_collection_cpu_one_core_pct": 12.582,
+      "pc_collection_cpu_one_core_pct": 67.4925,
+      "valid_fraction": 0.9034
+    },
+    "full": {
+      "repetitions": 2,
+      "vision_hz": 7.9566,
+      "timer_period_p99_ms": 57.1095,
+      "timer_work_p99_ms": 3.118,
+      "work_deadline_misses": 0,
+      "total_timer_ticks": 480,
+      "whole_period_misses": 0,
+      "robot_collection_cpu_one_core_pct": 12.9035,
+      "pc_collection_cpu_one_core_pct": 81.251,
+      "valid_fraction": 0.8957
+    }
+  },
+  "runs": [
+    {
+      "mode": "full",
+      "seconds": 12.014,
+      "fixture": true,
+      "source": "localhost RK3576 synthetic fixed-pose sensors, open scene",
+      "loopback_rx_tx_Bps": [
+        80196,
+        80196
+      ],
+      "command_receive_period_ms": [
+        50.023,
+        60.305,
+        80.258
+      ],
+      "command_jitter_abs_ms": [
+        1.078,
+        24.047,
+        30.85
+      ],
+      "command_intervals_over_100ms": 0,
+      "processes": {
+        "controller": {
+          "cpu_one_core_pct": 14.817,
+          "sampled_peak_rss_mib": 27.066,
+          "read_Bps": null,
+          "write_Bps": null
+        },
+        "vision": {
+          "cpu_one_core_pct": 72.918,
+          "sampled_peak_rss_mib": 207.449,
+          "read_Bps": null,
+          "write_Bps": null
+        },
+        "pc_bag": {
+          "cpu_one_core_pct": 81.242,
+          "sampled_peak_rss_mib": 72.801,
+          "read_Bps": null,
+          "write_Bps": null
+        },
+        "pc_server": {
+          "cpu_one_core_pct": 0.916,
+          "sampled_peak_rss_mib": 20.27,
+          "read_Bps": null,
+          "write_Bps": null
+        },
+        "board_agent": {
+          "cpu_one_core_pct": 1.665,
+          "sampled_peak_rss_mib": 3.543,
+          "read_Bps": null,
+          "write_Bps": null
+        },
+        "board_spool": {
+          "cpu_one_core_pct": 10.821,
+          "sampled_peak_rss_mib": 56.844,
+          "read_Bps": null,
+          "write_Bps": null
+        }
+      },
+      "vision_hz": 7.94082897171404,
+      "inference_ms": [
+        33.91,
+        51.708,
+        55.716
+      ],
+      "vision_local_latency_ms": [
+        107.19,
+        146.84,
+        160.273
+      ],
+      "gazebo_rtf": null,
+      "navigation_success_rate": null,
+      "independent_guard_interventions": null,
+      "deadline_violations": 0,
+      "host_filesystem_io": {
+        "device": "mmcblk0p3",
+        "read_Bps": 7842,
+        "write_Bps": 1709520
+      },
+      "queue_peak_bytes": 4483668,
+      "recorded_messages": 3373,
+      "queue_dropped": 0,
+      "dds_reported_lost": 0,
+      "valid": 241,
+      "rows": 269,
+      "valid_fraction": 0.895910780669145,
+      "controller_work_ms": [
+        0.28,
+        0.94,
+        1.497
+      ],
+      "controller_period_ms": [
+        50.001,
+        52.638,
+        57.052
+      ],
+      "timer_period_ms": [
+        50.002,
+        52.537,
+        56.842
+      ],
+      "timer_jitter_ms": [
+        0.082,
+        5.822,
+        8.571
+      ],
+      "timer_work_ms": [
+        0.285,
+        0.9,
+        1.305
+      ],
+      "missed_whole_periods": 0,
+      "interval_end_after_next_period": 204,
+      "timer_ticks": 240,
+      "trial": "release-full-MGpKS3",
+      "completed_utc": "2026-12-09T05:04:56.863758+00:00",
+      "topics": {
+        "/clock": 772,
+        "/scan": 199,
+        "/odom": 767,
+        "/tf_static": 1,
+        "/robot_description": 1,
+        "/camera/image_raw": 296,
+        "/exploration/map": 20,
+        "/exploration/global_path": 19,
+        "/exploration/trajectory": 19,
+        "/exploration/status": 19,
+        "/exploration/topology": 19,
+        "/exploration/frontiers": 19,
+        "/robot_vision/preview/compressed": 130,
+        "/robot_vision/results": 130,
+        "/robot_vision/scene": 8,
+        "/cmd_vel": 270,
+        "/sim/cmd_vel_safe": 270,
+        "/robotscope/decision": 269,
+        "/robotscope/decision_scan": 133,
+        "/exploration/target": 12
+      },
+      "bag_bytes": 74928128,
+      "low_priority_events": [],
+      "dataset_evidence": {
+        "backfill_duplicate": 286
+      },
+      "episodes": [
+        {
+          "episode": "nav-1796792674159384201",
+          "session": "trial",
+          "source": "controller",
+          "start_rx_ns": 1796792674177622988,
+          "end_rx_ns": 1796792687578716938,
+          "rows": 269,
+          "valid": 241,
+          "gaps": 0,
+          "outcome": "aborted",
+          "reason": "用户停止任务"
+        }
+      ],
+      "spool": {
+        "robot": "fixture",
+        "session": "trial",
+        "segments": 12,
+        "bytes": 62821,
+        "pending": 68,
+        "acked": 300,
+        "acked_bytes": 266223,
+        "losses": [],
+        "connection": "online",
+        "retries": 0,
+        "last_ack_ns": 1796792691360287293,
+        "error": null
+      },
+      "local_drop_fraction": 0.0
+    },
+    {
+      "mode": "full",
+      "seconds": 12.011,
+      "fixture": true,
+      "source": "localhost RK3576 synthetic fixed-pose sensors, open scene",
+      "loopback_rx_tx_Bps": [
+        45965,
+        45965
+      ],
+      "command_receive_period_ms": [
+        50.003,
+        60.865,
+        95.356
+      ],
+      "command_jitter_abs_ms": [
+        2.364,
+        26.031,
+        47.196
+      ],
+      "command_intervals_over_100ms": 1,
+      "processes": {
+        "controller": {
+          "cpu_one_core_pct": 14.404,
+          "sampled_peak_rss_mib": 27.145,
+          "read_Bps": null,
+          "write_Bps": null
+        },
+        "vision": {
+          "cpu_one_core_pct": 74.016,
+          "sampled_peak_rss_mib": 188.895,
+          "read_Bps": null,
+          "write_Bps": null
+        },
+        "pc_bag": {
+          "cpu_one_core_pct": 79.428,
+          "sampled_peak_rss_mib": 70.645,
+          "read_Bps": null,
+          "write_Bps": null
+        },
+        "pc_server": {
+          "cpu_one_core_pct": 0.916,
+          "sampled_peak_rss_mib": 20.012,
+          "read_Bps": null,
+          "write_Bps": null
+        },
+        "board_agent": {
+          "cpu_one_core_pct": 1.998,
+          "sampled_peak_rss_mib": 3.547,
+          "read_Bps": null,
+          "write_Bps": null
+        },
+        "board_spool": {
+          "cpu_one_core_pct": 11.323,
+          "sampled_peak_rss_mib": 56.75,
+          "read_Bps": null,
+          "write_Bps": null
+        }
+      },
+      "vision_hz": 7.972363732307842,
+      "inference_ms": [
+        34.325,
+        55.14,
+        57.592
+      ],
+      "vision_local_latency_ms": [
+        110.255,
+        151.5,
+        156.346
+      ],
+      "gazebo_rtf": null,
+      "navigation_success_rate": null,
+      "independent_guard_interventions": null,
+      "deadline_violations": 0,
+      "host_filesystem_io": {
+        "device": "mmcblk0p3",
+        "read_Bps": 3069,
+        "write_Bps": 1960197
+      },
+      "queue_peak_bytes": 506012,
+      "recorded_messages": 3208,
+      "queue_dropped": 0,
+      "dds_reported_lost": 0,
+      "valid": 240,
+      "rows": 268,
+      "valid_fraction": 0.8955223880597015,
+      "controller_work_ms": [
+        0.261,
+        1.016,
+        4.532
+      ],
+      "controller_period_ms": [
+        50.006,
+        52.189,
+        56.735
+      ],
+      "timer_period_ms": [
+        50.007,
+        52.066,
+        57.377
+      ],
+      "timer_jitter_ms": [
+        0.173,
+        4.791,
+        8.591
+      ],
+      "timer_work_ms": [
+        0.266,
+        0.997,
+        4.931
+      ],
+      "missed_whole_periods": 0,
+      "interval_end_after_next_period": 188,
+      "timer_ticks": 240,
+      "trial": "release-full-Oy7rnw",
+      "completed_utc": "2026-12-09T05:04:26.223663+00:00",
+      "topics": {
+        "/clock": 717,
+        "/scan": 181,
+        "/odom": 715,
+        "/tf_static": 1,
+        "/robot_description": 1,
+        "/camera/image_raw": 271,
+        "/exploration/map": 18,
+        "/exploration/global_path": 17,
+        "/exploration/trajectory": 17,
+        "/exploration/topology": 17,
+        "/exploration/status": 17,
+        "/exploration/frontiers": 17,
+        "/robot_vision/scene": 8,
+        "/robot_vision/results": 131,
+        "/robot_vision/preview/compressed": 131,
+        "/cmd_vel": 269,
+        "/robotscope/decision": 268,
+        "/robotscope/decision_scan": 132,
+        "/sim/cmd_vel_safe": 269,
+        "/exploration/target": 11
+      },
+      "bag_bytes": 69193728,
+      "low_priority_events": [],
+      "dataset_evidence": {
+        "backfill_duplicate": 294
+      },
+      "episodes": [
+        {
+          "episode": "nav-1796792643277452988",
+          "session": "trial",
+          "source": "controller",
+          "start_rx_ns": 1796792643326135138,
+          "end_rx_ns": 1796792656654592605,
+          "rows": 268,
+          "valid": 240,
+          "gaps": 0,
+          "outcome": "aborted",
+          "reason": "用户停止任务"
+        }
+      ],
+      "spool": {
+        "robot": "fixture",
+        "session": "trial",
+        "segments": 13,
+        "bytes": 65246,
+        "pending": 69,
+        "acked": 307,
+        "acked_bytes": 268847,
+        "losses": [],
+        "connection": "online",
+        "retries": 0,
+        "last_ack_ns": 1796792660677431572,
+        "error": null
+      },
+      "local_drop_fraction": 0.0
+    },
+    {
+      "mode": "monitor",
+      "seconds": 12.004,
+      "fixture": true,
+      "source": "localhost RK3576 synthetic fixed-pose sensors, open scene",
+      "loopback_rx_tx_Bps": [
+        79860,
+        79860
+      ],
+      "command_receive_period_ms": [
+        49.899,
+        61.047,
+        79.672
+      ],
+      "command_jitter_abs_ms": [
+        2.009,
+        22.812,
+        34.503
+      ],
+      "command_intervals_over_100ms": 0,
+      "processes": {
+        "controller": {
+          "cpu_one_core_pct": 12.912,
+          "sampled_peak_rss_mib": 26.562,
+          "read_Bps": null,
+          "write_Bps": null
+        },
+        "vision": {
+          "cpu_one_core_pct": 71.973,
+          "sampled_peak_rss_mib": 194.934,
+          "read_Bps": null,
+          "write_Bps": null
+        },
+        "pc_bag": {
+          "cpu_one_core_pct": 22.825,
+          "sampled_peak_rss_mib": 61.062,
+          "read_Bps": null,
+          "write_Bps": null
+        },
+        "pc_server": {
+          "cpu_one_core_pct": 1.0,
+          "sampled_peak_rss_mib": 20.043,
+          "read_Bps": null,
+          "write_Bps": null
+        },
+        "board_agent": {
+          "cpu_one_core_pct": 1.416,
+          "sampled_peak_rss_mib": 3.535,
+          "read_Bps": null,
+          "write_Bps": null
+        }
+      },
+      "vision_hz": 7.967126617128008,
+      "inference_ms": [
+        37.52,
+        55.185,
+        57.944
+      ],
+      "vision_local_latency_ms": [
+        111.7,
+        159.565,
+        166.621
+      ],
+      "gazebo_rtf": null,
+      "navigation_success_rate": null,
+      "independent_guard_interventions": null,
+      "deadline_violations": 0,
+      "host_filesystem_io": {
+        "device": "mmcblk0p3",
+        "read_Bps": 81207,
+        "write_Bps": 360315
+      },
+      "queue_peak_bytes": 1572,
+      "recorded_messages": 743,
+      "queue_dropped": 0,
+      "dds_reported_lost": 0,
+      "timer_period_ms": [
+        50.004,
+        52.517,
+        61.103
+      ],
+      "timer_jitter_ms": [
+        0.19,
+        4.603,
+        11.936
+      ],
+      "timer_work_ms": [
+        0.278,
+        1.092,
+        1.871
+      ],
+      "missed_whole_periods": 0,
+      "interval_end_after_next_period": 189,
+      "timer_ticks": 240,
+      "trial": "release-monitor-0JqlsZ",
+      "completed_utc": "2026-12-09T05:03:29.187487+00:00",
+      "topics": {
+        "/clock": 726,
+        "/exploration/status": 17
+      },
+      "bag_bytes": 94208,
+      "low_priority_events": [],
+      "local_drop_fraction": 0.0
+    },
+    {
+      "mode": "monitor",
+      "seconds": 12.001,
+      "fixture": true,
+      "source": "localhost RK3576 synthetic fixed-pose sensors, open scene",
+      "loopback_rx_tx_Bps": [
+        46991,
+        46991
+      ],
+      "command_receive_period_ms": [
+        49.994,
+        58.104,
+        67.882
+      ],
+      "command_jitter_abs_ms": [
+        2.331,
+        11.652,
+        26.449
+      ],
+      "command_intervals_over_100ms": 1,
+      "processes": {
+        "controller": {
+          "cpu_one_core_pct": 13.582,
+          "sampled_peak_rss_mib": 27.0,
+          "read_Bps": null,
+          "write_Bps": null
+        },
+        "vision": {
+          "cpu_one_core_pct": 73.574,
+          "sampled_peak_rss_mib": 198.762,
+          "read_Bps": null,
+          "write_Bps": null
+        },
+        "pc_bag": {
+          "cpu_one_core_pct": 23.497,
+          "sampled_peak_rss_mib": 61.234,
+          "read_Bps": null,
+          "write_Bps": null
+        },
+        "pc_server": {
+          "cpu_one_core_pct": 0.917,
+          "sampled_peak_rss_mib": 20.008,
+          "read_Bps": null,
+          "write_Bps": null
+        },
+        "board_agent": {
+          "cpu_one_core_pct": 1.5,
+          "sampled_peak_rss_mib": 3.547,
+          "read_Bps": null,
+          "write_Bps": null
+        }
+      },
+      "vision_hz": 7.987710602191213,
+      "inference_ms": [
+        44.16,
+        55.045,
+        56.728
+      ],
+      "vision_local_latency_ms": [
+        120.925,
+        153.028,
+        162.144
+      ],
+      "gazebo_rtf": null,
+      "navigation_success_rate": null,
+      "independent_guard_interventions": null,
+      "deadline_violations": 0,
+      "host_filesystem_io": {
+        "device": "mmcblk0p3",
+        "read_Bps": 1365,
+        "write_Bps": 426614
+      },
+      "queue_peak_bytes": 1528,
+      "recorded_messages": 750,
+      "queue_dropped": 0,
+      "dds_reported_lost": 0,
+      "timer_period_ms": [
+        50.016,
+        50.989,
+        53.318
+      ],
+      "timer_jitter_ms": [
+        0.149,
+        2.061,
+        3.786
+      ],
+      "timer_work_ms": [
+        0.281,
+        1.25,
+        2.022
+      ],
+      "missed_whole_periods": 0,
+      "interval_end_after_next_period": 201,
+      "timer_ticks": 240,
+      "trial": "release-monitor-iEqHcS",
+      "completed_utc": "2026-12-09T05:05:48.423919+00:00",
+      "topics": {
+        "/clock": 733,
+        "/exploration/status": 17
+      },
+      "bag_bytes": 94208,
+      "low_priority_events": [],
+      "local_drop_fraction": 0.0
+    },
+    {
+      "mode": "navigation",
+      "seconds": 12.001,
+      "fixture": true,
+      "source": "localhost RK3576 synthetic fixed-pose sensors, open scene",
+      "loopback_rx_tx_Bps": [
+        51570,
+        51570
+      ],
+      "command_receive_period_ms": [
+        49.998,
+        60.854,
+        81.612
+      ],
+      "command_jitter_abs_ms": [
+        1.554,
+        20.36,
+        38.51
+      ],
+      "command_intervals_over_100ms": 0,
+      "processes": {
+        "controller": {
+          "cpu_one_core_pct": 15.332,
+          "sampled_peak_rss_mib": 26.809,
+          "read_Bps": null,
+          "write_Bps": null
+        },
+        "vision": {
+          "cpu_one_core_pct": 72.995,
+          "sampled_peak_rss_mib": 211.699,
+          "read_Bps": null,
+          "write_Bps": null
+        },
+        "pc_bag": {
+          "cpu_one_core_pct": 66.746,
+          "sampled_peak_rss_mib": 66.379,
+          "read_Bps": null,
+          "write_Bps": null
+        },
+        "pc_server": {
+          "cpu_one_core_pct": 0.917,
+          "sampled_peak_rss_mib": 20.27,
+          "read_Bps": null,
+          "write_Bps": null
+        },
+        "board_agent": {
+          "cpu_one_core_pct": 1.833,
+          "sampled_peak_rss_mib": 3.551,
+          "read_Bps": null,
+          "write_Bps": null
+        },
+        "board_spool": {
+          "cpu_one_core_pct": 11.333,
+          "sampled_peak_rss_mib": 56.723,
+          "read_Bps": null,
+          "write_Bps": null
+        }
+      },
+      "vision_hz": 7.959369775947479,
+      "inference_ms": [
+        37.13,
+        53.435,
+        58.099
+      ],
+      "vision_local_latency_ms": [
+        117.06,
+        160.817,
+        166.174
+      ],
+      "gazebo_rtf": null,
+      "navigation_success_rate": null,
+      "independent_guard_interventions": null,
+      "deadline_violations": 0,
+      "host_filesystem_io": {
+        "device": "mmcblk0p3",
+        "read_Bps": 10581,
+        "write_Bps": 1611672
+      },
+      "queue_peak_bytes": 10232,
+      "recorded_messages": 2588,
+      "queue_dropped": 0,
+      "dds_reported_lost": 0,
+      "valid": 238,
+      "rows": 264,
+      "valid_fraction": 0.9015151515151515,
+      "controller_work_ms": [
+        0.26,
+        0.683,
+        1.096
+      ],
+      "controller_period_ms": [
+        50.006,
+        51.868,
+        79.476
+      ],
+      "timer_period_ms": [
+        50.007,
+        51.657,
+        55.265
+      ],
+      "timer_jitter_ms": [
+        0.136,
+        3.097,
+        16.689
+      ],
+      "timer_work_ms": [
+        0.267,
+        0.694,
+        1.285
+      ],
+      "missed_whole_periods": 0,
+      "interval_end_after_next_period": 195,
+      "timer_ticks": 240,
+      "trial": "release-navigation-TmDzZJ",
+      "completed_utc": "2026-12-09T05:03:56.979573+00:00",
+      "topics": {
+        "/clock": 725,
+        "/scan": 182,
+        "/odom": 719,
+        "/tf_static": 1,
+        "/robot_description": 1,
+        "/exploration/status": 17,
+        "/cmd_vel": 268,
+        "/sim/cmd_vel_safe": 268,
+        "/robotscope/decision": 264,
+        "/robotscope/decision_scan": 132,
+        "/exploration/target": 11
+      },
+      "bag_bytes": 1445888,
+      "low_priority_events": [
+        "shed_low_priority"
+      ],
+      "dataset_evidence": {
+        "backfill_duplicate": 279
+      },
+      "episodes": [
+        {
+          "episode": "nav-1796792615464711341",
+          "session": "trial",
+          "source": "controller",
+          "start_rx_ns": 1796792615510950566,
+          "end_rx_ns": 1796792628804474257,
+          "rows": 264,
+          "valid": 238,
+          "gaps": 0,
+          "outcome": "failure",
+          "reason": "运动无进展"
+        }
+      ],
+      "spool": {
+        "robot": "fixture",
+        "session": "trial",
+        "segments": 14,
+        "bytes": 70937,
+        "pending": 78,
+        "acked": 292,
+        "acked_bytes": 259754,
+        "losses": [],
+        "connection": "online",
+        "retries": 0,
+        "last_ack_ns": 1796792632171192604,
+        "error": null
+      },
+      "local_drop_fraction": 0.0
+    },
+    {
+      "mode": "navigation",
+      "seconds": 12.002,
+      "fixture": true,
+      "source": "localhost RK3576 synthetic fixed-pose sensors, open scene",
+      "loopback_rx_tx_Bps": [
+        74858,
+        74858
+      ],
+      "command_receive_period_ms": [
+        50.023,
+        58.279,
+        79.939
+      ],
+      "command_jitter_abs_ms": [
+        0.981,
+        28.09,
+        35.218
+      ],
+      "command_intervals_over_100ms": 1,
+      "processes": {
+        "controller": {
+          "cpu_one_core_pct": 14.914,
+          "sampled_peak_rss_mib": 26.797,
+          "read_Bps": null,
+          "write_Bps": null
+        },
+        "vision": {
+          "cpu_one_core_pct": 67.322,
+          "sampled_peak_rss_mib": 194.137,
+          "read_Bps": null,
+          "write_Bps": null
+        },
+        "pc_bag": {
+          "cpu_one_core_pct": 66.572,
+          "sampled_peak_rss_mib": 66.367,
+          "read_Bps": null,
+          "write_Bps": null
+        },
+        "pc_server": {
+          "cpu_one_core_pct": 0.75,
+          "sampled_peak_rss_mib": 20.008,
+          "read_Bps": null,
+          "write_Bps": null
+        },
+        "board_agent": {
+          "cpu_one_core_pct": 1.75,
+          "sampled_peak_rss_mib": 3.527,
+          "read_Bps": null,
+          "write_Bps": null
+        },
+        "board_spool": {
+          "cpu_one_core_pct": 10.248,
+          "sampled_peak_rss_mib": 56.801,
+          "read_Bps": null,
+          "write_Bps": null
+        }
+      },
+      "vision_hz": 7.9774272647213715,
+      "inference_ms": [
+        35.83,
+        51.884,
+        55.344
+      ],
+      "vision_local_latency_ms": [
+        111.81,
+        154.682,
+        160.214
+      ],
+      "gazebo_rtf": null,
+      "navigation_success_rate": null,
+      "independent_guard_interventions": null,
+      "deadline_violations": 0,
+      "host_filesystem_io": {
+        "device": "mmcblk0p3",
+        "read_Bps": 4095,
+        "write_Bps": 4133171
+      },
+      "queue_peak_bytes": 104708,
+      "recorded_messages": 2536,
+      "queue_dropped": 0,
+      "dds_reported_lost": 0,
+      "valid": 239,
+      "rows": 264,
+      "valid_fraction": 0.9053030303030303,
+      "controller_work_ms": [
+        0.301,
+        0.953,
+        1.875
+      ],
+      "controller_period_ms": [
+        50.004,
+        51.622,
+        56.881
+      ],
+      "timer_period_ms": [
+        50.013,
+        51.816,
+        56.925
+      ],
+      "timer_jitter_ms": [
+        0.111,
+        5.706,
+        12.686
+      ],
+      "timer_work_ms": [
+        0.304,
+        0.984,
+        1.892
+      ],
+      "missed_whole_periods": 0,
+      "interval_end_after_next_period": 202,
+      "timer_ticks": 240,
+      "trial": "release-navigation-fcCJ0N",
+      "completed_utc": "2026-12-09T05:05:24.615844+00:00",
+      "topics": {
+        "/clock": 706,
+        "/scan": 181,
+        "/odom": 698,
+        "/tf_static": 1,
+        "/robot_description": 1,
+        "/exploration/status": 17,
+        "/cmd_vel": 263,
+        "/sim/cmd_vel_safe": 263,
+        "/robotscope/decision": 262,
+        "/robotscope/decision_scan": 133,
+        "/exploration/target": 11
+      },
+      "bag_bytes": 1417216,
+      "low_priority_events": [],
+      "dataset_evidence": {
+        "backfill_duplicate": 237,
+        "backfill_recovered": 2
+      },
+      "episodes": [
+        {
+          "episode": "nav-1796792702979023802",
+          "session": "trial",
+          "source": "controller",
+          "start_rx_ns": 1796792703026762789,
+          "end_rx_ns": 1796792716429101850,
+          "rows": 264,
+          "valid": 239,
+          "gaps": 5,
+          "outcome": "failure",
+          "reason": "运动无进展"
+        }
+      ],
+      "spool": {
+        "robot": "fixture",
+        "session": "trial",
+        "segments": 15,
+        "bytes": 78622,
+        "pending": 85,
+        "acked": 252,
+        "acked_bytes": 222401,
+        "losses": [],
+        "connection": "online",
+        "retries": 0,
+        "last_ack_ns": 1796792719636253617,
+        "error": null
+      },
+      "local_drop_fraction": 0.0
+    },
+    {
+      "mode": "off",
+      "seconds": 12.003,
+      "fixture": true,
+      "source": "localhost RK3576 synthetic fixed-pose sensors, open scene",
+      "loopback_rx_tx_Bps": [
+        70804,
+        70804
+      ],
+      "command_receive_period_ms": [
+        50.021,
+        61.28,
+        73.412
+      ],
+      "command_jitter_abs_ms": [
+        1.191,
+        17.073,
+        35.643
+      ],
+      "command_intervals_over_100ms": 1,
+      "processes": {
+        "controller": {
+          "cpu_one_core_pct": 11.997,
+          "sampled_peak_rss_mib": 26.875,
+          "read_Bps": null,
+          "write_Bps": null
+        },
+        "vision": {
+          "cpu_one_core_pct": 75.147,
+          "sampled_peak_rss_mib": 195.129,
+          "read_Bps": null,
+          "write_Bps": null
+        }
+      },
+      "vision_hz": 7.9668352439708725,
+      "inference_ms": [
+        45.95,
+        55.172,
+        58.474
+      ],
+      "vision_local_latency_ms": [
+        118.42,
+        153.237,
+        162.877
+      ],
+      "gazebo_rtf": null,
+      "navigation_success_rate": null,
+      "independent_guard_interventions": null,
+      "deadline_violations": 0,
+      "host_filesystem_io": {
+        "device": "mmcblk0p3",
+        "read_Bps": 129672,
+        "write_Bps": 152535
+      },
+      "timer_period_ms": [
+        49.999,
+        51.855,
+        58.001
+      ],
+      "timer_jitter_ms": [
+        0.19,
+        6.233,
+        11.92
+      ],
+      "timer_work_ms": [
+        0.324,
+        1.034,
+        1.928
+      ],
+      "missed_whole_periods": 0,
+      "interval_end_after_next_period": 189,
+      "timer_ticks": 240,
+      "trial": "release-off-QQP3Qp",
+      "completed_utc": "2026-12-09T05:03:05.119412+00:00"
+    },
+    {
+      "mode": "off",
+      "seconds": 12.005,
+      "fixture": true,
+      "source": "localhost RK3576 synthetic fixed-pose sensors, open scene",
+      "loopback_rx_tx_Bps": [
+        38900,
+        38900
+      ],
+      "command_receive_period_ms": [
+        49.887,
+        56.316,
+        85.641
+      ],
+      "command_jitter_abs_ms": [
+        1.199,
+        30.649,
+        38.455
+      ],
+      "command_intervals_over_100ms": 1,
+      "processes": {
+        "controller": {
+          "cpu_one_core_pct": 12.078,
+          "sampled_peak_rss_mib": 26.438,
+          "read_Bps": null,
+          "write_Bps": null
+        },
+        "vision": {
+          "cpu_one_core_pct": 74.718,
+          "sampled_peak_rss_mib": 194.746,
+          "read_Bps": null,
+          "write_Bps": null
+        }
+      },
+      "vision_hz": 7.974370389015313,
+      "inference_ms": [
+        44.095,
+        53.16,
+        57.157
+      ],
+      "vision_local_latency_ms": [
+        121.64,
+        161.985,
+        167.015
+      ],
+      "gazebo_rtf": null,
+      "navigation_success_rate": null,
+      "independent_guard_interventions": null,
+      "deadline_violations": 0,
+      "host_filesystem_io": {
+        "device": "mmcblk0p3",
+        "read_Bps": 14671,
+        "write_Bps": 296832
+      },
+      "timer_period_ms": [
+        49.973,
+        51.266,
+        61.358
+      ],
+      "timer_jitter_ms": [
+        0.189,
+        2.634,
+        19.902
+      ],
+      "timer_work_ms": [
+        0.304,
+        1.121,
+        3.275
+      ],
+      "missed_whole_periods": 0,
+      "interval_end_after_next_period": 191,
+      "timer_ticks": 240,
+      "trial": "release-off-b9TMNg",
+      "completed_utc": "2026-12-09T05:06:10.179987+00:00"
+    }
+  ]
+}
