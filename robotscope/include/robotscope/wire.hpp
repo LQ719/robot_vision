@@ -1,0 +1,37 @@
+#pragma once
+#include <atomic>
+
+#include "common.hpp"
+#include "queue.hpp"
+
+namespace scope {
+class Socket {
+ public:
+  explicit Socket(int fd = -1) : fd_(fd) {}
+  ~Socket();
+  Socket(const Socket&) = delete;
+  Socket& operator=(const Socket&) = delete;
+  Socket(Socket&& s) noexcept : fd_(s.fd_) { s.fd_ = -1; }
+  int get() const { return fd_; }
+
+ private:
+  int fd_;
+};
+enum class Kind : uint16_t { Hello = 1, Sample, Ping, Pong, Bye };
+struct Frame {
+  Kind kind;
+  uint64_t seq;
+  std::string body;
+};
+constexpr size_t max_body = 512 * 1024;
+Socket dial(const std::string& ipv4, int port);
+Socket listen_local(int port);
+void send_frame(int fd, const Frame& frame, int timeout_ms = 1500);
+Frame recv_frame(int fd, int timeout_ms);
+struct LinkStats {
+  std::atomic<int64_t> rtt_ms{-1}, heartbeats{0}, reconnects{0}, recovery_ms{-1}, send_errors{0};
+  std::atomic<bool> connected{false};
+};
+void transmit(const Config&, const Json& identity, BoundedQueue<Frame>& outbox,
+              const std::atomic<bool>& running, LinkStats& stats);
+}  // namespace scope

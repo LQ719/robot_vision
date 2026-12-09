@@ -1,0 +1,105 @@
+# RobotScope
+
+在一台 Linux 设备上启动采集，就能在浏览器查看系统负载、进程线程、I/O、网卡和硬件。多台 Agent 连接到同一个 Server 时共享一次运行会话。关闭机器人后仍可查原始样本、事件和故障窗口。默认仅绑定 IPv4 回环地址。核心采集和 TCP 收发使用 C++17，历史、只读 HTTP 服务与可选 ROS 2 观察器使用 Python。
+
+| 阶段 | 已实现和验证 | 尚待验证或规划 |
+|---|---|---|
+| P0 独立监控 | Linux 采集、有界队列、SQLite 会话、SSE 监控及离线回放均已在 RK3576 运行 | 24 小时以上资源曲线和真实掉电恢复待测 |
+| P1 业务集成 | 板内双 Agent、真实 DDS 端点、RKNN 结果、RK devfreq、探索状态与仿真安全回归 | PC/WSL 与板端的物理链路、真实底盘反馈待测 |
+| P2 故障与诊断 | 完整前后窗口、重连与配额故障、GDB core、strace、回环 iperf3、NPU 开关对照 | 现场 perf、特权抓包和厂商逐核数据依赖匹配工具和权限 |
+| P3 工程交付 | 启动与导出脚本、自动回归、真实浏览器测试、中文专题与架构图 | Agent 断网落盘和持久化确认列为后续扩展 |
+
+## 本地启动
+
+从仓库根目录执行。Ubuntu 22.04 的编译依赖如下，SQLite 由系统 Python 的 sqlite3 模块提供。可选 ROS 适配器还使用 Humble 消息包及 python3-yaml。
+
+```bash
+sudo apt install build-essential cmake nlohmann-json3-dev python3
+cmake -S robotscope -B robotscope/build -DCMAKE_BUILD_TYPE=Release
+cmake --build robotscope/build -j2
+robotscope/scripts/run local
+```
+
+打开 [本机 Dashboard](http://127.0.0.1:9410)。默认配置每秒采集一次 Agent 自身，并每十个周期按实际进程名或可执行文件名查找 exploration_node。可以通过 `--pid` 增加 Python 节点或其他进程，或以 `--config` 指定一份配置。Ctrl+C 先结束 Agent，再给 Server 刷新时间。运行数据在 `robotscope/data/`，目录已加入 Git 忽略规则。[采集配置](config/agent.json) · [启动入口](scripts/run)
+
+```bash
+robotscope/scripts/run local --device board --db robotscope/data/field.sqlite
+# 关闭上述服务后，在同一台设备或复制好的归档上回放
+robotscope/scripts/run history --db robotscope/data/field.sqlite
+robotscope/scripts/run export --db robotscope/data/field.sqlite --format report
+robotscope/scripts/run export --db robotscope/data/field.sqlite --format csv --output history.csv
+robotscope/scripts/run export --db robotscope/data/field.sqlite --format json --output history.json
+```
+
+历史界面可选择会话、设备、PID、时间和日志等级。拖动“历史采样”滑块可查看当时的进程和指标，“逐条播放”每秒前进一个样本，“更早的样本”向前翻页。“故障与诊断”点开事件编号可以查看实际覆盖秒数、状态、日志、核查线索及原始采样。导出的 JSON 保存完整记录，CSV 含常查列和原始 JSON。命令行默认查询最新会话，可传 `--session`、`--device`、`--pid`、`--from-ms` 和 `--to-ms`。
+
+## PC / WSL 与 RK3576
+
+两端各自构建相同版本。PC 的 Server 创建 Session ID，接收所有设备的样本。示例中 PC 运行 SSH 服务，板端能连接到它。把 PC_USER、PC_HOST 替换为实际账户和主机。WSL 的端口可达性需按现场网络核实。
+
+```bash
+# PC 或 WSL 的第一个终端
+robotscope/scripts/run server --db robotscope/data/field.sqlite
+# PC 的第二个终端
+robotscope/scripts/run agent --device pc
+# 板端的第一个终端，保留这个 SSH 会话
+ssh -NT -o ExitOnForwardFailure=yes -L 127.0.0.1:19411:127.0.0.1:9411 PC_USER@PC_HOST
+# 板端的第二个终端
+robotscope/scripts/run agent --config robotscope/config/agent.json --device rk3576 --port 19411
+```
+
+在 PC 打开同一 Dashboard。反向可达场景也可由 PC 发起 SSH 反向端口转发。SSH 提供跨设备认证和加密，Agent 仅连接指定数字 IPv4 和端口。每个 Agent 生成启动实例 UUID，保留设备墙钟和单调时钟。网络方案已完成板内 TCP 多进程验证，验证范围见验收记录。[部署拓扑与协议](../docs/learning/RobotScope/16_软件架构.md)
+
+## 机器人接口
+
+在已经加载机器人环境的板端终端中运行。观察器沿用该终端的域和 RMW。快照用同目录原子替换，在同一主机交给 Agent；建议使用当前用户的运行时目录或 tmpfs。
+
+```bash
+source /opt/ros/humble/setup.bash
+snapshot="${XDG_RUNTIME_DIR:-/tmp}/robotscope-$(id -u)/ros.json"
+robotscope/scripts/run ros --output "$snapshot"
+# 另一个板端终端，使用同一个 snapshot 路径
+robotscope/scripts/run agent --device rk3576 --port 19411 --ros-file "${XDG_RUNTIME_DIR:-/tmp}/robotscope-$(id -u)/ros.json"
+```
+
+观察器发现实际发布者后订阅已识别的消息类型。相机输入 FPS 来自视觉单槽埋点，图像、点云、地图和控制指令话题只查看图端点。传感器从订阅建立后开始判断超时。`/robot_vision/results`、`/vision/performance` 和 `/exploration/semantic_detections` 共享已有逐帧时间字段，按话题独立计算最近 120 条接收结果的分位数。探索状态复用已有 YAML，巡检复用已有 JSON。迁移到其他机器人时可单独替换观察器的话题与解码表。[ROS 2 观察器](adapters/ros2/adapter.py) · [接口和 QoS](../docs/learning/RobotScope/12_ROS2与DDS诊断.md)
+
+## 存储与故障
+
+`run server --pre 60 --post 30 --max-mib 256 --keep-sessions 20` 指定窗口和历史预算。故障触发后，环形索引把同一设备实例的前后记录关联到 incident_id，窗口内重复告警合并，长时间连续告警按上限切段。窗口包含实际保留下来的监控样本。进程消失只说明两次观测间失去该实例，进程退出码、物理停车和内存泄漏原因需独立证据。
+
+数据库使用 WAL、FULL 同步和批事务。历史配额优先回收早期已结束会话，只剩当前会话且容量不足时写线程进入 DEGRADED。实时视图仍能接收，新数据覆盖已满队列中的旧数据。大数据页、读者持有的 WAL 和清理事务会造成暂时占用，硬性文件系统边界可由独立分区设置。导出时使用同一个 SQLite 读事务。转移运行中的数据库可用 SQLite backup API，正常停服并完成 checkpoint 后也可复制主文件。诊断目录有独立预算。[历史与恢复](../docs/learning/RobotScope/14_SQLite与历史记录.md) · [故障黑匣子](../docs/learning/RobotScope/15_故障黑匣子.md)
+
+## 诊断与验证
+
+```bash
+robotscope/scripts/run diagnose --help
+# 用历史页面的会话编号、设备标识和该设备本地测试 PID 替换变量
+robotscope/scripts/run diagnose perf-stat --db robotscope/data/field.sqlite --session "$SID" --device "$DEVICE" --pid "$PID"
+robotscope/scripts/run diagnose gdb --safe-stopped --db robotscope/data/field.sqlite --session "$SID" --device "$DEVICE" --pid "$PID"
+source /opt/ros/humble/setup.bash
+ctest --test-dir robotscope/build --output-on-failure
+OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 .venv/bin/python robotscope/scripts/benchmark.py --out runs/robotscope-ab
+```
+
+诊断工具在目标 PID 所在主机显式执行。跨机采集时可以用离线数据库副本建立本地索引，集中存储时需把产物和 manifest 带回 PC。网页只读。GDB 的 `--safe-stopped` 表示操作者已选择仿真、测试进程或已安全停机设备。perf 工具需与现场内核和访问权限相容。[调试教程](../docs/learning/RobotScope/10_日志与GDB.md) · [perf 与网络诊断](../docs/learning/RobotScope/11_perf与性能剖析.md) · [实测验收与未验项](../docs/learning/RobotScope/17_测试与验证.md)
+
+## 工程文件清单
+
+| 路径 | 作用 |
+|---|---|
+| [CMakeLists.txt](CMakeLists.txt)、[COLCON_IGNORE](COLCON_IGNORE)、[.gitignore](.gitignore) | 独立构建、CTest 与 sanitizer 选项，隔离 ROS 工作区和本机产物 |
+| [include/robotscope](include/robotscope) | common.hpp 管理配置和时间，collectors.hpp 声明采集器，queue.hpp 管理有界队列，wire.hpp 定义协议 |
+| [src/core](src/core)、[src/collectors](src/collectors) | agent.cpp / common.cpp 负责采样、调度和配置，system.cpp / process.cpp / network.cpp 分别读取 Linux 系统、进程线程和网络 |
+| [src/transport](src/transport) | client.cpp 连接、发送、重连，receiver.cpp 接收和分发连接，wire.cpp 编解码与处理部分读写 |
+| [server](server) | app.py 管理 HTTP/SSE 和进程，hub.py 分发记录，history.py 写 SQLite，query.py 提供查询，recorder.py 管理故障窗口 |
+| [dashboard](dashboard) | index.html、style.css、app.js 实现中文实时视图、历史播放、筛选和故障详情 |
+| [agent.json](config/agent.json)、[adapter.py](adapters/ros2/adapter.py)、[hardware.cpp](adapters/rk3576/hardware.cpp) | 默认采集参数、ROS 观察器与板端驱动指标 |
+| [scripts](scripts) | run 启动，export.py 导出，diagnose.py 归档诊断，benchmark.py 实施视觉开关对照 |
+| [tests](tests)、[epoll_pipe.cpp](labs/epoll_pipe.cpp) | core.cpp、test_storage.py、test_ros.py、test_ros_loop.py、test_integration.py、dashboard_smoke.py 对应底层、数据库、适配器、DDS、协议联测和浏览器。另附独立 IPC/epoll 实验 |
+| [vision/live.py](../vision/live.py)、[rosio.py](../vision/rosio.py)、[patrol.py](../vision/patrol.py) | 接收队列、解码、上一帧发布及编码计时、已有停车核验结果 |
+| [explorer.hpp](../ros2_ws/src/autonomous_exploration/include/autonomous_exploration/explorer.hpp)、[explorer.cpp](../ros2_ws/src/autonomous_exploration/src/explorer.cpp) | 最近一次主规划调用耗时与有界状态转换序列 |
+| [ros_node.hpp](../ros2_ws/src/autonomous_exploration/include/autonomous_exploration/ros_node.hpp)、[ros_node.cpp](../ros2_ws/src/autonomous_exploration/src/ros_node.cpp)、[ros_control.cpp](../ros2_ws/src/autonomous_exploration/src/ros_control.cpp)、[ros_output.cpp](../ros2_ws/src/autonomous_exploration/src/ros_output.cpp) | 已发布命令计数、零速时段、里程计反馈、状态序列化 |
+| [专题文件目录](../docs/learning/RobotScope/README.md)、[学习入口](../docs/learning/README.md)、[根 README](../README.md)、[本模块说明](README.md) | 18 篇中文教程、9 张架构图、板端运行截图、验收和使用入口 |
+| [探索包安装清单](../ros2_ws/src/autonomous_exploration/CMakeLists.txt) | 补装 semantic_fusion 已依赖的 semantic_columns，使干净安装能生成语义结果 |
+| [benchmark-rk3576.json](../validation/robotscope/benchmark-rk3576.json) | 三次真实 RKNN 开关对照以及一次独立连续采样的汇总指标 |

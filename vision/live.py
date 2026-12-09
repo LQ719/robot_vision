@@ -36,6 +36,8 @@ class DetectionService:
         self.process.cpu_percent()
         self.seq = 0
         self.identity = None
+        self.input_metrics = {}
+        self.previous_output = {}
         self.recorder = recorder_factory(
             cfg["session_root"],
             {
@@ -57,6 +59,7 @@ class DetectionService:
         rewind = self.scene.previous is not None and stamp < self.scene.previous
         if self.identity != identity or rewind:
             self.done_times.clear()
+            self.previous_output.clear()
             if self.spatial:
                 self.spatial.coverage = Coverage()
                 if rewind:
@@ -80,6 +83,8 @@ class DetectionService:
             else None
         )
         metrics.update(
+            **self.input_metrics,
+            **self.previous_output,
             detection_fps=round(fps, 2) if fps is not None else None,
             process_cpu_percent=self.process.cpu_percent(),
             process_rss_mib=round(self.process.memory_info().rss / 1048576, 2),
@@ -114,13 +119,23 @@ class DetectionService:
             self.inventory.publish(
                 String(data=json.dumps(snapshot, ensure_ascii=False, allow_nan=False))
             )
-        self.results.publish(String(data=json.dumps(frame, ensure_ascii=False, allow_nan=False)))
+        result_message = String(data=json.dumps(frame, ensure_ascii=False, allow_nan=False))
+        publish_start = time.monotonic()
+        self.results.publish(result_message)
+        self.previous_output = {
+            "previous_output_sequence": self.seq,
+            "previous_result_publish_ms": (time.monotonic() - publish_start) * 1000,
+        }
         if self.previews.get_subscription_count():
+            rendered = preview(rgb, frame)
+            encode_start = time.monotonic()
+            encoded = jpeg(rendered, self.cfg["jpeg_quality"])
+            self.previous_output["previous_preview_encode_ms"] = (time.monotonic() - encode_start) * 1000
             self.previews.publish(
                 CompressedImage(
                     header=msg.header,
                     format="jpeg",
-                    data=jpeg(preview(rgb, frame), self.cfg["jpeg_quality"]),
+                    data=encoded,
                 )
             )
         if self.seq == 1 or self.seq % 100 == 0:
@@ -192,7 +207,14 @@ def run_camera(cfg, make_handler, node_name, excluded=(), max_frames=0, stop_eve
                         continue
                     next_at = time.monotonic() + 1 / cfg["max_fps"]
                     try:
+                        decode_start = time.monotonic()
                         rgb = rgb_image(msg)
+                        if isinstance(handler, DetectionService):
+                            handler.input_metrics = dict(
+                                decode_ms=(time.monotonic() - decode_start) * 1000,
+                                queue_wait_ms=(decode_start - arrival) * 1000,
+                                **slot.metrics(),
+                            )
                     except (ValueError, cv2.error) as e:
                         node.get_logger().warning(f"跳过无法解码的帧 {e}", throttle_duration_sec=3)
                         continue

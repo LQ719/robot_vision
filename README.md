@@ -10,6 +10,19 @@ ROS 2 工作区中的 C++17 自主探索包使用 360° 激光、轮式里程计
 
 鲁班猫 3 已通过 ROS 2 接收虚拟机器人自身摄像头的画面，在 RK3576 NPU 上运行 YOLOv8n，并发布 JPEG 预览和 JSON。真实巡检的两个运动窗口共处理 437 帧，实测 9.51 FPS，模型调用中位数 32.21 ms。正式阈值 0.30 下没有检出物体，独立的低阈值在线测试捕获了一个椅子框。原图、两种阈值的同帧结果、训练样本和电脑端启动命令见联调记录。[真实仿真联调](runs/sim_20261203_135022_Pdqq/REPORT.md) · [早期板内测试](validation/README.md)
 
+## RobotScope 系统监控与故障诊断
+
+RobotScope 使用独立 C++17 Agent 采集 Linux、进程线程、FD、网络与板端硬件，经带心跳和重连的 TCP 传给 Server。浏览器可查看实时曲线、回放 SQLite 会话，按时间线核对故障前后数据和 GDB 等诊断归档。ROS 2 观察器复用视觉性能与探索状态。三轮板内 RKNN 开关对照的六个 20 秒窗口各收到 158 条结果，开启组 Agent 单核平均 CPU 为 1.83%～2.04%。跨设备物理链路仍待联调。[核心源码与部署](robotscope/README.md) · [架构图](docs/learning/RobotScope/16_软件架构.md) · [学习专题](docs/learning/RobotScope/README.md) · [测试与性能条件](docs/learning/RobotScope/17_测试与验证.md)
+
+```bash
+cmake -S robotscope -B robotscope/build -DCMAKE_BUILD_TYPE=Release
+cmake --build robotscope/build -j2
+robotscope/scripts/run local
+```
+
+打开 [本机监控界面](http://127.0.0.1:9410)。停服后用 `robotscope/scripts/run history` 查看同一份历史。
+
+<img src="docs/learning/RobotScope/运行总览.png" alt="RK3576 实时采集的 CPU 曲线、内存与设备信息" width="680">
 
 # 启动
 第一步：电脑端（VS Code 的 WSL 终端）

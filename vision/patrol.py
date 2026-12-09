@@ -123,7 +123,7 @@ class PatrolVision(DetectionService):
         except (TypeError, KeyError, ValueError):
             return
 
-    def send_status(self, state):
+    def send_status(self, state, stopped_verified=None):
         self.status.publish(
             String(
                 data=json.dumps(
@@ -137,6 +137,8 @@ class PatrolVision(DetectionService):
                         if self.first_image is not None
                         else None,
                         "control_armed": self.motion.active,
+                        "stop_requested": state == "stopped" and self.motion.active,
+                        "stopped_verified": stopped_verified,
                         "class_order_source": self.detector.spec.get("class_order_source"),
                         "reason": self.reason,
                         "thresholds": self.requested,
@@ -324,7 +326,7 @@ class PatrolVision(DetectionService):
                     )
             if not stopped:
                 self.log.warning("未取得停止后的一致里程计和保护输出")
-        self.send_status("stopped")
+        self.send_status("stopped", stopped)
         self.grid.save(self.directory)
         atomic_json(
             self.directory / "mission.json",

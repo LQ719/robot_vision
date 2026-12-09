@@ -1,4 +1,5 @@
 #include "autonomous_exploration/explorer.hpp"
+#include <chrono>
 namespace ae {
 // 状态名写入 /exploration/status 和任务快照，故障时可用同一个名称查两处记录。
 const char* stateName(State s) {
@@ -81,6 +82,12 @@ const char* Explorer::motionName(Motion motion) {
 
 void Explorer::transition(State next) {
   if (next != state_) {
+    const uint64_t sequence = state_changes_.empty() ? 1 : state_changes_.back().sequence + 1;
+    if (state_changes_.size() == 32)
+      state_changes_.pop_front();
+    const auto ns = std::chrono::duration_cast<std::chrono::nanoseconds>(
+        std::chrono::steady_clock::now().time_since_epoch()).count();
+    state_changes_.push_back({sequence, ns, state_, next});
     previous_state_ = state_;
     state_ = next;
   }
@@ -399,6 +406,7 @@ void Explorer::planTick(double now) {
   ++plan_attempts_;
   PlanReport report;
   const Point plan_goal = reobserving_ ? reobservation_view_.value() : target_;
+  const auto plan_start = std::chrono::steady_clock::now();
   if (reobserving_) {
     route_ = plan(*grid_, scan_.base.p, plan_goal, &report.direct_failure);
     report.final_failure = report.direct_failure;
@@ -413,6 +421,8 @@ void Explorer::planTick(double now) {
     route_ = plan(*grid_, scan_.base.p, target_, &report.direct_failure);
     report.final_failure = report.direct_failure;
   }
+  stats_.last_plan_ms = std::chrono::duration<double, std::milli>(
+      std::chrono::steady_clock::now() - plan_start).count();
   {
     if (planning_events_.size() >= 128)
       planning_events_.erase(planning_events_.begin());

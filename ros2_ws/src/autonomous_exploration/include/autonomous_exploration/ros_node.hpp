@@ -40,6 +40,7 @@ class ExplorationNode : public rclcpp::Node {
   void work();
   void publishOutputs(const Explorer&);
   void publishZero();
+  void observeCommand(bool zero);
   void beginSemanticSession(bool recovered);
   void publishSemanticSession(bool active);
   void signalFault(const std::string&);
@@ -96,6 +97,9 @@ class ExplorationNode : public rclcpp::Node {
       guard_wall_{}, guidance_wall_{}, control_wall_{};
   Guidance guidance_;
   Velocity previous_;
+  std::atomic<uint64_t> observed_commands_{0};
+  std::atomic<int64_t> zero_since_ms_{0};
+  double observed_yaw_rate_{};
   bool graph_ok_{}, guard_ok_{}, clock_started_{}, odom_valid_{};
   std::atomic<bool> running_{true}, claimed_{false}, inhibited_{true}, fault_pending_{false},
       processing_scan_{false};

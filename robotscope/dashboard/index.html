@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>RobotScope · 运行观测</title>
+    <link rel="stylesheet" href="/style.css" />
+    <script src="/app.js" defer></script>
+  </head>
+  <body>
+    <aside>
+      <a class="brand" href="/"
+        ><span class="mark" aria-hidden="true">∿</span> RobotScope</a
+      >
+      <nav aria-label="监控视图">
+        <button data-tab="overview" class="selected">系统总览</button
+        ><button data-tab="process">进程与线程</button>
+        <button data-tab="network">网络通信</button
+        ><button data-tab="robot">ROS 2 与机器人</button>
+        <button data-tab="events">事件时间线</button
+        ><button data-tab="history">历史运行</button>
+        <button data-tab="incidents">故障与诊断</button>
+      </nav>
+      <div class="sidefoot">RobotScope / Linux</div>
+    </aside>
+    <main>
+      <header>
+        <div>
+          <div class="crumb">工作区 <span>/</span> 运行观测</div>
+          <h1 id="heading">系统总览</h1>
+        </div>
+        <div class="connection" id="connection">连接中</div>
+      </header>
+      <div class="filters">
+        <label
+          >模式<select id="mode">
+            <option value="live">实时监控</option>
+            <option value="history">历史回放</option>
+          </select></label
+        >
+        <label
+          >设备<select id="device">
+            <option value="">全部设备</option>
+          </select></label
+        >
+        <label>会话<select id="session"></select></label
+        ><label
+          >进程 PID<input id="pid" type="number" min="1" placeholder="全部"
+        /></label>
+        <details>
+          <summary>时间与等级</summary>
+          <div class="extra">
+            <label>起始时间<input type="datetime-local" id="from" /></label>
+            <label>结束时间<input type="datetime-local" id="to" /></label
+            ><label
+              >日志等级<select id="level">
+                <option value="">全部</option>
+                <option>DEBUG</option>
+                <option>INFO</option>
+                <option>WARN</option>
+                <option>ERROR</option>
+                <option>FATAL</option>
+              </select></label
+            >
+          </div>
+        </details>
+      </div>
+      <div id="notice" role="status"></div>
+      <section id="view"></section>
+      <footer id="footer"></footer>
+    </main>
+  </body>
+</html>

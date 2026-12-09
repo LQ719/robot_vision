@@ -30,7 +30,7 @@ set(vision_root "${CMAKE_CURRENT_SOURCE_DIR}/../../..")
 install(PROGRAMS scripts/semantic_camera.py scripts/semantic_map.py scripts/render_semantic.py DESTINATION lib/${PROJECT_NAME})
 # 安装 Python 依赖时使用显式模块列表。新增 import 也要核对这里，旧安装可能掩盖漏项。
 set(semantic_modules __init__ detector patrol_log patrol_sensors render rosio scene settings spatial
-    semantic_footprints semantic_fusion semantic_grid semantic_report)
+    semantic_columns semantic_footprints semantic_fusion semantic_grid semantic_report)
 foreach(module IN LISTS semantic_modules)
   install(FILES "${vision_root}/vision/${module}.py" DESTINATION lib/${PROJECT_NAME}/vision)
 endforeach()

@@ -218,6 +218,7 @@ void ExplorationNode::onOdom(const nav_msgs::msg::Odometry::SharedPtr msg) {
     odom_pose_ = {{p.x, p.y}, yaw};
     odom_stamp_ = stamp;
     odom_speed_ = msg->twist.twist.linear.x;
+    observed_yaw_rate_ = msg->twist.twist.angular.z;
     odom_wall_ = Steady::now();
     odometry_.push_back({stamp, odom_pose_});
     while (odometry_.size() > 2 &&

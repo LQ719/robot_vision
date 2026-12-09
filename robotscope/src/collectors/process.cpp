@@ -1,0 +1,262 @@
+#include <unistd.h>
+
+#include <algorithm>
+#include <fstream>
+#include <sstream>
+
+#include "robotscope/collectors.hpp"
+
+namespace scope {
+std::optional<TaskStat> parse_stat(const std::string& row) {
+  const auto left = row.find('('), right = row.rfind(')');
+  if (left == std::string::npos || right == std::string::npos || left >= right) return {};
+  TaskStat s;
+  std::istringstream id(row.substr(0, left)), input(row.substr(right + 1));
+  if (!(id >> s.id)) return {};
+  s.name = row.substr(left + 1, right - left - 1);
+  // Field 3 is state. Read up to RSS (24) before the optional scheduler fields.
+  int64_t unused;
+  if (!(input >> s.state >> s.parent >> unused >> unused >> unused >> unused >> unused >> s.minor >>
+        unused >> s.major >> unused))
+    return {};
+  uint64_t user, system;
+  if (!(input >> user >> system >> unused >> unused >> s.priority >> s.nice >> s.threads >>
+        unused >> s.start >> s.vbytes >> s.rss_pages))
+    return {};
+  s.ticks = user + system;
+  for (int field = 25; field <= 39; ++field) {
+    std::string ignored;
+    input >> ignored;
+  }
+  if (!(input >> s.rt_priority >> s.policy)) s.policy = s.rt_priority = -1;
+  return s;
+}
+static std::optional<TaskStat> stat_at(const fs::path& dir) {
+  auto text = read_text(dir / "stat", 8192);
+  return text ? parse_stat(*text) : std::nullopt;
+}
+static Json counters(const fs::path& file, const std::vector<std::string>& keys) {
+  Json out = Json::object();
+  for (const auto& k : keys) out[k] = nullptr;
+  std::ifstream input(file);
+  std::string line;
+  while (std::getline(input, line)) {
+    auto cut = line.find(':');
+    if (cut == std::string::npos) continue;
+    auto key = line.substr(0, cut);
+    uint64_t n;
+    if (out.contains(key) && std::istringstream(line.substr(cut + 1)) >> n) out[key] = n;
+  }
+  return out;
+}
+static Json descriptors(const fs::path& dir) {
+  std::error_code ec;
+  fs::directory_iterator it(dir / "fd", ec), end;
+  if (ec) return {{"count", nullptr}, {"reason", ec.message()}};
+  std::map<std::string, int> types;
+  unsigned count = 0;
+  for (; it != end && !ec; it.increment(ec)) {
+    std::error_code err;
+    const auto target = fs::read_symlink(it->path(), err).string();
+    if (err == std::errc::no_such_file_or_directory) continue;
+    ++count;
+    if (count > 8192)
+      return {{"count", nullptr}, {"at_least", 8192}, {"reason", "descriptor scan limit"}};
+    std::string type = "file";
+    if (err)
+      type = "unknown";
+    else if (target.rfind("socket:[", 0) == 0)
+      type = "socket";
+    else if (target.rfind("pipe:[", 0) == 0)
+      type = "pipe";
+    else if (target.rfind("/dev/", 0) == 0)
+      type = "device";
+    else if (target.rfind("anon_inode:", 0) == 0)
+      type = "anon_inode";
+    else if (target == dir.string() + "/fd" && dir.filename() == std::to_string(getpid())) {
+      --count;
+      continue;
+    }
+    ++types[type];
+  }
+  if (ec) return {{"count", nullptr}, {"reason", ec.message()}};
+  return {{"count", count}, {"types", types}};
+}
+ProcessCollector::ProcessCollector(Config cfg, fs::path proc)
+    : cfg_(std::move(cfg)),
+      proc_(std::move(proc)),
+      hz_(sysconf(_SC_CLK_TCK)),
+      page_size_(sysconf(_SC_PAGESIZE)) {
+  std::ifstream table(proc_ / "stat");
+  std::string line;
+  while (std::getline(table, line)) {
+    int64_t epoch;
+    if (line.rfind("btime ", 0) == 0 && std::istringstream(line.substr(6)) >> epoch) {
+      boot_epoch_s_ = epoch;
+      break;
+    }
+  }
+}
+Json ProcessCollector::sample(int64_t now, Json& events) {
+  std::error_code ec;
+  if (!cfg_.names.empty() && cycle_ % cfg_.discover_every == 0) {
+    std::set<int> found;
+    for (const auto& p : entries(proc_, ec)) {
+      if (!numeric(p.filename().string()) || found.size() >= 64) continue;
+      auto comm = read_text(p / "comm", 256);
+      if (!comm) continue;
+      auto name_match = [&](const std::string& n) {
+        return std::find(cfg_.names.begin(), cfg_.names.end(), n) != cfg_.names.end();
+      };
+      std::error_code err;
+      if (name_match(*comm) || name_match(fs::read_symlink(p / "exe", err).filename().string()))
+        found.insert(std::stoi(p.filename().string()));
+    }
+    if (!ec) named_.swap(found);
+  }
+  std::set<int> targets(cfg_.pids.begin(), cfg_.pids.end());
+  targets.insert(named_.begin(), named_.end());
+  if (cfg_.self) targets.insert(getpid());
+  for (const auto& item : tracked_) targets.insert(item.first);
+  auto exit_event = [&](int pid, uint64_t start) {
+    events.push_back(
+        event("process_disappeared", "WARN", "last start_ticks=" + std::to_string(start), pid));
+  };
+  Json processes = Json::array();
+  for (int pid : targets) {
+    const auto dir = proc_ / std::to_string(pid);
+    auto stat = stat_at(dir);
+    auto old = tracked_.find(pid);
+    if (!stat) {
+      const bool exists = fs::exists(dir, ec);
+      if (!exists && !ec && old != tracked_.end()) {
+        exit_event(pid, old->second.main.start);
+        tracked_.erase(old);
+      }
+      if (exists || ec)
+        processes.push_back({{"pid", pid}, {"reason", "stat unreadable or changing"}});
+      continue;
+    }
+    if (old != tracked_.end() && old->second.main.start != stat->start) {
+      exit_event(pid, old->second.main.start);
+      tracked_.erase(old);
+    }
+    if (named_.count(pid) && !tracked_.count(pid)) {
+      std::error_code err;
+      auto exe = fs::read_symlink(dir / "exe", err).filename().string();
+      if (std::none_of(cfg_.names.begin(), cfg_.names.end(),
+                       [&](const auto& n) { return n == stat->name || n == exe; }))
+        named_.erase(pid);
+    }
+    bool selected = named_.count(pid) || (cfg_.self && pid == getpid()) ||
+                    std::find(cfg_.pids.begin(), cfg_.pids.end(), pid) != cfg_.pids.end();
+    if (!selected) {
+      tracked_.erase(pid);
+      continue;
+    }
+    bool fresh = !tracked_.count(pid);
+    // Stage deltas until a second stat read confirms that all files belong to this instance.
+    Instance state = fresh ? Instance{} : tracked_.at(pid);
+    Json changes = Json::array();
+    auto update = [&](const TaskStat& st, Tick& prev) -> Json {
+      Json cpu = nullptr;
+      if (prev.time && prev.start == st.start && hz_ > 0) {
+        auto rate = counter_rate(st.ticks, prev.ticks, (now - prev.time) / 1000.0);
+        if (rate.is_number()) cpu = 100.0 * rate.get<double>() / hz_;
+      }
+      prev = {st.start, st.ticks, now};
+      return cpu;
+    };
+    const int64_t rss = std::max<int64_t>(0, stat->rss_pages) * page_size_;
+    Json item = {
+        {"pid", pid},
+        {"ppid", stat->parent},
+        {"name", stat->name},
+        {"state", stat->state},
+        {"start_ticks", stat->start},
+        {"start_since_boot_s", double(stat->start) / hz_},
+        {"start_epoch_ms",
+         boot_epoch_s_ ? Json(*boot_epoch_s_ * 1000 + stat->start * 1000 / hz_) : Json(nullptr)},
+        {"cpu_pct", update(*stat, state.main)},
+        {"rss", rss},
+        {"vsize", stat->vbytes},
+        {"threads", stat->threads},
+        {"minor_faults", stat->minor},
+        {"major_faults", stat->major},
+        {"io", counters(dir / "io", {"read_bytes", "write_bytes"})}};
+    const std::vector<std::string> switches{"voluntary_ctxt_switches",
+                                            "nonvoluntary_ctxt_switches"};
+    item["context"] = counters(dir / "status", switches);
+    if (fresh || cycle_ % cfg_.fd_every == 0) {
+      state.fds = descriptors(dir);
+      state.fd_at = now;
+    }
+    item["fd"] = state.fds;
+    item["fd"]["age_ms"] = now - state.fd_at;
+    if (fresh) changes.push_back(event("process_seen", "INFO", stat->name, pid));
+    if (!state.exit_seen && (stat->state == "Z" || stat->state == "X")) {
+      changes.push_back(event("process_exited", "INFO", "kernel state " + stat->state, pid));
+      state.exit_seen = true;
+    }
+    auto warn = [&](bool above, bool& flagged, const char* code) {
+      if (above && !flagged) changes.push_back(event(code, "WARN", stat->name, pid));
+      flagged = above;
+    };
+    auto count = state.fds.at("count");
+    if (!count.is_null() || state.fds.contains("at_least"))
+      warn((count.is_null() ? 8192 : count.get<int>()) >= cfg_.fd_warn, state.fd_alert, "fd_high");
+    warn(stat->threads >= cfg_.thread_warn, state.thread_alert, "thread_high");
+    if (!fresh && now - state.growth_at >= cfg_.growth_seconds * 1000LL) {
+      auto delta = rss - state.rss_base;
+      item["rss_window_delta"] = delta;
+      if (delta >= cfg_.rss_growth_mib * 1048576LL)
+        changes.push_back(event("rss_growth", "WARN",
+                                "RSS grew " + std::to_string(delta) + " bytes in window", pid));
+      state.growth_at = now;
+      state.rss_base = rss;
+    } else if (fresh) {
+      state.growth_at = now;
+      state.rss_base = rss;
+    }
+    Json tasks = Json::array();
+    std::map<int, Tick> next;
+    fs::directory_iterator it(dir / "task", ec), end;
+    for (; !ec && it != end && tasks.size() < 256; it.increment(ec)) {
+      auto t = stat_at(it->path());
+      if (!t) continue;
+      Tick prev;
+      auto before = state.threads.find(t->id);
+      if (before != state.threads.end()) prev = before->second;
+      if (!fresh && (before == state.threads.end() || prev.start != t->start))
+        changes.push_back(event("thread_created", "INFO", std::to_string(t->id), pid));
+      tasks.push_back({{"tid", t->id},
+                       {"name", t->name},
+                       {"state", t->state},
+                       {"start_ticks", t->start},
+                       {"priority", t->priority},
+                       {"policy", t->policy < 0 ? Json(nullptr) : Json(t->policy)},
+                       {"rt_priority", t->rt_priority},
+                       {"cpu_pct", update(*t, prev)},
+                       {"context", counters(it->path() / "status", switches)}});
+      next[t->id] = prev;
+    }
+    item["tasks_partial"] = bool(ec) || it != end;
+    if (!item["tasks_partial"].get<bool>()) {
+      for (auto& [tid, previous] : state.threads) {
+        if (!next.count(tid) || next.at(tid).start != previous.start)
+          changes.push_back(event("thread_exited", "INFO", std::to_string(tid), pid));
+      }
+    }
+    state.threads.swap(next);
+    item["tasks"] = std::move(tasks);
+    auto confirm = stat_at(dir);
+    if (!confirm || confirm->start != stat->start) continue;
+    tracked_[pid] = std::move(state);
+    for (auto& e : changes)
+      if (events.size() < 256) events.push_back(std::move(e));
+    processes.push_back(std::move(item));
+  }
+  ++cycle_;
+  return processes;
+}
+}  // namespace scope

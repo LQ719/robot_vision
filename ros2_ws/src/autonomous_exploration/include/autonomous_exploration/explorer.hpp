@@ -2,6 +2,7 @@
 #include "autonomous_exploration/topology.hpp"
 #include <memory>
 #include <chrono>
+#include <deque>
 #include <ctime>
 #include <unordered_map>
 
@@ -40,6 +41,7 @@ struct Statistics {
   double visual_distance{};
   int visual_stations{}, visual_skipped{};
   int planning_failures{};
+  std::optional<double> last_plan_ms;
   std::optional<double> home_error;
   int backtracks{}, plans{}, obstacle_stops{}, failed_goals{}, frontier_visits{}, emergencies{};
   int match_attempts{}, match_pose_candidates{}, match_feature_rejections{}, confirmed_revisits{};
@@ -76,6 +78,11 @@ struct BrakingEvent {
 // 单写者状态机。ingest 输入同一里程计坐标系下、已按采集时刻变换的扫描。
 // tick 只推进一个决策或导航步骤。图、栈、规划结果由同一个工作线程管理。
 // 核心状态机持有地图、拓扑和路线。ROS 层送入扫描，并定时取出跟踪引导。
+struct StateChange {
+  uint64_t sequence;
+  int64_t monotonic_ns;
+  State from, to;
+};
 class Explorer {
  public:
   Explorer(Config, Footprint);
@@ -101,6 +108,8 @@ class Explorer {
   const std::vector<Point>& trajectory() const { return trajectory_; }
   const Statistics& statistics() const { return stats_; }
   State previousState() const { return previous_state_; }
+  const std::deque<StateChange>& stateChanges() const { return state_changes_; }
+  int64_t stateEpoch() const { return state_epoch_; }
   const std::optional<Pose>& homePose() const { return home_pose_; }
   Pose returnPose() const;
   const std::vector<TravelPhase>& trajectoryPhases() const { return phases_; }
@@ -180,6 +189,9 @@ class Explorer {
   std::vector<FailureContext> failures_;
   std::vector<BrakingEvent> braking_events_;
   State state_{State::Initializing}, previous_state_{State::Initializing}, saved_state_{State::Idle};
+  std::deque<StateChange> state_changes_;
+  int64_t state_epoch_ = std::chrono::duration_cast<std::chrono::nanoseconds>(
+      std::chrono::steady_clock::now().time_since_epoch()).count();
   Motion motion_{Motion::None};
   Guidance guidance_;
   std::size_t next_{}, frontier_trace_begin_{};

@@ -78,11 +78,21 @@ void ExplorationNode::publishSemanticSession(bool active) {
   }
 }
 
+// 在已有命令锁内记下已发布的指令。状态话题异步读取，控制器不依赖观测结果。
+void ExplorationNode::observeCommand(bool zero) {
+  observed_commands_.fetch_add(1, std::memory_order_relaxed);
+  if (!zero)
+    zero_since_ms_.store(0, std::memory_order_relaxed);
+  else if (!zero_since_ms_.load(std::memory_order_relaxed))
+    zero_since_ms_.store(std::chrono::duration_cast<std::chrono::milliseconds>(
+        Steady::now().time_since_epoch()).count(), std::memory_order_relaxed);
+}
 // 零速与普通速度共用命令锁，避免关停和控制回调各自写一条相互冲突的命令。
 void ExplorationNode::publishZero() {
   std::lock_guard<std::mutex> lock(command_mutex_);
   previous_ = {};
   command_pub_->publish(geometry_msgs::msg::Twist{});
+  observeCommand(true);
 }
 void ExplorationNode::signalFault(const std::string& why) {
   inhibited_ = true;
@@ -222,6 +232,7 @@ void ExplorationNode::controlTick() {
     command.linear.x = previous_.linear;
     command.angular.z = previous_.angular;
     command_pub_->publish(command);
+    observeCommand(command.linear.x == 0.0 && command.angular.z == 0.0);
   }
   if (safety_replan) {
     manager_->requestSafetyReplan(braking);

@@ -286,10 +286,35 @@ void ExplorationNode::publishOutputs(const Explorer& explorer) {
       << YAML::Value << explorer.statistics().visual_stations << YAML::Key << "visual_stations_skipped"
       << YAML::Value << explorer.statistics().visual_skipped << YAML::Key << "visual_distance_m"
       << YAML::Value << explorer.statistics().visual_distance << YAML::Key << "failed_goals"
-      << YAML::Value << explorer.statistics().failed_goals << YAML::EndMap;
+      << YAML::Value << explorer.statistics().failed_goals
+      << YAML::Key << "transition_epoch" << YAML::Value << explorer.stateEpoch()
+      << YAML::Key << "transitions" << YAML::Value << YAML::BeginSeq;
+  for (const auto& change : explorer.stateChanges())
+    out << YAML::Flow << YAML::BeginSeq << change.sequence << change.monotonic_ns
+        << stateName(change.from) << stateName(change.to) << YAML::EndSeq;
+  out << YAML::EndSeq << YAML::EndMap;
   std::ostringstream auxiliary;
+  const auto& stats = explorer.statistics();
+  auxiliary << "\nplanning_failures: " << stats.planning_failures
+            << "\nplanning_successes: " << stats.plans - stats.planning_failures;
+  if (stats.last_plan_ms)
+    auxiliary << "\nlast_plan_ms: " << *stats.last_plan_ms;
+  if (stats.home_error)
+    auxiliary << "\nhome_error_m: " << *stats.home_error;
+  const auto zero_ms = zero_since_ms_.load(std::memory_order_relaxed);
+  auxiliary << "\ncommands_published: " << observed_commands_.load(std::memory_order_relaxed)
+            << "\nstop_requested: " << (zero_ms ? "true" : "false");
   {
     std::lock_guard<std::mutex> lock(sensor_mutex_);
+    if (zero_ms) {
+      using Ms = std::chrono::milliseconds;
+      const auto now = std::chrono::duration_cast<Ms>(Steady::now().time_since_epoch()).count();
+      const auto feedback = std::chrono::duration_cast<Ms>(odom_wall_.time_since_epoch()).count();
+      const bool fresh = odom_valid_ && feedback > zero_ms && now - feedback < 350;
+      const bool stationary = fresh && std::abs(odom_speed_) < .025 && std::abs(observed_yaw_rate_) < .045;
+      auxiliary << "\nstop_feedback: " << (stationary ? "odometry_stationary" : fresh ? "odometry_moving" : "awaiting_odometry")
+                << "\nstopped_verified: " << (stationary ? "true" : now - zero_ms > 1200 ? "false" : "null");
+    }
     if (imu_)
       auxiliary << "\nimu_frame: " << imu_->header.frame_id
                 << "\nimu_yaw_rate: " << imu_->angular_velocity.z;

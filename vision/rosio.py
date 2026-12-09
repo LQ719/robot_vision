@@ -1,5 +1,6 @@
 import threading
 import time
+from collections import deque
 
 import cv2
 import numpy as np
@@ -82,14 +83,24 @@ class Latest:
         self.item = None
         self.closed = False
         self.dropped = 0
+        self.arrivals = deque(maxlen=32)
 
     def put(self, item):
         with self.cv:
             if self.closed:
                 return
             self.dropped += int(self.item is not None)
+            self.arrivals.append(time.monotonic())
             self.item = item
             self.cv.notify()
+
+    def metrics(self):
+        with self.cv:
+            span = self.arrivals[-1] - self.arrivals[0] if self.arrivals else 0
+            return {
+                "input_fps": (len(self.arrivals) - 1) / span if span > 0 else None,
+                "queue_length": int(self.item is not None),
+            }
 
     # 按单调时钟等待最早处理时刻，同时重查槽和关闭标志以处理提前唤醒。
     def take(self, earliest=0):
