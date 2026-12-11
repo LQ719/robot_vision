@@ -179,7 +179,9 @@ def index(con, folder, cfg):
                         "SELECT payload FROM live WHERE role=? AND episode=? AND step=?", (role, ep, k)
                     ).fetchone()
                     if prev:
-                        bad["backfill_duplicate" if msg_hash(d) == prev[0] else "backfill_conflict"] += 1
+                        bad[
+                            "backfill_duplicate" if msg_hash(d) == prev[0] else "backfill_conflict"
+                        ] += 1
                         continue
                     epochs = con.execute(
                         "SELECT DISTINCT epoch FROM obs WHERE role='scan' AND src=? LIMIT 2", (scan,)
@@ -579,7 +581,13 @@ def export(folders, dest, method="controller", shard=512):
             rows = buffers.pop(group)
             path = out / group / f"part-{len(summary['shards']):06d}.npz"
             path.parent.mkdir(parents=True, exist_ok=True)
-            np.savez_compressed(path, **{k: np.asarray([r[k] for r in rows]) for k in rows[0]})
+            arrays = {k: np.asarray([r[k] for r in rows]) for k in rows[0]}
+            if arrays["X"].shape != (len(rows), summary["inputs"]) or arrays["y"].shape != (
+                len(rows),
+                summary["outputs"],
+            ):
+                raise ValueError("decision input/action dimensions differ from dataset contract")
+            np.savez_compressed(path, **arrays)
             summary["shards"].append(
                 dict(path=str(path.relative_to(out)), rows=len(rows), sha256=digest(path))
             )
@@ -594,7 +602,11 @@ def export(folders, dest, method="controller", shard=512):
                     c = read(p)
                     if c.get("peer_offset_ns") is not None and c.get("peer_uncertainty_ns") is not None:
                         at = int(datetime.datetime.fromisoformat(c["observed_utc"]).timestamp() * 1e9)
-                        cfg["peer_bounds"][c["peer"]] = c["peer_offset_ns"], c["peer_uncertainty_ns"], at
+                        cfg["peer_bounds"][c["peer"]] = (
+                            c["peer_offset_ns"],
+                            c["peer_uncertainty_ns"],
+                            at,
+                        )
             spec = cfg["laser"]
             if (
                 int(spec["bins"]) != 360
@@ -747,6 +759,10 @@ def export(folders, dest, method="controller", shard=512):
             f / "reports/dataset.json",
             dict(
                 path=str(dest),
+                inputs=summary["inputs"],
+                outputs=summary["outputs"],
+                laser_bins=s["normalization"]["bins"],
+                shape_checked=any(e["rows"] for e in s["episodes"].values()),
                 rows=sum(e["rows"] for e in s["episodes"].values()),
                 valid=sum(e["valid"] for e in s["episodes"].values()),
                 method=method,

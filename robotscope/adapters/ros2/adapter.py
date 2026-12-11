@@ -34,6 +34,8 @@ class Observer:
         self.adapter_id = uuid.uuid4().hex
         self.arrivals = collections.defaultdict(lambda: collections.deque(maxlen=32))
         self.watched = {}
+        self.received = collections.Counter()
+        self.scan = None
         self.timed_out = set()
         self.values = {}
         self.vision = {}
@@ -57,6 +59,7 @@ class Observer:
 
     def accept(self, topic, msg, now):
         self.arrivals[topic].append(now)
+        self.received[topic] += 1
         if topic in self.timed_out:
             self.timed_out.remove(topic)
             self.log("sensor_restored", "INFO", topic)
@@ -77,6 +80,8 @@ class Observer:
                 fields = {
                     k: v for k, v in metrics.items() if isinstance(v, (float, int)) and math.isfinite(v)
                 }
+                if isinstance(d.get("detections"), list):
+                    fields["detection_count"] = len(d["detections"])
                 latency = fields.get("inference_ms")
                 if latency is not None:
                     window = self.latencies[topic]
@@ -96,6 +101,13 @@ class Observer:
                     "reason",
                     "last_error",
                     "plan_attempts",
+                    "decision_episode",
+                    "current_node",
+                    "active_path_id",
+                    "last_scan_pose_x",
+                    "last_scan_pose_y",
+                    "completed_paths",
+                    "elapsed_sim_s",
                     "plans",
                     "planning_failures",
                     "planning_successes",
@@ -148,7 +160,9 @@ class Observer:
                     self.transition_sequence = sequence
             elif fields.get("state") != previous.get("state"):
                 self.log(
-                    "task_error" if d.get("state") in ("ERROR", "EMERGENCY_STOP") else "task_transition",
+                    "task_error"
+                    if d.get("state") in ("ERROR", "EMERGENCY_STOP")
+                    else "task_transition",
                     "WARN" if d.get("state") in ("ERROR", "EMERGENCY_STOP") else "INFO",
                     f"{topic} {previous.get('state')} → {d.get('state')} {d.get('reason', '')}",
                 )
@@ -159,6 +173,8 @@ class Observer:
             ):
                 self.log("stop_feedback_missing", "WARN", topic + " stop verification failed")
             self.values[topic] = fields
+        elif topic == "/scan":
+            self.scan = msg if 0 < len(msg.ranges) <= 32768 else None
         elif topic == "/clock":
             ns = msg.clock.sec * 1_000_000_000 + msg.clock.nanosec
             if ns < self.values.get(topic, ns):
@@ -170,6 +186,7 @@ class Observer:
             if not all(math.isfinite(value) for value in pose.values()):
                 self.values[topic] = None
                 raise ValueError("non-finite odometry")
+            pose["frame"] = msg.header.frame_id
             self.values[topic] = pose
         elif topic in ("/tf", "/tf_static"):
             self.values[topic] = [[t.header.frame_id, t.child_frame_id] for t in msg.transforms[:32]]
@@ -198,9 +215,22 @@ class Observer:
                 hz=(len(times) - 1) / span if span and age <= self.timeout else None,
                 interval_ms=(times[-1] - times[-2]) * 1000 if len(times) > 1 else None,
                 age_s=round(age, 3),
+                received=self.received[topic],
+                last_rx_mono_ms=round(times[-1] * 1000) if times else None,
                 timeout=topic in self.timed_out,
             )
+        scan = None
+        msg = self.scan
+        if msg is not None and "/scan" not in self.timed_out:
+            points = []
+            stride = max(1, math.ceil(len(msg.ranges) / 96))
+            for i in range(0, len(msg.ranges), stride):
+                r, angle = msg.ranges[i], msg.angle_min + i * msg.angle_increment
+                if math.isfinite(r) and math.isfinite(angle) and msg.range_min <= r <= msg.range_max:
+                    points.append([round(r * math.cos(angle), 3), round(r * math.sin(angle), 3)])
+            scan = dict(points=points, frame=msg.header.frame_id, beams=len(msg.ranges))
         return dict(
+            scan=scan,
             adapter_id=self.adapter_id,
             mono_ms=int(now * 1000),
             rates=rates,

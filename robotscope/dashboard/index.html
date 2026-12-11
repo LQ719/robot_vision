@@ -3,73 +3,122 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <title>RobotScope · 运行观测</title>
+    <title>RobotScope V2 · 机器人运行观测与诊断</title>
     <link rel="stylesheet" href="/style.css" />
-    <script src="/app.js" defer></script>
-    <script src="/collection.js" defer></script>
+    <script type="module" src="/app.js"></script>
   </head>
   <body>
-    <aside>
-      <a class="brand" href="/"
-        ><span class="mark" aria-hidden="true">∿</span> RobotScope</a
-      >
+    <aside id="sidebar">
+      <div class="brand">
+        <span class="brand-mark" id="brand-mark"></span><b>RobotScope</b
+        ><small>V2</small>
+      </div>
       <nav aria-label="监控视图">
-        <button data-tab="collection">数据采集</button>
-        <button data-tab="overview" class="selected">系统总览</button
+        <h3>运行监控</h3>
+        <button data-tab="overview" aria-current="page">运行总览</button
         ><button data-tab="process">进程与线程</button>
         <button data-tab="network">网络通信</button
         ><button data-tab="robot">ROS 2 与机器人</button>
-        <button data-tab="events">事件时间线</button
+        <h3>数据管理</h3>
+        <button data-tab="collection">数据采集</button
         ><button data-tab="history">历史运行</button>
-        <button data-tab="incidents">故障与诊断</button>
+        <h3>故障分析</h3>
+        <button data-tab="events">事件时间线</button
+        ><button data-tab="incidents">故障与诊断</button>
       </nav>
-      <div class="sidefoot">RobotScope / Linux</div>
+      <div class="sidefoot">
+        <span class="dot"></span><span>本机观测服务</span>
+      </div>
     </aside>
     <main>
-      <header>
-        <div>
-          <div class="crumb">工作区 <span>/</span> 运行观测</div>
-          <h1 id="heading">系统总览</h1>
+      <header class="top">
+        <button
+          id="collapse"
+          class="icon-btn"
+          aria-label="折叠或展开导航"
+          aria-expanded="true"
+        ></button>
+        <div class="crumb">
+          工作区 <i>/</i> <span id="group">运行监控</span> <i>/</i>
+          <b id="crumb-page">运行总览</b>
         </div>
-        <div class="connection" id="connection">连接中</div>
+        <div class="toolbar-status">
+          <span class="tag" id="connection">连接中</span
+          ><span id="storage"></span>
+        </div>
       </header>
-      <div class="filters">
-        <label
-          >模式<select id="mode">
-            <option value="live">实时监控</option>
-            <option value="history">历史回放</option>
-          </select></label
-        >
-        <label
-          >设备<select id="device">
-            <option value="">全部设备</option>
-          </select></label
-        >
-        <label>会话<select id="session"></select></label
-        ><label
-          >进程 PID<input id="pid" type="number" min="1" placeholder="全部"
-        /></label>
-        <details>
-          <summary>时间与等级</summary>
-          <div class="extra">
-            <label>起始时间<input type="datetime-local" id="from" /></label>
-            <label>结束时间<input type="datetime-local" id="to" /></label
-            ><label
-              >日志等级<select id="level">
-                <option value="">全部</option>
-                <option>DEBUG</option>
-                <option>INFO</option>
-                <option>WARN</option>
-                <option>ERROR</option>
-                <option>FATAL</option>
-              </select></label
-            >
+      <div class="workspace">
+        <div class="title-row">
+          <div>
+            <div class="product">ROBOTICS OBSERVABILITY &amp; DIAGNOSTICS</div>
+            <h1 id="heading">运行总览</h1>
           </div>
-        </details>
+          <div class="fresh">
+            <span class="dot" id="fresh-dot"></span
+            ><span id="fresh">等待采样</span>
+          </div>
+        </div>
+        <div class="toolbar">
+          <label class="field"
+            ><span>观测模式</span
+            ><select id="mode">
+              <option value="live">实时监控</option>
+              <option value="history">历史回放</option>
+            </select></label
+          >
+          <label class="field device-field"
+            ><span>设备 / 实例</span
+            ><select id="device" aria-label="当前设备实例"></select
+          ></label>
+          <label class="field"
+            ><span>Session</span
+            ><select id="session"></select
+          ></label>
+          <label class="field"
+            ><span>时间范围</span
+            ><select id="range"></select
+          ></label>
+          <button id="pause" hidden>暂停实时</button>
+          <details id="advanced">
+            <summary>筛选</summary>
+            <div class="filter-pop">
+              <label class="field" id="pid-field"
+                >进程 PID<input
+                  id="pid"
+                  type="number"
+                  min="1"
+                  placeholder="全部"
+              /></label>
+              <label class="field" id="level-field"
+                >日志等级<select id="level">
+                  <option value="">全部</option>
+                  <option>DEBUG</option>
+                  <option>INFO</option>
+                  <option>WARN</option>
+                  <option>ERROR</option>
+                  <option>FATAL</option>
+                </select></label
+              >
+            </div>
+          </details>
+        </div>
+        <section
+          id="replay"
+          class="replay"
+          aria-label="遥测历史时间轴"
+          hidden
+        ></section>
+        <div id="notice" role="status"></div>
+        <section id="view" class="grid" aria-label="当前分析视图"></section>
+        <footer id="footer"></footer>
       </div>
-      <div id="notice" role="status"></div>
-      <section id="view"></section>
-      <footer id="footer"></footer>
     </main>
+    <dialog id="drawer">
+      <header>
+        <h2 id="drawer-title"></h2>
+        <button id="drawer-close">关闭</button>
+      </header>
+      <div id="drawer-body"></div>
+    </dialog>
   </body>
 </html>

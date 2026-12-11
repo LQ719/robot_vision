@@ -20,7 +20,7 @@ int main(int argc, char** argv) {
     node.reset();
   } catch (const std::exception& e) {
     RCLCPP_FATAL(rclcpp::get_logger("autonomous_exploration"), "%s", e.what());
-    rclcpp::shutdown();
+    rclcpp::shutdown(); 
     return 1;
   }
   rclcpp::shutdown();

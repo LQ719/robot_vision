@@ -3,6 +3,7 @@
 
 import argparse
 import os
+import select
 import signal
 import subprocess
 import sys
@@ -72,26 +73,40 @@ signal.signal(signal.SIGINT, stop)
 signal.signal(signal.SIGTERM, stop)
 children = []
 rc = 0
+server_command = (
+    commands["server"]
+    + ["--db", args.db, "--port", str(args.port), "--telemetry-port", str(args.telemetry_port)]
+    + (["--session-id", args.session_id] if args.session_id else [])
+    + [
+        "--collection-root",
+        str(args.collection_root),
+        "--collection-environment",
+        args.collection_environment,
+        "--collection-robot",
+        args.collection_robot,
+    ]
+    + (["--enable-recording"] if args.enable_recording else [])
+    + (["--enable-replay"] if args.enable_replay else [])
+)
 try:
-    server = subprocess.Popen(
-        commands["server"]
-        + ["--db", args.db, "--port", str(args.port), "--telemetry-port", str(args.telemetry_port)]
-        + (["--session-id", args.session_id] if args.session_id else [])
-        + [
-            "--collection-root",
-            str(args.collection_root),
-            "--collection-environment",
-            args.collection_environment,
-            "--collection-robot",
-            args.collection_robot,
-        ]
-        + (["--enable-recording"] if args.enable_recording else [])
-        + (["--enable-replay"] if args.enable_replay else []),
-        start_new_session=True,
-    )
-    children.append(server)
-    children.append(subprocess.Popen(agent, start_new_session=True))
-    while not stopped:
+    # Only this server can signal readiness, even if another receiver owns the requested port.
+    read_fd, write_fd = os.pipe()
+    with os.fdopen(read_fd, "rb") as ready:
+        with os.fdopen(write_fd, "wb") as notify:
+            server = subprocess.Popen(
+                server_command + ["--ready-fd", str(notify.fileno())],
+                pass_fds=(notify.fileno(),),
+                start_new_session=True,
+            )
+            children.append(server)
+        while not stopped:
+            if select.select([ready], [], [], 0.12)[0]:
+                if ready.read(1) == b"1":
+                    children.append(subprocess.Popen(agent, start_new_session=True))
+                else:
+                    rc = 1
+                break
+    while not stopped and not rc:
         if any(child.poll() is not None for child in children):
             rc = 1
             break

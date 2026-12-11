@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 import argparse
+import errno
 import json
 import os
 import signal
@@ -25,6 +26,25 @@ ASSETS = {
     "/collection.js": ("collection.js", "text/javascript"),
     "/style.css": ("style.css", "text/css"),
 }
+
+# Explicit local ES module allowlist. Never resolve client-supplied filesystem paths.
+for asset in (
+    "core/api.js",
+    "core/store.js",
+    "core/metrics.js",
+    "components/ui.js",
+    "components/tables.js",
+    "components/charts.js",
+    "components/timeline.js",
+    "pages/overview.js",
+    "pages/process.js",
+    "pages/network.js",
+    "pages/robot.js",
+    "pages/events.js",
+    "pages/history.js",
+    "pages/incidents.js",
+):
+    ASSETS["/" + asset] = (asset, "text/javascript")
 
 
 class Server(ThreadingHTTPServer):
@@ -61,9 +81,9 @@ class Handler(BaseHTTPRequestHandler):
             origin = self.headers.get("Origin")
             host = self.headers.get("Host", "")
             if (
-                (hostname := urlsplit("//" + host).hostname) not in ("localhost", "127.0.0.1", "::1")
+                urlsplit("//" + host).hostname not in ("localhost", "127.0.0.1", "::1")
                 or origin
-                and urlsplit(origin).netloc != host
+                and (urlsplit(origin).scheme != "http" or urlsplit(origin).netloc != host)
             ):
                 raise PermissionError("loopback same-origin request required")
             length = int(self.headers.get("Content-Length", "0"))
@@ -117,10 +137,18 @@ class Handler(BaseHTTPRequestHandler):
                     session=w.session if w else None,
                     mode="live" if w else "history",
                     server_ms=wall_ms(),
+                    db=str(self.server.path),
                     storage=w.status() if w else None,
+                    recording=dict(
+                        enabled=self.server.collection.enabled,
+                        running=self.server.collection.child is not None
+                        and self.server.collection.child.poll() is None,
+                    ),
                 )
             elif url.path == "/api/collection":
-                result = self.server.collection.view(args.get("robot"), args.get("session"))
+                result = self.server.collection.view(
+                    args.get("robot"), args.get("session"), args.get("telemetry_session")
+                )
             elif url.path == "/api/live" and self.server.hub:
                 hub = self.server.hub
                 after = int(
@@ -142,6 +170,11 @@ class Handler(BaseHTTPRequestHandler):
             elif url.path in {
                 "/api/" + name
                 for name in (
+                    "window",
+                    "timeline",
+                    "latest",
+                    "trends",
+                    "summary",
                     "sessions",
                     "devices",
                     "records",
@@ -152,6 +185,7 @@ class Handler(BaseHTTPRequestHandler):
                 )
             }:
                 with closing(read_db(self.server.path)) as con:
+                    con.execute("BEGIN")
                     result = query(con, url.path[5:], args)
             else:
                 self.reply(404, "text/plain", b"Not found")
@@ -161,7 +195,7 @@ class Handler(BaseHTTPRequestHandler):
             return
         except (sqlite3.Error, OSError) as e:
             self.reply(503, "application/json", encode({"error": str(e)}).encode())
-        except (TypeError, ValueError) as e:
+        except (KeyError, TypeError, ValueError, OverflowError) as e:
             self.reply(400, "application/json", encode({"error": str(e)}).encode())
 
 
@@ -184,7 +218,15 @@ def run(options):
 
     for sig in (signal.SIGINT, signal.SIGTERM):
         signal.signal(sig, stopping)
-    http = Server(("127.0.0.1", options.port), Handler)
+    try:
+        http = Server(("127.0.0.1", options.port), Handler)
+    except OSError as exc:
+        if exc.errno == errno.EADDRINUSE:
+            raise RuntimeError(
+                f"Dashboard port 127.0.0.1:{options.port} is already in use. "
+                "Choose another --port or use --port 0 for a free port."
+            ) from exc
+        raise
     http.timeout = 0.15
     http.path, http.writer, http.hub = path, None, None
     http.collection = Collections(
@@ -216,7 +258,10 @@ def run(options):
                 stdout=subprocess.PIPE,
             )
             if receiver.stdout.readline() != b'{"kind":"ready"}\n':
-                raise RuntimeError("telemetry receiver could not start")
+                raise RuntimeError(
+                    f"Telemetry receiver could not start on 127.0.0.1:{options.telemetry_port}. "
+                    "If the port is in use, select another with --telemetry-port."
+                )
             writer = Writer(
                 path,
                 options.session_id or uuid.uuid4().hex,
@@ -234,6 +279,9 @@ def run(options):
             + (f"session={writer.session}" if writer else "history"),
             flush=True,
         )
+        if options.ready_fd is not None:
+            with os.fdopen(options.ready_fd, "wb") as notify:
+                notify.write(b"1")
         while not stop.is_set():
             http.handle_request()
             if hub:
@@ -281,6 +329,7 @@ def main():
     p.add_argument("--session-id", help="use the recording manifest's Session ID")
     p.add_argument("--receiver", default=ROOT / "build/robotscope-receiver")
     p.add_argument("--port", type=int, default=9410)
+    p.add_argument("--ready-fd", type=int, help=argparse.SUPPRESS)
     p.add_argument("--telemetry-port", type=int, default=9411)
     p.add_argument("--timeout-ms", type=int, default=5000)
     p.add_argument("--pre", type=int, default=60)

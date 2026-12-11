@@ -15,6 +15,7 @@ try:
     from rclpy.qos import qos_profile_sensor_data
     from rosgraph_msgs.msg import Clock
     from std_msgs.msg import String
+    from sensor_msgs.msg import LaserScan
 except ImportError:
     print("ROS environment is not sourced")
     sys.exit(77)
@@ -32,6 +33,11 @@ def main():
         node = rclpy.create_node("robotscope_readonly_fixture")
         try:
             clock = node.create_publisher(Clock, "/clock", qos_profile_sensor_data)
+            laser = node.create_publisher(LaserScan, "/scan", qos_profile_sensor_data)
+            scan = LaserScan(
+                angle_min=-1.8, angle_increment=0.01, range_min=0.1, range_max=8.0, ranges=[2.0] * 360
+            )
+            scan.header.frame_id = "fixture_laser"
             status = node.create_publisher(String, "/exploration/status", 1)
 
             def wait(predicate, send=True):
@@ -41,6 +47,7 @@ def main():
                         msg = Clock()
                         msg.clock.sec = 12
                         clock.publish(msg)
+                        laser.publish(scan)
                         status.publish(String(data="state: PLANNING\nplans: 3"))
                     rclpy.spin_once(node, timeout_sec=0.04)
                     if path.is_file():
@@ -54,9 +61,13 @@ def main():
             data = wait(
                 lambda d: (
                     d["rates"].get("/clock", {}).get("hz")
+                    and d.get("scan")
+                    and d["scan"]["frame"] == "fixture_laser"
                     and d["values"].get("/exploration/status", {}).get("plans") == 3
                 )
             )
+            assert data["scan"]["beams"] == 360 and 0 < len(data["scan"]["points"]) <= 96
+            assert data["rates"]["/scan"]["received"] > 0
             assert any(
                 x["node"] == "/robotscope_readonly_fixture"
                 for x in data["graph"]["topics"]["/clock"]["publishers"]

@@ -14,7 +14,7 @@ from contextlib import closing
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-from capture.session import MODES, catalog, identifier, read
+from capture.session import DEFAULT, MODES, catalog, config, identifier, read
 
 
 class Collections:
@@ -30,14 +30,25 @@ class Collections:
         self.enable_replay = enable_replay
         self.player = None
         self.replay_info = None
+        self.profiles = {mode: list(config(DEFAULT, environment, mode)["topics"]) for mode in MODES[1:]}
+        reference = ROOT.parent / "validation/robotscope/collection-rk3576.json"
+        try:
+            report = read(reference)
+            self.reference_costs = (
+                report.get("averages", {}) if report.get("label") == "isolated_fixture" else {}
+            )
+        except (OSError, ValueError):
+            self.reference_costs = {}
 
-    def view(self, robot=None, session=None):
+    def view(self, robot=None, session=None, telemetry_session=None):
         items = catalog(self.root)
         result = dict(
             enabled=self.enabled,
             replay_enabled=self.enable_replay,
             token=self.token if self.enabled or self.enable_replay else None,
             environment=self.environment,
+            profiles=self.profiles,
+            fixture_costs=self.reference_costs,
             sessions=[
                 {
                     k: m.get(k)
@@ -63,16 +74,22 @@ class Collections:
                 last_exit=p.poll() if p else None,
             )
             result.update(
-                replay=self.replay_info, playing=self.player is not None and self.player.poll() is None
+                replay=self.replay_info,
+                replay_exit=self.player.poll() if self.player else None,
+                playing=self.player is not None and self.player.poll() is None,
             )
-        selected = next(
-            (
-                m
-                for m in items
-                if (not session or session == m["session"]) and (not robot or robot == m["robot"])
-            ),
-            None,
-        )
+        matches = [
+            m
+            for m in items
+            if (not session or session == m["session"])
+            and (not robot or robot == m["robot"])
+            and (
+                not telemetry_session
+                or telemetry_session in (m["session"], (m.get("telemetry") or {}).get("session"))
+            )
+        ]
+        result["matching_sessions"] = len(matches)
+        selected = matches[0] if matches and (not telemetry_session or len(matches) == 1) else None
         if selected:
             folder = self.root / identifier(selected["robot"]) / identifier(selected["session"])
             info = dict(
@@ -85,7 +102,33 @@ class Collections:
                 ("integrity", "reports/integrity.json"),
             ):
                 if (folder / file).is_file():
-                    info[key] = read(folder / file)
+                    path = folder / file
+                    failed = folder / "reports/integrity-failure.json"
+                    if (
+                        key == "integrity"
+                        and failed.is_file()
+                        and failed.stat().st_mtime_ns > path.stat().st_mtime_ns
+                    ):
+                        path = failed
+                    info[key] = read(path)
+            profile = folder / "configuration/profile.json"
+            if profile.is_file():
+                cfg = read(profile)
+                info["profile"] = {
+                    k: cfg.get(k) for k in ("topics", "laser", "budgets", "clock_domain")
+                }
+            info["dataset_command"] = shlex.join(
+                [
+                    "robotscope/scripts/run",
+                    "collection",
+                    "dataset",
+                    str(folder),
+                    "--out",
+                    str(
+                        self.root.parent / "datasets" / (selected["robot"] + "-" + selected["session"])
+                    ),
+                ]
+            )
             info["faults"] = [
                 {
                     k: v
@@ -185,6 +228,9 @@ class Collections:
                 m = read(folder / "manifest.json")
                 domain = int(data.get("domain", 97))
                 isolated(domain, os.getenv("ROS_DOMAIN_ID", "0"), m["dds_domain"])
+                rate = float(data.get("rate", 1))
+                if not math.isfinite(rate) or not 0 < rate <= 16:
+                    raise ValueError("invalid playback rate")
                 kind = data.get("kind", "navigation")
                 if kind not in ("navigation", "vision") or m["state"] != "stopped":
                     raise ValueError("invalid replay selection")
@@ -197,6 +243,8 @@ class Collections:
                     str(domain),
                     "--kind",
                     kind,
+                    "--rate",
+                    str(rate),
                     "--paused",
                 ]
                 if data.get("fault"):
@@ -204,7 +252,15 @@ class Collections:
                 self.player = subprocess.Popen(
                     command, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL
                 )
-                self.replay_info = dict(robot=m["robot"], session=m["session"], domain=domain)
+                self.replay_info = dict(
+                    robot=m["robot"],
+                    session=m["session"],
+                    domain=domain,
+                    kind=kind,
+                    rate=rate,
+                    paused=True,
+                    fault=data.get("fault"),
+                )
             else:
                 if not running:
                     raise ValueError("no active dashboard replay")
@@ -225,6 +281,10 @@ class Collections:
                 ]
                 if subprocess.run(command, stdout=subprocess.DEVNULL).returncode:
                     raise ValueError("player service unavailable")
+                if action == "rate":
+                    v["rate"] = rate
+                elif action in ("pause", "resume"):
+                    v["paused"] = action == "pause"
             return dict(request=action, replay=self.replay_info)
 
     def close(self):

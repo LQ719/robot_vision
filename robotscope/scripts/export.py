@@ -17,13 +17,14 @@ def main():
     p.add_argument("--db", type=Path, default=ROOT / "data/history.sqlite")
     p.add_argument("--session")
     p.add_argument("--device")
+    p.add_argument("--instance")
     p.add_argument("--pid", type=int)
     p.add_argument("--from-ms", type=int)
     p.add_argument("--to-ms", type=int)
     p.add_argument("--format", choices=["json", "csv", "report"], default="report")
     p.add_argument("--output", type=Path)
     args = p.parse_args()
-    filters = dict(device=args.device, pid=args.pid)
+    filters = dict(device=args.device, instance=args.instance, pid=args.pid)
     filters.update({"from": args.from_ms, "to": args.to_ms})
     with closing(read_db(args.db)) as con:
         con.execute("BEGIN")
@@ -99,20 +100,25 @@ def main():
                     r = json.loads(row)
                     if r["kind"] != "sample":
                         continue
-                    dev = stats.setdefault(r["device"], [0, 0, 0.0, 0])
+                    dev = stats.setdefault((r["device"], r.get("instance")), [0, 0, 0.0, None])
                     cpu = (r["data"].get("system") or {}).get("cpu_pct")
                     dev[0] += 1
                     if cpu is not None:
                         dev[1] += 1
                         dev[2] += cpu
-                    dev[3] = max(dev[3], r["data"].get("agent", {}).get("queue_dropped", 0))
+                    dropped = (r["data"].get("agent") or {}).get("queue_dropped")
+                    if dropped is not None:
+                        dev[3] = dropped if dev[3] is None else max(dev[3], dropped)
                 print(
-                    "| 设备 | 样本数 | CPU 均值 (%) | Agent 累计队列丢弃峰值 |\n|---|---:|---:|---:|",
+                    "| 设备 | Agent 实例 | 样本数 | CPU 均值 (%) | Agent 累计队列丢弃峰值 |\n|---|---|---:|---:|---:|",
                     file=out,
                 )
-                for name, (count, n, total, drops) in stats.items():
+                for (name, instance), (count, n, total, drops) in stats.items():
                     mean = f"{total / n:.2f}" if n else "Unavailable"
-                    print(f"| {name} | {count} | {mean} | {drops} |", file=out)
+                    print(
+                        f"| {name} | {instance} | {count} | {mean} | {drops if drops is not None else '—'} |",
+                        file=out,
+                    )
                 print("\n## 故障时间线\n", file=out)
                 for i in query(con, "incidents", dict(session=session["id"], **filters, limit=500)):
                     print(

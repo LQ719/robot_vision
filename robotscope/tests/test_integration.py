@@ -84,6 +84,53 @@ class Integration(unittest.TestCase):
         wait_for(ready)
         return p
 
+    def test_launcher_reports_busy_ports_without_attaching_an_agent(self):
+        self.start_server()
+        second_db = Path(self.temp) / "second.sqlite"
+        for mode, web, occupied, flag in (
+            ("history", self.web, self.web, "--port"),
+            ("local", self.web, self.web, "--port"),
+            ("local", 0, self.port, "--telemetry-port"),
+        ):
+            with self.subTest(mode=mode, occupied=occupied):
+                result = subprocess.run(
+                    [
+                        ROOT / "scripts/run", mode, "--port", str(web),
+                        "--telemetry-port", str(self.port), "--db", second_db,
+                    ],
+                    env=dict(os.environ, ROBOTSCOPE_BIN=str(BIN)),
+                    capture_output=True, text=True, timeout=6,
+                )
+                self.assertEqual(result.returncode, 1, result.stderr)
+                self.assertIn(f"127.0.0.1:{occupied}", result.stderr)
+                self.assertIn(flag, result.stderr)
+        self.assertFalse(second_db.exists())
+        self.assertEqual(self.get("devices"), [])
+
+    def test_local_waits_for_its_receiver(self):
+        with tempfile.TemporaryFile(mode="w+") as output:
+            local = subprocess.Popen(
+                [
+                    ROOT / "scripts/run", "local", "--port", str(self.web),
+                    "--telemetry-port", str(self.port), "--db", self.db,
+                ],
+                env=dict(os.environ, ROBOTSCOPE_BIN=str(BIN)),
+                stdout=output, stderr=subprocess.STDOUT,
+            )
+            self.children.append(local)
+
+            def has_samples():
+                try:
+                    return bool(self.get("records?kind=sample"))
+                except OSError:
+                    return False
+
+            wait_for(has_samples)
+            local.terminate()
+            self.assertEqual(local.wait(6), 0)
+            output.seek(0)
+            self.assertNotIn("Connection refused", output.read())
+
     def test_agent_restart_receiver_sse_and_offline(self):
         server = self.start_server()
         agent = self.launch(

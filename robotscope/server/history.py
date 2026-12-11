@@ -16,6 +16,7 @@ CREATE TABLE IF NOT EXISTS records (
  session TEXT REFERENCES sessions ON DELETE CASCADE, id INTEGER, device TEXT, instance TEXT,
  received_ms INTEGER, kind TEXT, seq INTEGER, payload TEXT NOT NULL, PRIMARY KEY(session,id));
 CREATE INDEX IF NOT EXISTS record_lookup ON records(session,device,received_ms,id);
+CREATE INDEX IF NOT EXISTS record_instance_time ON records(session,device,instance,kind,received_ms,id,seq);
 CREATE INDEX IF NOT EXISTS record_time ON records(session,received_ms,id);
 CREATE TABLE IF NOT EXISTS events (
  session TEXT, id INTEGER, ordinal INTEGER, device TEXT, at_ms INTEGER, level TEXT, type TEXT, pid INTEGER,

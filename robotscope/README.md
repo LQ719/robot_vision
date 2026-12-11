@@ -1,6 +1,10 @@
-# RobotScope
+# RobotScope V2
+
+**Robotics Observability & Diagnostics Platform**
 
 在一台 Linux 设备上启动采集，就能在浏览器查看系统负载、进程线程、I/O、网卡和硬件。多台 Agent 连接到同一个 Server 时共享一次运行会话。关闭机器人后仍可查原始样本、事件和故障窗口。默认仅绑定 IPv4 回环地址。核心采集和 TCP 收发使用 C++17，历史、只读 HTTP 服务与可选 ROS 2 观察器使用 Python。
+
+运行总览默认打开一个明确的设备实例。“全部设备”展示每个实例独立的最近观测。左侧导航包含运行监控、数据管理和故障分析三组，共八个页面。所有静态资源由原 Python 服务从本机白名单提供，无需前端构建、CDN 或 Node 服务。[V2 操作手册、数据契约和板端验收](../docs/learning/RobotScope/19_V2观测与诊断.md) · [实际浏览器截图](../validation/robotscope/dashboard-v2)
 
 | 阶段 | 已实现和验证 | 尚待验证或规划 |
 |---|---|---|
@@ -48,7 +52,9 @@ robotscope/scripts/run export --db robotscope/data/field.sqlite --format csv --o
 robotscope/scripts/run export --db robotscope/data/field.sqlite --format json --output history.json
 ```
 
-历史界面可选择会话、设备、PID、时间和日志等级。拖动“历史采样”滑块可查看当时的进程和指标，“逐条播放”每秒前进一个样本，“更早的样本”向前翻页。“故障与诊断”点开事件编号可以查看实际覆盖秒数、状态、日志、核查线索及原始采样。导出的 JSON 保存完整记录，CSV 含常查列和原始 JSON。命令行默认查询最新会话，可传 `--session`、`--device`、`--pid`、`--from-ms` 和 `--to-ms`。
+Dashboard 默认使用 9410，实时接收器默认使用 9411。若已有服务占用 Dashboard 端口，可在 `run local` 或 `run history` 命令后加 `--port 0`，打开终端打印的地址。也可用 `--port 9413` 指定一个空闲端口。同时运行两个实时服务时，第二个还需要独立的遥测端口，例如 `--telemetry-port 9414`。可用 `ss -ltnp` 查看监听进程。
+
+历史页面可选会话、设备实例和接收时间范围。拖动时间轴可从整个会话定位，蓝色条带表示已加载的明细。上个 / 下个样本逐条检查，“播放”按记录间隔推进，可选 0.5×、1×、2×、5× 和 10×。点击事件详情可在触发时刻查看资源。故障工作台保留翻页前的证据，分别给出已保存记录和采样的覆盖时长。命令行 JSON、CSV 和 report 导出支持 `--session`、`--device`、`--instance`、`--pid`、`--from-ms` 和 `--to-ms`。
 
 ## PC / WSL 与 RK3576
 
@@ -99,7 +105,7 @@ ctest --test-dir robotscope/build --output-on-failure
 OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 .venv/bin/python robotscope/scripts/benchmark.py --out runs/robotscope-ab
 ```
 
-诊断工具在目标 PID 所在主机显式执行。跨机采集时可以用离线数据库副本建立本地索引，集中存储时需把产物和 manifest 带回 PC。网页只读。GDB 的 `--safe-stopped` 表示操作者已选择仿真、测试进程或已安全停机设备。perf 工具需与现场内核和访问权限相容。[调试教程](../docs/learning/RobotScope/10_日志与GDB.md) · [perf 与网络诊断](../docs/learning/RobotScope/11_perf与性能剖析.md) · [实测验收与未验项](../docs/learning/RobotScope/17_测试与验证.md)
+诊断工具在目标 PID 所在主机显式执行。跨机采集时可以用离线数据库副本建立本地索引，集中存储时需把产物和 manifest 带回 PC。遥测网页提供只读查询，录制和独立域回放各有显式启用开关。GDB 的 `--safe-stopped` 表示操作者已选择仿真、测试进程或已安全停机设备。perf 工具需与现场内核和访问权限相容。[调试教程](../docs/learning/RobotScope/10_日志与GDB.md) · [perf 与网络诊断](../docs/learning/RobotScope/11_perf与性能剖析.md) · [实测验收与未验项](../docs/learning/RobotScope/17_测试与验证.md)
 
 ## 工程文件清单
 
@@ -109,8 +115,8 @@ OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 .venv/bin/python robotscope/scripts/ben
 | [include/robotscope](include/robotscope) | common.hpp 管理配置和时间，collectors.hpp 声明采集器，queue.hpp 管理有界队列，wire.hpp 定义协议 |
 | [src/core](src/core)、[src/collectors](src/collectors) | agent.cpp / common.cpp 负责采样、调度和配置，system.cpp / process.cpp / network.cpp 分别读取 Linux 系统、进程线程和网络 |
 | [src/transport](src/transport) | client.cpp 连接、发送、重连，receiver.cpp 接收和分发连接，wire.cpp 编解码与处理部分读写 |
-| [server](server) | app.py 管理 HTTP/SSE 和进程，hub.py 分发记录，history.py 写 SQLite，query.py 提供查询，recorder.py 管理故障窗口 |
-| [dashboard](dashboard) | index.html、style.css、app.js 实现中文实时视图、历史播放、筛选和故障详情 |
+| [server](server) | app.py 管理 HTTP/SSE 和进程，hub.py 分发记录，history.py 写 SQLite，query.py 提供查询，observations.py 提供窗口、峰值趋势与会话统计，recorder.py 管理故障窗口 |
+| [dashboard](dashboard) | index.html 与 style.css 定义导航、工具栏与设计 Token，app.js、core/ 管理上下文与请求，components/ 提供图表、表格、抽屉与时间轴，pages/ 与 collection.js 实现八个页面 |
 | [agent.json](config/agent.json)、[adapter.py](adapters/ros2/adapter.py)、[hardware.cpp](adapters/rk3576/hardware.cpp) | 默认采集参数、ROS 观察器与板端驱动指标 |
 | [scripts](scripts) | run 启动，export.py 导出，diagnose.py 归档诊断，benchmark.py 实施视觉开关对照 |
 | [tests](tests)、[epoll_pipe.cpp](labs/epoll_pipe.cpp) | core.cpp、test_storage.py、test_ros.py、test_ros_loop.py、test_integration.py、dashboard_smoke.py 对应底层、数据库、适配器、DDS、协议联测和浏览器。另附独立 IPC/epoll 实验 |

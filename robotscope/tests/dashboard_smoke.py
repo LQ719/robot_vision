@@ -52,7 +52,7 @@ def exercise(database, full_window):
             RUN,
             "local",
             "--device",
-            "RK3576",
+            "RK3576-ui-fixture",
             "--port",
             str(port),
             "--telemetry-port",
@@ -67,11 +67,19 @@ def exercise(database, full_window):
         ready()
         with sync_playwright() as browser_tools:
             browser = browser_tools.chromium.launch(args=["--disable-dev-shm-usage"])
-            page = browser.new_page(viewport={"width": 1360, "height": 900})
+            page = browser.new_page(viewport={"width": 1366, "height": 768})
             errors = []
             page.on("pageerror", lambda e: errors.append(str(e)))
             page.goto(url, wait_until="domcontentloaded")
-            expect(page.locator("footer")).to_contain_text("RK3576", timeout=12000)
+            expect(page.locator("footer")).to_contain_text("RK3576-ui-fixture", timeout=12000)
+            page.locator(".kpi").first.evaluate("(node) => window.firstMetric = node")
+            page.get_by_role("button", name="暂停实时", exact=True).click()
+            frozen = page.locator("footer").inner_text()
+            page.wait_for_timeout(1300)
+            assert page.locator("footer").inner_text() == frozen
+            page.get_by_role("button", name="恢复实时", exact=True).click()
+            expect(page.locator("footer")).not_to_have_text(frozen)
+            assert page.locator(".kpi").first.evaluate("(node) => node === window.firstMetric")
             page.get_by_role("button", name="事件时间线", exact=True).click()
             expect(page.get_by_text(str(target.pid), exact=True).first).to_be_visible()
             if full_window:
@@ -85,7 +93,9 @@ def exercise(database, full_window):
                         break
                     time.sleep(1)
                 else:
-                    raise AssertionError("insufficient samples to fill the 60-second pre-trigger window")
+                    raise AssertionError(
+                        "insufficient samples to fill the 60-second pre-trigger window"
+                    )
             target.terminate()
             target.wait(3)  # A zombie still has /proc/PID until reaped.
             expect(page.get_by_text("process_disappeared", exact=True).first).to_be_visible(
@@ -127,10 +137,11 @@ def exercise(database, full_window):
                 page.on("pageerror", lambda e: errors.append(str(e)))
                 page.goto(url, wait_until="domcontentloaded")
                 expect(page.locator("#mode")).to_have_value("history")
+                expect(page.get_by_role("slider")).to_be_enabled()
                 page.get_by_role("slider").focus()
                 page.keyboard.press("Home")
                 expect(page.locator("footer")).to_contain_text(" · #1")
-                page.get_by_role("button", name="逐条播放").click()
+                page.get_by_role("button", name="播放", exact=True).click()
                 expect(page.locator("footer")).to_contain_text(" · #2", timeout=3000)
                 page.get_by_role("button", name="暂停回放").click()
                 for name in [
@@ -138,13 +149,14 @@ def exercise(database, full_window):
                     "网络通信",
                     "ROS 2 与机器人",
                     "事件时间线",
+                    "数据采集",
                     "历史运行",
                     "故障与诊断",
                 ]:
                     page.get_by_role("button", name=name, exact=True).click()
                     expect(page.locator("h1")).to_have_text(name)
                 assert not errors, errors
-                print("7 views, offline replay and event details passed")
+                print("8 views, offline replay and event details passed")
             finally:
                 stop(history)
             browser.close()
@@ -162,6 +174,25 @@ if __name__ == "__main__":
     p.add_argument(
         "--full-window", action="store_true", help="fill and check the full 60s/30s recorder window"
     )
+    p.add_argument(
+        "--archive",
+        type=Path,
+        help="run the viewport and interaction matrix on an existing SQLite archive",
+    )
+    p.add_argument(
+        "--collection-root",
+        type=Path,
+        help="optional directory of labeled recording fixtures for archive acceptance",
+    )
+    p.add_argument(
+        "--vision-db", type=Path, help="optional recorded ROS/RKNN telemetry for the six robot tabs"
+    )
+    p.add_argument("--screenshots", type=Path, help="save the eight 1440 × 900 archive views")
     args = p.parse_args()
+    if args.archive:
+        from dashboard_archive import archive_views
+
+        archive_views(args.archive, args.collection_root, args.vision_db, args.screenshots)
+        raise SystemExit(0)
     with tempfile.TemporaryDirectory() as temp:
         exercise(args.db or Path(temp) / "smoke.sqlite", args.full_window)
