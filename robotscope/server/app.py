@@ -85,6 +85,9 @@ class Server(ThreadingHTTPServer):
 
 
 class Handler(BaseHTTPRequestHandler):
+    # Apply the socket timeout before the server reads the first request line.
+    timeout = 4
+
     def do_POST(self):
         try:
             if self.path != "/api/collection":
@@ -140,7 +143,6 @@ class Handler(BaseHTTPRequestHandler):
         self.wfile.write(body)
 
     def do_GET(self):
-        self.connection.settimeout(4)
         url = urlsplit(self.path)
         try:
             if url.path in ASSETS:

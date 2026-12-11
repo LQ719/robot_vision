@@ -84,6 +84,12 @@ class Integration(unittest.TestCase):
         wait_for(ready)
         return p
 
+    def test_unused_browser_preconnection_expires(self):
+        self.start_server()
+        with socket.create_connection(("127.0.0.1", self.web), timeout=8) as idle:
+            self.assertEqual(idle.recv(1), b"")
+        self.assertEqual(self.get("status")["mode"], "live")
+
     def test_launcher_reports_busy_ports_without_attaching_an_agent(self):
         self.start_server()
         second_db = Path(self.temp) / "second.sqlite"
