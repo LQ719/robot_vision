@@ -1,5 +1,7 @@
 # 鲁班猫 3 机器人视觉
 
+RobotScope V2.1 将同一台机器的系统采样、ROS 2 业务话题、探索任务和故障窗口接入本地网页。可在历史模式查看本仓库保存的地图、DFS 路径、房间物体和原始同帧检测。[启动与使用](robotscope/README.md) · [现场数据与验收](docs/learning/RobotScope/20_V2.1全仓迁移与验收.md)
+
 默认探索入口支持异步 YOLO 识别、跨视角物体计数、RViz 语义标记和返航后的房间总结图。[运行、图片位置与板端实测](ros2_ws/src/autonomous_exploration/docs/room-semantics.md)
 
 ROS 2 工作区中的 C++17 自主探索包使用 360° 激光、轮式里程计、动态拓扑 DFS 和 A*。原 Fortress 房间与独立二维场景的测试数据可在包内查阅。[自主探索构建与运行](ros2_ws/src/autonomous_exploration/README.md) · [探索实验记录](ros2_ws/src/autonomous_exploration/docs/experiments.md)

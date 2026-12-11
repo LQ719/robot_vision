@@ -36,6 +36,8 @@ Json SystemCollector::sample(const fs::path& disk_path) {
       cores.push_back(
           {{"name", label},
            {"pct", percent},
+           {"online", true},
+           {"governor", read_text(cpu_path / "cpufreq/scaling_governor", 128).value_or("")},
            {"khz", number_file(cpu_path / "cpufreq/scaling_cur_freq")},
            {"throttle_count", number_file(cpu_path / "thermal_throttle/core_throttle_count")}});
     }
@@ -51,6 +53,8 @@ Json SystemCollector::sample(const fs::path& disk_path) {
   }
   for (auto [field, key] : {std::pair{"mem_total", "MemTotal:"},
                             {"mem_available", "MemAvailable:"},
+                            {"buffers", "Buffers:"},
+                            {"cached", "Cached:"},
                             {"swap_total", "SwapTotal:"},
                             {"swap_free", "SwapFree:"}})
     result[field] = values.count(key) ? Json(values.at(key)) : Json(nullptr);
@@ -114,6 +118,11 @@ Json metadata(const Config& cfg) {
           {"interval_ms", cfg.interval_ms},
           {"self", cfg.self},
           {"names", cfg.names},
+          {"critical_names", cfg.critical_names},
+          {"critical_pids", cfg.critical_pids},
+          {"command_lines", cfg.command_lines},
+          {"version", "2.1"},
+          {"wire_version", 1},
           {"pids", cfg.pids},
           {"fd_every", cfg.fd_every},
           {"queue_capacity", cfg.queue}};

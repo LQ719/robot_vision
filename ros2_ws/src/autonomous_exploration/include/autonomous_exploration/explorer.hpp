@@ -177,6 +177,8 @@ class Explorer {
   std::vector<Frontier> fronts_;
   std::vector<Point> route_, trajectory_;
   std::vector<TravelPhase> phases_;
+  std::vector<double>
+      trajectory_stamps_;  // Source scan time. Recovered legacy points have no stamp.
   TravelPhase phase_{TravelPhase::Dfs};
   std::unordered_map<std::uint64_t, unsigned> first_visit_;
   unsigned goal_serial_{};

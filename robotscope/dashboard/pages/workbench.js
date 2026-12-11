@@ -1,0 +1,494 @@
+import { S } from "../core/store.js";
+import { ts, fmt, gib, mib, valid } from "../core/metrics.js";
+import { el, panel, kv, set, button, note } from "../components/ui.js";
+import { table } from "../components/tables.js";
+import { interpret } from "../core/interpret.js";
+import { distributionPanel } from "../components/distribution.js";
+import { guide } from "../components/business.js";
+import {
+  missionView,
+  overviewBusiness,
+  missionsList,
+  asset,
+} from "./missions.js";
+import { experiments } from "./experiments.js";
+import { overview } from "./overview.js";
+import { robot } from "./robot.js";
+
+export const groups = [
+  [
+    "运行监控",
+    [
+      ["overview", "运行总览"],
+      ["hardware", "系统与硬件"],
+      ["process", "进程与线程"],
+      ["network", "网络通信"],
+    ],
+  ],
+  [
+    "机器人观测",
+    [
+      ["map", "地图与定位"],
+      ["exploration", "自主探索"],
+      ["plans", "路径规划"],
+      ["vision", "视觉与语义感知"],
+      ["robot", "ROS 2 与机器人"],
+      ["patrol", "导航与巡检"],
+    ],
+  ],
+  [
+    "算法与实验",
+    [
+      ["performance", "性能分析"],
+      ["experiments", "实验对比"],
+      ["training", "模型训练与评估"],
+    ],
+  ],
+  [
+    "数据管理",
+    [
+      ["collection", "数据采集"],
+      ["history", "历史运行"],
+      ["reports", "报告中心"],
+    ],
+  ],
+  [
+    "故障分析",
+    [
+      ["events", "事件时间线"],
+      ["incidents", "故障与诊断"],
+    ],
+  ],
+  ["系统管理", [["settings", "设备与服务配置"]]],
+];
+function preview(root) {
+  const p = panel(root, "实时相机预览", 12, "独立 JPEG 通道 · 仅在打开时请求"),
+    img = el("img", "preview-frame"),
+    status = note(p, "");
+  const b = button("打开检测图", () => start("annotated")),
+    raw = button("打开原始相机图", () => start("raw")),
+    stopBtn = button("停止预览", stop);
+  p.firstChild.append(b, raw, stopBtn);
+  p.append(img);
+  img.hidden = true;
+  let timer = 0,
+    ctrl,
+    src,
+    kind;
+  function stop() {
+    kind = null;
+    clearTimeout(timer);
+    ctrl?.abort();
+    if (src) URL.revokeObjectURL(src);
+    src = null;
+    img.removeAttribute("src");
+    img.hidden = true;
+    stopBtn.hidden = true;
+  }
+  async function read() {
+    if (!kind || document.hidden) {
+      stop();
+      return;
+    }
+    ctrl = new AbortController();
+    const signal = ctrl.signal;
+    try {
+      const res = await fetch(
+        asset("preview", {
+          kind,
+          session: S.session,
+          instance: S.instance,
+          device: S.device,
+        }),
+        { signal, cache: "no-store" },
+      );
+      if (res.status === 204) {
+        if (src) URL.revokeObjectURL(src);
+        src = null;
+        img.removeAttribute("src");
+        img.hidden = true;
+        set(status, "等待本实例的新帧，请检查独立预览观察器和图像话题。");
+      } else if (res.ok) {
+        const meta = JSON.parse(
+            decodeURIComponent(res.headers.get("X-Frame-Info")),
+          ),
+          blob = await res.blob();
+        if (!kind || signal.aborted) return;
+        const next = URL.createObjectURL(blob);
+        img.src = next;
+        if (src) URL.revokeObjectURL(src);
+        src = next;
+        img.hidden = false;
+        set(
+          status,
+          meta.topic +
+            " · " +
+            meta.width +
+            "×" +
+            meta.height +
+            " · " +
+            meta.frame +
+            " · 曝光 " +
+            meta.stamp_ns +
+            " ns · JPEG " +
+            fmt(blob.size / 1024) +
+            " KiB",
+        );
+      } else throw Error((await res.json()).error || res.statusText);
+    } catch (e) {
+      if (!signal.aborted) set(status, e.message);
+    }
+    if (kind && !signal.aborted) timer = setTimeout(read, 1000);
+  }
+  function start(k) {
+    stop();
+    kind = k;
+    stopBtn.hidden = false;
+    read();
+  }
+  const visibility = () => {
+    if (document.hidden) stop();
+  };
+  document.addEventListener("visibilitychange", visibility);
+  stop();
+  return {
+    update(c) {
+      const enabled =
+        c.live && !S.paused && S.status.settings?.preview_enabled && S.device;
+      p.hidden = !c.live;
+      b.disabled = raw.disabled = !enabled;
+      if (!enabled) {
+        stop();
+        set(
+          status,
+          c.live
+            ? "采集端与 Server 需显式配置 preview-root 并启动 run preview。"
+            : "历史模式可从所选任务查看已保存的同帧证据图。",
+        );
+      } else if (!kind) set(status, "选择原始相机或检测图以启用低频订阅");
+    },
+    dispose() {
+      stop();
+      document.removeEventListener("visibilitychange", visibility);
+    },
+  };
+}
+function hardware(root, actions) {
+  const p = panel(root, "资源竞争与业务进程", 7),
+    tableRows = table(
+      p,
+      ["受监控进程", "CPU 单核 %", "RSS MiB", "线程", "启动标识"],
+      { limit: 5 },
+    );
+  const q = panel(root, "内存与加速器", 5),
+    stats = kv(q);
+  const core = panel(root, "各核运行条件", 12),
+    cpu = table(core, ["核心", "负载 %", "频率 MHz", "调频策略", "在线观测"], {
+      limit: 10,
+    });
+  const rest = el("details", "advanced span-12");
+  rest.append(el("summary", "", "系统趋势、磁盘与温区明细"));
+  const more = el("div", "grid");
+  rest.append(more);
+  root.append(rest);
+  const old = overview(more, actions);
+  return {
+    update(c) {
+      const d = c.data,
+        s = d.system || {},
+        h = d.hardware || {};
+      tableRows(
+        [...(d.processes || [])]
+          .sort((a, b) => (b.cpu_pct ?? -1) - (a.cpu_pct ?? -1))
+          .map((v) => [
+            {
+              text: v.name || String(v.pid),
+              action: () => actions.navigate("process"),
+            },
+            fmt(v.cpu_pct),
+            mib(v.rss),
+            v.threads,
+            v.start_ticks,
+          ]),
+      );
+      stats([
+        [
+          "系统内存可用 / 总量",
+          gib(s.mem_available) + " / " + gib(s.mem_total) + " GiB",
+        ],
+        ["缓存 / 缓冲", mib(s.cached) + " / " + mib(s.buffers) + " MiB"],
+        [
+          "NPU / GPU",
+          fmt(h.npu?.load_pct) + " / " + fmt(h.gpu?.load_pct) + "%",
+        ],
+        ["采样开销", fmt(d.agent?.collect_ms) + " ms"],
+      ]);
+      cpu(
+        (s.cores || []).map((v) => [
+          v.name,
+          fmt(v.pct),
+          fmt(valid(v.khz) ? v.khz / 1000 : null),
+          v.governor || "未记录",
+          v.online === true ? "本次在线" : "归档未标记",
+        ]),
+      );
+      if (rest.open) old.update(c);
+      rest.ontoggle = () => {
+        if (rest.open) old.update(c);
+      };
+    },
+    dispose: old.dispose,
+  };
+}
+function settings(root) {
+  const scope = kv(panel(root, "设备与实例", 6)),
+    svc = kv(panel(root, "观测服务与存储", 6)),
+    config = kv(panel(root, "采集与告警配置", 12));
+  return {
+    update(c) {
+      const m =
+          S.devices.find(
+            (v) => v.device === S.device && v.instance === S.instance,
+          )?.metadata || {},
+        v = S.status.settings || {};
+      scope([
+        ["设备", S.device],
+        ["Agent 实例", S.instance],
+        ["遥测 Session", S.session],
+        ["版本 / Git", [m.version, m.git].filter(Boolean).join(" / ")],
+        ["操作系统 / 内核", [m.os, m.kernel].filter(Boolean).join(" / ")],
+      ]);
+      svc([
+        ["当前服务版本", S.status.version],
+        [
+          "数据库 / 当前服务状态",
+          S.status.db + " · " + (S.status.storage?.state || "只读"),
+        ],
+        ["任务 / 录制根目录", v.mission_root + " · " + v.collection_root],
+        [
+          "当前服务录制 / 回放权限",
+          (S.status.recording?.enabled ? "开启" : "关闭") +
+            " / " +
+            (v.enable_replay ? "开启" : "关闭"),
+        ],
+        ["预览服务配置", v.preview_enabled ? "开启" : "关闭"],
+        ["当前服务窗口 前 / 后", fmt(v.pre_s) + " / " + fmt(v.post_s) + " s"],
+        ["当前服务数据库配额", fmt(v.max_mib) + " MiB"],
+      ]);
+      config([
+        ["采样周期", fmt(m.interval_ms) + " ms"],
+        ["匹配进程名", (m.names || []).join(", ") || "未记录名称"],
+        ["显式 PID", (m.pids || []).join(", ") || "无已记录 PID"],
+        [
+          "常驻进程策略",
+          JSON.stringify({
+            names: m.parameters?.critical_names ?? [],
+            pids: m.parameters?.critical_pids ?? [],
+          }),
+        ],
+        ["遥测协议版本", m.wire_version],
+        [
+          "观察器业务告警配置",
+          Array.isArray(c.data.ros?.rules)
+            ? c.data.ros.rules
+                .map(
+                  (r) =>
+                    r.topic +
+                    " · " +
+                    r.name +
+                    " · " +
+                    r.metric +
+                    " " +
+                    r.direction +
+                    " " +
+                    r.trigger +
+                    " / " +
+                    r.hold_s +
+                    " s，恢复 " +
+                    r.clear +
+                    " / " +
+                    r.clear_s +
+                    " s",
+                )
+                .join("；") || "本快照未启用业务数值规则"
+            : "采样未记录",
+        ],
+        [
+          "观察器 / DDS 域",
+          (c.data.ros?.available ? "快照可用" : "未取得快照") +
+            " / " +
+            (c.data.ros?.domain ?? "—"),
+        ],
+        [
+          "采样内阈值",
+          m.parameters
+            ? Object.entries(m.parameters)
+                .filter(([k]) => /warn|seconds|growth|temp|threshold/.test(k))
+                .map(([k, v]) => k + "=" + v)
+                .join(" · ") || "未登记阈值"
+            : "旧样本缺少配置",
+        ],
+      ]);
+    },
+  };
+}
+export function install(pages) {
+  pages.hardware = hardware;
+  pages.settings = settings;
+  for (const k of [
+    "patrol",
+    "experiments",
+    "training",
+    "performance",
+    "reports",
+  ])
+    pages[k] = (r, a) => experiments(r, a, k);
+  for (const k of ["map", "exploration", "plans", "vision"])
+    pages[k] = (r, a) => {
+      let live = null,
+        archive;
+      if (k === "vision") {
+        live = preview(r);
+        const buttonRow = el("div", "actions span-12");
+        buttonRow.append(
+          button("查看当前推理阶段与队列", () => {
+            S.robotTab = "vision";
+            a.navigate("robot");
+          }),
+        );
+        r.append(buttonRow);
+      }
+      if (k === "map" || k === "plans") {
+        const t = panel(r, "当前遥测位姿与路径", 12, "仅叠加相同 frame 的观测");
+        const details = el("details");
+        details.append(el("summary", "", "展开遥测空间视图"));
+        t.append(details);
+        const host = el("div", "grid");
+        details.append(host);
+        live = overviewBusiness(host, a);
+      }
+      archive = missionView(r, a, k);
+      return {
+        update(c) {
+          live?.update(c);
+          archive.update(c);
+        },
+        dispose() {
+          live?.dispose();
+          archive.dispose();
+        },
+      };
+    };
+}
+export function decorate(root, actions, page, view) {
+  const first = {
+    overview: "task",
+    network: "peer",
+    process: "resource",
+    hardware: "resource",
+    robot: "qos",
+    vision: "output",
+    plans: "task",
+    map: "imu",
+    collection: "backlog",
+    incidents: "resource",
+    history: "response",
+    training: "inference",
+    events: "peer",
+    settings: "qos",
+  };
+  let current,
+    overviewExtra,
+    insight = null,
+    previous = null;
+  const questions = {
+    overview: [
+      ["机器人正在做什么", "task"],
+      ["感知是否更新", "vision"],
+    ],
+    hardware: [
+      ["哪个匹配进程占用单核最多", "cpu"],
+      ["内存是否在增长", "memory"],
+      ["NPU 是否伴随推理变慢", "accelerator"],
+    ],
+    process: [
+      ["当前匹配进程的主要负载", "cpu"],
+      ["同启动实例的 RSS 变化", "memory"],
+    ],
+    robot: [
+      ["业务话题更新情况", "links"],
+      ["当前任务进展", "task"],
+    ],
+    vision: [
+      ["当前视觉输出", "vision"],
+      ["同源阶段耗时变化", "compare"],
+      ["推理队列", "queue"],
+    ],
+    incidents: [
+      ["光标处的资源证据", "cpu"],
+      ["光标处的通信证据", "links"],
+    ],
+  };
+  if (questions[page]) {
+    const p = panel(root, "当前观测能说明什么", 12);
+    const archivePhoto =
+      page === "vision" && S.mode === "history"
+        ? root.querySelector(".evidence-image")?.closest(".panel")
+        : null;
+    if (archivePhoto?.nextElementSibling)
+      archivePhoto.nextElementSibling.after(p);
+    else root.prepend(p);
+    insight = kv(p);
+  }
+  if (page === "overview") {
+    const b = el("div", "grid span-12");
+    root.prepend(b);
+    overviewExtra = overviewBusiness(b, actions);
+  }
+  const closeDistribution = page === "history" ? distributionPanel(root) : null;
+  const diagnostic = guide(
+    root,
+    () => current,
+    actions,
+    first[page] || "task",
+    page,
+  );
+  return {
+    update(c) {
+      current = c;
+      if (insight && previous !== String(c.last?.id) + c.stale) {
+        previous = String(c.last?.id) + c.stale;
+        const data = interpret(c);
+        insight(questions[page].map(([k, v]) => [k, data[v]]));
+      }
+      view?.update?.(c);
+      overviewExtra?.update(c);
+      diagnostic();
+    },
+    dispose() {
+      view?.dispose?.();
+      overviewExtra?.dispose();
+      closeDistribution?.();
+    },
+  };
+}
+export async function setupMissions(refresh) {
+  const field = document.getElementById("mission-field"),
+    sel = document.getElementById("mission");
+  field.hidden = false;
+  try {
+    const rows = await missionsList();
+    sel.replaceChildren(
+      new Option("独立任务归档…", ""),
+      ...rows.map(
+        (r) => new Option((r.fixture ? "测试夹具 · " : "") + r.id, r.id),
+      ),
+    );
+    sel.onchange = () => {
+      S.mission = sel.value;
+      refresh();
+    };
+  } catch (e) {
+    sel.replaceChildren(new Option(e.message, ""));
+  }
+}

@@ -18,10 +18,14 @@ from history import Writer, encode, read_db, wall_ms
 from hub import Hub
 from query import query
 from collection_view import Collections
+from preview import Preview
+from missions import Missions
+from experiments import Experiments
 
 ROOT = Path(__file__).resolve().parents[1]
 ASSETS = {
     "/": ("index.html", "text/html; charset=utf-8"),
+    "/workbench.css": ("workbench.css", "text/css"),
     "/app.js": ("app.js", "text/javascript"),
     "/collection.js": ("collection.js", "text/javascript"),
     "/style.css": ("style.css", "text/css"),
@@ -30,6 +34,14 @@ ASSETS = {
 # Explicit local ES module allowlist. Never resolve client-supplied filesystem paths.
 for asset in (
     "core/api.js",
+    "core/evidence.js",
+    "core/interpret.js",
+    "components/business.js",
+    "components/distribution.js",
+    "components/spatial.js",
+    "pages/experiments.js",
+    "pages/missions.js",
+    "pages/workbench.js",
     "core/store.js",
     "core/metrics.js",
     "components/ui.js",
@@ -110,14 +122,19 @@ class Handler(BaseHTTPRequestHandler):
     def log_message(self, *args):
         pass
 
-    def reply(self, status, mime, body):
+    def reply(self, status, mime, body, filename=None, headers=None):
         self.send_response(status)
         self.send_header("Content-Type", mime)
+        if filename:
+            self.send_header("Content-Disposition", f'attachment; filename="{filename}"')
+        for k, v in (headers or {}).items():
+            self.send_header(k, v)
         self.send_header("Content-Length", str(len(body)))
         self.send_header("Cache-Control", "no-store")
         self.send_header("X-Content-Type-Options", "nosniff")
         self.send_header(
-            "Content-Security-Policy", "default-src 'self'; object-src 'none'; frame-ancestors 'none'"
+            "Content-Security-Policy",
+            "default-src 'self'; img-src 'self' blob:; object-src 'none'; frame-ancestors 'none'",
         )
         self.end_headers()
         self.wfile.write(body)
@@ -137,6 +154,8 @@ class Handler(BaseHTTPRequestHandler):
                     session=w.session if w else None,
                     mode="live" if w else "history",
                     server_ms=wall_ms(),
+                    version="2.1",
+                    settings=getattr(self.server, "settings", {}),
                     db=str(self.server.path),
                     storage=w.status() if w else None,
                     recording=dict(
@@ -145,6 +164,103 @@ class Handler(BaseHTTPRequestHandler):
                         and self.server.collection.child.poll() is None,
                     ),
                 )
+            elif url.path == "/api/preview":
+                writer = self.server.writer
+                result = self.server.preview.frame(args, writer.session if writer else None)
+                if not result:
+                    self.reply(204, "image/jpeg", b"")
+                else:
+                    meta, jpg = result
+                    from urllib.parse import quote
+
+                    self.reply(
+                        200,
+                        "image/jpeg",
+                        jpg,
+                        headers={"X-Frame-Info": quote(json.dumps(meta, separators=(",", ":")))},
+                    )
+                return
+            elif url.path == "/api/diagnostic-report":
+                with closing(read_db(self.server.path)) as con:
+                    con.execute("BEGIN")
+                    data = query(con, "incident", dict(args, focus="1", limit="1"))
+                    related = []
+                    if data:
+                        related = [
+                            dict(row)
+                            for row in con.execute(
+                                """SELECT e.id,e.at_ms,e.level,e.type,e.pid,e.detail
+                          FROM incident_records m JOIN events e ON e.session=m.session AND e.id=m.id
+                          WHERE m.incident_id=? ORDER BY e.id,e.ordinal LIMIT 128""",
+                                (data["incident_id"],),
+                            )
+                        ]
+                if not data:
+                    self.reply(404, "application/json", b"{}")
+                    return
+                report = {
+                    k: data.get(k)
+                    for k in (
+                        "incident_id",
+                        "device",
+                        "instance",
+                        "session",
+                        "state",
+                        "at_ms",
+                        "last_trigger_ms",
+                        "first_id",
+                        "last_trigger_id",
+                        "configured_window_ms",
+                        "coverage",
+                        "sample_coverage",
+                        "gaps",
+                        "focus_records",
+                        "clues",
+                        "artifacts",
+                    )
+                }
+                report.update(
+                    product="RobotScope 2.1",
+                    generated_ms=wall_ms(),
+                    triggers=json.loads(data["triggers"]),
+                    source="SQLite incident_records / records",
+                    root_cause=None,
+                    related_events=related,
+                    unknowns=[
+                        "根因与实际业务影响需独立证据",
+                        "窗口封存时间不能用于确定业务恢复时间",
+                    ],
+                    next_checks=data.get("clues")
+                    or ["按触发时刻对齐同一实例的资源、话题接收、任务状态和原始日志。"],
+                    evidence_limit="触发附近的实际样本投影。完整记录可按会话、实例和故障编号分页读取。",
+                )
+                self.reply(
+                    200, "application/json", encode(report).encode(), "robotscope-incident.json"
+                )
+                return
+            elif url.path == "/api/missions":
+                result = self.server.missions.catalog()
+            elif url.path == "/api/mission":
+                result = self.server.missions.load(args.get("id"))
+            elif url.path == "/api/detections":
+                result = self.server.missions.detections(
+                    args.get("id"), args.get("offset", 0), args.get("limit", 12)
+                )
+            elif url.path == "/api/experiments":
+                result = self.server.experiments.catalog()
+            elif url.path == "/api/experiment":
+                result = self.server.experiments.data(args.get("id"), args.get("file"))
+            elif url.path in ("/api/mission-asset", "/api/experiment-asset"):
+                if url.path == "/api/mission-asset":
+                    name, mime, data = self.server.missions.asset(
+                        args.get("id"), args.get("kind"), args.get("object")
+                    )
+                else:
+                    name, mime, data = self.server.experiments.asset(
+                        args.get("id"), args.get("file")
+                    )
+                self.reply(200, mime, data, name if args.get("download") == "1" else None)
+                return
             elif url.path == "/api/collection":
                 result = self.server.collection.view(
                     args.get("robot"), args.get("session"), args.get("telemetry_session")
@@ -170,6 +286,8 @@ class Handler(BaseHTTPRequestHandler):
             elif url.path in {
                 "/api/" + name
                 for name in (
+                    "distribution",
+                    "lifecycles",
                     "window",
                     "timeline",
                     "latest",
@@ -195,7 +313,7 @@ class Handler(BaseHTTPRequestHandler):
             return
         except (sqlite3.Error, OSError) as e:
             self.reply(503, "application/json", encode({"error": str(e)}).encode())
-        except (KeyError, TypeError, ValueError, OverflowError) as e:
+        except (KeyError, TypeError, ValueError, OverflowError, RecursionError, ImportError) as e:
             self.reply(400, "application/json", encode({"error": str(e)}).encode())
 
 
@@ -206,7 +324,9 @@ def run(options):
         with closing(read_db(path)) as con:
             if (
                 con.execute("SELECT 1 FROM sqlite_master WHERE name='sessions'").fetchone()
-                and con.execute("SELECT 1 FROM sessions WHERE id=?", (options.session_id,)).fetchone()
+                and con.execute(
+                    "SELECT 1 FROM sessions WHERE id=?", (options.session_id,)
+                ).fetchone()
             ):
                 raise ValueError("this telemetry session already exists")
     stop = threading.Event()
@@ -228,6 +348,19 @@ def run(options):
             ) from exc
         raise
     http.timeout = 0.15
+    http.preview = Preview(options.preview_root if not options.history else None)
+    http.missions = Missions(options.mission_root)
+    http.experiments = Experiments(ROOT.parent)
+    http.settings = dict(
+        mission_root=str(http.missions.files.root),
+        collection_root=str(options.collection_root.resolve()),
+        preview_enabled=bool(http.preview.root),
+        enable_replay=options.enable_replay,
+        pre_s=None if options.history else options.pre,
+        post_s=None if options.history else options.post,
+        max_mib=None if options.history else options.max_mib,
+        wire_version=1,
+    )
     http.path, http.writer, http.hub = path, None, None
     http.collection = Collections(
         options.collection_root,
@@ -315,13 +448,17 @@ def main():
     p = argparse.ArgumentParser(description="Read-only RobotScope dashboard")
     p.add_argument("--db", type=Path, default=ROOT / "data/history.sqlite")
     p.add_argument("--history", action="store_true")
+    p.add_argument("--mission-root", type=Path, default=ROOT.parent / "ros2_ws/exploration_runs")
+    p.add_argument("--preview-root", type=Path)
     p.add_argument("--collection-root", type=Path, default=ROOT / "data/sessions")
     p.add_argument("--collection-robot", default="robot01")
     p.add_argument(
         "--collection-environment", choices=("simulation", "real_robot"), default="simulation"
     )
     p.add_argument(
-        "--enable-recording", action="store_true", help="enable local dashboard recording start/stop"
+        "--enable-recording",
+        action="store_true",
+        help="enable local dashboard recording start/stop",
     )
     p.add_argument(
         "--enable-replay", action="store_true", help="enable localhost isolated sensor playback"

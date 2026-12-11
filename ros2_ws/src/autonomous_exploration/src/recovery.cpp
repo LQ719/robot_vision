@@ -1,5 +1,7 @@
 #include "autonomous_exploration/explorer.hpp"
 #include <fstream>
+#include <limits>
+#include <sstream>
 #include <yaml-cpp/yaml.h>
 
 namespace ae {
@@ -129,6 +131,22 @@ std::unique_ptr<Explorer> Explorer::recover(Config cfg, Footprint body,
   }
   if (!trajectory.eof())
     throw std::invalid_argument("读取快照轨迹失败");
+
+  // Optional display metadata never determines whether navigation can recover.
+  explorer->trajectory_stamps_.assign(explorer->trajectory_.size(),
+                                      std::numeric_limits<double>::quiet_NaN());
+  std::ifstream stamps(dir / "trajectory_time.csv");
+  if (std::getline(stamps, line) && line == "index,scan_stamp_s") {
+    for (std::size_t i = 0; i < explorer->trajectory_stamps_.size() && std::getline(stamps, line);
+         ++i) {
+      std::istringstream row(line);
+      std::size_t index;
+      char comma;
+      double stamp;
+      if (row >> index >> comma >> stamp && index == i && comma == ',' && std::isfinite(stamp))
+        explorer->trajectory_stamps_[i] = stamp;
+    }
+  }
 
   const bool has_modes = std::filesystem::exists(dir / "trajectory_modes.csv");
   std::ifstream modes(dir / "trajectory_modes.csv");

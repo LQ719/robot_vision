@@ -12,6 +12,7 @@ import uuid
 from pathlib import Path
 
 import yaml
+from business_rules import BusinessRules
 
 SENSORS = {"/scan", "/odom", "/imu", "/clock", "/tf", "/exploration/imu_odom"}
 VISUAL = {"/vision/performance", "/robot_vision/results", "/exploration/semantic_detections"}
@@ -24,21 +25,38 @@ TYPES = {
     "/tf": "tf2_msgs/msg/TFMessage",
     "/tf_static": "tf2_msgs/msg/TFMessage",
     "/rosout": "rcl_interfaces/msg/Log",
-    **{topic: "std_msgs/msg/String" for topic in VISUAL | {"/vision/status", "/exploration/status"}},
+    **{
+        topic: "std_msgs/msg/String" for topic in VISUAL | {"/vision/status", "/exploration/status"}
+    },
+}
+
+
+BUSINESS_TYPES = {
+    "/cmd_vel": "geometry_msgs/msg/Twist",
+    "/sim/cmd_vel_safe": "geometry_msgs/msg/Twist",
+    "/exploration/target": "geometry_msgs/msg/PoseStamped",
+    "/exploration/global_path": "nav_msgs/msg/Path",
+    "/joint_states": "sensor_msgs/msg/JointState",
 }
 
 
 class Observer:
-    def __init__(self, timeout):
+    def __init__(self, timeout, rules=(), camera_topics=()):
         self.timeout = timeout
+        self.camera_topics = set(camera_topics)
+        self.business_rules = BusinessRules(rules)
         self.adapter_id = uuid.uuid4().hex
         self.arrivals = collections.defaultdict(lambda: collections.deque(maxlen=32))
         self.watched = {}
         self.received = collections.Counter()
+        self.headers = {}
+        self.dds_lost = {}
+        self.decode_errors = {}
         self.scan = None
         self.timed_out = set()
         self.values = {}
         self.vision = {}
+        self.vision_sources = {}
         self.latencies = collections.defaultdict(lambda: collections.deque(maxlen=120))
         self.events = collections.deque(maxlen=64)
         self.serial = 0
@@ -58,15 +76,51 @@ class Observer:
         )
 
     def accept(self, topic, msg, now):
+        if self.arrivals[topic] and now - self.arrivals[topic][-1] > self.timeout:
+            self.arrivals[topic].clear()
+            self.headers.pop(topic, None)
+            self.latencies.pop(topic, None)
         self.arrivals[topic].append(now)
         self.received[topic] += 1
+        header = getattr(msg, "header", None)
+        stamp = getattr(header, "stamp", None)
+        if stamp is not None:
+            self.header(topic, stamp.sec * 1000000000 + stamp.nanosec, header.frame_id)
         if topic in self.timed_out:
             self.timed_out.remove(topic)
             self.log("sensor_restored", "INFO", topic)
         try:
             self.message(topic, msg)
-        except (ValueError, TypeError, KeyError, AttributeError, OverflowError, yaml.YAMLError) as e:
-            self.log("ros_decode_error", "WARN", topic + " " + str(e))
+            self.decode_errors.pop(topic, None)
+        except (
+            ValueError,
+            TypeError,
+            KeyError,
+            AttributeError,
+            OverflowError,
+            yaml.YAMLError,
+        ) as e:
+            error = str(e)[:300]
+            self.values.pop(topic, None)
+            self.vision.pop(topic, None)
+            self.latencies.pop(topic, None)
+            self.headers.pop(topic, None)
+            self.business_rules.observe(topic, {}, now, None, self.log)
+            if topic == "/scan":
+                self.scan = None
+            if self.decode_errors.get(topic) != error:
+                self.log("ros_decode_error", "WARN", topic + " " + error)
+            self.decode_errors[topic] = error
+
+    def header(self, topic, stamp, frame):
+        if not isinstance(stamp, int) or stamp < 0:
+            return
+        frame = str(frame or "")[:160]
+        last_frame, stamps = self.headers.get(topic, (None, None))
+        if frame != last_frame or stamps is None or stamps and stamp <= stamps[-1]:
+            stamps = collections.deque(maxlen=32)
+        stamps.append(stamp)
+        self.headers[topic] = frame, stamps
 
     def message(self, topic, msg):
         if topic in VISUAL or topic in {"/vision/status", "/exploration/status"}:
@@ -78,18 +132,36 @@ class Observer:
             if topic in VISUAL:
                 metrics = d.get("metrics", d)
                 fields = {
-                    k: v for k, v in metrics.items() if isinstance(v, (float, int)) and math.isfinite(v)
+                    k: v
+                    for k, v in metrics.items()
+                    if isinstance(v, (float, int)) and math.isfinite(v)
                 }
                 if isinstance(d.get("detections"), list):
                     fields["detection_count"] = len(d["detections"])
+                source = (d.get("session"), d.get("model"), d.get("backend"), d.get("epoch"))
+                if source != self.vision_sources.get(topic):
+                    self.vision_sources[topic] = source
+                    self.headers.pop(topic, None)
+                    self.latencies.pop(topic, None)
+                self.header(topic, d.get("stamp_ns"), d.get("frame_id") or d.get("optical_frame"))
+                for key in ("image_topic", "frame_id", "model", "backend", "session"):
+                    if isinstance(d.get(key), str):
+                        fields[key] = d[key][:160]
+                if isinstance(d.get("image_size"), list):
+                    fields["image_size"] = d["image_size"][:2]
                 latency = fields.get("inference_ms")
                 if latency is not None:
                     window = self.latencies[topic]
                     window.append(latency)
                     ordered = sorted(window)
                     for p in (50, 95, 99):
-                        fields[f"inference_p{p}_ms"] = ordered[math.ceil(len(ordered) * p / 100) - 1]
+                        fields[f"inference_p{p}_ms"] = ordered[
+                            math.ceil(len(ordered) * p / 100) - 1
+                        ]
                     fields["inference_samples"] = len(window)
+                self.business_rules.observe(
+                    topic, fields, self.arrivals[topic][-1], source, self.log
+                )
                 self.vision[topic] = fields
                 return
             previous = self.values.get(topic, {})
@@ -173,6 +245,38 @@ class Observer:
             ):
                 self.log("stop_feedback_missing", "WARN", topic + " stop verification failed")
             self.values[topic] = fields
+        elif topic == "/imu":
+            self.values[topic] = {
+                k: [getattr(getattr(msg, k), axis) for axis in "xyz"]
+                for k in ("linear_acceleration", "angular_velocity")
+            }
+        elif topic in ("/cmd_vel", "/sim/cmd_vel_safe"):
+            self.values[topic] = dict(linear=msg.linear.x, angular=msg.angular.z)
+        elif topic == "/joint_states":
+            self.values[topic] = dict(
+                names=list(msg.name[:24]),
+                positions=list(msg.position[:24]),
+                velocities=list(msg.velocity[:24]),
+            )
+        elif topic == "/exploration/global_path":
+            poses = msg.poses
+            stride = max(1, math.ceil(len(poses) / 96))
+            selected = list(poses[::stride])
+            if poses and (len(poses) - 1) % stride:
+                selected.append(poses[-1])
+            self.values[topic] = dict(
+                frame=msg.header.frame_id,
+                count=len(poses),
+                xy=[
+                    [p.pose.position.x, p.pose.position.y]
+                    for p in selected
+                    if p.header.frame_id in ("", msg.header.frame_id)
+                ],
+            )
+        elif topic == "/exploration/target":
+            self.values[topic] = dict(
+                frame=msg.header.frame_id, x=msg.pose.position.x, y=msg.pose.position.y
+            )
         elif topic == "/scan":
             self.scan = msg if 0 < len(msg.ranges) <= 32768 else None
         elif topic == "/clock":
@@ -186,15 +290,24 @@ class Observer:
             if not all(math.isfinite(value) for value in pose.values()):
                 self.values[topic] = None
                 raise ValueError("non-finite odometry")
+            q = getattr(msg.pose.pose, "orientation", None)
+            if q and all(math.isfinite(n) for n in (q.x, q.y, q.z, q.w)):
+                pose["yaw"] = math.atan2(
+                    2 * (q.w * q.z + q.x * q.y), 1 - 2 * (q.y * q.y + q.z * q.z)
+                )
             pose["frame"] = msg.header.frame_id
             self.values[topic] = pose
         elif topic in ("/tf", "/tf_static"):
-            self.values[topic] = [[t.header.frame_id, t.child_frame_id] for t in msg.transforms[:32]]
+            self.values[topic] = [
+                [t.header.frame_id, t.child_frame_id] for t in msg.transforms[:32]
+            ]
         elif topic == "/rosout":
             level = {10: "DEBUG", 20: "INFO", 30: "WARN", 40: "ERROR", 50: "FATAL"}.get(
                 msg.level, "INFO"
             )
-            inference = msg.level >= 40 and any(s in msg.msg.lower() for s in ("npu", "rknn", "推理"))
+            inference = msg.level >= 40 and any(
+                s in msg.msg.lower() for s in ("npu", "rknn", "推理")
+            )
             self.log("inference_error" if inference else "rosout", level, f"{msg.name} {msg.msg}")
 
     def snapshot(self, now):
@@ -202,16 +315,31 @@ class Observer:
         for topic, start in self.watched.items():
             times = self.arrivals[topic]
             age = now - (times[-1] if times else start)
-            continuous = topic in SENSORS or (
-                topic in ("/robot_vision/results", "/vision/performance") and bool(times)
+            continuous = (
+                topic in self.camera_topics
+                or topic in SENSORS
+                or (topic in ("/robot_vision/results", "/vision/performance") and bool(times))
             )
             if continuous and age > self.timeout and topic not in self.timed_out:
                 self.log(
-                    "sensor_timeout" if topic in SENSORS else "vision_result_timeout", "WARN", topic
+                    "sensor_timeout"
+                    if topic in SENSORS or topic in self.camera_topics
+                    else "vision_result_timeout",
+                    "WARN",
+                    topic,
                 )
                 self.timed_out.add(topic)
             span = times[-1] - times[0] if len(times) > 1 else 0
+            frame, stamps = self.headers.get(topic, (None, []))
             rates[topic] = dict(
+                decode_error=self.decode_errors.get(topic),
+                source_stamp_ns=str(stamps[-1]) if stamps else None,
+                frame=frame,
+                continuous=continuous,
+                header_hz=(len(stamps) - 1) * 1e9 / (stamps[-1] - stamps[0])
+                if len(stamps) > 1 and age <= self.timeout
+                else None,
+                dds_reported_lost=self.dds_lost.get(topic),
                 hz=(len(times) - 1) / span if span and age <= self.timeout else None,
                 interval_ms=(times[-1] - times[-2]) * 1000 if len(times) > 1 else None,
                 age_s=round(age, 3),
@@ -226,10 +354,17 @@ class Observer:
             stride = max(1, math.ceil(len(msg.ranges) / 96))
             for i in range(0, len(msg.ranges), stride):
                 r, angle = msg.ranges[i], msg.angle_min + i * msg.angle_increment
-                if math.isfinite(r) and math.isfinite(angle) and msg.range_min <= r <= msg.range_max:
+                if (
+                    math.isfinite(r)
+                    and math.isfinite(angle)
+                    and msg.range_min <= r <= msg.range_max
+                ):
                     points.append([round(r * math.cos(angle), 3), round(r * math.sin(angle), 3)])
             scan = dict(points=points, frame=msg.header.frame_id, beams=len(msg.ranges))
         return dict(
+            rules=self.business_rules.rules,
+            timeout_s=self.timeout,
+            domain=os.environ.get("ROS_DOMAIN_ID", "0"),
             scan=scan,
             adapter_id=self.adapter_id,
             mono_ms=int(now * 1000),
@@ -241,7 +376,9 @@ class Observer:
 
 
 def atomic_snapshot(path, data):
-    with tempfile.NamedTemporaryFile(mode="w", dir=path.parent, delete=False, encoding="utf-8") as f:
+    with tempfile.NamedTemporaryFile(
+        mode="w", dir=path.parent, delete=False, encoding="utf-8"
+    ) as f:
         name = f.name
         try:
             json.dump(data, f, ensure_ascii=False, allow_nan=False, separators=(",", ":"))
@@ -261,15 +398,45 @@ def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--output", type=Path, required=True)
     p.add_argument("--timeout", type=float, default=2)
+    p.add_argument(
+        "--rules",
+        type=Path,
+        help="local JSON array of workload-calibrated sustained business alert rules",
+    )
+    p.add_argument(
+        "--business-topics",
+        action="store_true",
+        help="observe low-bandwidth control, plan, goal and joint messages",
+    )
+    p.add_argument(
+        "--camera-topic",
+        action="append",
+        default=[],
+        help="opt in to direct Image/CompressedImage arrival and header measurements on this topic (max two)",
+    )
     args, ros_args = p.parse_known_args()
+    if len(args.camera_topic) > 2 or any(
+        not t.startswith("/") or len(t) > 200 for t in args.camera_topic
+    ):
+        p.error("--camera-topic requires up to two absolute topic names")
+    cameras = set(args.camera_topic)
+    observed_types = {**TYPES, **(BUSINESS_TYPES if args.business_topics else {})}
     if not math.isfinite(args.timeout) or args.timeout <= 0:
         p.error("timeout must be positive")
     args.output.parent.mkdir(parents=True, exist_ok=True)
     rclpy.init(args=ros_args)
-    node = rclpy.create_node("robotscope_observer", enable_rosout=False, start_parameter_services=False)
-    observer = Observer(args.timeout)
+    node = rclpy.create_node(
+        "robotscope_observer", enable_rosout=False, start_parameter_services=False
+    )
+    rules = []
+    if args.rules:
+        if args.rules.stat().st_size > 65536:
+            p.error("rules file exceeds 64 KiB")
+        rules = json.loads(args.rules.read_text())
+    observer = Observer(args.timeout, rules, cameras)
     subs, previous = {}, {}
     graph = {}
+    incompatible = set()
 
     def describe(endpoint):
         q = endpoint.qos_profile
@@ -293,6 +460,23 @@ def main():
                 publisher_count=len(pubs),
                 subscriber_count=len(sinks),
             )
+            mismatch = {
+                (a["node"], b["node"])
+                for a in info["publishers"]
+                for b in info["subscribers"]
+                if (a["reliability"] == "BEST_EFFORT" and b["reliability"] == "RELIABLE")
+                or (a["durability"] == "VOLATILE" and b["durability"] == "TRANSIENT_LOCAL")
+            }
+            if mismatch and name not in incompatible:
+                observer.log("qos_incompatible", "WARN", name + " · " + str(sorted(mismatch))[:360])
+                incompatible.add(name)
+            elif not mismatch and name in incompatible:
+                observer.log(
+                    "qos_pair_changed",
+                    "INFO",
+                    name + " · original incompatible pair no longer observed",
+                )
+                incompatible.remove(name)
             signature = (
                 tuple(sorted(bytes(e.endpoint_gid) for e in pubs)),
                 tuple(sorted(bytes(e.endpoint_gid) for e in sinks)),
@@ -301,28 +485,64 @@ def main():
                 observer.log("endpoints_changed", "INFO", name)
             previous[name] = signature
             topics[name] = info
-            if TYPES.get(name) in types and pubs and name not in subs:
+            message_type = observed_types.get(name)
+            if name in cameras:
+                message_type = next(
+                    (
+                        t
+                        for t in types
+                        if t in ("sensor_msgs/msg/Image", "sensor_msgs/msg/CompressedImage")
+                    ),
+                    None,
+                )
+            if message_type and message_type in types and pubs and name not in subs:
                 durability = (
                     DurabilityPolicy.TRANSIENT_LOCAL
                     if name in ("/tf_static", "/exploration/status", "/vision/status")
-                    and all(e.qos_profile.durability == DurabilityPolicy.TRANSIENT_LOCAL for e in pubs)
+                    and all(
+                        e.qos_profile.durability == DurabilityPolicy.TRANSIENT_LOCAL for e in pubs
+                    )
                     else DurabilityPolicy.VOLATILE
                 )
                 qos = QoSProfile(
-                    depth=8, reliability=ReliabilityPolicy.BEST_EFFORT, durability=durability
+                    depth=1 if name in cameras else 8,
+                    reliability=ReliabilityPolicy.BEST_EFFORT,
+                    durability=durability,
                 )
-                subs[name] = node.create_subscription(
-                    get_message(TYPES[name]),
-                    name,
-                    lambda msg, topic=name: observer.accept(topic, msg, time.monotonic()),
-                    qos,
-                )
+                from rclpy.qos_event import SubscriptionEventCallbacks, UnsupportedEventTypeError
+
+                def receive(msg, topic=name):
+                    observer.accept(topic, msg, time.monotonic())
+
+                def lost(event, topic=name):
+                    observer.dds_lost[topic] = int(event.total_count)
+                    observer.log(
+                        "dds_message_lost",
+                        "WARN",
+                        f"{topic} · middleware total={event.total_count} delta={event.total_count_change}",
+                    )
+
+                msg_type = get_message(message_type)
+                try:
+                    subs[name] = node.create_subscription(
+                        msg_type,
+                        name,
+                        receive,
+                        qos,
+                        event_callbacks=SubscriptionEventCallbacks(message_lost=lost),
+                    )
+                    observer.dds_lost[name] = 0
+                except UnsupportedEventTypeError:
+                    subs[name] = node.create_subscription(msg_type, name, receive, qos)
                 observer.watched[name] = time.monotonic()
         for name in previous.keys() - topics.keys():
             observer.log("endpoints_changed", "INFO", name + " removed")
             del previous[name]
+            incompatible.discard(name)
         return dict(
-            nodes=[ns.rstrip("/") + "/" + n for n, ns in node.get_node_names_and_namespaces()[:128]],
+            nodes=[
+                ns.rstrip("/") + "/" + n for n, ns in node.get_node_names_and_namespaces()[:128]
+            ],
             topics=topics,
             services=node.get_service_names_and_types()[:128],
             actions=get_action_names_and_types(node)[:64],

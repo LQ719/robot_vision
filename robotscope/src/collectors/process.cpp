@@ -118,9 +118,11 @@ Json ProcessCollector::sample(int64_t now, Json& events) {
   targets.insert(named_.begin(), named_.end());
   if (cfg_.self) targets.insert(getpid());
   for (const auto& item : tracked_) targets.insert(item.first);
-  auto exit_event = [&](int pid, uint64_t start) {
-    events.push_back(
-        event("process_disappeared", "WARN", "last start_ticks=" + std::to_string(start), pid));
+  auto exit_event = [&](int pid, const Instance& prior) {
+    Json e = event("process_disappeared", prior.critical ? "WARN" : "INFO",
+                   "last start_ticks=" + std::to_string(prior.main.start), pid);
+    e["critical"] = prior.critical;
+    events.push_back(std::move(e));
   };
   Json processes = Json::array();
   for (int pid : targets) {
@@ -130,7 +132,7 @@ Json ProcessCollector::sample(int64_t now, Json& events) {
     if (!stat) {
       const bool exists = fs::exists(dir, ec);
       if (!exists && !ec && old != tracked_.end()) {
-        exit_event(pid, old->second.main.start);
+        exit_event(pid, old->second);
         tracked_.erase(old);
       }
       if (exists || ec)
@@ -138,7 +140,7 @@ Json ProcessCollector::sample(int64_t now, Json& events) {
       continue;
     }
     if (old != tracked_.end() && old->second.main.start != stat->start) {
-      exit_event(pid, old->second.main.start);
+      exit_event(pid, old->second);
       tracked_.erase(old);
     }
     if (named_.count(pid) && !tracked_.count(pid)) {
@@ -157,6 +159,22 @@ Json ProcessCollector::sample(int64_t now, Json& events) {
     bool fresh = !tracked_.count(pid);
     // Stage deltas until a second stat read confirms that all files belong to this instance.
     Instance state = fresh ? Instance{} : tracked_.at(pid);
+    if (fresh) {
+      std::error_code err;
+      const auto exe = fs::read_symlink(dir / "exe", err).filename().string();
+      state.critical =
+          std::find(cfg_.critical_pids.begin(), cfg_.critical_pids.end(), pid) !=
+              cfg_.critical_pids.end() ||
+          std::any_of(cfg_.critical_names.begin(), cfg_.critical_names.end(),
+                      [&](const auto& name) { return name == stat->name || name == exe; });
+      if (cfg_.command_lines) {
+        auto cmd = read_text(dir / "cmdline", 2048);
+        if (cmd) {
+          std::replace(cmd->begin(), cmd->end(), '\0', ' ');
+          state.command_line = *cmd;
+        }
+      }
+    }
     Json changes = Json::array();
     auto update = [&](const TaskStat& st, Tick& prev) -> Json {
       Json cpu = nullptr;
@@ -171,6 +189,8 @@ Json ProcessCollector::sample(int64_t now, Json& events) {
     Json item = {
         {"pid", pid},
         {"ppid", stat->parent},
+        {"cmdline", state.command_line},
+        {"critical", state.critical},
         {"name", stat->name},
         {"state", stat->state},
         {"start_ticks", stat->start},
@@ -195,7 +215,10 @@ Json ProcessCollector::sample(int64_t now, Json& events) {
     item["fd"]["age_ms"] = now - state.fd_at;
     if (fresh) changes.push_back(event("process_seen", "INFO", stat->name, pid));
     if (!state.exit_seen && (stat->state == "Z" || stat->state == "X")) {
-      changes.push_back(event("process_exited", "INFO", "kernel state " + stat->state, pid));
+      auto e = event("process_exited", state.critical ? "WARN" : "INFO",
+                     "kernel state " + stat->state, pid);
+      e["critical"] = state.critical;
+      changes.push_back(std::move(e));
       state.exit_seen = true;
     }
     auto warn = [&](bool above, bool& flagged, const char* code) {

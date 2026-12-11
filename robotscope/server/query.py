@@ -3,9 +3,12 @@
 import json
 import sqlite3
 
+from distributions import distribution
 from observations import (
     incident_bounds,
     incident_focus,
+    window_gaps,
+    lifecycles,
     latest,
     sample_coverage,
     scope,
@@ -39,6 +42,8 @@ def incident_coverage(con, incident):
 CLUES = {
     "process_exited": "按 PID、start_ticks 和内核状态核对退出，再查同一时刻的进程日志或 core。",
     "process_disappeared": "按 PID 与 start_ticks 确认失去的进程实例，再核对退出日志、重启和 core。",
+    "qos_incompatible": "对照直接发现的发布与订阅端点，逐对核查可靠性、持久性、类型与实际接收记录。",
+    "business_rule_active": "复核记录内的业务测量、持续时间、恢复门限、工作负载配置和同一话题的业务会话。",
     "cpu_high": "核对连续超阈时段的各核占用、进程和线程 CPU，定位需要进一步采样的 TID。",
     "rss_growth": "比较同一进程实例的 RSS、缺页、线程数和队列深度，区分初始化分配与持续增长。",
     "thread_high": "检查新增 TID、线程名和上下文切换，核对任务启动及收尾时刻。",
@@ -78,6 +83,8 @@ def records(con, session, filters, limit=120, ascending=False):
 
 
 def empty_result(endpoint):
+    if endpoint == "lifecycles":
+        return dict(items=[], truncated=False)
     if endpoint == "timeline":
         return dict(first=None, last=None, samples=0, bins=[], gaps=[], gap_count=0, windows=[])
     if endpoint == "window":
@@ -142,6 +149,10 @@ def _query(con, endpoint, args):
         sid = row[0]
     if endpoint in ("window", "timeline", "latest"):
         return {"window": window, "timeline": timeline, "latest": latest}[endpoint](con, sid, args)
+    if endpoint == "distribution":
+        return distribution(con, sid, args)
+    if endpoint == "lifecycles":
+        return lifecycles(con, sid, args)
     if endpoint in ("summary", "trends"):
         return statistics(con, sid, args, endpoint == "trends")
     if endpoint == "records":
@@ -178,13 +189,21 @@ def _query(con, endpoint, args):
                 break
             members.append(json.loads(row[0]))
             size += len(row[0])
+        trigger = con.execute(
+            "SELECT json_extract(payload,'$.window_config_ms') FROM records WHERE session=? AND id=?",
+            (sid, incident["first_id"]),
+        ).fetchone()
         return dict(
+            configured_window_ms=json.loads(trigger[0]) if trigger and trigger[0] else None,
             **dict(incident),
             records=members,
-            **({"focus_records": incident_focus(con, incident)} if args.get("focus") == "1" else {}),
+            **(
+                {"focus_records": incident_focus(con, incident)} if args.get("focus") == "1" else {}
+            ),
             more=more,
             coverage=incident_coverage(con, incident),
             sample_coverage=sample_coverage(con, incident),
+            gaps=window_gaps(con, incident),
             **incident_bounds(con, incident),
             clues=list(
                 dict.fromkeys(
@@ -223,9 +242,7 @@ def _query(con, endpoint, args):
         criteria.pop("instance", None)
     where, params = scope(sid, criteria, "i", "at_ms")
     if endpoint == "artifacts" and args.get("instance"):
-        where += (
-            " AND EXISTS (SELECT 1 FROM incidents c WHERE c.incident_id=i.incident_id AND c.instance=?)"
-        )
+        where += " AND EXISTS (SELECT 1 FROM incidents c WHERE c.incident_id=i.incident_id AND c.instance=?)"
         params.append(args["instance"])
     sql = f"SELECT i.* FROM {endpoint} i WHERE {where} ORDER BY at_ms DESC LIMIT ?"
     rows = [dict(r) for r in con.execute(sql, (*params, limit))]

@@ -109,6 +109,9 @@ def stage(args, monitored, folder):
                     folder / "history.sqlite",
                     "--port",
                     str(http),
+                    "--receiver",
+                    Path(os.environ.get("ROBOTSCOPE_BIN", ROOT / "robotscope/build"))
+                    / "robotscope-receiver",
                     "--telemetry-port",
                     str(port),
                 ],
@@ -116,7 +119,8 @@ def stage(args, monitored, folder):
             launch(
                 "agent",
                 [
-                    ROOT / "robotscope/build/robotscope-agent",
+                    Path(os.environ.get("ROBOTSCOPE_BIN", ROOT / "robotscope/build"))
+                    / "robotscope-agent",
                     "--device",
                     "RK3576-benchmark",
                     "--pid",
@@ -162,12 +166,16 @@ def stage(args, monitored, folder):
             local_latency_p95=q("local_arrival_to_result_ms", 95),
         )
         if monitored:
-            with urllib.request.urlopen(f"http://127.0.0.1:{http}/api/status", timeout=2) as response:
+            with urllib.request.urlopen(
+                f"http://127.0.0.1:{http}/api/status", timeout=2
+            ) as response:
                 result["storage"] = json.load(response)["storage"]
             with closing(sqlite3.connect(folder / "history.sqlite")) as db:
                 received_records = [
                     json.loads(r[0])
-                    for r in db.execute("SELECT payload FROM records WHERE kind='sample' ORDER BY id")
+                    for r in db.execute(
+                        "SELECT payload FROM records WHERE kind='sample' ORDER BY id"
+                    )
                 ]
             data = [r["data"] for r in received_records]
             own = [p for r in data for p in r["processes"] if p.get("name") == "robotscope-agen"]
@@ -218,7 +226,10 @@ def main():
         model_sha256=hashlib.sha256(model.read_bytes()).hexdigest(),
         image_sha256=hashlib.sha256((ROOT / "assets/meeting.jpg").read_bytes()).hexdigest(),
         agent_sha256=hashlib.sha256(
-            (ROOT / "robotscope/build/robotscope-agent").read_bytes()
+            (
+                Path(os.environ.get("ROBOTSCOPE_BIN", ROOT / "robotscope/build"))
+                / "robotscope-agent"
+            ).read_bytes()
         ).hexdigest(),
         architecture=platform.machine(),
         backend=args.backend,

@@ -37,6 +37,84 @@ class AdapterTests(unittest.TestCase):
         self.assertTrue(all("Image" not in t for t in TYPES.values()))
         self.assertTrue({"/cmd_vel", "/sim/cmd_vel_safe"}.isdisjoint(TYPES))
 
+    def test_calibrated_business_rules_require_continuity_and_recovery(self):
+        from business_rules import BusinessRules
+
+        rules = BusinessRules(
+            [
+                dict(
+                    name="fixture",
+                    topic="/test",
+                    metric="queue_wait_ms",
+                    direction="above",
+                    trigger=8,
+                    clear=5,
+                    hold_s=2,
+                    clear_s=2,
+                    max_gap_s=1.5,
+                )
+            ]
+        )
+        events = []
+        for t, v in (
+            (1, 9),
+            (2, 2),
+            (3, 9),
+            (7, 9),
+            (8, 9),
+            (9, 9),
+            (10, 8),
+            (11, 4),
+            (12, 4),
+            (13, 4),
+        ):
+            rules.observe(
+                "/test", {"queue_wait_ms": v}, t, "fixture", lambda *e: events.append(e[0])
+            )
+        self.assertEqual(events, ["business_rule_active", "business_rule_recovered"])
+
+    def test_unreadable_result_does_not_refresh_prior_business_measurement(self):
+        o = Observer(2)
+        topic = "/robot_vision/results"
+        o.watched[topic] = 1
+        o.accept(topic, NS(data='{"inference_ms":7}'), 1)
+        o.accept(topic, NS(data="{"), 2)
+        state = o.snapshot(2)
+        self.assertEqual(state["rates"][topic]["received"], 2)
+        self.assertTrue(state["rates"][topic]["decode_error"])
+        self.assertNotIn(topic, state["vision"])
+        o.accept(topic, NS(data='{"inference_ms":9}'), 3)
+        self.assertIsNone(o.snapshot(3)["rates"][topic]["decode_error"])
+        self.assertEqual(o.vision[topic]["inference_samples"], 1)
+
+    def test_source_change_restarts_source_stamp_and_latency_window(self):
+        import json
+
+        o = Observer(2)
+        topic = "/robot_vision/results"
+        o.watched[topic] = 1
+        for t, stamp, session, delay in [
+            (1, 100, "old", 100),
+            (2, 200, "old", 80),
+            (3, 80, "new", 4),
+            (7, 1000, "new", 7),
+        ]:
+            o.accept(
+                topic,
+                NS(
+                    data=json.dumps(
+                        dict(session=session, stamp_ns=stamp, metrics=dict(inference_ms=delay))
+                    )
+                ),
+                t,
+            )
+        snap = o.snapshot(7)
+        self.assertEqual(snap["vision"][topic]["inference_p95_ms"], 7)
+        self.assertEqual(snap["rates"][topic]["source_stamp_ns"], "1000")
+        self.assertIsNone(snap["rates"][topic]["header_hz"])
+        self.assertIsNone(snap["rates"][topic]["hz"])
+        self.assertIsNone(snap["rates"][topic]["dds_reported_lost"])
+
     def test_stop_evidence_quantiles_and_snapshot(self):
         o = Observer(2)
         for v in (1, 3, 8):

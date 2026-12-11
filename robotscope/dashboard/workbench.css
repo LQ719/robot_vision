@@ -1,0 +1,266 @@
+/* V2.1 workbench */
+nav {
+  min-height: 0;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  flex: 1;
+}
+.navgroup {
+  border: 0;
+  padding: 0;
+  margin: 0;
+}
+@media (min-width: 1050px) {
+  .summary-wide .kv {
+    grid-template-columns:
+      minmax(85px, 0.8fr) minmax(120px, 1fr) minmax(85px, 0.8fr)
+      minmax(120px, 1fr);
+  }
+}
+.navgroup > summary {
+  cursor: pointer;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 600;
+  padding: 8px 8px 4px;
+  list-style-position: inside;
+}
+.navgroup button {
+  min-height: 29px;
+  padding: 5px 10px;
+  margin: 1px 0;
+}
+.collapsed .navgroup > summary {
+  font-size: 0;
+  padding: 3px;
+}
+.collapsed .navgroup > summary::marker {
+  font-size: 9px;
+}
+.toolbar {
+  padding: 5px 9px;
+  gap: 8px;
+}
+.toolbar .field {
+  min-width: 0;
+}
+#mission-field {
+  max-width: 200px;
+}
+.toolbar select {
+  max-width: 100%;
+}
+.title-row {
+  margin: 5px 0 7px;
+}
+.title-row h1 {
+  font-size: 25px;
+}
+.timeline-extra > summary {
+  cursor: pointer;
+  color: var(--muted);
+  font-size: 11px;
+}
+.timeline-key .ordinary {
+  color: var(--teal);
+}
+.replay {
+  padding: 5px 10px;
+}
+.replay .actions {
+  margin: 2px 0;
+}
+.replay-info,
+.timeline-key {
+  font-size: 11px;
+}
+.peer-list,
+.chartkeys,
+.maplayers,
+.maptools {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  flex-wrap: wrap;
+}
+.peer {
+  padding: 6px 10px;
+  border-left: 3px solid var(--teal);
+  background: var(--bg);
+  display: grid;
+  gap: 3px;
+}
+.peer small,
+.mapinfo {
+  font-variant-numeric: tabular-nums;
+  color: var(--secondary);
+}
+.comm-issues .note {
+  border-left: 2px solid var(--amber);
+  padding-left: 9px;
+}
+.advanced,
+.guide {
+  min-width: 0;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--panel);
+  padding: 8px 12px;
+}
+.advanced > summary,
+.guide > summary {
+  cursor: pointer;
+  color: var(--secondary);
+  font-weight: 600;
+  padding: 4px 0;
+}
+.advanced > .grid,
+.guide select {
+  margin-top: 8px;
+}
+.guide .kv {
+  margin: 8px 0;
+}
+.mapbox {
+  min-width: 0;
+  position: relative;
+  background: #15232c;
+  border: 1px solid #344755;
+  border-radius: 6px;
+  overflow: hidden;
+}
+.maptools,
+.maplayers,
+.mapinfo {
+  padding: 5px 8px;
+  background: #172631;
+}
+.maptools {
+  gap: 5px;
+}
+.maptools button {
+  padding: 3px 9px;
+  min-height: 26px;
+}
+.maptools input {
+  width: 65px;
+}
+.maplayers {
+  gap: 3px 10px;
+  color: #d3dfdc;
+  font-size: 12px;
+}
+.maplayers label {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+}
+.maplayers input {
+  width: 13px;
+  height: 13px;
+}
+.mapbox canvas {
+  display: block;
+  width: 100%;
+  height: clamp(250px, 35vh, 470px);
+  cursor: crosshair;
+  touch-action: none;
+}
+.mapbox:fullscreen {
+  display: flex;
+  flex-direction: column;
+}
+.mapbox:fullscreen canvas {
+  flex: 1;
+  height: auto;
+}
+.mapinfo {
+  font-size: 12px;
+}
+.room-report {
+  margin: 0 0 14px;
+}
+.room-report a,
+.room-report img {
+  display: block;
+}
+.room-report img {
+  width: 100%;
+  height: auto;
+  cursor: zoom-in;
+}
+.room-report figcaption {
+  margin-top: 5px;
+}
+.preview-frame,
+.evidence-image img,
+.report-img {
+  max-width: 100%;
+  max-height: 490px;
+  object-fit: contain;
+  display: block;
+  margin: 4px auto;
+  background: #101b22;
+}
+.evidence-image small {
+  display: block;
+  margin-top: 6px;
+  overflow-wrap: anywhere;
+}
+.download {
+  display: inline-block;
+  margin: 4px 8px 4px 0;
+  color: var(--blue);
+}
+.exp-chart {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+.chartkeys {
+  padding: 6px 0;
+}
+.small-telemetry .mapbox canvas {
+  height: 210px;
+}
+[hidden] {
+  display: none !important;
+}
+@media (min-width: 1550px) {
+  .workspace {
+    max-width: 2300px;
+    margin: auto;
+  }
+  .mapbox canvas {
+    height: clamp(300px, 36vh, 570px);
+  }
+}
+@media (max-width: 1300px) {
+  #mission-field {
+    max-width: 150px;
+  }
+  .navgroup button {
+    min-height: 25px;
+  }
+  .workspace {
+    padding-top: 6px;
+  }
+  .title-row {
+    margin: 2px 0;
+  }
+  .product {
+    font-size: 9px;
+  }
+}
+@media (max-width: 850px) {
+  .navgroup > summary {
+    font-size: 0;
+    padding: 3px;
+  }
+  .toolbar {
+    flex-wrap: wrap;
+  }
+  .mapbox canvas {
+    height: 230px;
+  }
+}

@@ -92,6 +92,7 @@ void Explorer::save(const std::filesystem::path& dir) const {
     }
     return rows;
   };
+  report["planned_path_xy_m"] = sites(route_);
   report["visual_sweep_xy_m"] = sites(visual_sweeps_);
   report["visual_table_centres_m"] = sites(surveyed_surfaces_);
   report["home_distance_m"] = stats_.home_distance;
@@ -295,6 +296,14 @@ void Explorer::save(const std::filesystem::path& dir) const {
   for (std::size_t i = 0; i < trajectory_.size(); ++i)
     modes << trajectory_[i].x << ',' << trajectory_[i].y << ',' << phaseName(phases_.at(i)) << '\n';
   modes.close();
+  // Keep the legacy CSV contracts. A separate column file carries the measured source clock.
+  std::ofstream stamps(dir / "trajectory_time.csv");
+  stamps << "index,scan_stamp_s\n" << std::setprecision(17);
+  for (std::size_t i = 0; i < trajectory_stamps_.size(); ++i) {
+    stamps << i << ',';
+    if (std::isfinite(trajectory_stamps_[i])) stamps << trajectory_stamps_[i];
+    stamps << '\n';
+  }
 
   // 标量以 CSV 导出。真值缺失留空；字符串按 CSV 规则处理引号、逗号和换行。
   std::ofstream metrics(dir / "metrics.csv");

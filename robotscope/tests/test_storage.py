@@ -47,8 +47,12 @@ class HistoryTests(unittest.TestCase):
             hub = Hub(Writer(Path(temp) / "db", "fixture", 0), 1, 1)
             for number in (1, 4, 4, 2):
                 hub.ingest(sample(number))
-            events = [e["type"] for _, payload in hub.live(0) for e in json.loads(payload)["events"]]
-            self.assertEqual(events, ["sequence_gap", "sequence_duplicate", "sequence_out_of_order"])
+            events = [
+                e["type"] for _, payload in hub.live(0) for e in json.loads(payload)["events"]
+            ]
+            self.assertEqual(
+                events, ["sequence_gap", "sequence_duplicate", "sequence_out_of_order"]
+            )
 
     def test_wal_filters_fanout_fault_and_final_state(self):
         with tempfile.TemporaryDirectory() as temp:
@@ -101,7 +105,7 @@ class HistoryTests(unittest.TestCase):
         incident_id = None
         for index, kind in enumerate(("process_exited", "process_disappeared"), start=1):
             record = sample(index)
-            record.update(id=index, events=[dict(type=kind, pid=42)])
+            record.update(id=index, events=[dict(type=kind, pid=42, critical=True)])
             changes = recorder.observe(record)
             operation, ident, *_ = changes[0]
             if index == 1:

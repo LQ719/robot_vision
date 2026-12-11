@@ -142,11 +142,11 @@ export function context() {
     age,
     live,
     tail: S.paused ? S.frozenTail : b?.tail,
-    stale: last && age > Math.max(5000, 3 * interval(last)),
+    stale: last && age > 3 * interval(last),
     events: S.events.filter(
       (e) => e.at_ms <= time && (!bounds.from || e.at_ms >= bounds.from),
     ),
     incidents: S.incidents.filter((i) => i.at_ms <= time),
-    data: last?.data || {},
+    data: last && age > 3 * interval(last) ? {} : last?.data || {},
   };
 }

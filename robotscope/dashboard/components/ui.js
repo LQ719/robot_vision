@@ -29,6 +29,12 @@ const icons = {
   process:
     "M7 7h10v10H7z M10 3v4m4-4v4m-4 10v4m4-4v4M3 10h4m-4 4h4m10-4h4m-4 4h4",
   network: "M9 3h6v5H9z M3 16h6v5H3z M15 16h6v5h-6z M12 8v4M6 16v-4h12v4",
+  map: "M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3z M9 3v15m6-12v15",
+  exploration: "M12 3l8 17-8-4-8 4z",
+  plans: "M4 20l5-12 7 6 5-10",
+  vision: "M2 12q10-16 20 0-10 16-20 0z M15 12a3 3 0 1 1-6 0 3 3 0 1 1 6 0",
+  hardware: "M5 5h14v14H5z M2 9h3m-3 6h3m14-6h3m-3 6h3",
+  reports: "M5 3h9l5 5v13H5z M9 12h6m-6 4h6",
   robot: "M5 8h14v11H5z M12 4v4 M9 12h.2m5.6 0h.2 M9 16h6 M2 11v5m20-5v5",
   collection:
     "M4 6c0-4 16-4 16 0s-16 4-16 0z M4 6v11c0 4 16 4 16 0V6 M4 12c0 4 16 4 16 0",
@@ -239,10 +245,11 @@ export function ranks(parent) {
     const key = JSON.stringify([rows, unit]);
     if (key === last) return;
     last = key;
-    const max = Math.max(
+    const highest = Math.max(
       1,
       ...rows.map((r) => (Number.isFinite(r[1]) ? r[1] : 0)),
     );
+    const max = unit === "%" ? Math.ceil(highest / 100) * 100 : highest;
     const nodes = rows.map(([label, value]) => {
       const line = el("div", "rank"),
         meter = el("progress");
@@ -254,7 +261,7 @@ export function ranks(parent) {
         meter,
         el("b", "", fmt(value) + " " + unit),
       );
-      line.title = label;
+      line.title = label + " · 满刻度 " + fmt(max) + " " + unit;
       return line;
     });
     n.replaceChildren(

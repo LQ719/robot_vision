@@ -36,6 +36,40 @@ export function controller({ seek, step, toggle, speed, custom }) {
     if (v !== "") seek(+v);
     marks.value = "";
   });
+  function zoom(factor) {
+    const tl = S.timeline;
+    if (!tl?.samples) return;
+    const first = tl.axis_first ?? tl.first,
+      last = tl.axis_last ?? tl.last;
+    const lo = S.from ?? first,
+      hi = S.to ?? last;
+    const width = Math.min(
+      last - first,
+      Math.max(1, Math.round((hi - lo) * factor)),
+    );
+    const begin = Math.max(
+      first,
+      Math.min(last - width, Math.round((S.at ?? hi) - width / 2)),
+    );
+    custom(
+      null,
+      null,
+      new Date(begin).toISOString(),
+      new Date(begin + width).toISOString(),
+    );
+  }
+  const extra = el("details", "timeline-extra"),
+    controls = el("div", "actions");
+  extra.append(el("summary", "", "时间范围与图例"), controls);
+  controls.append(
+    button("放大时间范围", () => zoom(0.5)),
+    button("缩小时间范围", () => zoom(2)),
+    button("还原整段会话", () => {
+      const select = $("range");
+      select.value = "full";
+      select.dispatchEvent(new Event("change"));
+    }),
+  );
   bar.append(
     jumpStart,
     previous,
@@ -67,13 +101,15 @@ export function controller({ seek, step, toggle, speed, custom }) {
   legend.append(
     el("span", "", "归档采样"),
     el("span", "loaded", "已载明细"),
+    el("span", "ordinary", "普通事件"),
     el("span", "gap", "缺口 / 警告"),
     el("span", "fault", "错误"),
     el("span", "window", "故障窗口"),
   );
   const sessionBounds = el("span", "meta");
   legend.append(sessionBounds);
-  root.append(form, bar, track, slider, info, legend);
+  extra.append(legend);
+  root.append(form, bar, track, slider, info, extra);
   slider.oninput = () => {
     seek(+slider.value);
   };
@@ -125,6 +161,7 @@ export function controller({ seek, step, toggle, speed, custom }) {
       if (v != null) entries.push([v, name + " " + clock(v)]);
     };
     for (const b of tl.bins || []) {
+      add(b.info_ms, "普通");
       add(b.warn_ms, "警告");
       add(b.error_ms, "错误");
     }
@@ -133,7 +170,7 @@ export function controller({ seek, step, toggle, speed, custom }) {
     if (prevMarks !== keys) {
       prevMarks = keys;
       marks.replaceChildren(
-        new Option("跳至告警 / 故障", ""),
+        new Option("跳至事件 / 故障", ""),
         ...entries
           .sort((a, b) => a[0] - b[0])
           .map(([v, n]) => new Option(n, v)),
@@ -204,7 +241,11 @@ export function controller({ seek, step, toggle, speed, custom }) {
           x(v) + 2,
           0,
           12,
-          name.startsWith("警告") ? "amber" : "red",
+          name.startsWith("普通")
+            ? "teal"
+            : name.startsWith("警告")
+              ? "amber"
+              : "red",
           name,
         );
       track.replaceChildren(...shapes);

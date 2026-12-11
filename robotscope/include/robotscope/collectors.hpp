@@ -34,7 +34,8 @@ class ProcessCollector {
     std::map<int, Tick> threads;
     Json fds;
     int64_t fd_at{}, growth_at{}, rss_base{};
-    bool fd_alert{}, thread_alert{}, exit_seen{};
+    bool fd_alert{}, thread_alert{}, exit_seen{}, critical{};
+    Json command_line = nullptr;
   };
   Config cfg_;
   fs::path proc_;

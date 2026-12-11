@@ -17,6 +17,8 @@ TRIGGERS = {
     "task_error",
     "stop_feedback_missing",
     "interface_error",
+    "qos_incompatible",
+    "business_rule_active",
 }
 
 
@@ -33,7 +35,15 @@ class Recorder:
         changes = self.expire(now)
         while self.ring and self.ring[0][0] < now - self.pre:
             self.ring.popleft()
-        triggers = [e for e in record["events"] if e["type"] in TRIGGERS]
+        triggers = [
+            e
+            for e in record["events"]
+            if e["type"] in TRIGGERS
+            and (
+                e["type"] not in ("process_exited", "process_disappeared")
+                or e.get("critical") is True
+            )
+        ]
         if triggers and key not in self.active:
             if len(self.active) >= 64:
                 oldest = next(iter(self.active))

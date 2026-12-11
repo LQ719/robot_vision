@@ -29,8 +29,9 @@ struct Config {
   int port = 9411, interval_ms = 1000, fd_every = 5, discover_every = 10;
   int fd_warn = 512, thread_warn = 128, rss_growth_mib = 64, growth_seconds = 60;
   int cpu_warn = 95, cpu_seconds = 30, queue = 16;
-  std::vector<int> pids;
-  std::vector<std::string> names;
+  std::vector<int> pids, critical_pids;
+  std::vector<std::string> names, critical_names;
+  bool command_lines = false;
   bool self = true;
   bool adaptive = false;
 };

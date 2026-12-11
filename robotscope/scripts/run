@@ -18,13 +18,14 @@ commands = {
     "agent": [BIN / "robotscope-agent"],
     "server": [PY, ROOT / "server/app.py", "--receiver", BIN / "robotscope-receiver"],
     "history": [PY, ROOT / "server/app.py", "--history"],
+    "preview": [PY, ROOT / "adapters/ros2/preview.py"],
     "ros": [PY, ROOT / "adapters/ros2/adapter.py"],
     "export": [PY, ROOT / "scripts/export.py"],
     "diagnose": [PY, ROOT / "scripts/diagnose.py"],
 }
 if len(sys.argv) < 2 or sys.argv[1] not in {"local", *commands}:
     print(
-        "robotscope/scripts/run {local,agent,server,history,ros,export,diagnose,collection} [--help]",
+        "robotscope/scripts/run {local,agent,server,history,ros,preview,export,diagnose,collection} [--help]",
         file=sys.stderr,
     )
     sys.exit(2)
@@ -32,7 +33,9 @@ mode = sys.argv[1]
 if mode != "local":
     cmd = [str(a) for a in commands[mode] + sys.argv[2:]]
     os.execvp(cmd[0], cmd)
-p = argparse.ArgumentParser(description="Run one local agent, receiver, history writer and dashboard")
+p = argparse.ArgumentParser(
+    description="Run one local agent, receiver, history writer and dashboard"
+)
 p.add_argument("--db", default=ROOT / "data/history.sqlite")
 p.add_argument("--port", type=int, default=9410)
 p.add_argument("--telemetry-port", type=int, default=9411)
@@ -41,10 +44,15 @@ p.add_argument("--device")
 p.add_argument("--session-id")
 p.add_argument("--collection-root", type=Path, default=ROOT / "data/sessions")
 p.add_argument("--collection-robot", default="robot01")
-p.add_argument("--collection-environment", choices=("simulation", "real_robot"), default="simulation")
+p.add_argument(
+    "--collection-environment", choices=("simulation", "real_robot"), default="simulation"
+)
 p.add_argument("--enable-recording", action="store_true")
 p.add_argument("--enable-replay", action="store_true")
 p.add_argument("--ros-file")
+p.add_argument("--critical-pid", type=int, action="append", default=[])
+p.add_argument("--mission-root", type=Path, default=ROOT.parent / "ros2_ws/exploration_runs")
+p.add_argument("--preview-root", type=Path)
 p.add_argument("--pid", type=int, action="append", default=[])
 args = p.parse_args(sys.argv[2:])
 agent = [
@@ -56,9 +64,11 @@ agent = [
     "--port",
     str(args.telemetry_port),
 ]
-for flag, value in [("--device", args.device), ("--ros-file", args.ros_file)] + [
-    ("--pid", pid) for pid in args.pid
-]:
+for flag, value in (
+    [("--device", args.device), ("--ros-file", args.ros_file)]
+    + [("--pid", pid) for pid in args.pid]
+    + [("--critical-pid", pid) for pid in args.critical_pid]
+):
     if value is not None:
         agent.extend([flag, str(value)])
 stopped = False
@@ -85,6 +95,8 @@ server_command = (
         "--collection-robot",
         args.collection_robot,
     ]
+    + ["--mission-root", str(args.mission_root)]
+    + (["--preview-root", str(args.preview_root)] if args.preview_root else [])
     + (["--enable-recording"] if args.enable_recording else [])
     + (["--enable-replay"] if args.enable_replay else [])
 )

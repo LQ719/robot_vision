@@ -225,7 +225,7 @@ export function overview(root, actions) {
           ]),
         ),
     ],
-    ["接口吞吐", "network", "blue", () => actions.navigate("network")],
+    ["非回环吞吐", "network", "blue", () => actions.navigate("network")],
     ["心跳 RTT", "pulse", "pink", () => actions.navigate("network")],
   ]);
   const resource = panel(root, "资源趋势", 7),

@@ -1,0 +1,416 @@
+{
+  "date_utc": "2026-12-11T08:33:49.996396+00:00",
+  "baseline": "a62d6be",
+  "tested_tree": "working tree on optimization",
+  "machine": "RK3576; ROS 2 Humble; chromium headless on aarch64",
+  "rknn": {
+    "kernel": "6.1.99-rk3576",
+    "started_utc": "2026-12-11T08:00:02.099053+00:00",
+    "python": "3.10.12",
+    "sqlite": "3.37.2",
+    "model": "yolov8n-rk3576.rknn",
+    "model_sha256": "dcd13f14741074625ffbedd7829eaceede3d3faab6cd6a333be616829ac2d197",
+    "image_sha256": "f90159f0241e3358ef8eed729247385f2e682eb48e803ddad9134f41b9d558f3",
+    "agent_sha256": "84af649db0fd4f65bc44faece90e65d0d9c2a2ff9a365bbf1b8b2b8421d15759",
+    "architecture": "aarch64",
+    "backend": "npu",
+    "git": "a62d6be-dirty",
+    "image": "assets/meeting.jpg",
+    "domain": 208,
+    "input_hz_target": 15,
+    "output_limit_hz": 8,
+    "off": {
+      "seconds": 15,
+      "outputs": 119,
+      "received_hz": 7.963,
+      "fps_p50": 7.98,
+      "input_fps_p50": 13.357,
+      "inference_ms": [
+        29.15,
+        45.157,
+        53.667
+      ],
+      "vision_cpu_p50": 66.9,
+      "vision_peak_rss_mib": 196.81,
+      "local_latency_p95": 151.295
+    },
+    "on": {
+      "seconds": 15,
+      "outputs": 118,
+      "received_hz": 7.921,
+      "fps_p50": 7.96,
+      "input_fps_p50": 12.896,
+      "inference_ms": [
+        30.13,
+        45.281,
+        49.57
+      ],
+      "vision_cpu_p50": 68.35,
+      "vision_peak_rss_mib": 197.38,
+      "local_latency_p95": 137.881,
+      "storage": {
+        "state": "RUNNING",
+        "error": null,
+        "queue_depth": 0,
+        "dropped": 0,
+        "unflushed": 0,
+        "commits": 20,
+        "records": 21,
+        "last_write_ms": 37.074
+      },
+      "agent_cpu_mean": 1.737,
+      "agent_peak_rss_mib": 3.82,
+      "samples": 20,
+      "jitter_p95_ms": 0.866,
+      "queue_peak": 0,
+      "queue_dropped": 0,
+      "telemetry_Bps": 15149.4
+    }
+  },
+  "archives": {
+    "count": 24,
+    "selected": "completed-1796965368311312355-2418",
+    "source": "ros2_ws/exploration_runs",
+    "distance_m": 118.7287521250412,
+    "elapsed_sim_s": 1563.469298,
+    "track_points": 2786,
+    "archive_stamped_track_points": 0,
+    "confirmed_objects": 11,
+    "classes": 5,
+    "frames": 7025,
+    "two_d_boxes": 4343,
+    "pending_tracks": 111,
+    "plan_events": 73,
+    "nodes": 15,
+    "paths": 24,
+    "rerender": {
+      "reference": "completed-1796965368311312355-2418",
+      "compare": {
+        "frames": true,
+        "confirmed_total": true,
+        "per_class": true,
+        "performance": true
+      },
+      "png": {
+        "trajectory-map.png": [
+          708,
+          800
+        ],
+        "trajectory-map.png_byte_identical": true,
+        "room-summary.png": [
+          1950,
+          1335
+        ],
+        "room-summary.png_byte_identical": true
+      }
+    }
+  },
+  "offline_room_replay": {
+    "scene": "room-west test_room_west deterministic laser/geometry replay",
+    "points": 1295,
+    "stamped_points": 1295,
+    "first_scan_s": 1.0,
+    "last_scan_s": 503.3,
+    "distance_m": 56.190218090085544
+  },
+  "fault_black_box": {
+    "fixture": "supervised short-lived sleep on isolated local monitor",
+    "recorded_session": "93da4d0edb3745bc83b53af3538d89e3",
+    "incident": "a1eb812a8e1844e5a101723929465c98",
+    "triggers": [
+      {
+        "critical": true,
+        "type": "process_disappeared",
+        "level": "WARN",
+        "detail": "last start_ticks=1405288",
+        "pid": 59022
+      }
+    ],
+    "configured": {
+      "pre": 60000,
+      "post": 30000
+    },
+    "observed": {
+      "samples": 90,
+      "before": 60,
+      "after": 29,
+      "pre_ms": 60000,
+      "post_ms": 29000
+    },
+    "state": "complete"
+  },
+  "dashboard_cost": {
+    "method": "Same RK3576, 1440x900 Chromium, live overview, each trial ~12 s. Server/agent CPU as percentage of one core. Legacy dashboard obtained using git archive a62d6be. Agent selected via ROBOTSCOPE_BIN for repeated runs.",
+    "baseline": [
+      {
+        "seconds": 12.05,
+        "renderer_task_ms": 825.27,
+        "retained_js_mib": 2.091,
+        "removed_elements": 0,
+        "layouts": 26,
+        "processes": {
+          "server": {
+            "cpu_pct": 1.24,
+            "rss_mib": 22.89
+          },
+          "receiver": {
+            "cpu_pct": 0.41,
+            "rss_mib": 1.65
+          },
+          "agent": {
+            "cpu_pct": 1.99,
+            "rss_mib": 3.39
+          }
+        }
+      },
+      {
+        "seconds": 12.043,
+        "renderer_task_ms": 814.17,
+        "retained_js_mib": 2.096,
+        "removed_elements": 0,
+        "layouts": 25,
+        "processes": {
+          "server": {
+            "cpu_pct": 1.08,
+            "rss_mib": 21.56
+          },
+          "receiver": {
+            "cpu_pct": 0.33,
+            "rss_mib": 1.65
+          },
+          "agent": {
+            "cpu_pct": 1.74,
+            "rss_mib": 3.5
+          }
+        }
+      },
+      {
+        "seconds": 12.021,
+        "renderer_task_ms": 871.31,
+        "retained_js_mib": 2.122,
+        "removed_elements": 0,
+        "layouts": 25,
+        "processes": {
+          "server": {
+            "cpu_pct": 1.25,
+            "rss_mib": 21.56
+          },
+          "receiver": {
+            "cpu_pct": 0.42,
+            "rss_mib": 1.65
+          },
+          "agent": {
+            "cpu_pct": 1.83,
+            "rss_mib": 3.49
+          }
+        }
+      }
+    ],
+    "earlier_iteration": [
+      {
+        "seconds": 12.05,
+        "renderer_task_ms": 991.35,
+        "retained_js_mib": 2.35,
+        "removed_elements": 0,
+        "layouts": 25,
+        "processes": {
+          "server": {
+            "cpu_pct": 1.33,
+            "rss_mib": 22.61
+          },
+          "receiver": {
+            "cpu_pct": 0.25,
+            "rss_mib": 1.63
+          },
+          "agent": {
+            "cpu_pct": 1.91,
+            "rss_mib": 3.5
+          }
+        }
+      },
+      {
+        "seconds": 12.045,
+        "renderer_task_ms": 889.56,
+        "retained_js_mib": 2.35,
+        "removed_elements": 0,
+        "layouts": 25,
+        "processes": {
+          "server": {
+            "cpu_pct": 1.16,
+            "rss_mib": 22.41
+          },
+          "receiver": {
+            "cpu_pct": 0.33,
+            "rss_mib": 1.65
+          },
+          "agent": {
+            "cpu_pct": 1.99,
+            "rss_mib": 3.49
+          }
+        }
+      }
+    ],
+    "final": [
+      {
+        "seconds": 12.033,
+        "renderer_task_ms": 856.6,
+        "retained_js_mib": 2.355,
+        "removed_elements": 0,
+        "layouts": 26,
+        "processes": {
+          "server": {
+            "cpu_pct": 1.16,
+            "rss_mib": 22.62
+          },
+          "receiver": {
+            "cpu_pct": 0.33,
+            "rss_mib": 1.64
+          },
+          "agent": {
+            "cpu_pct": 1.75,
+            "rss_mib": 3.5
+          }
+        }
+      },
+      {
+        "seconds": 12.036,
+        "renderer_task_ms": 903.62,
+        "retained_js_mib": 2.355,
+        "removed_elements": 0,
+        "layouts": 26,
+        "processes": {
+          "server": {
+            "cpu_pct": 1.16,
+            "rss_mib": 22.69
+          },
+          "receiver": {
+            "cpu_pct": 0.25,
+            "rss_mib": 1.65
+          },
+          "agent": {
+            "cpu_pct": 1.83,
+            "rss_mib": 3.5
+          }
+        }
+      }
+    ]
+  },
+  "jpeg_preview": {
+    "test": "isolated DDS from annotated archived JPEG; discovery included",
+    "frames": 4,
+    "jpeg_bytes": 77052,
+    "elapsed_s": 5.134,
+    "max_edge_px": 320,
+    "requested_hz": 2,
+    "unused_raw_subscriptions": 0
+  },
+  "verification": {
+    "robotscope_ctest_passed": 14,
+    "exploration_ctest_passed": 11,
+    "vision_unit_tests_passed": 37,
+    "playwright_workbench": {
+      "routes": 19,
+      "viewports": [
+        [
+          1280,
+          720
+        ],
+        [
+          1440,
+          900
+        ],
+        [
+          1920,
+          1080
+        ],
+        [
+          2560,
+          1440
+        ]
+      ],
+      "scenarios": 13
+    },
+    "additional": [
+      "V1 and empty SQLite",
+      "two device identities and PID reuse",
+      "real RKNN result",
+      "on-demand JPEG",
+      "same-frame archive photo and original pixel boxes",
+      "collection fixture and isolated DDS",
+      "full-window record pagination and recovery semantics"
+    ]
+  },
+  "unmeasured": [
+    "physical PC–RK3576 one-way DDS latency and loss",
+    "actuator-confirmed end-to-end latency",
+    "24h soak and field power loss",
+    "fresh Gazebo/WSL or mechanical motion",
+    "ATE/RPE without synchronized pose truth",
+    "attribution of per-interface bytes to an individual ROS flow"
+  ],
+  "navigation_replay": {
+    "scene": "fortress_room west; initial x/y/yaw = -3.5/0/0",
+    "device": "aarch64",
+    "kernel": "6.1.99-rk3576",
+    "replay_sha256": "62169c1845a90a0442f6bff584465f6e537cc0eb9335eb6d7d19be0ed969daf2",
+    "agent_interval_ms": 1000,
+    "runs": [
+      {
+        "mode": "off",
+        "wall_s": 5.005,
+        "cpu_s": 4.9959,
+        "peak_rss_kib": 18132,
+        "state": "COMPLETED",
+        "distance_m": 56.190218090085544,
+        "elapsed_sim_s": 502.35,
+        "plans": 25,
+        "planning_failures": 0
+      },
+      {
+        "mode": "on",
+        "wall_s": 5.0419,
+        "cpu_s": 5.0396,
+        "peak_rss_kib": 18676,
+        "state": "COMPLETED",
+        "distance_m": 56.190218090085544,
+        "elapsed_sim_s": 502.35,
+        "plans": 25,
+        "planning_failures": 0,
+        "observed_samples": 5
+      },
+      {
+        "mode": "on",
+        "wall_s": 5.0227,
+        "cpu_s": 5.0218,
+        "peak_rss_kib": 19440,
+        "state": "COMPLETED",
+        "distance_m": 56.190218090085544,
+        "elapsed_sim_s": 502.35,
+        "plans": 25,
+        "planning_failures": 0,
+        "observed_samples": 5
+      },
+      {
+        "mode": "off",
+        "wall_s": 5.0491,
+        "cpu_s": 5.048,
+        "peak_rss_kib": 19440,
+        "state": "COMPLETED",
+        "distance_m": 56.190218090085544,
+        "elapsed_sim_s": 502.35,
+        "plans": 25,
+        "planning_failures": 0
+      }
+    ],
+    "scope": "Offline deterministic navigation replay. On/off controls one additional Agent+Server; existing field telemetry continues."
+  },
+  "jpeg_preview_repeat": {
+    "test": "isolated DDS JPEG",
+    "frames": 4,
+    "jpeg_bytes": 77052,
+    "including_discovery_s": 2.504,
+    "max_width": 320,
+    "requested_hz": 2,
+    "unused_raw_subscriptions": 0
+  }
+}

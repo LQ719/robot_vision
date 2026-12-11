@@ -37,7 +37,9 @@ def window(con, sid, args):
 
     def side(older):
         op, order = ("<=", "DESC") if older else (">", "ASC")
-        fields = "id,device,instance,received_ms,seq" if args.get("index_only") == "1" else "payload"
+        fields = (
+            "id,device,instance,received_ms,seq" if args.get("index_only") == "1" else "payload"
+        )
         sql = f"""SELECT {fields} FROM records r WHERE {where} AND kind='sample'
             AND (received_ms,id){op}(?,?) ORDER BY received_ms {order},id {order} LIMIT ?"""
         rows, used = [], 0
@@ -101,23 +103,92 @@ def incident_focus(con, incident):
                     processes.append(observed)
             projected = dict(
                 mono_ms=d.get("mono_ms"),
-                agent={"interval_ms": (d.get("agent") or {}).get("interval_ms")},
-                system={"cpu_pct": (d.get("system") or {}).get("cpu_pct")},
+                metadata={"parameters": (d.get("metadata") or {}).get("parameters")},
+                agent={
+                    k: (d.get("agent") or {}).get(k)
+                    for k in (
+                        "interval_ms",
+                        "rtt_ms",
+                        "queue_depth",
+                        "queue_dropped",
+                        "jitter_ms",
+                        "collect_ms",
+                    )
+                },
+                system={
+                    k: (d.get("system") or {}).get(k)
+                    for k in ("cpu_pct", "mem_pct", "mem_available")
+                },
+                hardware={
+                    k: (d.get("hardware") or {}).get(k) for k in ("npu", "gpu", "temperatures")
+                },
                 processes=processes,
                 network={
                     "interfaces": [
-                        {"rx_Bps": n.get("rx_Bps")}
+                        {k: n.get(k) for k in ("name", "kind", "rx_Bps", "tx_Bps")}
                         for n in (d.get("network") or {}).get("interfaces") or []
                     ]
                 },
-                ros={k: ros.get(k) for k in ("available", "reason", "vision", "rates", "values")},
+                ros={
+                    k: ros.get(k)
+                    for k in (
+                        "available",
+                        "reason",
+                        "vision",
+                        "rates",
+                        "values",
+                        "rules",
+                        "timeout_s",
+                        "domain",
+                        "adapter_id",
+                    )
+                },
             )
             rows[record["id"]] = {
                 k: record.get(k)
-                for k in ("session", "id", "kind", "device", "instance", "received_ms", "seq")
+                for k in (
+                    "session",
+                    "id",
+                    "kind",
+                    "device",
+                    "instance",
+                    "received_ms",
+                    "seq",
+                    "events",
+                )
             }
             rows[record["id"]]["data"] = projected
     return [rows[k] for k in sorted(rows)]
+
+
+def window_gaps(con, incident):
+    sql = """SELECT r.received_ms,r.seq,json_extract(r.payload,'$.receiver_mono_ms'),
+        json_extract(r.payload,'$.data.agent.interval_ms') FROM incident_records m
+        JOIN records r ON r.session=m.session AND r.id=m.id
+        WHERE m.incident_id=? AND r.kind='sample' ORDER BY r.id"""
+    spans, count, previous = [], 0, None
+    for at, seq, mono, interval in con.execute(sql, (incident["incident_id"],)):
+        if previous is not None:
+            before, prev_seq, prev_mono, prev_interval = previous
+            skipped = (
+                seq - prev_seq - 1 if number(seq) and number(prev_seq) and seq > prev_seq else None
+            )
+            elapsed = mono - prev_mono if number(mono) and number(prev_mono) else None
+            periods = [p for p in (interval, prev_interval) if number(p) and p > 0]
+            late = number(elapsed) and bool(periods) and elapsed > 3 * max(periods)
+            if skipped or late:
+                count += 1
+                if len(spans) < 32:
+                    spans.append(
+                        dict(
+                            start_ms=before,
+                            end_ms=at,
+                            unobserved_seq=skipped,
+                            receiver_span_ms=elapsed,
+                        )
+                    )
+        previous = (at, seq, mono, interval)
+    return dict(count=count, intervals=spans)
 
 
 def sample_coverage(con, incident):
@@ -132,7 +203,13 @@ def sample_coverage(con, incident):
         con.execute(
             """SELECT id,json_extract(payload,'$.receiver_mono_ms') FROM records
         WHERE session=? AND id IN (?,?,?,?)""",
-            (incident["session"], row[1], row[2], incident["first_id"], incident["last_trigger_id"]),
+            (
+                incident["session"],
+                row[1],
+                row[2],
+                incident["first_id"],
+                incident["last_trigger_id"],
+            ),
         )
     )
 
@@ -184,7 +261,7 @@ def timeline(con, sid, args):
     def index(t):
         return min(BUCKETS - 1, max(0, (t - lo) * BUCKETS // (hi - lo + 1)))
 
-    bins = [dict(samples=0, warn=0, error=0) for _ in range(BUCKETS)]
+    bins = [dict(samples=0, info=0, warn=0, error=0) for _ in range(BUCKETS)]
     intervals = {
         (d, i): json.loads(m).get("interval_ms", 1000)
         for d, i, m in con.execute(
@@ -210,19 +287,24 @@ def timeline(con, sid, args):
         previous[key] = t, seq
     for row in con.execute(
         f"""SELECT e.at_ms,e.level FROM events e JOIN records r
-        ON r.session=e.session AND r.id=e.id WHERE {where} AND e.level IN ('WARN','ERROR','FATAL')
+        ON r.session=e.session AND r.id=e.id WHERE {where} AND e.level IN ('INFO','WARN','ERROR','FATAL')
         ORDER BY e.at_ms""",
         params,
     ):
-        k = "warn" if row[1] == "WARN" else "error"
+        k = {"WARN": "warn", "INFO": "info"}.get(row[1], "error")
         bucket = bins[index(row[0])]
         bucket[k] += 1
         bucket.setdefault(k + "_ms", row[0])
     iw, ip = scope(sid, args, "i", "at_ms")
-    for row in con.execute(f"SELECT * FROM incidents i WHERE {iw} ORDER BY at_ms DESC LIMIT 256", ip):
+    for row in con.execute(
+        f"SELECT * FROM incidents i WHERE {iw} ORDER BY at_ms DESC LIMIT 256", ip
+    ):
         result["windows"].append(
             dict(
-                id=row["incident_id"], at=row["at_ms"], state=row["state"], **incident_bounds(con, row)
+                id=row["incident_id"],
+                at=row["at_ms"],
+                state=row["state"],
+                **incident_bounds(con, row),
             )
         )
     result["bins"] = bins
@@ -244,15 +326,19 @@ def latest(con, sid, args):
         ).fetchone()
         sample = con.execute(
             f"""SELECT received_ms,seq,json_extract(payload,'$.data.system.cpu_pct'),
-            json_extract(payload,'$.data.system.mem_pct') FROM records r WHERE {w} AND kind='sample'
+            json_extract(payload,'$.data.system.mem_pct'),json_extract(payload,'$.data.agent.interval_ms') FROM records r WHERE {w} AND kind='sample'
             ORDER BY received_ms DESC,id DESC LIMIT 1""",
             p,
         ).fetchone()
+        if tail is None:
+            continue
         rows.append(
             dict(
                 device=dev,
                 instance=inst,
-                interval_ms=json.loads(metadata).get("interval_ms"),
+                interval_ms=(
+                    sample[4] if sample and sample[4] else json.loads(metadata).get("interval_ms")
+                ),
                 kind=tail[0] if tail else None,
                 last_ms=tail[1] if tail else None,
                 sample_ms=sample[0] if sample else None,
@@ -282,13 +368,43 @@ def measurements(d):
     temps = [t["celsius"] for t in h.get("temperatures") or [] if number(t.get("celsius"))]
     values["temp"] = max(temps, default=None)
     for name in ("rx", "tx"):
-        rates = [i.get(name + "_Bps") for i in net.get("interfaces") or []]
-        if rates and all(map(number, rates)):
+        links = net.get("interfaces") or []
+        rates = [i.get(name + "_Bps") for i in links if i.get("name") != "lo"]
+        if links and all(map(number, rates)):
             values[name] = sum(rates)
     for topic, stats in ((d.get("ros") or {}).get("vision") or {}).items():
-        for field in ("detection_fps", "inference_ms"):
-            values[topic + " " + field] = stats.get(field)
+        for field in (
+            "input_fps",
+            "detection_fps",
+            "inference_ms",
+            "queue_wait_ms",
+            "local_arrival_to_result_ms",
+            "queue_length",
+            "local_dropped",
+        ):
+            if (d.get("ros") or {}).get("available") and not (
+                ((d.get("ros") or {}).get("rates") or {}).get(topic) or {}
+            ).get("timeout"):
+                values[topic + " " + field] = stats.get(field)
     return {k: v for k, v in values.items() if number(v)}
+
+
+def lifecycles(con, sid, args):
+    if not args.get("device") or not args.get("instance"):
+        raise ValueError("请选择单一设备实例")
+    where, params = scope(sid, args)
+    rows = con.execute(
+        f"""SELECT json_extract(p.value,'$.pid') pid,
+        json_extract(p.value,'$.start_ticks') start_ticks, max(json_extract(p.value,'$.name')) name,
+        min(r.received_ms) first_ms,max(r.received_ms) last_ms, count(*) samples,
+        max(json_extract(p.value,'$.cpu_pct')) peak_cpu, max(json_extract(p.value,'$.rss')) peak_rss
+        FROM records r, json_each(r.payload,'$.data.processes') p WHERE {where} AND r.kind='sample'
+        AND json_type(p.value,'$.start_ticks')='integer' GROUP BY 1,2
+        ORDER BY last_ms DESC,pid,start_ticks LIMIT 501""",
+        params,
+    )
+    result = [dict(r) for r in rows]
+    return dict(items=result[:500], truncated=len(result) > 500)
 
 
 def statistics(con, sid, args, trend=False):
@@ -343,13 +459,20 @@ def statistics(con, sid, args, trend=False):
             previous[key] = seq, at, set(values)
         for k, value in values.items():
             if trend:
-                bucket = g["metrics"].setdefault(k, {}).setdefault(index, [[at, value], [at, value]])
+                bucket = (
+                    g["metrics"].setdefault(k, {}).setdefault(index, [[at, value], [at, value]])
+                )
                 if value < bucket[0][1]:
                     bucket[0] = [at, value]
                 if value >= bucket[1][1]:
                     bucket[1] = [at, value]
             else:
-                stat = g["metrics"].setdefault(k, dict(min=value, max=value, total=0, n=0))
+                stat = g["metrics"].setdefault(
+                    k, dict(min=value, max=value, total=0, n=0, mean=0, m2=0)
+                )
+                delta = value - stat["mean"]
+                stat["mean"] += delta / (stat["n"] + 1)
+                stat["m2"] += delta * (value - stat["mean"])
                 stat.update(
                     min=min(stat["min"], value),
                     max=max(stat["max"], value),
@@ -360,6 +483,8 @@ def statistics(con, sid, args, trend=False):
         for g in groups.values():
             for stat in g["metrics"].values():
                 stat["mean"] = stat.pop("total") / stat["n"]
+                stat["stddev"] = math.sqrt(max(0, stat.pop("m2") / stat["n"]))
+                stat["missing"] = g["count"] - stat["n"]
             ew, ep = scope(sid, dict(args, device=g["device"], instance=g["instance"]))
             g["levels"] = dict(
                 con.execute(
@@ -368,7 +493,9 @@ def statistics(con, sid, args, trend=False):
                     ep,
                 )
             )
-            iw, ip = scope(sid, dict(args, device=g["device"], instance=g["instance"]), "i", "at_ms")
+            iw, ip = scope(
+                sid, dict(args, device=g["device"], instance=g["instance"]), "i", "at_ms"
+            )
             g["windows"] = dict(
                 con.execute(f"SELECT state,count(*) FROM incidents i WHERE {iw} GROUP BY state", ip)
             )

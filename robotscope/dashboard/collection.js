@@ -417,18 +417,6 @@ export function collection(root) {
       ["配置的采集角色", kinds.join(", ") || "等待配置"],
       ["配置入口", "robotscope/config/collection.json"],
       [
-        "RK3576 同板隔离测试",
-        d.fixture_costs?.[mode]
-          ? "机器人端 " +
-            fmt(d.fixture_costs[mode].robot_collection_cpu_one_core_pct, 2) +
-            "% · 电脑端 " +
-            fmt(d.fixture_costs[mode].pc_collection_cpu_one_core_pct, 2) +
-            "%（单核，" +
-            d.fixture_costs[mode].repetitions +
-            " 轮均值）"
-          : "该模式尚无同口径对照记录",
-      ],
-      [
         "本次录制开销",
         d.selected?.recording
           ? mib(d.selected.recording.bytes) +

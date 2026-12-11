@@ -1,4 +1,5 @@
-import { S } from "../core/store.js";
+import { S, scope, within } from "../core/store.js";
+import { api } from "../core/api.js";
 import {
   fmt,
   mib,
@@ -62,9 +63,73 @@ export function processes(root, actions) {
     ["RSS 最大", "memory", "amber"],
     ["FD 总数", "collection", "blue"],
   ]);
-  const cpu = ranks(panel(root, "Top CPU", 4, "单核 = 100%")),
-    rss = ranks(panel(root, "Top RSS", 4, "常驻内存")),
-    fd = ranks(panel(root, "Top FD", 4, "描述符"));
+  const cpu = ranks(panel(root, "Top CPU", 4, "一核 100% · 满刻度按整核扩展")),
+    rss = ranks(panel(root, "Top RSS", 4, "相对当前榜首 · MiB")),
+    fd = ranks(panel(root, "Top FD", 4, "相对当前榜首 · 个"));
+  let lifecycleRequest;
+  if (S.status.version === "2.1") {
+    const archive = panel(
+      root,
+      "历史进程生命周期",
+      12,
+      "包括当前已经退出的启动实例",
+    );
+    const message = note(archive, "按当前设备、Agent 实例和时间范围查询。");
+    const rows = table(
+      archive,
+      [
+        "PID / 启动标识",
+        "进程",
+        "首末观测",
+        "采样数",
+        "峰值 CPU",
+        "峰值 RSS",
+        "跳转",
+      ],
+      { limit: 6 },
+    );
+    const load = document.createElement("button");
+    load.textContent = "查询已观测进程";
+    archive.firstChild.append(load);
+    load.onclick = async () => {
+      lifecycleRequest?.abort();
+      const ctrl = new AbortController();
+      lifecycleRequest = ctrl;
+      const end = current?.time;
+      try {
+        const result = await api(
+          "lifecycles",
+          { ...scope(), ...within(), to: end },
+          ctrl.signal,
+        );
+        if (ctrl.signal.aborted) return;
+        set(
+          message,
+          "截至 " +
+            clock(end) +
+            " · 末次观测仅表示采样边界" +
+            (result.truncated ? " · 显示最近 500 个实例" : ""),
+        );
+        rows(
+          result.items.map((p) => [
+            p.pid + " / " + p.start_ticks,
+            p.name,
+            clock(p.first_ms) + " – " + clock(p.last_ms),
+            p.samples,
+            fmt(p.peak_cpu) + "%",
+            mib(p.peak_rss) + " MiB",
+            {
+              text: "查看末次观测",
+              action: () =>
+                actions.jump(p.last_ms, S.device, S.instance, "process"),
+            },
+          ]),
+        );
+      } catch (e) {
+        if (!ctrl.signal.aborted) set(message, e.message);
+      }
+    };
+  }
   const graphs = [
     plot(panel(root, "进程 CPU 趋势", 6), { unit: "%" }),
     plot(panel(root, "进程 RSS 趋势", 6), { unit: "MiB" }),
@@ -149,6 +214,7 @@ export function processes(root, actions) {
         ],
         ["PID / start_ticks", p.pid + " / " + (p.start_ticks ?? "未采集")],
         ["状态", state(p.state)],
+        ["命令行", p.cmdline ?? "未开启采集或不可读"],
         ["快照时刻", clock(c.last?.received_ms)],
         [
           "线程采样覆盖",
@@ -194,7 +260,7 @@ export function processes(root, actions) {
           line(c.rows, k, (r) => processAt(r, key)?.fd?.types?.[k]),
         ),
       );
-      const rank = ranks(panel(body, "线程 CPU 排行", 12));
+      const rank = ranks(panel(body, "线程 CPU 排行", 12, "单核 100%"));
       rank(
         (p.tasks || [])
           .filter((t) => valid(t.cpu_pct))
@@ -439,6 +505,9 @@ export function processes(root, actions) {
   }
   return {
     update,
-    dispose: () => [...graphs, total].forEach((g) => g.dispose()),
+    dispose: () => {
+      lifecycleRequest?.abort();
+      [...graphs, total].forEach((g) => g.dispose());
+    },
   };
 }

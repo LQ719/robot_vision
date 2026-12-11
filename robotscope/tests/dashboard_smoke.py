@@ -59,7 +59,7 @@ def exercise(database, full_window):
             str(tcp),
             "--db",
             database,
-            "--pid",
+            "--critical-pid",
             str(target.pid),
         ]
     )
@@ -88,7 +88,8 @@ def exercise(database, full_window):
                     samples = api("records?kind=sample&limit=70")
                     if (
                         samples
-                        and samples[0]["receiver_mono_ms"] - samples[-1]["receiver_mono_ms"] >= 61000
+                        and samples[0]["receiver_mono_ms"] - samples[-1]["receiver_mono_ms"]
+                        >= 61000
                     ):
                         break
                     time.sleep(1)
@@ -137,8 +138,8 @@ def exercise(database, full_window):
                 page.on("pageerror", lambda e: errors.append(str(e)))
                 page.goto(url, wait_until="domcontentloaded")
                 expect(page.locator("#mode")).to_have_value("history")
-                expect(page.get_by_role("slider")).to_be_enabled()
-                page.get_by_role("slider").focus()
+                expect(page.get_by_role("slider", name="遥测回放时间")).to_be_enabled()
+                page.get_by_role("slider", name="遥测回放时间").focus()
                 page.keyboard.press("Home")
                 expect(page.locator("footer")).to_contain_text(" · #1")
                 page.get_by_role("button", name="播放", exact=True).click()

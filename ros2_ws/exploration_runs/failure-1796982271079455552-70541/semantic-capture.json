@@ -1,0 +1,383 @@
+{
+  "segments": [
+    {
+      "id": "1796980175091122619-70541",
+      "directory": "/home/cat/robot_vision/ros2_ws/exploration_runs/.semantic-sessions/1796980175091122619-70541",
+      "frame": "exploration_imu_odom_7f39a5c34bd7",
+      "start_ns": 11308928000,
+      "active": true,
+      "segment": "7ec3f7ead980",
+      "model": {
+        "profile": "indoor",
+        "backend": "npu",
+        "classes": [
+          "table",
+          "chair",
+          "cardboard_box",
+          "cabinet",
+          "bottle"
+        ],
+        "confidence_threshold": 0.35,
+        "min_confidence_by_class": {
+          "chair": 0.75,
+          "table": 0.7,
+          "cabinet": 0.6
+        },
+        "detail_classes": [
+          "bottle"
+        ],
+        "name": "Gazebo indoor YOLOv8n INT8",
+        "sha256": "52eb55bf79371f390b352bf893d9000e8f3cad85f9f0edbc6c04fb948cf94821",
+        "runtime": "==============================================\nRKNN VERSION:\n  API: 2.1.0 (967d001cc8@2024-08-07T19:28:19)\n  DRV: 0.9.8\n=============================================="
+      },
+      "error": null
+    }
+  ],
+  "errors": {},
+  "identities": {
+    "next": 13,
+    "stamp": 2102000316000,
+    "entries": {
+      "OBJ-0001": {
+        "class": "chair",
+        "xy": [
+          1.0,
+          2.75
+        ],
+        "tracks": [
+          "7ec3f7ead980/4",
+          "7ec3f7ead980/153",
+          "7ec3f7ead980/177",
+          "7ec3f7ead980/26",
+          "7ec3f7ead980/129",
+          "7ec3f7ead980/159",
+          "7ec3f7ead980/171",
+          "7ec3f7ead980/6",
+          "7ec3f7ead980/136",
+          "7ec3f7ead980/150",
+          "7ec3f7ead980/169",
+          "7ec3f7ead980/162",
+          "7ec3f7ead980/173",
+          "7ec3f7ead980/367",
+          "7ec3f7ead980/124",
+          "7ec3f7ead980/142",
+          "7ec3f7ead980/166",
+          "7ec3f7ead980/117"
+        ]
+      },
+      "OBJ-0002": {
+        "class": "table",
+        "xy": [
+          1.0,
+          3.59
+        ],
+        "tracks": [
+          "7ec3f7ead980/5",
+          "7ec3f7ead980/25",
+          "7ec3f7ead980/167",
+          "7ec3f7ead980/152",
+          "7ec3f7ead980/128",
+          "7ec3f7ead980/170",
+          "7ec3f7ead980/137",
+          "7ec3f7ead980/151",
+          "7ec3f7ead980/366",
+          "7ec3f7ead980/144",
+          "7ec3f7ead980/164",
+          "7ec3f7ead980/156",
+          "7ec3f7ead980/160",
+          "7ec3f7ead980/118",
+          "7ec3f7ead980/126"
+        ]
+      },
+      "OBJ-0003": {
+        "class": "cardboard_box",
+        "xy": [
+          6.22,
+          -0.64
+        ],
+        "tracks": [
+          "7ec3f7ead980/44",
+          "7ec3f7ead980/372",
+          "7ec3f7ead980/10",
+          "7ec3f7ead980/60",
+          "7ec3f7ead980/386",
+          "7ec3f7ead980/29",
+          "7ec3f7ead980/55",
+          "7ec3f7ead980/102",
+          "7ec3f7ead980/69",
+          "7ec3f7ead980/87",
+          "7ec3f7ead980/121",
+          "7ec3f7ead980/134",
+          "7ec3f7ead980/37",
+          "7ec3f7ead980/110",
+          "7ec3f7ead980/114",
+          "7ec3f7ead980/368",
+          "7ec3f7ead980/390",
+          "7ec3f7ead980/1"
+        ]
+      },
+      "OBJ-0004": {
+        "class": "chair",
+        "xy": [
+          3.29,
+          -3.79
+        ],
+        "tracks": [
+          "7ec3f7ead980/178",
+          "7ec3f7ead980/27",
+          "7ec3f7ead980/316",
+          "7ec3f7ead980/181",
+          "7ec3f7ead980/8",
+          "7ec3f7ead980/203",
+          "7ec3f7ead980/207",
+          "7ec3f7ead980/318",
+          "7ec3f7ead980/289",
+          "7ec3f7ead980/40",
+          "7ec3f7ead980/348",
+          "7ec3f7ead980/14",
+          "7ec3f7ead980/188",
+          "7ec3f7ead980/269",
+          "7ec3f7ead980/294",
+          "7ec3f7ead980/112",
+          "7ec3f7ead980/119",
+          "7ec3f7ead980/196",
+          "7ec3f7ead980/223",
+          "7ec3f7ead980/260",
+          "7ec3f7ead980/309",
+          "7ec3f7ead980/332",
+          "7ec3f7ead980/352",
+          "7ec3f7ead980/356",
+          "7ec3f7ead980/131",
+          "7ec3f7ead980/148",
+          "7ec3f7ead980/217",
+          "7ec3f7ead980/244",
+          "7ec3f7ead980/281",
+          "7ec3f7ead980/286",
+          "7ec3f7ead980/300",
+          "7ec3f7ead980/306",
+          "7ec3f7ead980/312",
+          "7ec3f7ead980/335",
+          "7ec3f7ead980/339",
+          "7ec3f7ead980/388",
+          "7ec3f7ead980/191",
+          "7ec3f7ead980/229",
+          "7ec3f7ead980/273",
+          "7ec3f7ead980/276",
+          "7ec3f7ead980/304",
+          "7ec3f7ead980/325",
+          "7ec3f7ead980/343",
+          "7ec3f7ead980/12",
+          "7ec3f7ead980/264",
+          "7ec3f7ead980/140"
+        ]
+      },
+      "OBJ-0005": {
+        "class": "table",
+        "xy": [
+          4.7,
+          -3.67
+        ],
+        "tracks": [
+          "7ec3f7ead980/9"
+        ]
+      },
+      "OBJ-0006": {
+        "class": "table",
+        "xy": [
+          4.7,
+          -3.68
+        ],
+        "tracks": [
+          "7ec3f7ead980/15",
+          "7ec3f7ead980/28",
+          "7ec3f7ead980/317",
+          "7ec3f7ead980/182",
+          "7ec3f7ead980/204",
+          "7ec3f7ead980/363",
+          "7ec3f7ead980/267",
+          "7ec3f7ead980/255",
+          "7ec3f7ead980/288",
+          "7ec3f7ead980/349",
+          "7ec3f7ead980/270",
+          "7ec3f7ead980/39",
+          "7ec3f7ead980/208",
+          "7ec3f7ead980/295",
+          "7ec3f7ead980/340",
+          "7ec3f7ead980/274",
+          "7ec3f7ead980/277",
+          "7ec3f7ead980/336",
+          "7ec3f7ead980/261",
+          "7ec3f7ead980/282",
+          "7ec3f7ead980/287",
+          "7ec3f7ead980/298",
+          "7ec3f7ead980/344",
+          "7ec3f7ead980/197",
+          "7ec3f7ead980/301",
+          "7ec3f7ead980/305",
+          "7ec3f7ead980/310",
+          "7ec3f7ead980/120",
+          "7ec3f7ead980/209",
+          "7ec3f7ead980/218",
+          "7ec3f7ead980/266",
+          "7ec3f7ead980/313",
+          "7ec3f7ead980/389",
+          "7ec3f7ead980/138",
+          "7ec3f7ead980/189",
+          "7ec3f7ead980/193",
+          "7ec3f7ead980/245",
+          "7ec3f7ead980/353",
+          "7ec3f7ead980/357",
+          "7ec3f7ead980/222",
+          "7ec3f7ead980/227",
+          "7ec3f7ead980/113",
+          "7ec3f7ead980/224"
+        ]
+      },
+      "OBJ-0007": {
+        "class": "cardboard_box",
+        "xy": [
+          0.27,
+          -3.1
+        ],
+        "tracks": [
+          "7ec3f7ead980/315",
+          "7ec3f7ead980/347",
+          "7ec3f7ead980/41",
+          "7ec3f7ead980/13",
+          "7ec3f7ead980/16",
+          "7ec3f7ead980/31",
+          "7ec3f7ead980/195",
+          "7ec3f7ead980/271",
+          "7ec3f7ead980/194",
+          "7ec3f7ead980/206",
+          "7ec3f7ead980/232",
+          "7ec3f7ead980/275",
+          "7ec3f7ead980/280",
+          "7ec3f7ead980/285",
+          "7ec3f7ead980/293",
+          "7ec3f7ead980/302",
+          "7ec3f7ead980/307",
+          "7ec3f7ead980/308",
+          "7ec3f7ead980/311",
+          "7ec3f7ead980/334",
+          "7ec3f7ead980/338",
+          "7ec3f7ead980/342",
+          "7ec3f7ead980/351",
+          "7ec3f7ead980/18",
+          "7ec3f7ead980/20",
+          "7ec3f7ead980/186",
+          "7ec3f7ead980/213",
+          "7ec3f7ead980/220",
+          "7ec3f7ead980/226",
+          "7ec3f7ead980/236",
+          "7ec3f7ead980/259",
+          "7ec3f7ead980/263",
+          "7ec3f7ead980/268",
+          "7ec3f7ead980/299",
+          "7ec3f7ead980/331",
+          "7ec3f7ead980/200",
+          "7ec3f7ead980/358",
+          "7ec3f7ead980/359",
+          "7ec3f7ead980/328"
+        ]
+      },
+      "OBJ-0008": {
+        "class": "bottle",
+        "xy": [
+          6.2,
+          -0.63
+        ],
+        "tracks": [
+          "7ec3f7ead980/45",
+          "7ec3f7ead980/374",
+          "7ec3f7ead980/11",
+          "7ec3f7ead980/387",
+          "7ec3f7ead980/61",
+          "7ec3f7ead980/373",
+          "7ec3f7ead980/56",
+          "7ec3f7ead980/103",
+          "7ec3f7ead980/30",
+          "7ec3f7ead980/58",
+          "7ec3f7ead980/101",
+          "7ec3f7ead980/38",
+          "7ec3f7ead980/70",
+          "7ec3f7ead980/88",
+          "7ec3f7ead980/122",
+          "7ec3f7ead980/135",
+          "7ec3f7ead980/111",
+          "7ec3f7ead980/115",
+          "7ec3f7ead980/369",
+          "7ec3f7ead980/391",
+          "7ec3f7ead980/2",
+          "7ec3f7ead980/74",
+          "7ec3f7ead980/100"
+        ]
+      },
+      "OBJ-0009": {
+        "class": "cabinet",
+        "xy": [
+          7.88,
+          3.45
+        ],
+        "tracks": [
+          "7ec3f7ead980/63",
+          "7ec3f7ead980/379",
+          "7ec3f7ead980/66",
+          "7ec3f7ead980/46",
+          "7ec3f7ead980/76",
+          "7ec3f7ead980/376",
+          "7ec3f7ead980/65",
+          "7ec3f7ead980/50",
+          "7ec3f7ead980/92",
+          "7ec3f7ead980/94",
+          "7ec3f7ead980/105"
+        ]
+      },
+      "OBJ-0010": {
+        "class": "cardboard_box",
+        "xy": [
+          6.7,
+          2.11
+        ],
+        "tracks": [
+          "7ec3f7ead980/62",
+          "7ec3f7ead980/78",
+          "7ec3f7ead980/385",
+          "7ec3f7ead980/377",
+          "7ec3f7ead980/52",
+          "7ec3f7ead980/93",
+          "7ec3f7ead980/382",
+          "7ec3f7ead980/59",
+          "7ec3f7ead980/90",
+          "7ec3f7ead980/106"
+        ]
+      },
+      "OBJ-0011": {
+        "class": "bottle",
+        "xy": [
+          1.3,
+          3.55
+        ],
+        "tracks": [
+          "7ec3f7ead980/143",
+          "7ec3f7ead980/165",
+          "7ec3f7ead980/145"
+        ]
+      },
+      "OBJ-0012": {
+        "class": "table",
+        "xy": [
+          3.6,
+          -3.82
+        ],
+        "tracks": [
+          "7ec3f7ead980/319",
+          "7ec3f7ead980/357",
+          "7ec3f7ead980/321",
+          "7ec3f7ead980/224"
+        ]
+      }
+    }
+  },
+  "laser_height_m": 0.238
+}

@@ -1,10 +1,41 @@
-# RobotScope V2
+# RobotScope V2.1
 
 **Robotics Observability & Diagnostics Platform**
 
 在一台 Linux 设备上启动采集，就能在浏览器查看系统负载、进程线程、I/O、网卡和硬件。多台 Agent 连接到同一个 Server 时共享一次运行会话。关闭机器人后仍可查原始样本、事件和故障窗口。默认仅绑定 IPv4 回环地址。核心采集和 TCP 收发使用 C++17，历史、只读 HTTP 服务与可选 ROS 2 观察器使用 Python。
 
-运行总览默认打开一个明确的设备实例。“全部设备”展示每个实例独立的最近观测。左侧导航包含运行监控、数据管理和故障分析三组，共八个页面。所有静态资源由原 Python 服务从本机白名单提供，无需前端构建、CDN 或 Node 服务。[V2 操作手册、数据契约和板端验收](../docs/learning/RobotScope/19_V2观测与诊断.md) · [实际浏览器截图](../validation/robotscope/dashboard-v2)
+运行总览以当前任务、位姿和视觉链路为入口。网络通信首屏展示已接入的设备、关键 Topic 和当前待查问题。各页的“业务排查与指标说明”可以从现象追到同一设备与时刻的测量和事件。六组导航共 19 页，数据采集和旧故障窗口继续使用原入口。Dashboard 静态资源由 Python 服务本地提供。[V2.1 页面、接口、排查场景与验收](../docs/learning/RobotScope/20_V2.1全仓迁移与验收.md) · [实际截图](../validation/robotscope/dashboard-v2.1)
+
+## 打开一次真实任务
+
+已有 field.sqlite 时可直接打开历史视图。此命令自动分配空闲 HTTP 端口，终端会打印地址。在“自主探索”从顶部选择任务归档。若任务保存了 `room-summary.png`，页面会直接展示《房间探索与物体统计》原图，点击可看原尺寸。图下方的交互地图可缩放和切换阶段。在“视觉与语义感知”可检查同帧照片和逐帧检测。
+
+```bash
+robotscope/scripts/run history --db robotscope/data/field.sqlite --port 0 \
+  --mission-root ros2_ws/exploration_runs
+```
+
+![房间探索与物体统计。该任务行驶 118.73 米，定位到 5 类共 11 个物体。](../ros2_ws/exploration_runs/completed-1796965368311312355-2418/room-summary.png)
+
+采集目标是当前任务时，先在设备的实际 DDS 环境启动观察器。可用的扫描、IMU、里程计、视觉结果和探索状态会写入本地快照。附加选项 `--business-topics` 开启计划、目标、关节和控制消息观测。`--camera-topic /camera/image_raw` 显式订阅指定相机并测量到达率和源戳节奏，原始图像会增加 DDS 带宽。可按实际话题名更换，也可以仅使用推理节点已记录的输入频率。
+
+```bash
+source /opt/ros/humble/setup.bash
+observer_dir="${XDG_RUNTIME_DIR:-/tmp}/robotscope-$(id -u)"
+robotscope/scripts/run ros --business-topics --output "$observer_dir/ros.json"
+```
+
+在另一终端从仓库根目录开启一次新运行。已运行的采集可以直接打开它打印的地址。独立实时会话需要自己的数据库与空闲遥测端口，`--port 0` 只分配 HTTP 端口。
+
+```bash
+export ROBOTSCOPE_BIN="$PWD/robotscope/build-v2"
+observer_dir="${XDG_RUNTIME_DIR:-/tmp}/robotscope-$(id -u)"
+robotscope/scripts/run local --device rk3576 --port 0 --telemetry-port 19411 \
+  --db robotscope/data/business.sqlite --ros-file "$observer_dir/ros.json" \
+  --mission-root ros2_ws/exploration_runs --preview-root "$observer_dir/preview"
+```
+
+二进制按下文编译到 `robotscope/build` 时使用对应目录。地图转换、离线报告与图像预览还使用系统的 PyYAML 和 Pillow。观察器与 Agent 共用单调时钟和本地快照路径。预览、跨机连接、导入和报告导出示例见操作说明。[V2.1 使用与验证](../docs/learning/RobotScope/20_V2.1全仓迁移与验收.md)
 
 | 阶段 | 已实现和验证 | 尚待验证或规划 |
 |---|---|---|
@@ -35,7 +66,7 @@ robotscope/scripts/run collection dataset "$S" --out "$PWD/robotscope/data/datas
 从仓库根目录执行。Ubuntu 22.04 的编译依赖如下，SQLite 由系统 Python 的 sqlite3 模块提供。可选 ROS 适配器还使用 Humble 消息包及 python3-yaml。
 
 ```bash
-sudo apt install build-essential cmake nlohmann-json3-dev python3
+sudo apt install build-essential cmake nlohmann-json3-dev python3 python3-yaml python3-pil
 cmake -S robotscope -B robotscope/build -DCMAKE_BUILD_TYPE=Release
 cmake --build robotscope/build -j2
 robotscope/scripts/run local
@@ -85,7 +116,7 @@ robotscope/scripts/run ros --output "$snapshot"
 robotscope/scripts/run agent --device rk3576 --port 19411 --ros-file "${XDG_RUNTIME_DIR:-/tmp}/robotscope-$(id -u)/ros.json"
 ```
 
-观察器发现实际发布者后订阅已识别的消息类型。相机输入 FPS 来自视觉单槽埋点，图像、点云、地图和控制指令话题只查看图端点。传感器从订阅建立后开始判断超时。`/robot_vision/results`、`/vision/performance` 和 `/exploration/semantic_detections` 共享已有逐帧时间字段，按话题独立计算最近 120 条接收结果的分位数。探索状态复用已有 YAML，巡检复用已有 JSON。迁移到其他机器人时可单独替换观察器的话题与解码表。[ROS 2 观察器](adapters/ros2/adapter.py) · [接口和 QoS](../docs/learning/RobotScope/12_ROS2与DDS诊断.md)
+观察器发现实际发布者后订阅已识别的消息类型。默认从视觉节点读取相机输入 FPS，并从 DDS 图查看图像、点云、地图和控制指令的端点。使用 `--camera-topic` 或 `--business-topics` 后，还能查看所选相机或业务控制话题在观察器处的实际接收情况。传感器从订阅建立后开始判断超时。`/robot_vision/results`、`/vision/performance` 和 `/exploration/semantic_detections` 共享已有逐帧时间字段，按话题独立计算最近 120 条接收结果的分位数。探索状态复用已有 YAML，巡检复用已有 JSON。迁移到其他机器人时可单独替换观察器的话题与解码表。[ROS 2 观察器](adapters/ros2/adapter.py) · [接口和 QoS](../docs/learning/RobotScope/12_ROS2与DDS诊断.md)
 
 ## 存储与故障
 

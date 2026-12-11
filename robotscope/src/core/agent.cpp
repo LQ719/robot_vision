@@ -19,6 +19,8 @@ Json arguments(int argc, char** argv) {
       std::ifstream(value) >> cfg;
     } else if (opt == "--pid")
       cfg["pids"].push_back(std::stoi(value));
+    else if (opt == "--critical-pid")
+      cfg["critical_pids"].push_back(std::stoi(value));
     else if (opt == "--name")
       cfg["names"].push_back(value);
     else if (opt == "--device" || opt == "--host")

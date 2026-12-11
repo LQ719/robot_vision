@@ -211,7 +211,7 @@ function topology(root) {
     }
   };
 }
-function sensors(root, bag) {
+function sensors(root, bag, actions) {
   const list = table(
     panel(root, "传感器与接收质量", 12),
     [
@@ -234,12 +234,53 @@ function sensors(root, bag) {
     odomMsg = note(odom, "");
   const laser = plane(scan, true),
     track = plane(odom);
-  bag.push(laser, track);
+  const imuPanel = panel(
+    root,
+    "IMU 加速度与角速度",
+    6,
+    "ROS /imu 消息 · 在传感器自身坐标系内比较三个轴",
+  );
+  const acc = plot(imuPanel, { unit: "m/s²" }),
+    gyro = plot(imuPanel, { unit: "rad/s" });
+  const joints = table(
+    panel(
+      root,
+      "关节状态与测量反馈",
+      6,
+      "/joint_states · 旋转关节 rad、rad/s，移动关节 m、m/s",
+    ),
+    ["关节", "位置", "速度"],
+  );
+  bag.push(laser, track, acc, gyro);
   return (c) => {
     const ros = c.data.ros,
       g = ros.graph?.topics || {},
       rates = ros.rates || {},
       v = ros.values || {};
+    const chartOptions = options(c, (t) =>
+      actions.jump(t, S.device, S.instance, "robot"),
+    );
+    const axes = (key) =>
+      ["X", "Y", "Z"].map((axis, i) =>
+        line(c.rows, axis, (r) => {
+          const state = r.data?.ros;
+          return state?.available && !state.rates?.["/imu"]?.timeout
+            ? state.values?.["/imu"]?.[key]?.[i]
+            : null;
+        }),
+      );
+    acc(axes("linear_acceleration"), chartOptions);
+    gyro(axes("angular_velocity"), chartOptions);
+    const joint = rates["/joint_states"]?.timeout
+      ? {}
+      : v["/joint_states"] || {};
+    joints(
+      (joint.names || []).map((name, i) => [
+        name,
+        fmt(joint.positions?.[i], 4),
+        fmt(joint.velocities?.[i], 4),
+      ]),
+    );
     const names = [
       ...new Set([
         ...Object.keys(rates),
@@ -325,6 +366,14 @@ function vision(root, bag, actions) {
       draw(current);
     });
   head.firstChild.append(chooser);
+  if (S.status.version === "2.1")
+    head.firstChild.append(
+      button(
+        "查看同帧图像与空间证据",
+        () => actions.navigate("vision"),
+        "link",
+      ),
+    );
   const info = kv(head),
     fps = plot(panel(root, "输入与检测输出", 6), { unit: "FPS" }),
     lat = plot(panel(root, "推理延迟", 6), { unit: "ms" });
@@ -342,10 +391,14 @@ function vision(root, bag, actions) {
     }
     if (!keys.includes(topic)) topic = keys[0] || "";
     chooser.value = topic;
-    const f = ros.vision?.[topic] || {},
+    const f = ros.rates?.[topic]?.timeout ? {} : ros.vision?.[topic] || {},
       o = options(c, (t) => actions.jump(t, S.device, S.instance, "robot"));
     const series = (k, label) =>
-      line(c.rows, label, (r) => r.data?.ros?.vision?.[topic]?.[k]);
+      line(c.rows, label, (r) =>
+        r.data?.ros?.rates?.[topic]?.timeout
+          ? null
+          : r.data?.ros?.vision?.[topic]?.[k],
+      );
     fps([series("input_fps", "输入"), series("detection_fps", "输出")], o);
     lat(
       [
@@ -374,7 +427,12 @@ function vision(root, bag, actions) {
         "已载推理错误事件",
         c.events.filter((e) => e.type === "inference_error").length,
       ],
-      ["图像预览", "遥测接口未提供图像"],
+      [
+        "图像来源",
+        S.status.settings?.preview_enabled
+          ? "独立低频 JPEG 已启用"
+          : "可在视觉与语义感知查看归档证据",
+      ],
     ]);
     stages(
       [

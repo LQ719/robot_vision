@@ -38,7 +38,15 @@ Json NetworkCollector::sample(int64_t now, Json& events) {
     if (!row) continue;
     auto state = read_text(fs::path("/sys/class/net") / name / "operstate", 256);
     Link link{v[0], v[8], v[2] + v[10], v[3] + v[11], state.value_or("unavailable")};
+    std::error_code ec;
+    const auto path = fs::canonical(fs::path("/sys/class/net") / name, ec);
+    Json kind = nullptr;
+    if (name == "lo")
+      kind = "loopback";
+    else if (!ec)
+      kind = path.string().find("/devices/virtual/") != std::string::npos ? "virtual" : "physical";
     Json out = {{"name", name},
+                {"kind", kind},
                 {"ips", have_ips ? (ips.count(name) ? ips[name] : Json::array()) : Json(nullptr)},
                 {"state", link.state},
                 {"rx_bytes", v[0]},

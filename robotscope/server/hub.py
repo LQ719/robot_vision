@@ -41,7 +41,11 @@ class Hub:
                         f"received {seq}, highest {state['seq']}",
                     )
                 elif seq > state["seq"] + 1:
-                    log("sequence_gap", "WARN", f"missing {seq - state['seq'] - 1} application samples")
+                    log(
+                        "sequence_gap",
+                        "WARN",
+                        f"missing {seq - state['seq'] - 1} application samples",
+                    )
                 state["seq"] = max(seq, state["seq"])
                 for e in (data.get("events") or [])[:256]:
                     if isinstance(e, dict) and all(
@@ -49,6 +53,11 @@ class Hub:
                     ):
                         events.append(
                             dict(
+                                **(
+                                    {"critical": e["critical"]}
+                                    if isinstance(e.get("critical"), bool)
+                                    else {}
+                                ),
                                 type=e["type"][:80],
                                 level=e["level"][:12],
                                 detail=e["detail"][:1000],
@@ -82,13 +91,17 @@ class Hub:
                 log("agent_connected", "INFO", key[0])
                 if state["lost_at"] is not None:
                     log(
-                        "link_restored", "INFO", f"{now - state['lost_at']} ms since disconnect observed"
+                        "link_restored",
+                        "INFO",
+                        f"{now - state['lost_at']} ms since disconnect observed",
                     )
                     state["lost_at"] = None
             elif kind == "stopped":
                 log("agent_stopped", "INFO", "agent sent BYE")
             self.index += 1
             record.update(id=self.index, session=self.writer.session, events=events)
+            if events:
+                record["window_config_ms"] = {"pre": self.recorder.pre, "post": self.recorder.post}
             payload = encode(record)
             size = len(payload.encode())
             self.recent.append((self.index, payload, size))

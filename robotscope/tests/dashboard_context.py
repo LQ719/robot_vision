@@ -82,7 +82,10 @@ def make_archive(path):
                     r = record(sid, i, "fixture-board", instance, seq, t)
                     if seq in (10, 175):
                         e = dict(
-                            type="fd_high", level="WARN", pid=42, detail="isolated fixture " + str(seq)
+                            type="fd_high",
+                            level="WARN",
+                            pid=42,
+                            detail="isolated fixture " + str(seq),
                         )
                         r["events"].append(e)
                         con.execute(
@@ -112,7 +115,9 @@ def finite_sse(db):
             elif self.path.startswith("/api/live"):
                 n = len(calls) + 1
                 calls.append(self.headers.get("Last-Event-ID"))
-                r = record("fixture-A", 1000 + n, "fixture-board", "new", n, round(time.time() * 1000))
+                r = record(
+                    "fixture-A", 1000 + n, "fixture-board", "new", n, round(time.time() * 1000)
+                )
                 self.send_response(200)
                 self.send_header("Content-Type", "text/event-stream")
                 self.end_headers()
@@ -144,7 +149,7 @@ def checks():
         page.on("pageerror", lambda e: errors.append(str(e)))
         with service(db) as url:
             page.goto(url, wait_until="domcontentloaded")
-            expect(page.get_by_role("slider")).to_be_enabled()
+            expect(page.get_by_role("slider", name="遥测回放时间")).to_be_enabled()
             page.locator("#session").select_option("fixture-A")
             dev = page.locator("#device")
             dev.select_option('["fixture-board","old"]')
@@ -163,7 +168,7 @@ def checks():
             expect(page.locator("dialog")).to_contain_text("42 / 3000")
             page.keyboard.press("Escape")
             page.locator("#advanced summary").click()
-            slider = page.get_by_role("slider")
+            slider = page.get_by_role("slider", name="遥测回放时间")
             slider.focus()
             page.keyboard.press("Home")
             expect(page.locator("footer")).to_contain_text(" · #1")
@@ -184,7 +189,9 @@ def checks():
             page.locator('nav [data-tab="events"]').click()
             # Early or late scheduling only affects how many events have occurred. Explicit future filtering is stable.
             page.get_by_role("combobox", name="相对回放时间").select_option("future")
-            expect(page.get_by_role("button", name="isolated fixture 175", exact=True)).to_be_visible()
+            expect(
+                page.get_by_role("button", name="isolated fixture 175", exact=True)
+            ).to_be_visible()
             page.get_by_role("button", name="isolated fixture 175", exact=True).click()
             page.get_by_role("button", name="查看此刻资源").click()
             expect(page.locator("footer")).to_contain_text(" · #175")

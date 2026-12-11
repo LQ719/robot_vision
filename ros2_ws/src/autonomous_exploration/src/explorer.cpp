@@ -190,6 +190,7 @@ void Explorer::recordTravel(bool force) {
       break;
   }
   trajectory_.push_back(p);
+  trajectory_stamps_.push_back(scan_.stamp);
   phases_.push_back(phase_);
 }
 // 一帧可靠扫描同时为栅格、位姿和行程统计提供同一时间的观测。
@@ -232,6 +233,7 @@ bool Explorer::start(double now, std::string& reason) {
   last_tick_ = last_map_progress_ = stats_.start_time = now;
   max_known_ = grid_->known();
   trajectory_.push_back(scan_.base.p);
+  trajectory_stamps_.push_back(scan_.stamp);
   phases_.push_back(TravelPhase::Dfs);
   noteVisited(scan_.base.p, 0);
   reason.clear();

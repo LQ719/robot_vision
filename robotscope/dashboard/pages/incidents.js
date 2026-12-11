@@ -135,6 +135,15 @@ export function incidents(root, actions) {
         actions.jump(i.at_ms, i.device, i.instance),
       ),
     );
+    if (S.status.version === "2.1") {
+      const link = el("a", "download", "下载诊断报告");
+      link.href =
+        "/api/diagnostic-report?" +
+        new URLSearchParams({ session: i.session, id: i.incident_id });
+      link.download = "";
+      head.firstChild.append(link);
+    }
+    if (S.status.version === "2.1") detailBox.prepend(head);
     const summary = kv(head),
       triggerEvents = triggers(i),
       target = triggerEvents.find((e) => e.pid != null);
@@ -144,7 +153,18 @@ export function incidents(root, actions) {
     const columns = [
       ["系统 CPU", "%", (r) => metric(r, "cpu")],
       [
-        "接口总接收",
+        "系统可用内存",
+        "MiB",
+        (r) => {
+          const v = metric(r, "available");
+          return valid(v) ? v / 1048576 : null;
+        },
+      ],
+      ["遥测心跳 RTT", "ms", (r) => metric(r, "rtt")],
+      ["NPU 驱动负载", "%", (r) => metric(r, "npu")],
+      ["最高温区", "°C", (r) => metric(r, "temp")],
+      [
+        "非回环接收",
         "KiB/s",
         (r) => {
           const n = metric(r, "rx");
@@ -196,6 +216,9 @@ export function incidents(root, actions) {
       ev = kv(chain);
     const checks = panel(detailBox, "核查线索", 5),
       ul = el("ul");
+    if (S.status.version === "2.1") {
+      head.after(chain, checks);
+    }
     for (const clue of i.clues || []) ul.append(el("li", "", clue));
     checks.append(ul);
     if (!ul.children.length) note(checks, "查看同时段的独立日志与设备记录。");
@@ -222,13 +245,12 @@ export function incidents(root, actions) {
     updateDetail = () => {
       const i = detail,
         rows = i.records;
-      const samples = [
+      const evidenceRows = [
         ...new Map(
-          [...i.focus_records, ...rows.filter((r) => r.kind === "sample")].map(
-            (r) => [r.id, r],
-          ),
+          [...i.focus_records, ...rows].map((r) => [r.id, r]),
         ).values(),
       ].sort((a, b) => a.id - b.id);
+      const samples = evidenceRows.filter((r) => r.kind === "sample");
       const exact = target?.detail?.match(/start_ticks=(\d+)/);
       const near = exact
         ? null
@@ -271,6 +293,18 @@ export function incidents(root, actions) {
         .map((k) => k + "=" + cfg[k])
         .join(" · ");
       summary([
+        [
+          "归档窗口配置 前 / 后",
+          i.configured_window_ms
+            ? duration(i.configured_window_ms.pre) +
+              " / " +
+              duration(i.configured_window_ms.post)
+            : "旧档未记录配置",
+        ],
+        [
+          "根因证据",
+          "触发表示观察到了条件；需以同一实例的故障前后样本和业务反馈核实原因。",
+        ],
         ["采样内告警配置", thresholds || "此触发无已记录的数值阈值"],
         [
           "触发条件",
@@ -279,6 +313,19 @@ export function incidents(root, actions) {
             .join(" / "),
         ],
         ["设备 / 实例", i.device + " / " + i.instance],
+        [
+          "窗口采样缺口",
+          !i.gaps
+            ? "未统计"
+            : i.gaps.count
+              ? i.gaps.count +
+                " 段 · " +
+                i.gaps.intervals
+                  .slice(0, 4)
+                  .map((g) => clock(g.start_ms) + "–" + clock(g.end_ms))
+                  .join(" · ")
+              : "窗口内未见序号缺口或超长接收间隔",
+        ],
         ["首次 / 最后触发", ts(i.at_ms) + " / " + ts(i.last_trigger_ms)],
         [
           "故障前 / 后实际覆盖",
@@ -343,7 +390,9 @@ export function incidents(root, actions) {
           .filter((r) => r?.data?.ros?.available)
           .flatMap((r) => {
             const ros = r.data.ros,
-              streams = Object.entries(ros.vision || {}),
+              streams = Object.entries(ros.vision || {}).filter(
+                ([topic]) => !ros.rates?.[topic]?.timeout,
+              ),
               topics = Object.entries(ros.rates || {})
                 .filter(([, v]) => v.timeout)
                 .map(([k]) => k);
@@ -373,7 +422,7 @@ export function incidents(root, actions) {
           "已载 " +
             samples.length +
             " 个资源样本，" +
-            rows.reduce((n, r) => n + (r.events?.length || 0), 0) +
+            evidenceRows.reduce((n, r) => n + (r.events?.length || 0), 0) +
             " 条事件。",
         ],
         [
@@ -390,7 +439,7 @@ export function incidents(root, actions) {
         ],
       ]);
       log(
-        rows.flatMap((r) =>
+        evidenceRows.flatMap((r) =>
           (r.events || []).map((e) => [
             clock(r.received_ms),
             badge(e.level, levelTone(e.level)),

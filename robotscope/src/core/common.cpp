@@ -84,9 +84,14 @@ Config configure(const Json& j) {
   c.ros_file = j.value("ros_file", c.ros_file);
   c.names = j.value("names", c.names);
   c.pids = j.value("pids", c.pids);
+  c.critical_pids = j.value("critical_pids", c.critical_pids);
+  c.critical_names = j.value("critical_names", c.critical_names);
+  c.command_lines = j.value("command_lines", false);
   c.self = j.value("self", c.self);
   c.adaptive = j.value("adaptive", c.adaptive);
-  std::set<std::string> known{"device", "host", "disk_path", "ros_file", "names", "pids", "self", "adaptive"};
+  std::set<std::string> known{"device",        "host",           "disk_path",    "ros_file",
+                              "names",         "pids",           "self",         "adaptive",
+                              "critical_pids", "critical_names", "command_lines"};
   auto integer = [&](const char* name, int& field, int lo, int hi) {
     known.insert(name);
     if (!j.contains(name)) return;
@@ -108,6 +113,10 @@ Config configure(const Json& j) {
   integer("queue", c.queue, 1, 128);
   for (const auto& item : j.items())
     if (!known.count(item.key())) throw std::invalid_argument("unknown option: " + item.key());
+  for (int pid : c.critical_pids)
+    if (std::find(c.pids.begin(), c.pids.end(), pid) == c.pids.end()) c.pids.push_back(pid);
+  for (const auto& name : c.critical_names)
+    if (std::find(c.names.begin(), c.names.end(), name) == c.names.end()) c.names.push_back(name);
   if (c.device.empty() || c.device.size() > 100 || c.names.size() + c.pids.size() > 64 ||
       std::any_of(c.pids.begin(), c.pids.end(), [](int p) { return p <= 0; }))
     throw std::invalid_argument("invalid device or process targets");

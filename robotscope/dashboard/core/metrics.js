@@ -53,6 +53,16 @@ export function maximum(values) {
 }
 export const percent = (used, total) =>
   valid(used) && valid(total) && total > 0 ? (100 * used) / total : null;
+export function interfaceRate(interfaces, key, group = "external") {
+  if (!Array.isArray(interfaces) || !interfaces.length) return null;
+  const rows = interfaces.filter(
+    (i) =>
+      group === "all" ||
+      (group === "external" ? i.name !== "lo" : i.name === group),
+  );
+  if (!rows.length) return group === "external" ? 0 : null;
+  return sumKnown(rows.map((i) => i[key + "_Bps"]));
+}
 export function metric(r, key) {
   const d = r?.data || {},
     s = d.system || {},
@@ -76,9 +86,7 @@ export function metric(r, key) {
       return h[key]?.load_pct;
     case "rx":
     case "tx":
-      return sumKnown(
-        (d.network?.interfaces || []).map((i) => i[key + "_Bps"]),
-      );
+      return interfaceRate(d.network?.interfaces, key);
     case "rtt":
       return a.rtt_ms;
     case "collect":
@@ -135,6 +143,11 @@ export const names = {
   process_seen: "发现进程",
   process_disappeared: "监控进程消失",
   process_exited: "内核报告进程退出状态",
+  qos_incompatible: "发现端点 QoS 策略不匹配",
+  dds_message_lost: "订阅中间件报告消息丢失",
+  qos_pair_changed: "原不匹配端点组合已变化",
+  business_rule_active: "业务观测越过配置阈值",
+  business_rule_recovered: "业务指标回到配置恢复范围",
   cpu_high: "CPU 持续高负载",
   rss_growth: "进程内存增长",
   fd_high: "文件描述符数量过高",

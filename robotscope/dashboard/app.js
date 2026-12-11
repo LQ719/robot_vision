@@ -47,6 +47,7 @@ let stream = null,
   playTimer = 0,
   supportTimer = 0,
   seekToken = 0;
+let workbench = null;
 let booting = true,
   lastEventId = 0,
   eventsSince = 0,
@@ -146,7 +147,7 @@ function display() {
           " / " +
           ctx.last.instance +
           " · 设备时间 " +
-          ts(ctx.data.wall_ms) +
+          ts(ctx.last?.data?.wall_ms) +
           " · 服务端接收 " +
           ts(ctx.last.received_ms) +
           " · #" +
@@ -196,8 +197,7 @@ function fleetView(root) {
                 : r.kind === "disconnected"
                   ? "离线"
                   : r.kind === "sample"
-                    ? nowServer() - r.sample_ms >
-                      Math.max(5000, 3 * (r.interval_ms || 1000))
+                    ? nowServer() - r.sample_ms > 3 * (r.interval_ms || 1000)
                       ? "样本过期"
                       : "已接收样本"
                     : "未收到数据",
@@ -212,10 +212,13 @@ function render() {
   if (document.hidden) return;
   const ctx = display();
   const fleet =
-    S.fleet && ["overview", "process", "network", "robot"].includes(S.tab);
+    S.fleet &&
+    (["overview", "process", "robot"].includes(S.tab) ||
+      (!workbench && S.tab === "network"));
   const empty =
     !S.fleet &&
     ["overview", "process", "network"].includes(S.tab) &&
+    !(workbench && S.tab === "network") &&
     !ctx.last &&
     (!S.device || (S.mode === "history" && S.timeline?.samples === 0));
   const key =
@@ -245,14 +248,17 @@ function render() {
       view = null;
       return;
     }
-    view = (fleet ? fleetView : pages[S.tab])($("view"), {
+    const actions = {
       navigate,
       jump,
       pick,
       enter,
       refresh: queueRender,
       loadSupport: refreshSupport,
-    });
+    };
+    view = (fleet ? fleetView : pages[S.tab])($("view"), actions);
+    if (workbench && !fleet)
+      view = workbench.decorate($("view"), actions, S.tab, view);
   }
   view?.update?.(ctx);
 }
@@ -262,17 +268,35 @@ function queueRender() {
 function navigate(tab) {
   if (!pages[tab]) return;
   S.tab = tab;
-  document.querySelectorAll("nav button").forEach((n) => {
+  if (
+    workbench &&
+    ["map", "exploration", "plans", "vision"].includes(tab) &&
+    !S.mission
+  ) {
+    const opt = [...$("mission").options].find(
+      (o) => o.value && !o.text.startsWith("测试夹具"),
+    );
+    if (opt) {
+      S.mission = opt.value;
+      $("mission").value = opt.value;
+    }
+  }
+  if (workbench && location.hash !== "#" + tab)
+    window.history.replaceState(null, "", "#" + tab);
+  document.querySelectorAll("nav button[data-tab]").forEach((n) => {
     if (n.dataset.tab === tab) {
       n.setAttribute("aria-current", "page");
       set($("heading"), n.title);
       set($("crumb-page"), n.title);
       let h = n.previousElementSibling;
       while (h && h.tagName !== "H3") h = h.previousElementSibling;
-      set($("group"), h?.textContent);
+      set($("group"), n.dataset.group || h?.textContent);
+      if (n.closest("details")) n.closest("details").open = true;
     } else n.removeAttribute("aria-current");
   });
-  document.title = $("heading").textContent + " · RobotScope V2";
+  document.title =
+    $("heading").textContent +
+    (workbench ? " · RobotScope V2.1" : " · RobotScope V2");
   problem("action", null);
   queueRender();
   if (tab === "collection") emit("collection-refresh");
@@ -761,6 +785,12 @@ async function pollStatus() {
 async function bootstrap() {
   booting = true;
   await pollStatus();
+  if (S.status.version === "2.1" && !workbench) {
+    workbench = await import("./pages/workbench.js");
+    workbench.install(pages);
+    buildNav();
+    await workbench.setupMissions(queueRender);
+  }
   S.sessions = await api("sessions", { limit: 500 }).catch(() => []);
   if (S.status.session && !S.sessions.some((s) => s.id === S.status.session))
     S.sessions.unshift({ id: S.status.session });
@@ -771,6 +801,8 @@ async function bootstrap() {
     hist ? S.sessions[0]?.id : S.status.session,
   );
   booting = false;
+  if (workbench)
+    navigate(pages[location.hash.slice(1)] ? location.hash.slice(1) : S.tab);
   queueRender();
 }
 $("brand-mark").append(icon("pulse"));
@@ -782,12 +814,42 @@ $("collapse").onclick = () => {
     String(!document.body.classList.contains("collapsed")),
   );
 };
-for (const b of document.querySelectorAll("nav button")) {
+function bindNav(b) {
   b.title = b.textContent;
   b.setAttribute("aria-label", b.title);
   b.replaceChildren(icon(b.dataset.tab), el("span", "nav-label", b.title));
   b.onclick = () => navigate(b.dataset.tab);
 }
+for (const b of document.querySelectorAll("nav button[data-tab]")) bindNav(b);
+function buildNav() {
+  const css = el("link");
+  css.rel = "stylesheet";
+  css.href = "/workbench.css";
+  document.head.append(css);
+  const nav = document.querySelector("nav");
+  nav.replaceChildren();
+  for (const [group, items] of workbench.groups) {
+    const d = el("details", "navgroup");
+    d.open = true;
+    d.append(el("summary", "", group));
+    for (const [id, label] of items) {
+      const b = el("button", "", label);
+      b.dataset.tab = id;
+      b.dataset.group = group;
+      bindNav(b);
+      d.append(b);
+    }
+    nav.append(d);
+  }
+  document.querySelector(".brand small").textContent = "V2.1";
+  set(
+    document.querySelector(".product"),
+    "ROBOTICS OBSERVABILITY · VISUALIZATION · ANALYTICS & DIAGNOSTICS",
+  );
+}
+window.addEventListener("hashchange", () => {
+  if (workbench) navigate(location.hash.slice(1));
+});
 $("drawer-close").onclick = () => $("drawer").close();
 $("device").onchange = (e) => {
   if (e.target.value === "*") pick("", "", true);
