@@ -17,9 +17,12 @@ RobotScope 还可在电脑录制 ROS 2 原始传感器，并将探索控制器�
 RobotScope 使用独立 C++17 Agent 采集 Linux、进程线程、FD、网络与板端硬件，经带心跳和重连的 TCP 传给 Server。浏览器可查看实时曲线、回放 SQLite 会话，按时间线核对故障前后数据和 GDB 等诊断归档。ROS 2 观察器复用视觉性能与探索状态。三轮板内 RKNN 开关对照的六个 20 秒窗口各收到 158 条结果，开启组 Agent 单核平均 CPU 为 1.83%～2.04%。跨设备物理链路仍待联调。[核心源码与部署](robotscope/README.md) · [架构图](docs/learning/RobotScope/16_软件架构.md) · [学习专题](docs/learning/RobotScope/README.md) · [测试与性能条件](docs/learning/RobotScope/17_测试与验证.md)
 
 ```bash
-cmake -S robotscope -B robotscope/build -DCMAKE_BUILD_TYPE=Release
-cmake --build robotscope/build -j2
-robotscope/scripts/run local
+cd /home/cat/robot_vision
+sleep 75 &
+probe=$!
+echo "测试进程 PID 为 $probe"
+ls "/proc/$probe/fd" | wc -l
+robotscope/scripts/run local --device selfcheck --pid "$probe" --db robotscope/data/selfcheck.sqlite
 ```
 
 打开 [本机监控界面](http://127.0.0.1:9410)。停服后用 `robotscope/scripts/run history` 查看同一份历史。
