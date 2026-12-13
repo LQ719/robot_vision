@@ -24,7 +24,7 @@ RobotScope 使用独立 C++17 Agent 采集 Linux、进程线程、FD、网络与
 
 ## 在本机回放 RobotScope 历史记录
 
-[公开回放](https://lq719.github.io/robot_vision/#network)可直接打开。下列命令适用于保留了本次验收数据库的开发机，原始 SQLite 文件未随项目分发。
+[公开回放](https://lq719.github.io/robot_vision/#network)可直接打开，单文件离线交互式 Web 应用构建。下列命令适用于保留了本次验收数据库的开发机，原始 SQLite 文件未随项目分发。
 
 ```bash
 cd /home/cat/robot_vision
