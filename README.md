@@ -33,6 +33,12 @@ robotscope/scripts/run history \
   --db robotscope/data/v3-acceptance-20261213/vision.sqlite \
   --lab-root robotscope/docs/evidence/lab
 ```
+生成html指令
+```bash
+cd /home/cat/robot_vision
+
+python3 robotscope/showcase/build.py
+```
 
 启动后打开[本机监控界面](http://127.0.0.1:9410/#network)。停服后再次执行上面的命令即可回放同一份历史。
 
