@@ -1,0 +1,71 @@
+.portfolio-bar,
+.portfolio-intro,
+.portfolio-links {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.portfolio-bar {
+  border: 1px solid #28465b;
+  border-radius: 8px;
+  padding: 11px 15px;
+  background: linear-gradient(105deg, #122936, #111d2c 68%);
+  margin: 0 0 16px;
+  gap: 12px;
+  justify-content: space-between;
+}
+.portfolio-intro {
+  gap: 13px;
+}
+.portfolio-intro strong {
+  color: #ddf3f8;
+  font-size: 15px;
+}
+.portfolio-intro span {
+  color: #abc4d5;
+  font-size: 12px;
+}
+.portfolio-links button {
+  background: #182b40;
+  border-color: #30506c;
+}
+.portfolio-links button:hover {
+  background: #264965;
+}
+.portfolio-links .portfolio-trace {
+  background: #153e3c;
+  color: #82f5ce;
+  border-color: #277465;
+}
+.portfolio-links .portfolio-trace:hover {
+  background: #1e5551;
+}
+.portfolio-links a {
+  margin: 0 4px;
+  color: var(--blue);
+  text-decoration: none;
+}
+.portfolio-links a:hover {
+  text-decoration: underline;
+}
+.comm-issues .note {
+  overflow-wrap: anywhere;
+}
+@media (max-width: 620px) {
+  .portfolio-bar {
+    padding: 10px;
+    gap: 8px;
+  }
+  .portfolio-intro {
+    gap: 6px;
+  }
+  .portfolio-links {
+    gap: 5px;
+  }
+  .portfolio-links button,
+  .portfolio-links a {
+    font-size: 12px;
+    padding: 4px 6px;
+  }
+}

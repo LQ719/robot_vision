@@ -10,6 +10,8 @@
 
 ## 回放一组已测链路
 
+[浏览器直接体验 RK3576 实测回放](https://lq719.github.io/robot_vision/#network) · [查看时延趋势与逐帧追踪](https://lq719.github.io/robot_vision/#latency) · [下载离线版与构建说明](showcase/README.md)
+
 以下命令适用于本次验收所在工作区。数据库在本机忽略目录中，其他机器可按[实验步骤](docs/latency_benchmark.md)重新采集。历史服务只读，默认使用本机 9410 端口。
 
 ```bash

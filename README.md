@@ -1,5 +1,9 @@
 # 鲁班猫 3 机器人视觉
 
+**[在线体验 RobotScope · ROS 2 与通信回放](https://lq719.github.io/robot_vision/#network)**　[全链路时延分析](https://lq719.github.io/robot_vision/#latency) · [探索地图](https://lq719.github.io/robot_vision/#exploration) · [实验对比](https://lq719.github.io/robot_vision/#experiments) · [下载离线包](https://github.com/LQ719/robot_vision/archive/refs/heads/gh-pages.zip)
+
+用桌面浏览器直接打开，无需安装 ROS 2 或连接开发板。点击「起点」再「播放」可以回看 RK3576 的通信记录。点击「定位最慢帧」对比第 30 帧与中位帧，查看这次约 231 ms 的视觉处理里，图像排队占了多少时间。[回放数据与离线使用说明](robotscope/showcase/README.md)
+
 RobotScope V3.0 支持从系统负载追到单帧视觉结果、ROS 2 回调、规划任务和控制周期。打开“性能分析 → 全链路时延分析”，选中趋势上的异常点，可核对同帧瀑布、相邻资源快照和故障证据。[启动与使用](robotscope/README.md) · [架构](robotscope/docs/v3_architecture.md) · [板端测量与验收范围](robotscope/docs/v3_acceptance_report.md)
 
 默认探索入口支持异步 YOLO 识别、跨视角物体计数、RViz 语义标记和返航后的房间总结图。[运行、图片位置与板端实测](ros2_ws/src/autonomous_exploration/docs/room-semantics.md)
@@ -18,8 +22,10 @@ RobotScope 还可在电脑录制 ROS 2 原始传感器，并将探索控制器�
 
 RobotScope 使用独立 C++17 Agent 采集 Linux、进程线程、FD、网络与板端硬件，经带心跳和重连的 TCP 传给 Server。浏览器可查看实时曲线、回放 SQLite 会话，按时间线核对故障前后数据和 GDB 等诊断归档。ROS 2 观察器复用视觉性能与探索状态。三轮板内 RKNN 开关对照的六个 20 秒窗口各收到 158 条结果，开启组 Agent 单核平均 CPU 为 1.83%～2.04%。跨设备物理链路仍待联调。[核心源码与部署](robotscope/README.md) · [架构图](docs/learning/RobotScope/16_软件架构.md) · [学习专题](docs/learning/RobotScope/README.md) · [测试与性能条件](docs/learning/RobotScope/17_测试与验证.md)
 
-# 打开robotscope界面
-输入下面指令
+## 在本机回放 RobotScope 历史记录
+
+[公开回放](https://lq719.github.io/robot_vision/#network)可直接打开。下列命令适用于保留了本次验收数据库的开发机，原始 SQLite 文件未随项目分发。
+
 ```bash
 cd /home/cat/robot_vision
 
@@ -28,7 +34,7 @@ robotscope/scripts/run history \
   --lab-root robotscope/docs/evidence/lab
 ```
 
-打开 [本机监控界面](http://127.0.0.1:9410)。停服后用 `robotscope/scripts/run history --db robotscope/data/selfcheck.sqlite` 查看同一份历史。
+启动后打开[本机监控界面](http://127.0.0.1:9410/#network)。停服后再次执行上面的命令即可回放同一份历史。
 
 <img src="robotscope/docs/screenshots/stats.png" alt="RK3576 视觉回放的时延分布与异常帧" width="680">
 

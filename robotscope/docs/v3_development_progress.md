@@ -194,3 +194,21 @@ test_scenes 完成链接后，用 ctest --test-dir /tmp/rs3/ros -R '^test_(core|
 实际运行 cmake 构建与 ctest、run local、run history、run export --format report、手册示例 HTTP 查询、预算配置脚本及 Chromium 回归。Release 24/24，ROS 2 11/11，视觉等 36/36，ASan 3/3，最后的浏览器并发断言、九项时延界面、实时、联动、实验与生命周期通过。核对所有本地文档链接、13 段新文档 Bash 语法、10 张实际截图、11 个实验共 22 组原始数据的 P50/P95/P99 和 3 个本机数据库的 quick_check 与外键。见 [文档校验结果](evidence/document-check.txt)、[最终浏览器验证](evidence/browser-final.txt) 和 [部署日志](evidence/deployment.txt)。
 
 验收结论为本地可执行软件项 PASS。实机专项及复核条件见 [报告的未完成验收章节](v3_acceptance_report.md#1314-限制和未完成验收)，未宣称长时间生产运行、底盘或物理双机通过。暂无后续开发阶段。分支未切换，未提交、未推送，用户原始数据库未用作写入目标。
+
+## 补充交付 · 2026-12-13 GitHub Pages 公开回放 · PASS
+
+按用户新增的面试演示需求发布[通信历史](https://lq719.github.io/robot_vision/#network)，在根 README 和 RobotScope README 添加直达链接。[使用说明、构建步骤与线上实拍](../showcase/README.md)列出公开范围及重测命令。原有实时 Dashboard、后端与采集流程保持不变。
+
+### 公开内容与只读封装 · PASS
+
+新增 showcase/build.py、load.js、replay.js、guide.js 和 guide.css。只读查询指定的 RK3576 视觉验收库，SQLite quick_check 返回 ok。包含 10 个采样、50 帧视觉数据、53 条链路和 496 个阶段。补充仓库内一份独立探索任务的地图、照片与检测摘要及 11 组实验归档。检查内嵌数据和附件，去除本机路径、命令行、网络地址和 ROS 2 日志正文。未上传 SQLite、原始日志目录或本机凭据。仅上传已审查的网页到 gh-pages，不向本机开启公网连接。
+
+### 回放功能与查询一致性 · PASS
+
+新增 showcase/check.py。播放、暂停、单步、定位第 30 帧、与第 13 帧对比、缩放、点选、地图及同帧照片、逐帧检测和中文实验报告导出均在 Chromium 通过。曾发现缩放后 ROS 2 发布和回调分处窗口内外时多计一个样本，已按服务端配对规则修正。线上回放与原库逐一核对全部 55 个连续采样窗口、完整会话和一段非对齐区间，两种视图共 114 项均通过。无业务预算及故障实录时保留缺失状态。
+
+### 访问、布局与发布 · PASS
+
+通信提示的长话题名称现可折行，320、360、375、390、412 像素宽度复测通过。桌面 20 个路由、手机 390 像素的通信、时延及实验页通过。静态文件与公网地址均可在加载完成后断网操作，无运行时接口请求、控制台报错或页面报错。Ruff F、JS 语法检查通过。人工核对[通信页](../showcase/screenshots/network.png)和[逐帧瀑布](../showcase/screenshots/trace.png)。
+
+独立 gh-pages 分支的 c8df9fb 仅含 index.html 和 .nojekyll。[构建与部署](https://github.com/LQ719/robot_vision/actions/runs/49068606404)成功，未登录浏览器直接打开根路径、通信、时延、探索和实验链接均收到 HTTP 200。公网 HTML 与离线包内文件均与本地交付的 1,553,850 字节完全一致。线上内容固定为这一版历史快照，未开放实时采集与设备控制。阶段 13 记录的实机专项边界不变。
