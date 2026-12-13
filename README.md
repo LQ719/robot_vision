@@ -54,6 +54,12 @@ python3 robotscope/showcase/build.py
 <img src="robotscope/docs/screenshots/stats.png" alt="RK3576 视觉回放的时延分布与异常帧" width="680">
 
 # 启动
+第0步：启动Robotscope探索
+```bash
+cd ~/robot_vision
+
+robotscope/build-v31/trace record --npu
+```
 第一步：电脑端（VS Code 的 WSL 终端）
 
 执行：
