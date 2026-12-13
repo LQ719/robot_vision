@@ -48,26 +48,31 @@ template <size_t N>
 class Buffer {
   static_assert(N > 0);
   std::array<Event, N> items{};
-  size_t head = 0, count = 0;
-  std::mutex mutex;
+  // Only producers contend with one another. A single background consumer
+  // copies published slots before releasing them for reuse.
+  std::atomic<size_t> published{0}, consumed{0};
+  std::mutex producers;
 
  public:
   std::atomic<uint64_t> dropped{0};
   bool push(const Event& e) noexcept {
-    std::unique_lock<std::mutex> guard(mutex, std::try_to_lock);
-    if (!guard || count == N) {
+    std::unique_lock<std::mutex> guard(producers, std::try_to_lock);
+    const auto tail = published.load(std::memory_order_relaxed);
+    if (!guard || tail - consumed.load(std::memory_order_acquire) == N) {
       ++dropped;
       return false;
     }
-    items[(head + count++) % N] = e;
+    items[tail % N] = e;
+    published.store(tail + 1, std::memory_order_release);
     return true;
   }
   size_t drain(Event* out, size_t n, size_t& left) {
-    std::lock_guard<std::mutex> guard(mutex);
-    n = std::min(n, count);
+    const auto head = consumed.load(std::memory_order_relaxed);
+    const auto ready = published.load(std::memory_order_acquire) - head;
+    n = std::min(n, ready);
     for (size_t i = 0; i < n; i++) out[i] = items[(head + i) % N];
-    head = (head + n) % N;
-    left = count -= n;
+    consumed.store(head + n, std::memory_order_release);
+    left = ready - n;
     return n;
   }
 };
@@ -81,6 +86,9 @@ class Publisher {
   socklen_t len = 0;
   std::string process;
   void send_loop() {
+    // Linux niceness is per thread. Do not change the calling controller.
+    const int priority = nice(3);
+    (void)priority;
     int fd = socket(AF_UNIX, SOCK_DGRAM | SOCK_NONBLOCK | SOCK_CLOEXEC, 0);
     Event events[48];
     while (true) {

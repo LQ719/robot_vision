@@ -75,12 +75,12 @@ class Mailbox:
             self.total += size
             self.cv.notify()
 
-    def batch(self, wait=0.20):
+    def batch(self, wait=0.20, limit=16):
         with self.cv:
             if not self.items:
                 self.cv.wait(wait)
             result = []
-            while self.items and len(result) < 16:
+            while self.items and len(result) < limit:
                 size, item = self.items.popleft()
                 self.total -= size
                 result.append(item)
@@ -96,12 +96,15 @@ class Writer(threading.Thread):
         self.profile = profile
         self.sampled_out = 0
         self.max_spans = (profile or {}).get("max_spans", min(80000, max(256, max_mib * 300)))
-        self.new_spans = 0
+        self.span_count = self.new_spans = self.minute_groups = 0
+        self.detail = None
         super().__init__(name="sqlite-writer")
         self.path, self.session, self.started = Path(path), session, started
         self.limit, self.keep, self.incident_limit = max_mib * (1 << 20), keep, incidents
         self.inbox = Mailbox()
         self.tracebox = Mailbox(64, 4 << 20)
+        # Pre-trigger details must never flush current telemetry out of its queue.
+        self.recovery = Mailbox(128, 65536)
         self.trace_status = {}
         self.stopping = threading.Event()
         self.lockfile = None
@@ -127,10 +130,11 @@ class Writer(threading.Thread):
             con.execute("PRAGMA auto_vacuum=INCREMENTAL")
             con.execute("PRAGMA journal_mode=WAL")
             con.execute("PRAGMA synchronous=FULL")
-            con.execute("PRAGMA wal_autocheckpoint=128")
-            con.execute("PRAGMA journal_size_limit=524288")
-            con.executescript(SCHEMA + traces.SCHEMA + retention.SCHEMA)
             pagesize = con.execute("PRAGMA page_size").fetchone()[0]
+            checkpoint = min(8 << 20, self.limit // 16)
+            con.execute(f"PRAGMA wal_autocheckpoint={max(1, checkpoint // pagesize)}")
+            con.execute(f"PRAGMA journal_size_limit={checkpoint}")
+            con.executescript(SCHEMA + traces.SCHEMA + retention.SCHEMA)
             con.execute(f"PRAGMA max_page_count={max(1, self.limit * 3 // 4 // pagesize)}")
             if not self._session_created:
                 with con:
@@ -154,6 +158,9 @@ class Writer(threading.Thread):
                         (self.session, self.keep - 1),
                     )
                 self._session_created = True
+            self.span_count = con.execute(
+                "SELECT count(*) FROM spans WHERE session=?", (self.session,)
+            ).fetchone()[0]
             return con
         except BaseException:
             con.close()
@@ -174,6 +181,8 @@ class Writer(threading.Thread):
             with con:
                 con.execute("DELETE FROM sessions WHERE id=?", oldest)
             con.execute("PRAGMA incremental_vacuum(1024)")
+        elif self.usage() < self.limit * 0.9:
+            return
         con.execute("PRAGMA wal_checkpoint(TRUNCATE)")
         if self.usage() >= self.limit * 0.9:
             raise OSError("history quota reached")
@@ -233,15 +242,6 @@ class Writer(threading.Thread):
 
     def persist(self, con, item):
         r, payload, changes = item
-        if r is None and payload:
-            details, unique = payload
-            traces.persist(con, details)
-            retention.aggregate(con, unique)
-            self.new_spans += len(unique)
-            if self.new_spans >= min(self.max_spans, 1024):
-                retention.trim(con, self.session, self.max_spans)
-                self.new_spans = 0
-            return
         if r:
             sid, dev, inst = self.session, r["device"], r["instance"]
             meta = r.get("metadata") or r.get("data", {}).get("metadata")
@@ -273,6 +273,57 @@ class Writer(threading.Thread):
         for change in changes:
             self.change(con, change, r)
 
+    def recover(self, rows):
+        for i in range(0, len(rows), 512):
+            chunk = rows[i : i + 512]
+            self.recovery.put((None, (chunk, {}), ()), len(chunk))
+
+    def commit_batch(self, con, pending):
+        details, summaries = [], {}
+        count, fresh, groups = self.span_count, self.new_spans, self.minute_groups
+        with con:
+            for item in pending:
+                if item[0] is None and item[1]:
+                    details.extend(item[1][0])
+                    for key, (n, total, peak) in item[1][1].items():
+                        count0, total0, peak0 = summaries.get(key, (0, 0, 0))
+                        summaries[key] = count0 + n, total0 + total, max(peak0, peak)
+                else:
+                    # Install incident guards before deleting or restoring any rows.
+                    self.persist(con, item)
+            if details:
+                before = con.total_changes
+                traces.persist(con, details)
+                inserted = con.total_changes - before
+                count += inserted
+                fresh += inserted
+            if summaries:
+                groups += retention.save_groups(con, summaries)
+            if fresh >= min(self.max_spans, 1024) or groups >= 1024:
+                count = retention.trim(con, self.session, self.max_spans, count, groups >= 1024)
+                fresh = 0
+                if groups >= 1024:
+                    groups = 0
+        # Failed transactions are retried intact. Never advance counters on rollback.
+        self.span_count, self.new_spans, self.minute_groups = count, fresh, groups
+
+    def backlog(self):
+        return sum(box.stats()[0] for box in (self.inbox, self.tracebox, self.recovery))
+
+    def trace_stats(self):
+        depth, lost = self.tracebox.stats()
+        pending, dropped = self.recovery.stats()
+        d = self.detail
+        return dict(
+            trace_queue=depth + pending,
+            trace_batches_lost=lost + dropped,
+            trace_sampled_out=self.sampled_out,
+            trace_pre_buffered=d.held if d else 0,
+            trace_pre_evicted=d.evicted if d else 0,
+            trace_pre_requeued=d.restored if d else 0,
+            trace_recovery_lost=dropped,
+        )
+
     def run(self):
         con = None
         pending = []
@@ -280,28 +331,30 @@ class Writer(threading.Thread):
         try:
             while True:
                 if self.stopping.is_set() and until is None:
-                    until = time.monotonic() + 3
+                    until = time.monotonic() + (12 if self.recovery.stats()[0] else 3)
                 if until and time.monotonic() > until:
-                    self.lost += len(pending) + self.inbox.stats()[0] + self.tracebox.stats()[0]
+                    self.lost += len(pending) + self.backlog()
+                    self.error = self.error or "history shutdown flush timed out"
                     break
                 try:
                     if con is None:
                         con = self.open()
                     if not pending:
-                        pending = self.inbox.batch(0 if until else 0.10)
-                        pending.extend(self.tracebox.batch(0))
+                        busy = self.tracebox.stats()[0] >= 16 or self.recovery.stats()[0]
+                        pending = self.inbox.batch(0 if until or busy else 0.20)
+                        pending.extend(self.tracebox.batch(0, 32))
+                        if not self.inbox.stats()[0]:
+                            pending.extend(self.recovery.batch(0, 1))
                     if pending:
                         self.reserve(con)
                         start = time.monotonic()
-                        with con:
-                            for item in pending:
-                                self.persist(con, item)
+                        self.commit_batch(con, pending)
                         self.write_ms = round((time.monotonic() - start) * 1000, 3)
                         self.commits += 1
                         self.rows += sum(bool(item[0]) for item in pending)
                         pending.clear()
                     self.state, self.error = "RUNNING", None
-                    if until and not self.inbox.stats()[0] and not self.tracebox.stats()[0]:
+                    if until and not self.backlog():
                         break
                 except (OSError, sqlite3.Error, RuntimeError) as e:
                     self.state, self.error = "DEGRADED", str(e)
@@ -311,6 +364,7 @@ class Writer(threading.Thread):
                     time.sleep(0.25)
             if con:
                 with con:
+                    retention.trim(con, self.session, self.max_spans, self.span_count)
                     con.execute(
                         "UPDATE sessions SET ended_ms=?,state='stopped',reason=? WHERE id=?",
                         (wall_ms(), self.reason, self.session),
@@ -336,8 +390,6 @@ class Writer(threading.Thread):
             commits=self.commits,
             records=self.rows,
             last_write_ms=self.write_ms,
-            trace_sampled_out=self.sampled_out,
-            trace_queue=self.tracebox.stats()[0],
-            trace_batches_lost=self.tracebox.stats()[1],
+            **self.trace_stats(),
             trace=self.trace_status,
         )

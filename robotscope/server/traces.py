@@ -18,19 +18,75 @@ def token(v):
     return isinstance(v, str) and 0 < len(v) <= 160 and v.isprintable()
 
 
+SENSOR_TOPICS = frozenset(
+    ("/clock", "/joint_states", "/tf", "/imu", "/scan", "/odom", "/exploration/imu_odom")
+)
+
+
+def _callback(row, process):
+    if not isinstance(row, list) or len(row) != 10:
+        raise ValueError("invalid compact callback")
+    serial, topic, seq, thread, start, end, interval, jitter, age, clock = row
+    if (
+        not isinstance(topic, str)
+        or topic not in SENSOR_TOPICS
+        or clock not in ("unknown", "simulation")
+        or not all(type(v) is int and 0 <= v < 2**63 for v in (serial, seq, thread, start, end))
+        or end < start
+        or not all(v is None or number(v) for v in (interval, jitter, age))
+    ):
+        raise ValueError("invalid compact callback fields")
+    # Unique within the publisher instance and stable across retransmissions.
+    suffix = f"{serial:016x}"
+    return dict(
+        trace_id=process[:16] + suffix,
+        span_id=process[16:] + suffix,
+        parent_span_id=None,
+        pipeline="ros",
+        stage="callback",
+        sequence=seq,
+        start_ns=start,
+        end_ns=end,
+        duration_ns=end - start,
+        thread_id=thread,
+        status="ok",
+        clock_domain="monotonic",
+        attributes=dict(
+            topic=topic,
+            interval_ms=interval,
+            jitter_ms=jitter,
+            data_age_ms=age,
+            header_clock=clock,
+            callback_ms=(end - start) / 1e6,
+            callback_wait_ms=None,
+            backlog=None,
+            sequence_gap=None,
+            prepare_to_callback_ms=None,
+            delay_method="Latency unavailable",
+            error_ms=None,
+        ),
+    )
+
+
 def decode(record, session):
     batch = record["data"]
     process = batch["process_instance_id"]
     rows = batch["spans"]
+    version = batch["schema_version"]
+    callbacks = batch.get("callbacks", [])
     if (
-        batch["schema_version"] != 1
+        type(version) is not int
+        or version not in (1, 2)
         or not token(process)
+        or not isinstance(callbacks, list)
+        or (version == 1 and "callbacks" in batch)
+        or (version == 2 and (not callbacks or len(process) != 32))
         or any(
             k in batch and (type(batch[k]) != int or not 0 <= batch[k] < 2**63)
             for k in ("dropped", "depth", "capacity")
         )
         or not isinstance(rows, list)
-        or not 0 < len(rows) <= 128
+        or not 0 < len(rows) + len(callbacks) <= 128
     ):
         raise ValueError("invalid trace batch")
     result = []
@@ -62,6 +118,9 @@ def decode(record, session):
         for field in ("model", "backend", "topic", "run"):
             if field in attrs and attrs[field] is not None and not token(attrs[field]):
                 raise ValueError("invalid workload tag")
+        result.append(row)
+    result.extend(_callback(row, process) for row in callbacks)
+    for row in result:
         row.update(
             schema_version=1,
             device_id=record["device"],
@@ -70,7 +129,6 @@ def decode(record, session):
             process_instance_id=process,
             received_ms=record["received_ms"],
         )
-        result.append(row)
     return result
 
 

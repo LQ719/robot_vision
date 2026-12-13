@@ -190,7 +190,7 @@ export function correlations(root, tab, d, charts, inspect, cursor) {
       point(cards, k, v);
     note(
       box,
-      "CPU 使用率按单核计算。心跳 RTT 为遥测通道往返时间。数据库为上一次批量提交耗时。",
+      "CPU 使用率和常驻内存仅统计 Agent 采集进程，CPU 按单核计算。心跳 RTT 为遥测通道往返时间。数据库为上一次批量提交耗时。",
     );
     const perf = panel(
       root,
@@ -236,6 +236,27 @@ export function correlations(root, tab, d, charts, inspect, cursor) {
         fmt(m?.trace_batches_lost) +
         " 批。未接收且未知的事件无法计入生产端丢失率。",
     );
+    if (valid(m?.trace_pre_buffered)) {
+      note(
+        perf,
+        "截至所示时刻，服务端本次会话累计暂缓写入 " +
+          fmt(m.trace_sampled_out, 0) +
+          " 条明细，仍在缓存中 " +
+          fmt(m.trace_pre_buffered, 0) +
+          " 条。异常触发后累计提交补写 " +
+          fmt(m.trace_pre_requeued, 0) +
+          " 条，补写不重复计入分钟统计。",
+      );
+      if (m.trace_pre_evicted || m.trace_recovery_lost)
+        note(
+          perf,
+          "异常窗口可能不完整。缓存容量不足，提前淘汰 " +
+            fmt(m.trace_pre_evicted, 0) +
+            " 条，补写队列丢失 " +
+            fmt(m.trace_recovery_lost, 0) +
+            " 批。",
+        );
+    }
     graph("采集与遥测往返", "ms", [
       sample("agent.collect_ms", "collect"),
       sample("transport.rtt_ms", "rtt"),

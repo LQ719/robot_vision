@@ -94,6 +94,8 @@ def run(seconds):
             w.stopping.set()
             w.join(8)
         assert not w.is_alive() and not w.error and w.tracebox.stats() == (0, 0), w.status()
+        assert not w.backlog() and not w.lost and not w.trace_stats()["trace_pre_buffered"]
+        assert not w.trace_stats()["trace_recovery_lost"]
         with closing(read_db(path)) as con:
             raw = con.execute("select count(*) from spans").fetchone()[0]
             assert con.execute("pragma quick_check").fetchone()[0] == "ok"

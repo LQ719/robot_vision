@@ -22,6 +22,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[3]))
 from robotscope.clock_quality import Quality, Simulation, stamp, latency
 from robotscope.tracing import publisher, new_id
 
+SAFE_LOADER = getattr(yaml, "CSafeLoader", yaml.SafeLoader)
 SENSORS = {"/scan", "/odom", "/imu", "/clock", "/tf", "/exploration/imu_odom"}
 VISUAL = {"/vision/performance", "/robot_vision/results", "/exploration/semantic_detections"}
 TYPES = {
@@ -49,8 +50,9 @@ BUSINESS_TYPES = {
 
 
 class Observer:
-    def __init__(self, timeout, rules=(), camera_topics=()):
+    def __init__(self, timeout, rules=(), camera_topics=(), compact_callbacks=False):
         self.timeout = timeout
+        self.compact_callbacks = compact_callbacks
         self.camera_topics = set(camera_topics)
         self.business_rules = BusinessRules(rules)
         self.adapter_id = uuid.uuid4().hex
@@ -59,6 +61,7 @@ class Observer:
         self.received = collections.Counter()
         self.headers = {}
         self.dds_lost = {}
+        self.dds_delta = collections.Counter()
         self.decode_errors = {}
         self.scan = None
         self.timed_out = set()
@@ -89,16 +92,23 @@ class Observer:
             )
         )
 
+    def lost(self, topic, event):
+        # DDS can report one event per lost message. Keep exact middleware
+        # counters without pushing task transitions out of the event ring.
+        self.dds_lost[topic] = int(event.total_count)
+        self.dds_delta[topic] += int(event.total_count_change)
+
     def accept(self, topic, msg, now):
         start = time.monotonic_ns()
-        arrival = stamp(self.quality)
+        arrival = stamp(self.quality) if topic in VISUAL else None
         self.link = None
         self._accept(topic, msg, now)
         end = time.monotonic_ns()
         times = self.arrivals[topic]
-        gaps = [(b - a) * 1000 for a, b in zip(times, list(times)[1:])]
-        interval = gaps[-1] if gaps else None
-        jitter = interval - sum(gaps) / len(gaps) if len(gaps) > 1 else None
+        interval = (times[-1] - times[-2]) * 1000 if len(times) > 1 else None
+        jitter = (
+            interval - (times[-1] - times[0]) * 1000 / (len(times) - 1) if len(times) > 2 else None
+        )
         details = dict(
             callback_ms=(end - start) / 1e6,
             jitter_ms=jitter,
@@ -151,7 +161,25 @@ class Observer:
         self.details[topic] = details
         self.link = None
         if publisher.enabled:
-            attrs = dict(details, topic=topic, interval_ms=interval, header_clock=self.header_clock)
+            if (
+                self.compact_callbacks
+                and not trace
+                and (topic in SENSORS or topic == "/joint_states")
+            ):
+                publisher.callback(
+                    topic,
+                    self.received[topic],
+                    start,
+                    end,
+                    interval,
+                    jitter,
+                    details["data_age_ms"],
+                    self.header_clock,
+                )
+                return
+            attrs = dict(
+                details, topic=topic, interval_ms=interval, header_clock=self.header_clock
+            )
             publisher.record(
                 trace or new_id(),
                 "ros",
@@ -214,7 +242,11 @@ class Observer:
         if topic in VISUAL or topic in {"/vision/status", "/exploration/status"}:
             if len(msg.data) > 512 * 1024:
                 raise ValueError("message exceeds observation limit")
-            d = yaml.safe_load(msg.data) if topic == "/exploration/status" else json.loads(msg.data)
+            d = (
+                yaml.load(msg.data, Loader=SAFE_LOADER)
+                if topic == "/exploration/status"
+                else json.loads(msg.data)
+            )
             if not isinstance(d, dict):
                 raise ValueError("expected a mapping")
             if topic in VISUAL:
@@ -397,6 +429,12 @@ class Observer:
             self.log("inference_error" if inference else "rosout", level, f"{msg.name} {msg.msg}")
 
     def snapshot(self, now):
+        for topic, delta in self.dds_delta.items():
+            self.log(
+                "dds_message_lost", "WARN",
+                f"{topic} · middleware total={self.dds_lost[topic]} delta={delta}",
+            )
+        self.dds_delta.clear()
         rates = {}
         for topic, start in self.watched.items():
             times = self.arrivals[topic]
@@ -475,7 +513,7 @@ def atomic_snapshot(path, data):
     ) as f:
         name = f.name
         try:
-            json.dump(data, f, ensure_ascii=False, allow_nan=False, separators=(",", ":"))
+            f.write(json.dumps(data, ensure_ascii=False, allow_nan=False, separators=(",", ":")))
             f.flush()
             os.replace(name, path)
         finally:
@@ -485,13 +523,18 @@ def atomic_snapshot(path, data):
 def main():
     import rclpy
     from rclpy.action.graph import get_action_names_and_types
-    from rclpy.executors import ExternalShutdownException
+    from rclpy.executors import ExternalShutdownException, SingleThreadedExecutor
     from rclpy.qos import DurabilityPolicy, QoSProfile, ReliabilityPolicy
     from rosidl_runtime_py.utilities import get_message
 
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--output", type=Path, required=True)
     p.add_argument("--timeout", type=float, default=2)
+    p.add_argument(
+        "--compact-callbacks",
+        action="store_true",
+        help="无损压缩传感器回调字段，需要支持紧凑回调批次的 RobotScope 服务端",
+    )
     p.add_argument(
         "--rules",
         type=Path,
@@ -528,7 +571,7 @@ def main():
         if args.rules.stat().st_size > 65536:
             p.error("rules file exceeds 64 KiB")
         rules = json.loads(args.rules.read_text())
-    observer = Observer(args.timeout, rules, cameras)
+    observer = Observer(args.timeout, rules, cameras, args.compact_callbacks)
     observer.header_clock = args.header_clock
     observer.quality.start()
     subs, previous = {}, {}
@@ -612,12 +655,7 @@ def main():
                     observer.accept(topic, msg, time.monotonic())
 
                 def lost(event, topic=name):
-                    observer.dds_lost[topic] = int(event.total_count)
-                    observer.log(
-                        "dds_message_lost",
-                        "WARN",
-                        f"{topic} · middleware total={event.total_count} delta={event.total_count_change}",
-                    )
+                    observer.lost(topic, event)
 
                 msg_type = get_message(message_type)
                 try:
@@ -645,10 +683,14 @@ def main():
             actions=get_action_names_and_types(node)[:64],
         )
 
+    # Keep the same executor across callbacks. rclpy.spin_once(node)
+    # otherwise adds and removes the node for every single message.
+    executor = SingleThreadedExecutor()
+    executor.add_node(node)
     try:
         next_graph = next_write = 0
         while rclpy.ok():
-            rclpy.spin_once(node, timeout_sec=0.15)
+            executor.spin_once(timeout_sec=0.15)
             now = time.monotonic()
             if now >= next_graph:
                 try:
@@ -665,6 +707,11 @@ def main():
     except (KeyboardInterrupt, ExternalShutdownException):
         pass
     finally:
+        executor.shutdown()
+        try:
+            atomic_snapshot(args.output, dict(graph=graph, **observer.snapshot(time.monotonic())))
+        except (ValueError, OSError) as exc:
+            print(f"最后一次 ROS 快照写入失败，{exc}", file=sys.stderr)
         observer.quality.close()
         node.destroy_node()
         rclpy.try_shutdown()

@@ -222,6 +222,32 @@ def case_correlation(p, url):
     expect(p.locator(".threads")).to_be_visible()
 
 
+def case_overhead(p, url):
+    tab(p, 2)
+    ros = profile(p, url, view="ros")
+    clock = next(g for g in ros["groups"] if g["topic"] == "/clock")
+    assert clock["ros_detail_ms"] == 1000
+    p.get_by_label("分析对象", exact=True).select_option(clock["id"])
+    expect(p.locator(".profile-controls")).to_contain_text("分位数仅基于留存明细")
+    samples = {
+        g["topic"]: g["stats"]["ros.callback_ms"]["n"]
+        for g in ros["groups"]
+        if g["topic"] in ("/clock", "/joint_states")
+    }
+    assert len(samples) == 2
+    tab(p, 7)
+    box = p.locator(".profile-view")
+    expect(box).to_contain_text("补写不重复计入分钟统计")
+    expect(box).to_contain_text("按分钟聚合的已接收阶段")
+    monitor = profile(p, url, context="monitor")
+    last = monitor["resources"][-1]["monitor"]
+    assert last["trace_batches_lost"] == last["trace_pre_evicted"] == 0
+    for topic, count in samples.items():
+        total = sum(i["n"] for i in monitor["minutes"] if i["workload"][4] == topic)
+        assert total > count > 0, (topic, count, total)
+    expect(box).to_contain_text("/joint_states")
+
+
 def case_control(p, url):
     tab(p, 4)
     box = p.locator(".profile-view")

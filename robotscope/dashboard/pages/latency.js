@@ -494,6 +494,11 @@ export function latency(root, actions) {
             ) || [],
           write_ms: a.last_write_ms,
           trace_batches_lost: a.trace_batches_lost,
+          trace_sampled_out: a.trace_sampled_out,
+          trace_pre_buffered: a.trace_pre_buffered,
+          trace_pre_evicted: a.trace_pre_evicted,
+          trace_pre_requeued: a.trace_pre_requeued,
+          trace_recovery_lost: a.trace_recovery_lost,
         };
       }
       correlations(body, tab, d, charts, inspect, latest.time);
@@ -543,6 +548,11 @@ export function latency(root, actions) {
       d.truncated ? "窗口已截取，请缩小时间范围" : "",
       d.override ? "使用指定回放预算" : "",
       d.detail_every > 1 ? "抽样明细含异常加采，不能代表全量分布" : "",
+      g.ros_detail_ms
+        ? "该话题平时每 " +
+          g.ros_detail_ms +
+          " ms 保留一条回调，异常窗口加采。分位数仅基于留存明细，汇总见监控自身开销。"
+        : "",
       latest?.live && latest.stale ? "设备数据已过期" : "",
     ]
       .filter(Boolean)

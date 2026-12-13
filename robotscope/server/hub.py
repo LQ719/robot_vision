@@ -2,7 +2,7 @@ import collections
 from quality import qualify
 import traces
 from alerts import Detector
-from retention import Detail
+from retention import Detail, rollup
 import threading
 import time
 from history import encode
@@ -13,8 +13,9 @@ class Hub:
     def __init__(self, writer, pre, post):
         self.writer = writer
         self.detector = Detector(writer.profile)
-        self.detail = Detail(writer.profile or {})
         self.recorder = Recorder(pre, post)
+        self.detail = Detail(writer.profile or {}, self.recorder.pre, self.recorder.post)
+        self.writer.detail = self.detail
         self.cv = threading.Condition()
         self.recent = collections.deque()
         self.bytes = self.index = 0
@@ -52,18 +53,24 @@ class Hub:
             loss = max(0, drops - old) if type(old) is int and type(drops) is int else None
             unique = []
             new_events = self.detector.batch(spans, record["receiver_mono_ms"], loss, unique)
-            details = self.detail.select(key, record["receiver_mono_ms"], unique, new_events)
+            # The recorder below owns the trigger decision for both trace and
+            # telemetry events. Only first delivery contributes to minute totals.
+            details = self.detail.select(
+                key, record["receiver_mono_ms"], unique, (), record["wire_bytes"]
+            )
             self.writer.sampled_out = self.detail.skipped
-            self.sources[origin]["processing_ms"] = (time.perf_counter_ns() - start) / 1e6
             if unique:
+                groups = rollup(unique)
                 self.writer.tracebox.put(
-                    (None, (details, unique), ()),
-                    record["wire_bytes"] + (len(details) + len(unique)) * 640,
+                    (None, (details, groups), ()),
+                    record["wire_bytes"] + (len(details) + len(groups)) * 640,
                 )
+            self.sources[origin]["processing_ms"] = (time.perf_counter_ns() - start) / 1e6
             if not new_events:
                 return
             record = dict(record, kind="diagnostic", data={}, seq=None)
         elif record["kind"] == "sample":
+            self.detail.expire(record["receiver_mono_ms"])
             new_events = self.detector.sample(key, record["data"], record["receiver_mono_ms"])
         with self.cv:
             state = self.instances.setdefault(
@@ -84,7 +91,7 @@ class Hub:
                 record["monitor"] = dict(
                     sources=[s for k, s in self.sources.items() if k[:2] == key],
                     write_ms=self.writer.write_ms,
-                    trace_batches_lost=self.writer.tracebox.stats()[1],
+                    **self.writer.trace_stats(),
                 )
                 seq = record["seq"]
                 if seq <= state["seq"]:
@@ -163,6 +170,8 @@ class Hub:
                 self.bytes -= self.recent.popleft()[2]
             changes = self.recorder.observe(record)
             self.writer.inbox.put((record, payload, changes), size + len(changes) * 100)
+            if any(change[0] in ("open", "merge") for change in changes):
+                self.writer.recover(self.detail.trigger(key, now))
             self.cv.notify_all()
 
     def expire(self, finish=False):
@@ -171,6 +180,7 @@ class Hub:
             if changes:
                 self.writer.inbox.put((None, None, changes), len(changes) * 100)
             if finish:
+                self.detail.close()
                 self.done = True
                 self.cv.notify_all()
 

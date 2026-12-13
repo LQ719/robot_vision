@@ -10,6 +10,8 @@
 
 ## V3.1 数据准确性
 
+[低开销采集、异常前后追踪与板上测试](docs/monitor_overhead.md)
+
 [修复与验收报告](docs/DATA_ACCURACY_REMEDIATION.md) · [指标字典](docs/v3.1/metrics_dictionary.md) · [运行手册](docs/v3.1/runbook.md) · [未验证项目](docs/v3.1/pending.tsv) · [变更记录](../CHANGELOG.md)
 
 本机已核对 RK3576 双核忙碌比例。未获授权时，频率可用而分核负载不可用。五份旧库中的 20,156 个历史 NPU 调频读数只作诊断留存。查看占用请打开「ROS 2 与通信 → ROS 2 与机器人 → NPU / GPU」。时延趋势使用同一实例的单调时间，全局回放游标仍按接收时间定位。

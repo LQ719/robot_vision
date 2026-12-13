@@ -78,6 +78,7 @@ def rules(policy):
 class Detector:
     def __init__(self, policy=None):
         self.rules = rules(policy or {})
+        self.pipelines = {k.split(".")[0] for k in self.rules}
         self.states = OrderedDict()
         self.seen = OrderedDict()
         self.peers = OrderedDict()
@@ -160,9 +161,11 @@ class Detector:
             self.remember(self.seen, ident, True, 16384)
             if unique is not None:
                 unique.append(s)
-            key = (*device, *identity(s))
-            for k, x in values(s):
-                events += self.observe(key, k, x, now, s)
+            pipeline = s["pipeline"]
+            if ("vision" if pipeline in ("fusion", "preview") else pipeline) in self.pipelines:
+                key = (*device, *identity(s))
+                for k, x in values(s):
+                    events += self.observe(key, k, x, now, s)
             if "ros.publish_to_receive_ms" in self.rules and (
                 s["stage"] == "publish" or (s["pipeline"] == "ros" and s["parent_span_id"])
             ):

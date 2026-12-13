@@ -2,6 +2,7 @@
 
 import atexit
 import contextlib
+import itertools
 import json
 import os
 import queue
@@ -23,6 +24,7 @@ class Publisher:
             raise ValueError("trace capacity")
         self.name = os.getenv("ROBOTSCOPE_TRACE", "") if name is None else name
         self.process = new_id()
+        self.callback_ids = itertools.count(1)
         self.enabled = bool(self.name)
         self.buf = queue.Queue(capacity)
         self.dropped = self.sent = 0
@@ -63,6 +65,27 @@ class Publisher:
             status=status,
             attributes=attrs or {},
         )
+        self._enqueue(item)
+
+    def callback(self, topic, sequence, start, end, interval, jitter, age, clock):
+        """Fixed fields of an unlinked sensor callback, no per-message UUIDs."""
+        if self.enabled:
+            self._enqueue(
+                (
+                    next(self.callback_ids),
+                    topic,
+                    sequence,
+                    threading.get_native_id(),
+                    start,
+                    end,
+                    interval,
+                    jitter,
+                    age,
+                    clock,
+                )
+            )
+
+    def _enqueue(self, item):
         try:
             self.buf.put_nowait(item)
         except queue.Full:
@@ -86,6 +109,35 @@ class Publisher:
                 trace, pipeline, stage, seq, start, now(), span=ident, status=status, **kwargs
             )
 
+    def _flush(self, sock, batch):
+        callbacks = [s for s in batch if isinstance(s, tuple)]
+        packet = dict(
+            schema_version=2 if callbacks else 1,
+            process_instance_id=self.process,
+            dropped=self.dropped,
+            depth=self.buf.qsize(),
+            capacity=self.buf.maxsize,
+            spans=[s for s in batch if isinstance(s, dict)] if callbacks else batch,
+        )
+        if callbacks:
+            packet["callbacks"] = callbacks
+        try:
+            payload = json.dumps(packet, allow_nan=False, separators=(",", ":")).encode()
+            if len(payload) > 49152:
+                raise ValueError("oversized batch")
+            sock.sendto(payload, "\0" + self.name)
+            self.sent += len(batch)
+        except (ValueError, TypeError, OverflowError):
+            # A large or invalid span must not discard its valid neighbours.
+            if len(batch) > 1:
+                mid = len(batch) // 2
+                self._flush(sock, batch[:mid])
+                self._flush(sock, batch[mid:])
+            else:
+                self.dropped += 1
+        except OSError:
+            self.dropped += len(batch)
+
     def _send(self):
         try:
             with socket.socket(socket.AF_UNIX, socket.SOCK_DGRAM) as sock:
@@ -100,25 +152,7 @@ class Publisher:
                             break
                     if not batch:
                         continue
-                    try:
-                        payload = json.dumps(
-                            dict(
-                                schema_version=1,
-                                process_instance_id=self.process,
-                                dropped=self.dropped,
-                                depth=self.buf.qsize(),
-                                capacity=self.buf.maxsize,
-                                spans=batch,
-                            ),
-                            allow_nan=False,
-                            separators=(",", ":"),
-                        ).encode()
-                        if len(payload) > 49152:
-                            raise ValueError("oversized batch")
-                        sock.sendto(payload, "\0" + self.name)
-                        self.sent += len(batch)
-                    except (OSError, ValueError, TypeError, OverflowError):
-                        self.dropped += len(batch)
+                    self._flush(sock, batch)
         except OSError:
             self.enabled = False
             self.dropped += self.buf.qsize()

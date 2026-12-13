@@ -362,6 +362,8 @@ def run(options):
     os.umask(0o077)
     path = options.db.resolve()
     policy = profiler.config(getattr(options, "latency_config", None))
+    if not options.history:
+        policy.setdefault("ros_detail_ms", 1000)
     alerts.rules(policy)
     if options.session_id and path.exists():
         with closing(read_db(path)) as con:

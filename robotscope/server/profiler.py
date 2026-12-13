@@ -24,6 +24,7 @@ def config(path):
         raise ValueError("时延配置须为 JSON 对象")
     for k, low, high in (
         ("detail_every", 1, 10000),
+        ("ros_detail_ms", 0, 60000),
         ("burst_ms", 0, 600000),
         ("max_spans", 256, 500000),
     ):
@@ -51,10 +52,11 @@ def metric(s):
 
 def values(s):
     mid = metric(s)
+    prefix = mid.split(".")[0] + "."
     if mid in REGISTRY:
         yield mid, s["duration_ns"] / 1e6
     for name, value in s["attributes"].items():
-        key = mid.split(".")[0] + "." + name
+        key = prefix + name
         if key != mid and key in REGISTRY:
             yield key, int(value) if type(value) is bool else value
 
@@ -185,6 +187,8 @@ def profile(con, args, override=None):
     lookup = {}
     for key, series in grouped.items():
         g = project(key, series, budgets)
+        if g["pipeline"] == "ros" and g["topic"] in traces.SENSOR_TOPICS:
+            g["ros_detail_ms"] = (policy or {}).get("ros_detail_ms", 0)
         if g["primary"]:
             groups.append(g)
             lookup[g["id"]] = series

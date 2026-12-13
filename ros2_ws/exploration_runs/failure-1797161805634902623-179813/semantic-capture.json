@@ -1,0 +1,97 @@
+{
+  "segments": [
+    {
+      "id": "1797161348110079727-179813",
+      "directory": "/home/cat/robot_vision/ros2_ws/exploration_runs/.semantic-sessions/1797161348110079727-179813",
+      "frame": "exploration_imu_odom_841399519854",
+      "start_ns": 47229444000,
+      "active": true,
+      "segment": "8e21f0472765",
+      "model": {
+        "profile": "indoor",
+        "backend": "npu",
+        "classes": [
+          "table",
+          "chair",
+          "cardboard_box",
+          "cabinet",
+          "bottle"
+        ],
+        "confidence_threshold": 0.35,
+        "min_confidence_by_class": {
+          "chair": 0.75,
+          "table": 0.7,
+          "cabinet": 0.6
+        },
+        "detail_classes": [
+          "bottle"
+        ],
+        "name": "Gazebo indoor YOLOv8n INT8",
+        "sha256": "52eb55bf79371f390b352bf893d9000e8f3cad85f9f0edbc6c04fb948cf94821",
+        "runtime": "==============================================\nRKNN VERSION:\n  API: 2.1.0 (967d001cc8@2024-08-07T19:28:19)\n  DRV: 0.9.8\n=============================================="
+      },
+      "error": null
+    }
+  ],
+  "errors": {},
+  "identities": {
+    "next": 6,
+    "stamp": 519300506000,
+    "entries": {
+      "OBJ-0001": {
+        "class": "chair",
+        "xy": [
+          1.0,
+          2.74
+        ],
+        "tracks": [
+          "8e21f0472765/4",
+          "8e21f0472765/6"
+        ]
+      },
+      "OBJ-0002": {
+        "class": "table",
+        "xy": [
+          1.0,
+          3.58
+        ],
+        "tracks": [
+          "8e21f0472765/5"
+        ]
+      },
+      "OBJ-0003": {
+        "class": "cardboard_box",
+        "xy": [
+          5.95,
+          -0.61
+        ],
+        "tracks": [
+          "8e21f0472765/11",
+          "8e21f0472765/1"
+        ]
+      },
+      "OBJ-0004": {
+        "class": "chair",
+        "xy": [
+          3.3,
+          -3.79
+        ],
+        "tracks": [
+          "8e21f0472765/9",
+          "8e21f0472765/13"
+        ]
+      },
+      "OBJ-0005": {
+        "class": "table",
+        "xy": [
+          4.7,
+          -3.7
+        ],
+        "tracks": [
+          "8e21f0472765/10"
+        ]
+      }
+    }
+  },
+  "laser_height_m": 0.238
+}

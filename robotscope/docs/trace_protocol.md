@@ -15,6 +15,7 @@
 |对象|字段与限制|
 |---|---|
 |批次|`schema_version=1`，`process_instance_id`，累计 `dropped`，`depth`、`capacity`，`spans` 含 1 至 128 个区间|
+|紧凑回调批次|`schema_version=2`，同一组元数据，32 字符进程 ID。`callbacks` 非空，与常规 `spans` 合计最多 128 项。RSCP 帧头版本仍为 1|
 |身份|`trace_id` 标记一帧或任务，`span_id` 标记其中一次操作，`parent_span_id` 可为空。`sequence` 是业务序号，`thread_id` 是线程号|
 |分类|`pipeline`、`stage`、`status`。标识和状态为非空可打印字符串，最长 160 字符|
 |时间|`clock_domain=monotonic`，`start_ns`、`end_ns`、`duration_ns` 为非负整数，时长必须等于结束减开始。跨机规则见[时钟处理](clock_sync.md)|
@@ -22,6 +23,12 @@
 |入库身份|服务端补充 `session_id`、`device_id`、`agent_instance`、`process_instance_id` 和 `received_ms`。从接收时间筛选，阶段耗时用源单调时间计算|
 
 视觉结果在启用追踪时增加 `trace_id`、`parent_span_id` 和 `trace_clock`，原话题类型和业务字段保留。重建先按 ID 找父子，再检查缺父、声明的预期阶段、重复 ID 和环。`complete` 表示已声明的关系足够，不保证已观测所有硬件环节。不同设备分别对齐起点。没有因果 ID 时禁止按相近时间拼接任务。
+
+### 紧凑传感器回调
+
+先更新服务端，再为 ROS 观察器启用 `--compact-callbacks`。配套的 `scripts/trace record` 已启用该参数。直接运行 `scripts/run ros` 默认继续发送第 1 版批次。旧服务端不能解析第 2 版批次，升级期间应保留原格式。
+
+每条 `callbacks` 记录依次包含 `serial, topic, sequence, thread_id, start_ns, end_ns, interval_ms, jitter_ms, data_age_ms, header_clock`。只有独立传感器回调能进入此格式。服务端校验字段、恢复原始测量，以进程标识的前后半段分别加上 16 位十六进制序号生成 Trace ID 和 Span ID。相同批次重发保持相同标识。业务关联、父子关系、错误段使用原有完整字段。入库明细和查询 API 沿用原有结构。
 
 ## SQLite
 
@@ -33,6 +40,8 @@
 |`spans`|会话、设备、启动实例、进程实例、Trace、Span 联合唯一。按实例时间窗和同会话 Trace 建索引，重复插入忽略|
 |`trace_minutes`|按接收分钟、工作负载及阶段聚合条数、总纳秒、峰值。保留最新 24000 个分组行，不能反推精确分位数|
 |`trace_guards`|已有故障窗口的证据保护区间，裁剪时跳过|
+
+普通追踪入队前先按分钟和工作负载合并统计。写线程在同一事务内先建立故障保护区，再批量插入明细、合并统计和按需清理。采集过程中按实际插入和删除行数维护计数，打开或重开连接时从库中恢复。WAL 保持 `synchronous=FULL`，自动检查点目标为配额的 1/16，最大 8 MiB。异常前明细使用独立的有界队列，每批最多 512 条，最多 128 批。补写沿用原始接收时间，不重复更新分钟统计。
 
 单条查询可见的数据取决于落库、采样和留存。明细按条数周期回收，告警保护区、当前批和长读事务可使瞬时占用超过目标。去重缓存只覆盖最近 16384 个事件身份，极晚的跨窗口重发可能影响聚合。原事件告警仍由故障记录器合并。[升级与回滚](v3_architecture.md#升级与回滚)
 

@@ -1,0 +1,453 @@
+{
+  "date": "2026-12-13",
+  "device": "RK3576",
+  "ros": "Humble",
+  "baseline": "bd6d732050e73026c9e37af9670acac0cfe42b8b",
+  "paired_10s": {
+    "base": [
+      {
+        "domain": "187",
+        "counts": {
+          "/clock": {
+            "published": 1500,
+            "observed": 1500,
+            "summary": 1500,
+            "details": 1500
+          },
+          "/joint_states": {
+            "published": 1500,
+            "observed": 1500,
+            "summary": 1500,
+            "details": 1500
+          }
+        },
+        "cpu_seconds": 10.34,
+        "capture_nice": 0,
+        "trace_wire_bytes": 416789,
+        "lost": 0,
+        "restored": null,
+        "database_bytes": 5591040,
+        "integrity": "ok"
+      },
+      {
+        "domain": "152",
+        "counts": {
+          "/clock": {
+            "published": 1500,
+            "observed": 1500,
+            "summary": 1500,
+            "details": 1500
+          },
+          "/joint_states": {
+            "published": 1500,
+            "observed": 1500,
+            "summary": 1500,
+            "details": 1500
+          }
+        },
+        "cpu_seconds": 10.31,
+        "capture_nice": 0,
+        "trace_wire_bytes": 415509,
+        "lost": 0,
+        "restored": null,
+        "database_bytes": 5603328,
+        "integrity": "ok"
+      },
+      {
+        "domain": "152",
+        "counts": {
+          "/clock": {
+            "published": 1500,
+            "observed": 1500,
+            "summary": 1500,
+            "details": 1500
+          },
+          "/joint_states": {
+            "published": 1500,
+            "observed": 1500,
+            "summary": 1500,
+            "details": 1500
+          }
+        },
+        "cpu_seconds": 10.26,
+        "capture_nice": 0,
+        "trace_wire_bytes": 415961,
+        "lost": 0,
+        "restored": null,
+        "database_bytes": 5570560,
+        "integrity": "ok"
+      }
+    ],
+    "optimized": [
+      {
+        "domain": "172",
+        "counts": {
+          "/clock": {
+            "published": 1500,
+            "observed": 1500,
+            "summary": 1500,
+            "details": 10
+          },
+          "/joint_states": {
+            "published": 1500,
+            "observed": 1500,
+            "summary": 1500,
+            "details": 10
+          }
+        },
+        "cpu_seconds": 8.09,
+        "capture_nice": 5,
+        "trace_wire_bytes": 209026,
+        "lost": 0,
+        "restored": 0,
+        "database_bytes": 622592,
+        "integrity": "ok"
+      },
+      {
+        "domain": "165",
+        "counts": {
+          "/clock": {
+            "published": 1500,
+            "observed": 1500,
+            "summary": 1500,
+            "details": 10
+          },
+          "/joint_states": {
+            "published": 1500,
+            "observed": 1500,
+            "summary": 1500,
+            "details": 10
+          }
+        },
+        "cpu_seconds": 8.11,
+        "capture_nice": 5,
+        "trace_wire_bytes": 208620,
+        "lost": 0,
+        "restored": 0,
+        "database_bytes": 626688,
+        "integrity": "ok"
+      },
+      {
+        "domain": "189",
+        "counts": {
+          "/clock": {
+            "published": 1500,
+            "observed": 1500,
+            "summary": 1500,
+            "details": 10
+          },
+          "/joint_states": {
+            "published": 1500,
+            "observed": 1500,
+            "summary": 1500,
+            "details": 10
+          }
+        },
+        "cpu_seconds": 8.05,
+        "capture_nice": 5,
+        "trace_wire_bytes": 209128,
+        "lost": 0,
+        "restored": 0,
+        "database_bytes": 626688,
+        "integrity": "ok"
+      }
+    ]
+  },
+  "medians": {
+    "base": {
+      "cpu_seconds": 10.31,
+      "trace_wire_bytes": 415961,
+      "database_bytes": 5591040
+    },
+    "optimized": {
+      "cpu_seconds": 8.09,
+      "trace_wire_bytes": 209026,
+      "database_bytes": 626688
+    }
+  },
+  "ros_short_fault": {
+    "domain": "155",
+    "counts": {
+      "/clock": {
+        "published": 1500,
+        "observed": 1500,
+        "summary": 1500,
+        "details": 1500
+      },
+      "/joint_states": {
+        "published": 1500,
+        "observed": 1500,
+        "summary": 1500,
+        "details": 1500
+      }
+    },
+    "cpu_seconds": 6.61,
+    "capture_nice": 5,
+    "trace_wire_bytes": 208240,
+    "lost": 0,
+    "restored": 1674,
+    "database_bytes": 5591040,
+    "integrity": "ok"
+  },
+  "ros_full": {
+    "domain": "172",
+    "counts": {
+      "/clock": {
+        "published": 1500,
+        "observed": 1500,
+        "summary": 1500,
+        "details": 1500
+      },
+      "/joint_states": {
+        "published": 1500,
+        "observed": 1500,
+        "summary": 1500,
+        "details": 1500
+      }
+    },
+    "cpu_seconds": 7.92,
+    "capture_nice": 5,
+    "trace_wire_bytes": 208563,
+    "lost": 0,
+    "restored": 0,
+    "database_bytes": 5480448,
+    "integrity": "ok"
+  },
+  "ros_fault_104s": {
+    "domain": "160",
+    "counts": {
+      "/clock": {
+        "published": 15600,
+        "observed": 15600,
+        "summary": 15600,
+        "details": 13517,
+        "window_rows": 13502,
+        "window_ms": 89962
+      },
+      "/joint_states": {
+        "published": 15600,
+        "observed": 15600,
+        "summary": 15600,
+        "details": 13517,
+        "window_rows": 13502,
+        "window_ms": 89962
+      }
+    },
+    "cpu_seconds": 88.77,
+    "capture_nice": 5,
+    "trace_wire_bytes": 2171685,
+    "lost": 0,
+    "restored": 17876,
+    "database_bytes": 51945472,
+    "integrity": "ok"
+  },
+  "replay_60s": {
+    "base": {
+      "input_sha256": "c0cf2e73a7ce998046c5e01786768a64edb0d1f1664d26120b82e2dc092698bd",
+      "input": {
+        "control": 3677,
+        "planning": 1983,
+        "ros": 23918,
+        "vision": 2873,
+        "fusion": 1
+      },
+      "batches": 1902,
+      "saved": {
+        "control": 3677,
+        "fusion": 1,
+        "planning": 1983,
+        "ros": 23918,
+        "vision": 2873
+      },
+      "minutes_checked": 65,
+      "dropped": 0,
+      "db_bytes": 45010944,
+      "write_bytes": null,
+      "cpu_s": 31.123,
+      "elapsed_s": 63.776,
+      "commits": 119,
+      "events": 0,
+      "check": "ok"
+    },
+    "optimized": {
+      "input_sha256": "c0cf2e73a7ce998046c5e01786768a64edb0d1f1664d26120b82e2dc092698bd",
+      "input": {
+        "control": 3677,
+        "planning": 1983,
+        "ros": 23918,
+        "vision": 2873,
+        "fusion": 1
+      },
+      "batches": 1902,
+      "saved": {
+        "control": 3677,
+        "fusion": 1,
+        "planning": 1983,
+        "ros": 2547,
+        "vision": 2873
+      },
+      "minutes_checked": 65,
+      "dropped": 0,
+      "db_bytes": 15708160,
+      "write_bytes": null,
+      "cpu_s": 11.033,
+      "elapsed_s": 14.8,
+      "commits": 60,
+      "events": 0,
+      "check": "ok"
+    }
+  },
+  "isolated_controller": {
+    "session_state": "stopped",
+    "quick_check": "ok",
+    "npu": {
+      "valid": 11
+    },
+    "saved": {
+      "control": 250,
+      "planning": 161,
+      "ros": 117
+    },
+    "callbacks": 398,
+    "storage_lost": 0
+  },
+  "soak": {
+    "input": 63936,
+    "raw": 2048,
+    "seconds": 60.2,
+    "memory": [
+      {
+        "at": 0.0,
+        "rss_kib": 17000,
+        "bytes": 0,
+        "queue": 1
+      },
+      {
+        "at": 10.01,
+        "rss_kib": 23244,
+        "bytes": 4640768,
+        "queue": 3
+      },
+      {
+        "at": 20.01,
+        "rss_kib": 24752,
+        "bytes": 5095424,
+        "queue": 5
+      },
+      {
+        "at": 30.02,
+        "rss_kib": 26232,
+        "bytes": 5160960,
+        "queue": 3
+      },
+      {
+        "at": 40.01,
+        "rss_kib": 26232,
+        "bytes": 5160960,
+        "queue": 8
+      },
+      {
+        "at": 50.0,
+        "rss_kib": 26504,
+        "bytes": 5173248,
+        "queue": 3
+      }
+    ],
+    "status": {
+      "state": "STOPPED",
+      "error": null,
+      "queue_depth": 0,
+      "dropped": 0,
+      "unflushed": 0,
+      "commits": 224,
+      "records": 2,
+      "last_write_ms": 18.356,
+      "trace_queue": 0,
+      "trace_batches_lost": 0,
+      "trace_sampled_out": 47271,
+      "trace_pre_buffered": 0,
+      "trace_pre_evicted": 0,
+      "trace_pre_requeued": 257,
+      "trace_recovery_lost": 0,
+      "trace": [
+        {
+          "device": "fixture",
+          "instance": "i",
+          "process": "load",
+          "received": 67136,
+          "dropped": 0,
+          "depth": 0,
+          "receiver_dropped": null,
+          "capacity": 32,
+          "bytes": 19978482,
+          "processing_ms": 3.305616
+        }
+      ]
+    },
+    "aggregates": [
+      {
+        "minute_ms": 19860000,
+        "workload": [
+          "vision",
+          "load",
+          "soak",
+          null,
+          null,
+          null
+        ],
+        "metric": "vision.queue_wait_ms",
+        "n": 51008,
+        "mean_ms": 1.0,
+        "max_ms": 1.0
+      },
+      {
+        "minute_ms": 19800000,
+        "workload": [
+          "vision",
+          "load",
+          "soak",
+          null,
+          null,
+          null
+        ],
+        "metric": "vision.queue_wait_ms",
+        "n": 12928,
+        "mean_ms": 1.0173267326732673,
+        "max_ms": 8.0
+      }
+    ]
+  },
+  "ctest_passed": [
+    "quality",
+    "core",
+    "probe",
+    "realtime",
+    "motion",
+    "feedback",
+    "clock",
+    "frame",
+    "trace",
+    "metrics",
+    "profile",
+    "alerts",
+    "storage",
+    "overhead",
+    "observations",
+    "missions",
+    "ros",
+    "integration",
+    "ros_loop",
+    "preview_loop",
+    "collection_session",
+    "collection_dataset",
+    "collection_spool",
+    "collection_ros",
+    "collection_replay",
+    "collection_limits"
+  ],
+  "chromium": [
+    "overhead API, Chromium, Chinese text, layout and JS runtime passed",
+    "one incident, one recovery, same trace through both directions",
+    "13 measured hash spans, paused window frozen, resumed, one SSE, no JS errors"
+  ]
+}
