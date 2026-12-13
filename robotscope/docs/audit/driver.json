@@ -1,0 +1,81 @@
+{
+  "kernel": "6.1.99-rk3576",
+  "board": "EmbedFire LubanCat-3",
+  "devfreq": {
+    "27700000.npu": {
+      "name": "27700000.npu",
+      "load": "100@950000000Hz",
+      "cur_freq": "950000000",
+      "available_frequencies": "300000000 400000000 500000000 600000000 700000000 800000000 900000000 950000000",
+      "min_freq": "300000000",
+      "max_freq": "950000000",
+      "governor": "rknpu_ondemand"
+    },
+    "27800000.gpu": {
+      "name": "27800000.gpu",
+      "load": "0@300000000Hz",
+      "cur_freq": "300000000",
+      "available_frequencies": "900000000 800000000 700000000 600000000 500000000 400000000 300000000",
+      "min_freq": "300000000",
+      "max_freq": "900000000",
+      "governor": "simple_ondemand"
+    }
+  },
+  "thermal": {
+    "little-core-thermal": "56384",
+    "soc-thermal": "52692",
+    "gpu-thermal": "54538",
+    "ddr-thermal": "53615",
+    "bigcore-thermal": "56384",
+    "npu-thermal": "50846"
+  },
+  "hwmon": {
+    "pwmfan": [],
+    "npu_thermal": [
+      "temp1_input"
+    ],
+    "little_core_thermal": [
+      "temp1_input"
+    ],
+    "soc_thermal": [
+      "temp1_input"
+    ],
+    "tcpm_source_psy_2_0022": [
+      "in0_input",
+      "curr1_input"
+    ],
+    "gpu_thermal": [
+      "temp1_input"
+    ],
+    "ddr_thermal": [
+      "temp1_input"
+    ],
+    "bigcore_thermal": [
+      "temp1_input"
+    ]
+  },
+  "version": "RKNPU driver: v0.9.8",
+  "load": "NPU load:  Core0:  0%, Core1:  0%,",
+  "runtime": "librknnrt version: 2.1.0 (967d001cc8@2024-08-07T19:28:19)",
+  "boot_sha256": "e3b7fcc1102102f31de56ffe5d2f82f9ab5ccb8c2843bc972b716d3222b2233e",
+  "npu_devfreq_get_dev_status": [
+    "nop",
+    "nop",
+    "mov w0, #0x0",
+    "ret"
+  ],
+  "rknpu_devfreq_init": [
+    "str x2, [x0, #984]",
+    "mov x1, #0x1",
+    "str x1, [x0, #968]",
+    "str x1, [x0, #976]"
+  ],
+  "load_show": [
+    "ldr x22, [x21, #968]",
+    "ldr x23, [x21, #976]",
+    "add x2, x23, x23, lsl #1",
+    "add x2, x23, x2, lsl #3",
+    "lsl x2, x2, #2",
+    "udiv x2, x2, x22"
+  ]
+}

@@ -8,8 +8,27 @@ function setupShowcase() {
   const intro = el("div", "portfolio-intro");
   intro.append(
     el("strong", "", "RK3576 实测回放"),
-    el("span", "", archive.profile.model.points.length + " 帧视觉推理 · 只读"),
+    el(
+      "span",
+      "",
+      archive.profile.model.points.length +
+        " 帧 · " +
+        archive.reviewed.source +
+        " · 任务和实验独立",
+    ),
   );
+  intro.title =
+    "设备 " +
+    device.device +
+    " · 会话 " +
+    device.session +
+    " · 实例 " +
+    device.instance +
+    " · 接收时间 " +
+    new Date(archive.samples[0].received_ms).toLocaleString("zh-CN") +
+    " 至 " +
+    new Date(archive.samples.at(-1).received_ms).toLocaleString("zh-CN") +
+    " · 故障与原始日志未公开";
   const nav = el("div", "portfolio-links");
   const go = (id) => {
     navigate(id);
@@ -49,6 +68,6 @@ function setupShowcase() {
   wrapper.append(intro, nav);
   document.querySelector(".workspace").prepend(wrapper);
   document.querySelector(".product").textContent =
-    "RobotScope V3.0 · 机器人性能分析";
+    "RobotScope V3.1 · 机器人性能分析";
   document.getElementById("mode").disabled = true;
 }

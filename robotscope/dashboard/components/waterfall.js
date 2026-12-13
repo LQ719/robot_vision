@@ -1,3 +1,4 @@
+import { pairStages, uncoveredMs } from "../core/pairing.js";
 import { S } from "../core/store.js";
 import { el, panel, note, kv, raw, button, drawer, metricHelp } from "./ui.js";
 import { clock, fmt, valid, exceeds } from "../core/metrics.js";
@@ -99,8 +100,9 @@ function compare(root, spans, reference, g, d, p) {
         : p.v >= stat.percentiles[95]
           ? "分布尾部"
           : "已选择") +
-      "）。参考帧不代表已验证正常。同名多次调用按开始顺序配对。",
+      "）。参考帧不代表已验证正常。按父阶段和串行调用顺序配对。并发或缺失时显示证据不足。",
   );
+  const pairs = pairStages(current, base);
   const seen = new Map();
   table(box, ["阶段", "参考耗时", "所选耗时", "变化量", "变化比例"], {
     key: (r) => r[0],
@@ -109,12 +111,12 @@ function compare(root, spans, reference, g, d, p) {
     current.map((s) => {
       const i = seen.get(s.stage) || 0;
       seen.set(s.stage, i + 1);
-      const other = base.filter((x) => x.stage === s.stage)[i],
+      const other = pairs.get(s.span_id),
         a = other ? duration(other) : null,
         b = duration(s);
       return [
         label(s) + (i ? " #" + (i + 1) : ""),
-        stamp(a),
+        other ? stamp(a) : "证据不足",
         stamp(b),
         a == null ? "—" : stamp(b - a),
         a ? fmt((100 * (b - a)) / a, 2) + "%" : "—",
@@ -130,9 +132,13 @@ export function waterfall(root, p, result, reference, d, actions) {
     12,
     (result.complete ? "链路完整" : "链路不完整") +
       " · " +
-      clock(p.t ?? result.spans[0]?.received_ms),
+      clock(p.received_ms ?? result.spans[0]?.received_ms),
   );
   box.classList.add("waterfall");
+  note(
+    box,
+    "端到端取根阶段起止差。阶段耗时包含子调用，重叠区间不能相加。缺少完整依赖关系时无法确定独占耗时与关键路径。",
+  );
   note(
     box,
     "Trace ID " +
@@ -254,7 +260,7 @@ export function waterfall(root, p, result, reference, d, actions) {
             .slice(0, 3)
             .map((s) => label(s) + " " + stamp(duration(s)) + " ms")
             .join("　·　") +
-          "。重叠阶段不相加。",
+          "。按单段持续时间排序，重叠阶段不相加。端到端取根跨度，独占耗时需扣除子段区间并集，关键路径需额外依赖证据。",
       );
     if (result.complete) compare(root, result.spans, reference, g, d, p);
     diagnose(root, p, result, reference, g, actions);
@@ -289,12 +295,11 @@ function diagnose(root, p, result, reference, g, actions) {
         : [];
   const stages = new Map(current.map((s) => [s.stage, s]));
   const evidence = result.evidence || {};
+  const pairs = pairStages(current, base);
   const deltas = current
     .filter((s) => s.parent_span_id || current.length === 1)
     .map((s) => {
-      const prev = base.find(
-        (b) => b.stage === s.stage && b.pipeline === s.pipeline,
-      );
+      const prev = pairs.get(s.span_id);
       return {
         s,
         v: duration(s),
@@ -313,9 +318,13 @@ function diagnose(root, p, result, reference, g, actions) {
       " ms，线程 " +
       target.thread_id,
   ];
-  if (highest)
+  if (base.length && deltas.some((x) => x.diff == null))
+    facts.push("重复、并发或缺失阶段配对证据不足，未计算相应差值");
+  if (highest) {
+    const siblings = current.filter((x) => x.stage === highest.s.stage);
     facts.push(
       label(highest.s) +
+        (siblings.length > 1 ? " #" + (siblings.indexOf(highest.s) + 1) : "") +
         " " +
         stamp(highest.v) +
         " ms" +
@@ -323,8 +332,24 @@ function diagnose(root, p, result, reference, g, actions) {
           ? "，相对参考变化 " + stamp(highest.diff) + " ms"
           : ""),
     );
+    if (siblings.length > 1) {
+      const longest = siblings.reduce((x, y) =>
+        duration(y) > duration(x) ? y : x,
+      );
+      const other = pairs.get(longest.span_id);
+      if (other && longest !== highest.s)
+        facts.push(
+          label(longest) +
+            " #" +
+            (siblings.indexOf(longest) + 1) +
+            " 同名最长阶段，相对参考变化 " +
+            stamp(duration(longest) - duration(other)) +
+            " ms",
+        );
+    }
+  }
   if (stages.has("inference") && highest?.s.stage === "queue_wait") {
-    const prev = base.find((s) => s.stage === "inference");
+    const prev = pairs.get(stages.get("inference").span_id);
     if (prev)
       facts.push(
         "推理调用变化 " +
@@ -364,6 +389,22 @@ function diagnose(root, p, result, reference, g, actions) {
           ? fmt(ev.thread.wait_ns / 1e6, 3) + " ms"
           : "不可用"),
     );
+  let unexplained = false;
+  if (result.complete && target.stage === "local_e2e") {
+    const gap = uncoveredMs(target, current);
+    const baseline = uncoveredMs(pairs.get(target.span_id), base);
+    if (valid(gap)) {
+      facts.push(
+        "根段内直接子阶段未覆盖 " +
+          stamp(gap) +
+          " ms" +
+          (valid(baseline) ? "，参考帧 " + stamp(baseline) + " ms" : "") +
+          "。该区间不能归因于任一已测阶段",
+      );
+      unexplained =
+        valid(baseline) && gap - baseline > Math.max(0, highest?.diff ?? 0);
+    }
+  }
   let suspect = "暂不能确定主要瓶颈",
     advice = "补采完整链路，在相同业务负载下复测。";
   const a = target.attributes;
@@ -372,6 +413,9 @@ function diagnose(root, p, result, reference, g, actions) {
     if (a.sensor_stale) {
       suspect = "传感器数据过期";
       advice = "核查传感器采样、时间戳和订阅队列。";
+    } else if (unexplained) {
+      suspect = "未覆盖区间的增量大于任一已配对子阶段的增量，主要原因尚不明确";
+      advice = "优先补采未覆盖区间的业务阶段和线程调度记录，核对阻塞与抢占。";
     } else if (stage === "lock_wait" || a.lock_busy) {
       suspect = "锁竞争";
       advice = "核对持锁区间与规划工作线程重叠，检查临界区耗时。";
@@ -403,7 +447,7 @@ function diagnose(root, p, result, reference, g, actions) {
   part("已验证根因", "暂无可复现的受控验证证据。");
   part("建议检查", advice);
   const tools = el("div", "profile-actions"),
-    at = ev.received_ms ?? p.t;
+    at = ev.received_ms ?? p.received_ms ?? result.spans[0]?.received_ms;
   tools.append(
     button("查看故障黑匣子", () => {
       if (ev.incident) S.openIncident = ev.incident;
@@ -415,6 +459,14 @@ function diagnose(root, p, result, reference, g, actions) {
     ),
   );
   if (!ev.incident)
-    tools.append(el("span", "meta", "当前时刻未命中已保存的故障窗口"));
+    tools.append(
+      el(
+        "span",
+        "meta",
+        S.status.public_archive
+          ? "公开归档未提供故障窗口，无法判断有无关联故障"
+          : "当前时刻未命中已保存的故障窗口",
+      ),
+    );
   box.append(tools);
 }

@@ -307,7 +307,12 @@ function settings(root) {
           "数据库 / 当前服务状态",
           S.status.db + " · " + (S.status.storage?.state || "只读"),
         ],
-        ["任务 / 录制根目录", v.mission_root + " · " + v.collection_root],
+        [
+          "任务 / 录制根目录",
+          (v.mission_root || "未公开") +
+            " · " +
+            (v.collection_root || "未公开"),
+        ],
         [
           "当前服务录制 / 回放权限",
           (S.status.recording?.enabled ? "开启" : "关闭") +
@@ -520,8 +525,15 @@ export function decorate(root, actions, page, view) {
   return {
     update(c) {
       current = c;
-      if (insight && previous !== String(c.last?.id) + c.stale) {
-        previous = String(c.last?.id) + c.stale;
+      const qualityKey =
+        String(c.last?.id) +
+        c.stale +
+        JSON.stringify(
+          Object.values(c.data.ros?.rates || {}).map((r) => r.timeout),
+        ) +
+        c.data.hardware?.npu?.quality;
+      if (insight && previous !== qualityKey) {
+        previous = qualityKey;
         const data = interpret(c);
         insight(questions[page].map(([k, v]) => [k, data[v]]));
       }

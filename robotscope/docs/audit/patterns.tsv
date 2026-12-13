@@ -1,0 +1,429 @@
+文件	行	表达式
+dashboard/app.js	122	Math.max(0, ctx.age)
+dashboard/app.js	200	3 * (r.interval_ms || 1000)
+dashboard/app.js	445	Math.max(lastEventId, r.id)
+dashboard/app.js	540	Math.max(lo, Math.min(hi, target ?? tl.last))
+dashboard/app.js	540	Math.min(hi, target ?? tl.last)
+dashboard/app.js	728	Math.max(1, recorded / S.speed)
+dashboard/app.js	728	recorded / S.speed
+dashboard/app.js	888	Math.round(nowServer())
+dashboard/collection.js	159	Math.PI * ((i * 2) / preview.laser.length - 1)
+dashboard/collection.js	159	(i * 2) / preview.laser.length
+dashboard/collection.js	159	i * 2
+dashboard/collection.js	160	r * radius * Math.cos(a)
+dashboard/collection.js	160	r * radius
+dashboard/collection.js	160	r * radius * Math.sin(a)
+dashboard/collection.js	160	r * radius
+dashboard/collection.js	243	rec.reason ?? m.reason ?? "—"
+dashboard/collection.js	250	rec.queue_peak_bytes / 1024
+dashboard/collection.js	254	rec.updated_ns / 1e6
+dashboard/collection.js	320	((v.received - 1) * 1e9) / (v.last_rx_ns - v.first_rx_ns)
+dashboard/collection.js	320	(v.received - 1) * 1e9
+dashboard/collection.js	362	f.at_rx_ns / 1e6
+dashboard/collection.js	391	v ?? "—"
+dashboard/collection.js	416	d.environment || "—"
+dashboard/components/business.js	386	3 * (r.interval_ms || 1000)
+dashboard/components/business.js	402	3 * (r.interval_ms || 1000)
+dashboard/components/business.js	458	ch.g.publisher_count ?? "—"
+dashboard/components/business.js	458	ch.g.subscriber_count ?? "—"
+dashboard/components/charts.js	44	((t - x0) / Math.max(1, x1 - x0)) * (end - left)
+dashboard/components/charts.js	44	(t - x0) / Math.max(1, x1 - x0)
+dashboard/components/charts.js	44	Math.max(1, x1 - x0)
+dashboard/components/charts.js	61	Math.abs(point[0] - t)
+dashboard/components/charts.js	61	Math.abs(best[0] - t)
+dashboard/components/charts.js	63	Math.abs(best[0] - t)
+dashboard/components/charts.js	63	Math.max(500, (x1 - x0) * 0.04)
+dashboard/components/charts.js	63	(x1 - x0) * 0.04
+dashboard/components/charts.js	67	opts.digits ?? 1
+dashboard/components/charts.js	76	Math.max(3, Math.min(62, (x(t) / width) * 100))
+dashboard/components/charts.js	76	Math.min(62, (x(t) / width) * 100)
+dashboard/components/charts.js	76	(x(t) / width) * 100
+dashboard/components/charts.js	76	x(t) / width
+dashboard/components/charts.js	84	((((e.clientX - r.left) * width) / r.width - left) / (end - left)) * (x1 - x0)
+dashboard/components/charts.js	84	(((e.clientX - r.left) * width) / r.width - left) / (end - left)
+dashboard/components/charts.js	84	((e.clientX - r.left) * width) / r.width
+dashboard/components/charts.js	84	(e.clientX - r.left) * width
+dashboard/components/charts.js	94	Math.round(pointer)
+dashboard/components/charts.js	100	Math.max( 0, Math.min(stampList.length - 1, i + (e.key === "ArrowRight" ? 1 : -1)), )
+dashboard/components/charts.js	102	Math.min(stampList.length - 1, i + (e.key === "ArrowRight" ? 1 : -1))
+dashboard/components/charts.js	110	(x0 + x1) / 2
+dashboard/components/charts.js	113	Math.round(pointer)
+dashboard/components/charts.js	124	opts.from ?? stampList[0] ?? 0
+dashboard/components/charts.js	127	all.reduce((m, p) => Math.max(m, p[1]), 0) * 1.08 || 1
+dashboard/components/charts.js	127	all.reduce((m, p) => Math.max(m, p[1]), 0) * 1.08
+dashboard/components/charts.js	127	Math.max(m, p[1])
+dashboard/components/charts.js	128	Math.min( 0, all.reduce((m, p) => Math.min(m, p[1]), 0), )
+dashboard/components/charts.js	130	Math.min(m, p[1])
+dashboard/components/charts.js	133	((v - lo) / Math.max(0.0001, hi - lo)) * (bottom - 10)
+dashboard/components/charts.js	133	(v - lo) / Math.max(0.0001, hi - lo)
+dashboard/components/charts.js	133	Math.max(0.0001, hi - lo)
+dashboard/components/charts.js	144	((hi - lo) * i) / 3
+dashboard/components/charts.js	144	(hi - lo) * i
+dashboard/components/charts.js	146	2 * i
+dashboard/components/charts.js	147	2 * i
+dashboard/components/charts.js	149	hi < 5 ? 1 : 0
+dashboard/components/charts.js	153	((end - left) * i) / 2
+dashboard/components/charts.js	153	(end - left) * i
+dashboard/components/charts.js	154	((x1 - x0) * i) / 2
+dashboard/components/charts.js	154	(x1 - x0) * i
+dashboard/components/charts.js	277	width / 2
+dashboard/components/charts.js	277	height / 2
+dashboard/components/charts.js	320	Math.max(ctx.rows.at(-1).received_ms, ctx.time)
+dashboard/components/charts.js	340	Math.max(200, c.clientWidth)
+dashboard/components/charts.js	342	window.devicePixelRatio || 1
+dashboard/components/charts.js	343	w * dpr
+dashboard/components/charts.js	344	h * dpr
+dashboard/components/charts.js	353	Math.min(...xs)
+dashboard/components/charts.js	354	Math.max(...xs)
+dashboard/components/charts.js	355	Math.min(...ys)
+dashboard/components/charts.js	356	Math.max(...ys)
+dashboard/components/charts.js	357	(left + right) / 2
+dashboard/components/charts.js	358	(low + high) / 2
+dashboard/components/charts.js	360	(h - 18) / (2 * range)
+dashboard/components/charts.js	360	2 * range
+dashboard/components/charts.js	361	Math.min( (w - 22) / Math.max(0.1, right - left), (h - 22) / Math.max(0.1, high - low), )
+dashboard/components/charts.js	362	(w - 22) / Math.max(0.1, right - left)
+dashboard/components/charts.js	362	Math.max(0.1, right - left)
+dashboard/components/charts.js	363	(h - 22) / Math.max(0.1, high - low)
+dashboard/components/charts.js	363	Math.max(0.1, high - low)
+dashboard/components/charts.js	366	h / 2
+dashboard/components/charts.js	367	h / 2
+dashboard/components/charts.js	368	w / 2
+dashboard/components/charts.js	369	w / 2
+dashboard/components/charts.js	374	w / 2
+dashboard/components/charts.js	374	h / 2
+dashboard/components/charts.js	374	f * range * scale
+dashboard/components/charts.js	374	f * range
+dashboard/components/charts.js	374	Math.PI * 2
+dashboard/components/charts.js	380	w / 2
+dashboard/components/charts.js	380	(x - cx) * scale
+dashboard/components/charts.js	381	h / 2
+dashboard/components/charts.js	381	(y - cy) * scale
+dashboard/components/correlation.js	9	valid(x) ? 1 : 0
+dashboard/components/correlation.js	16	x * 100
+dashboard/components/correlation.js	43	Math.max(...lanes.map((s) => s.end)) || 1
+dashboard/components/correlation.js	43	Math.max(...lanes.map((s) => s.end))
+dashboard/components/correlation.js	45	names.length * 34
+dashboard/components/correlation.js	50	i * 34
+dashboard/components/correlation.js	76	(s.start / limit) * 875
+dashboard/components/correlation.js	76	s.start / limit
+dashboard/components/correlation.js	77	i * 34
+dashboard/components/correlation.js	78	Math.max(1, ((s.end - s.start) / limit) * 875)
+dashboard/components/correlation.js	78	((s.end - s.start) / limit) * 875
+dashboard/components/correlation.js	78	(s.end - s.start) / limit
+dashboard/components/correlation.js	91	34 * names.length
+dashboard/components/correlation.js	99	(i * 875) / 4
+dashboard/components/correlation.js	99	i * 875
+dashboard/components/correlation.js	100	34 * names.length
+dashboard/components/correlation.js	103	(i * limit) / 4
+dashboard/components/correlation.js	103	i * limit
+dashboard/components/correlation.js	160	Math.abs(p.t - t)
+dashboard/components/correlation.js	160	Math.abs(a.t - t)
+dashboard/components/correlation.js	170	r[f] / scale
+dashboard/components/correlation.js	202	m?.sources?.length || 0
+dashboard/components/correlation.js	225	(s.dropped * 100) / (s.dropped + s.received)
+dashboard/components/correlation.js	225	s.dropped * 100
+dashboard/components/correlation.js	313	(100 * c.misses) / c.deadline
+dashboard/components/correlation.js	313	100 * c.misses
+dashboard/components/distribution.js	174	((b - a) * 100) / a
+dashboard/components/distribution.js	174	(b - a) * 100
+dashboard/components/profileCharts.js	17	446 / bins.length
+dashboard/components/profileCharts.js	18	Math.max(...bins)
+dashboard/components/profileCharts.js	19	i * w
+dashboard/components/profileCharts.js	21	36 * i
+dashboard/components/profileCharts.js	27	(max * i) / 4
+dashboard/components/profileCharts.js	27	max * i
+dashboard/components/profileCharts.js	29	25 * i
+dashboard/components/profileCharts.js	35	(n / max) * 144
+dashboard/components/profileCharts.js	35	n / max
+dashboard/components/profileCharts.js	36	cumulative / s.n
+dashboard/components/profileCharts.js	47	((s.max - s.min) * j) / bins.length
+dashboard/components/profileCharts.js	47	(s.max - s.min) * j
+dashboard/components/profileCharts.js	60	pct * 100
+dashboard/components/profileCharts.js	63	pct * 144
+dashboard/components/profileCharts.js	92	Number(a)
+dashboard/components/profileCharts.js	92	Number(b)
+dashboard/components/spatial.js	53	w / 2
+dashboard/components/spatial.js	53	(x - cx) * scale
+dashboard/components/spatial.js	54	h / 2
+dashboard/components/spatial.js	54	(y - cy) * scale
+dashboard/components/spatial.js	76	w / 2
+dashboard/components/spatial.js	76	h / 2
+dashboard/components/spatial.js	77	(x - w / 2) / scale
+dashboard/components/spatial.js	77	w / 2
+dashboard/components/spatial.js	78	(h / 2 - y) / scale
+dashboard/components/spatial.js	78	h / 2
+dashboard/components/spatial.js	79	Math.max(0.2, Math.min(4000, scale * f))
+dashboard/components/spatial.js	79	Math.min(4000, scale * f)
+dashboard/components/spatial.js	79	scale * f
+dashboard/components/spatial.js	80	(x - w / 2) / scale
+dashboard/components/spatial.js	80	w / 2
+dashboard/components/spatial.js	81	(h / 2 - y) / scale
+dashboard/components/spatial.js	81	h / 2
+dashboard/components/spatial.js	91	opacity.value / 100
+dashboard/components/spatial.js	129	image.width * r
+dashboard/components/spatial.js	130	image.height * r
+dashboard/components/spatial.js	132	u * Math.cos(a)
+dashboard/components/spatial.js	132	v * Math.sin(a)
+dashboard/components/spatial.js	133	u * Math.sin(a)
+dashboard/components/spatial.js	133	v * Math.cos(a)
+dashboard/components/spatial.js	143	Math.min(minX, p[0])
+dashboard/components/spatial.js	144	Math.max(maxX, p[0])
+dashboard/components/spatial.js	145	Math.min(minY, p[1])
+dashboard/components/spatial.js	146	Math.max(maxY, p[1])
+dashboard/components/spatial.js	148	(minX + maxX) / 2
+dashboard/components/spatial.js	149	(minY + maxY) / 2
+dashboard/components/spatial.js	150	Math.min( (w - 54) / Math.max(2, maxX - minX), (h - 54) / Math.max(2, maxY - minY), )
+dashboard/components/spatial.js	151	(w - 54) / Math.max(2, maxX - minX)
+dashboard/components/spatial.js	151	Math.max(2, maxX - minX)
+dashboard/components/spatial.js	152	(h - 54) / Math.max(2, maxY - minY)
+dashboard/components/spatial.js	152	Math.max(2, maxY - minY)
+dashboard/components/spatial.js	167	Math.min(2, window.devicePixelRatio || 1)
+dashboard/components/spatial.js	167	window.devicePixelRatio || 1
+dashboard/components/spatial.js	169	Math.round(w * dpr)
+dashboard/components/spatial.js	169	w * dpr
+dashboard/components/spatial.js	170	Math.round(h * dpr)
+dashboard/components/spatial.js	170	h * dpr
+dashboard/components/spatial.js	172	Math.round(w * dpr)
+dashboard/components/spatial.js	172	w * dpr
+dashboard/components/spatial.js	173	Math.round(h * dpr)
+dashboard/components/spatial.js	173	h * dpr
+dashboard/components/spatial.js	192	image.width * m.resolution * scale
+dashboard/components/spatial.js	192	image.width * m.resolution
+dashboard/components/spatial.js	193	image.height * m.resolution * scale
+dashboard/components/spatial.js	193	image.height * m.resolution
+dashboard/components/spatial.js	197	85 / scale
+dashboard/components/spatial.js	198	step * scale
+dashboard/components/spatial.js	235	2 * Math.PI
+dashboard/components/spatial.js	264	Math.max(0, start - 1)
+dashboard/components/spatial.js	368	1 / 1.18
+dashboard/components/spatial.js	378	(e.clientX - drag[0]) / scale
+dashboard/components/spatial.js	379	(e.clientY - drag[1]) / scale
+dashboard/components/spatial.js	386	(e.offsetX - w / 2) / scale
+dashboard/components/spatial.js	386	w / 2
+dashboard/components/spatial.js	388	(e.offsetY - h / 2) / scale
+dashboard/components/spatial.js	388	h / 2
+dashboard/components/spatial.js	419	1 / 1.2
+dashboard/components/spatial.js	429	Math.max(800, canvas.width)
+dashboard/components/tables.js	6	Number(v.replace(/[%,]/g, ""))
+dashboard/components/tables.js	85	c.text ?? "—"
+dashboard/components/tables.js	115	Math.max(1, c.max || 100)
+dashboard/components/tables.js	115	c.max || 100
+dashboard/components/tables.js	135	sign * order(x.sort ?? x.text ?? "", y.sort ?? y.text ?? "")
+dashboard/components/tables.js	142	Math.max(0, Math.min(page, Math.ceil(rows.length / limit) - 1))
+dashboard/components/tables.js	142	Math.min(page, Math.ceil(rows.length / limit) - 1)
+dashboard/components/tables.js	142	rows.length / limit
+dashboard/components/tables.js	143	page * limit
+dashboard/components/tables.js	143	(page + 1) * limit
+dashboard/components/tables.js	168	(page + 1) * limit
+dashboard/components/tables.js	174	rows.length / limit
+dashboard/components/timeline.js	25	Number(slider.min)
+dashboard/components/timeline.js	26	Number(slider.max)
+dashboard/components/timeline.js	46	Math.min( last - first, Math.max(1, Math.round((hi - lo) * factor)), )
+dashboard/components/timeline.js	48	Math.max(1, Math.round((hi - lo) * factor))
+dashboard/components/timeline.js	48	Math.round((hi - lo) * factor)
+dashboard/components/timeline.js	48	(hi - lo) * factor
+dashboard/components/timeline.js	50	Math.max( first, Math.min(last - width, Math.round((S.at ?? hi) - width / 2)), )
+dashboard/components/timeline.js	52	Math.min(last - width, Math.round((S.at ?? hi) - width / 2))
+dashboard/components/timeline.js	52	Math.round((S.at ?? hi) - width / 2)
+dashboard/components/timeline.js	52	width / 2
+dashboard/components/timeline.js	156	tl.gap_count ?? "—"
+dashboard/components/timeline.js	192	Math.max(0, Math.min(1000, (1000 * (v - lo)) / Math.max(1, hi - lo)))
+dashboard/components/timeline.js	192	Math.min(1000, (1000 * (v - lo)) / Math.max(1, hi - lo))
+dashboard/components/timeline.js	192	(1000 * (v - lo)) / Math.max(1, hi - lo)
+dashboard/components/timeline.js	192	1000 * (v - lo)
+dashboard/components/timeline.js	192	Math.max(1, hi - lo)
+dashboard/components/timeline.js	197	Math.max(1, b - a)
+dashboard/components/timeline.js	210	((tl.last - tl.first) * i) / tl.bins.length
+dashboard/components/timeline.js	210	(tl.last - tl.first) * i
+dashboard/components/timeline.js	211	((tl.last - tl.first) * (i + 1)) / tl.bins.length
+dashboard/components/timeline.js	211	(tl.last - tl.first) * (i + 1)
+dashboard/components/timeline.js	257	Math.round(lo + ((e.clientX - rect.left) / rect.width) * (hi - lo))
+dashboard/components/timeline.js	257	((e.clientX - rect.left) / rect.width) * (hi - lo)
+dashboard/components/timeline.js	257	(e.clientX - rect.left) / rect.width
+dashboard/components/ui.js	5	value ?? "—"
+dashboard/components/ui.js	231	/[0-9]/.test(value.textContent) ? 1 : 0
+dashboard/components/ui.js	249	Math.min(...ns)
+dashboard/components/ui.js	250	Math.max(...ns) - lo || 1
+dashboard/components/ui.js	250	Math.max(...ns)
+dashboard/components/ui.js	260	(j * 58) / (points.length - 1)
+dashboard/components/ui.js	260	j * 58
+dashboard/components/ui.js	262	((x - lo) / span) * 16
+dashboard/components/ui.js	262	(x - lo) / span
+dashboard/components/ui.js	278	Math.max( 1, ...rows.map((r) => (Number.isFinite(r[1]) ? r[1] : 0)), )
+dashboard/components/ui.js	280	Number.isFinite(r[1]) ? r[1] : 0
+dashboard/components/ui.js	282	Math.ceil(highest / 100) * 100
+dashboard/components/ui.js	282	highest / 100
+dashboard/components/waterfall.js	11	s.duration_ns / 1e6
+dashboard/components/waterfall.js	46	valid(v) ? 1 : 0
+dashboard/components/waterfall.js	110	seen.get(s.stage) || 0
+dashboard/components/waterfall.js	120	(100 * (b - a)) / a
+dashboard/components/waterfall.js	120	100 * (b - a)
+dashboard/components/waterfall.js	182	Math.max(...spans.map((x) => x.finish_ms)) || 1
+dashboard/components/waterfall.js	182	Math.max(...spans.map((x) => x.finish_ms))
+dashboard/components/waterfall.js	217	(100 * s.offset_ms) / edge
+dashboard/components/waterfall.js	217	100 * s.offset_ms
+dashboard/components/waterfall.js	218	(100 * value) / edge
+dashboard/components/waterfall.js	218	100 * value
+dashboard/components/waterfall.js	364	ev.thread.wait_ns / 1e6
+dashboard/core/evidence.js	360	Math.max(...p) / 1048576
+dashboard/core/evidence.js	360	Math.max(...p)
+dashboard/core/evidence.js	364	d.system.mem_available / 1048576
+dashboard/core/evidence.js	368	Math.max(...xs)
+dashboard/core/interpret.js	17	n.length / 2
+dashboard/core/interpret.js	18	(n[i - 1] + n[i]) / 2
+dashboard/core/interpret.js	34	Math.max(0, rows.length - 90)
+dashboard/core/interpret.js	139	growing.diff / 1048576
+dashboard/core/metrics.js	5	Math.abs(value)
+dashboard/core/metrics.js	17	n / unit
+dashboard/core/metrics.js	41	ms / 1000
+dashboard/core/metrics.js	43	ms / 60000
+dashboard/core/metrics.js	44	ms / 3600000
+dashboard/core/metrics.js	47	n >= 1024 ? 1 : 0
+dashboard/core/metrics.js	48	n / 1024 ** i
+dashboard/core/metrics.js	57	Math.max(...numbers)
+dashboard/core/metrics.js	60	(100 * used) / total
+dashboard/core/metrics.js	60	100 * used
+dashboard/core/metrics.js	124	3 * Math.max(interval(a), interval(b))
+dashboard/core/metrics.js	124	Math.max(interval(a), interval(b))
+dashboard/core/metrics.js	142	((after - before) * 1000) / (b - a)
+dashboard/core/metrics.js	142	(after - before) * 1000
+dashboard/core/store.js	49	Math.round(nowServer())
+dashboard/core/store.js	50	Math.round(end - S.range)
+dashboard/core/store.js	50	Math.round(end)
+dashboard/core/store.js	54	8 * 1024 * 1024
+dashboard/core/store.js	54	8 * 1024
+dashboard/core/store.js	105	3 * MAX_RAW
+dashboard/core/store.js	110	3 * MAX_RAW
+dashboard/core/store.js	145	3 * interval(last)
+dashboard/core/store.js	150	3 * interval(last)
+dashboard/pages/events.js	102	Math.max(bounds.from ?? 0, S.at + 1)
+dashboard/pages/events.js	102	bounds.from ?? 0
+dashboard/pages/events.js	190	(order.value === "asc" ? 1 : -1) * (a.at_ms - b.at_ms || a.id - b.id || a.ordinal - b.ordinal)
+dashboard/pages/events.js	224	Math.min(...times)
+dashboard/pages/events.js	225	Math.max(...times)
+dashboard/pages/events.js	228	Math.min( 59, Math.max(0, Math.floor(((e.at_ms - lo) / Math.max(1, hi - lo)) * 60)), )
+dashboard/pages/events.js	230	Math.max(0, Math.floor(((e.at_ms - lo) / Math.max(1, hi - lo)) * 60))
+dashboard/pages/events.js	230	((e.at_ms - lo) / Math.max(1, hi - lo)) * 60
+dashboard/pages/events.js	230	(e.at_ms - lo) / Math.max(1, hi - lo)
+dashboard/pages/events.js	230	Math.max(1, hi - lo)
+dashboard/pages/events.js	233	["ERROR", "FATAL"].includes(e.level) ? 2 : 0
+dashboard/pages/events.js	236	Math.max( 1, ...bins.map((bucket) => bucket.reduce((a, b) => a + b, 0)), )
+dashboard/pages/events.js	245	(n / peak) * 43
+dashboard/pages/events.js	245	n / peak
+dashboard/pages/events.js	248	i * 15
+dashboard/pages/events.js	256	(i * (hi - lo)) / 60
+dashboard/pages/events.js	256	i * (hi - lo)
+dashboard/pages/experiments.js	32	Math.min(...nums)
+dashboard/pages/experiments.js	33	Math.max(...nums)
+dashboard/pages/experiments.js	38	(880 * i) / Math.max(1, n - 1)
+dashboard/pages/experiments.js	38	880 * i
+dashboard/pages/experiments.js	38	Math.max(1, n - 1)
+dashboard/pages/experiments.js	39	(160 * (v - lo)) / (hi - lo)
+dashboard/pages/experiments.js	39	160 * (v - lo)
+dashboard/pages/experiments.js	44	((hi - lo) * i) / 3
+dashboard/pages/experiments.js	44	(hi - lo) * i
+dashboard/pages/experiments.js	56	880 / s.data.length
+dashboard/pages/experiments.js	58	i * step
+dashboard/pages/experiments.js	82	2 * Math.PI
+dashboard/pages/experiments.js	145	f.bytes / 1024
+dashboard/pages/experiments.js	218	Number(r[sel.value])
+dashboard/pages/experiments.js	223	rows[0]?.epoch || "—"
+dashboard/pages/experiments.js	225	rows.at(-1)?.epoch || "—"
+dashboard/pages/experiments.js	325	Math.min(1, d.length - 1)
+dashboard/pages/experiments.js	385	Number(A[k])
+dashboard/pages/experiments.js	386	Number(B[k])
+dashboard/pages/experiments.js	393	(100 * (y - x)) / x
+dashboard/pages/experiments.js	393	100 * (y - x)
+dashboard/pages/experiments.js	435	Number(s.observable_free_cells)
+dashboard/pages/experiments.js	437	(100 * Number(s.mapped_observable_cells)) / Number(s.observable_free_cells)
+dashboard/pages/experiments.js	437	100 * Number(s.mapped_observable_cells)
+dashboard/pages/experiments.js	437	Number(s.mapped_observable_cells)
+dashboard/pages/experiments.js	438	Number(s.observable_free_cells)
+dashboard/pages/experiments.js	652	Math.min(a.stats.n, b.stats.n)
+dashboard/pages/experiments.js	677	g.metrics.deadline_miss_rate * 100
+dashboard/pages/experiments.js	685	g.metrics.frame_drop_rate * 100
+dashboard/pages/experiments.js	702	100 * g.metrics.success_rate
+dashboard/pages/history.js	166	Math.round(S.syncWall - S.range)
+dashboard/pages/history.js	208	v.mean / div
+dashboard/pages/history.js	209	v.max / div
+dashboard/pages/history.js	219	(100 * g.window_span_ms) / span
+dashboard/pages/history.js	219	100 * g.window_span_ms
+dashboard/pages/history.js	227	(100 * (g.windows.complete || 0)) / all
+dashboard/pages/history.js	227	100 * (g.windows.complete || 0)
+dashboard/pages/history.js	227	g.windows.complete || 0
+dashboard/pages/incidents.js	184	v / 1048576
+dashboard/pages/incidents.js	195	n / 1024
+dashboard/pages/incidents.js	208	n / 2 ** 20
+dashboard/pages/incidents.js	290	Number(exact[1])
+dashboard/pages/incidents.js	449	r.events?.length || 0
+dashboard/pages/incidents.js	483	24 * 2 ** 20
+dashboard/pages/incidents.js	512	t .map((e) => e.pid) .filter((p) => p != null) .join(", ") || "—"
+dashboard/pages/incidents.js	520	i.archives ?? "—"
+dashboard/pages/latency.js	49	n * 100
+dashboard/pages/latency.js	254	external ? 6 : 0
+dashboard/pages/latency.js	326	Math.max(1, Math.round((to - from) * factor))
+dashboard/pages/latency.js	326	Math.round((to - from) * factor)
+dashboard/pages/latency.js	326	(to - from) * factor
+dashboard/pages/latency.js	327	Math.round(t - (t - from) * factor)
+dashboard/pages/latency.js	327	(t - from) * factor
+dashboard/pages/latency.js	366	(from + to) / 2
+dashboard/pages/latency.js	367	(from + to) / 2
+dashboard/pages/latency.js	441	Math.abs(p.t - t)
+dashboard/pages/latency.js	441	Math.abs(a.t - t)
+dashboard/pages/latency.js	641	bounds.to / 2000
+dashboard/pages/missions.js	396	Math.min(+scrub.max, base + (performance.now() - start) / 1000)
+dashboard/pages/missions.js	396	(performance.now() - start) / 1000
+dashboard/pages/missions.js	674	100 * s.reachable_free_coverage
+dashboard/pages/missions.js	728	x.final_failure || x.direct_failure || "—"
+dashboard/pages/network.js	64	c.time / 5000
+dashboard/pages/overview.js	150	Number(bucket)
+dashboard/pages/overview.js	151	Number(bucket)
+dashboard/pages/overview.js	156	Number(bucket)
+dashboard/pages/overview.js	159	Number(bucket)
+dashboard/pages/overview.js	160	Number(bucket)
+dashboard/pages/overview.js	162	(span / 96) * 2
+dashboard/pages/overview.js	162	span / 96
+dashboard/pages/overview.js	318	h.npu.hz / 1e6
+dashboard/pages/overview.js	333	(rx + tx) / 1024
+dashboard/pages/overview.js	388	value / 2 ** 20
+dashboard/pages/process.js	238	p.tasks?.length ?? "—"
+dashboard/pages/process.js	373	p.rss / 2 ** 20
+dashboard/pages/process.js	395	Math.max(100, pc[0]?.cpu_pct || 0)
+dashboard/pages/process.js	395	pc[0]?.cpu_pct || 0
+dashboard/pages/process.js	396	pr[0]?.rss || 1
+dashboard/pages/process.js	400	p.ppid ?? "—"
+dashboard/pages/process.js	498	0.8 * Math.min(1, v / 100)
+dashboard/pages/process.js	498	Math.min(1, v / 100)
+dashboard/pages/process.js	498	v / 100
+dashboard/pages/process.js	529	S.pid ? null : 0
+dashboard/pages/robot.js	157	Math.floor(i / 2) * 50
+dashboard/pages/robot.js	157	i / 2
+dashboard/pages/robot.js	191	g.nodes?.length ?? 0
+dashboard/pages/robot.js	321	Math.max(0.1, ...pts.map((p) => Math.hypot(...p)))
+dashboard/pages/robot.js	472	t ?? "—"
+dashboard/pages/workbench.js	160	blob.size / 1024
+dashboard/pages/workbench.js	275	v.khz / 1000
+dashboard/pages/workbench.js	363	c.data.ros?.domain ?? "—"
+showcase/replay.js	35	rows.length ? full.bins.length : 0
+showcase/replay.js	41	Math.max( 0, Math.min( bins.length - 1, Math.floor(((t - first) * bins.length) / (last - first + 1)), ), )
+showcase/replay.js	43	Math.min( bins.length - 1, Math.floor(((t - first) * bins.length) / (last - first + 1)), )
+showcase/replay.js	45	((t - first) * bins.length) / (last - first + 1)
+showcase/replay.js	45	(t - first) * bins.length
+showcase/replay.js	116	delta / (i + 1)
+showcase/replay.js	117	delta * (x - mean)
+showcase/replay.js	119	Math.min(15, Math.floor(((x - min) * 16) / (max - min || 1)))
+showcase/replay.js	119	((x - min) * 16) / (max - min || 1)
+showcase/replay.js	119	(x - min) * 16
+showcase/replay.js	119	max - min || 1
+showcase/replay.js	123	(n * p) / 100
+showcase/replay.js	123	n * p
+showcase/replay.js	130	Math.max(0, m2 / n)
+showcase/replay.js	130	m2 / n
+showcase/replay.js	134	high / n
+showcase/replay.js	189	Math.min(start, selected[k][0].t)
+showcase/replay.js	190	Math.max(end, selected[k].at(-1).t)
+showcase/replay.js	211	result.lanes[0]?.start ?? 0
+showcase/replay.js	290	Number(q.offset) || 0
+showcase/replay.js	290	Number(q.offset)
+showcase/replay.js	291	Number(q.limit || 12)

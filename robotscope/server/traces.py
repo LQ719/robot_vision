@@ -151,7 +151,8 @@ def reconstruct(rows):
                 and number(attrs.get("prepare_to_callback_ms"))
             ):
                 ms = (
-                    attrs["prepare_to_callback_ms"] - (peer["start_ns"] - attrs["prepare_ns"]) / 1e6
+                    attrs["prepare_to_callback_ms"]
+                    - (peer["start_ns"] - attrs["prepare_ns"]) / 1e6
                 )
             attrs["publish_to_receive_ms"] = ms if ms is not None and ms >= 0 else None
     starts = {}
@@ -192,6 +193,14 @@ def read(con, args):
         if args.get(k) not in ("", None):
             where.append(col + "?")
             params.append(int(args[k]) if k in ("from", "to") else args[k])
+    if args.get("axis") == "event":
+        for field, op in (("event_from", ">="), ("event_to", "<=")):
+            if args.get(field) not in ("", None):
+                bound = float(args[field])
+                if not number(bound):
+                    raise ValueError("业务时间边界无效")
+                where.append("start_ns / 1000000.0 " + op + " ?")
+                params.append(bound)
     if args.get("trace") and args.get("linked") == "1":
         if not con.execute(
             "SELECT 1 FROM spans WHERE " + " AND ".join(where) + " LIMIT 1", params
@@ -202,7 +211,11 @@ def read(con, args):
     sql = (
         "SELECT payload FROM spans WHERE "
         + " AND ".join(where)
-        + " ORDER BY received_ms DESC,rowid DESC LIMIT ?"
+        + (
+            " ORDER BY start_ns DESC,rowid DESC LIMIT ?"
+            if args.get("axis") == "event"
+            else " ORDER BY received_ms DESC,rowid DESC LIMIT ?"
+        )
     )
     limit = max(1, min(20000, int(args.get("limit", 2000))))
     return [json.loads(r[0]) for r in con.execute(sql, (*params, limit))]

@@ -1,0 +1,8 @@
+PASS git diff --check
+All checks passed!
+All checks passed!
+21 files already formatted
+PASS bash -n tests/v31/regress.sh
+Checking formatting...
+All matched files use Prettier code style!
+PASS index unchanged

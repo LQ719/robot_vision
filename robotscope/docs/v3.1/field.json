@@ -1,0 +1,13 @@
+{
+  "timeout_s": 2,
+  "observed_age_s": 2.128,
+  "timeout_trigger": 40,
+  "fps_median_abs_diff": 4.801732004899861e-06,
+  "fps_max_diff": 6.824461890886369e-05,
+  "nonzero_queue": 0,
+  "receiver_gap_ms": 1664,
+  "agent_recovery_ms": 6123,
+  "missing": [
+    117
+  ]
+}

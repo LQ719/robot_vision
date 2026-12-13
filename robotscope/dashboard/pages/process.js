@@ -69,7 +69,7 @@ export function processes(root, actions) {
     rss = ranks(panel(root, "常驻内存排行", 4, "相对当前榜首 · MiB")),
     fd = ranks(panel(root, "文件描述符排行", 4, "相对当前榜首 · 个"));
   let lifecycleRequest;
-  if (["2.1", "3.0"].includes(S.status.version)) {
+  if (["2.1", "3.0", "3.1"].includes(S.status.version)) {
     const archive = panel(
       root,
       "历史进程生命周期",
@@ -98,6 +98,7 @@ export function processes(root, actions) {
       const ctrl = new AbortController();
       lifecycleRequest = ctrl;
       const end = current?.time;
+      rows([]);
       set(message, "正在读取历史进程记录…");
       load.disabled = true;
       try {

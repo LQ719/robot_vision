@@ -1,0 +1,109 @@
+{
+  "motion": {
+    "total": 2396,
+    "traces": 819,
+    "distinct_received": 539,
+    "max_same_ms": 14,
+    "max_business_separation_ms": 1089.917323,
+    "inverted_start_order": 10,
+    "multi_seq_same_ms": 267,
+    "status": {
+      "ok": 2396
+    },
+    "process_cycles": [
+      83,
+      53,
+      410
+    ],
+    "cycles": 546,
+    "period_mismatch": 0,
+    "jitter_mismatch": 0,
+    "no_deadline": 546,
+    "negative_jitter": 268,
+    "max_jitter": 3.9495,
+    "min_jitter": -3.928356,
+    "execution_over_budget": 0,
+    "worker_overlap": 60,
+    "same_time_cycles": 7,
+    "api_control": [
+      {
+        "overlap": 50,
+        "streak": 0,
+        "execution_overrun": 0,
+        "deadline": 0,
+        "misses": 0,
+        "cycles": 410
+      },
+      {
+        "overlap": 0,
+        "streak": 0,
+        "execution_overrun": 0,
+        "deadline": 0,
+        "misses": 0,
+        "cycles": 53
+      },
+      {
+        "overlap": 10,
+        "streak": 0,
+        "execution_overrun": 0,
+        "deadline": 0,
+        "misses": 0,
+        "cycles": 83
+      }
+    ],
+    "csv_lines": 37,
+    "report_cpu_mean": 14.553511258827427
+  },
+  "vision-long": {
+    "total": 896,
+    "traces": 93,
+    "distinct_received": 170,
+    "max_same_ms": 10,
+    "max_business_separation_ms": 197.12353,
+    "inverted_start_order": 89,
+    "multi_seq_same_ms": 6,
+    "status": {
+      "ok": 896
+    },
+    "visual": 90,
+    "complete_visual": 90,
+    "with_callback": 83,
+    "callback_orphans": 3,
+    "outside_root": 0,
+    "range": [
+      1,
+      90
+    ],
+    "sequence_gaps": 0,
+    "p50_seq": 17,
+    "max_seq": 39,
+    "csv_lines": 18,
+    "report_cpu_mean": 24.166568677166882
+  },
+  "vision": {
+    "total": 496,
+    "traces": 53,
+    "distinct_received": 95,
+    "max_same_ms": 10,
+    "max_business_separation_ms": 230.715513,
+    "inverted_start_order": 51,
+    "multi_seq_same_ms": 2,
+    "status": {
+      "ok": 496
+    },
+    "visual": 50,
+    "complete_visual": 50,
+    "with_callback": 43,
+    "callback_orphans": 3,
+    "outside_root": 0,
+    "range": [
+      1,
+      50
+    ],
+    "sequence_gaps": 0,
+    "p50_seq": 13,
+    "max_seq": 30,
+    "csv_lines": 13,
+    "report_cpu_mean": 21.598752871940217
+  }
+}

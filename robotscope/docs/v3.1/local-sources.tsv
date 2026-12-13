@@ -1,0 +1,6 @@
+本地试验	文件	哈希	样本	阶段	故障窗口
+vision-run	live.sqlite	f8894438bd68e78c3231041cbd00f91df47d1945b307c5b48199bf8e64c2a881	44	2255	1
+stability	live.sqlite	95e412a5c34adb606e7faf35f440b09970db7511625df5c80dcdf95b764c754c	197	0	1
+stability-full	live.sqlite	fd110b397de8bad1dfe027e441441ae00ab144d199c06c26c941d73d45b2dd15	196	0	1
+stability-render	live.sqlite	21d547a1ebba70313ecb46e9701d5c23a28cff91ed7e988e653d25a65d4d7820	195	0	1
+short/on	history.sqlite	f673faa839d02b990967ea82e162d2225c5969aa8fdc8156c07da36383b1977f	11	576	0

@@ -1,0 +1,61 @@
+页面	指标	渲染行	字段	来源	原始或计算值	口径	单位	独算	界面	一致
+overview	设备 / 型号	16	metadata.model	vision 库末样本	EmbedFire LubanCat-3	原字段文本	文本	EmbedFire LubanCat-3	EmbedFire LubanCat-3	True
+overview	系统 / 架构	17	metadata.os,arch	vision 库末样本	Ubuntu 22.04.5 LTS · aarch64	原字段文本	文本	Ubuntu 22.04.5 LTS · aarch64	Ubuntu 22.04.5 LTS · aarch64	True
+overview	块设备	29	system.disks[0].name	vision 库末样本	zram0	原字段文本	文本	zram0	zram0	True
+overview	温区	32	hardware.temperatures[0].zone	vision 库末样本	little-core-thermal	原字段文本	文本	little-core-thermal	little-core-thermal	True
+hardware	核心	513	system.cores[0].name	vision 库末样本	cpu0	原字段文本	文本	cpu0	cpu0	True
+hardware	调频策略	516	system.cores[0].governor	vision 库末样本	schedutil	原字段文本	文本	schedutil	schedutil	True
+settings	设备	2308	device	vision 库末样本	RK3576-benchmark	原字段文本	文本	RK3576-benchmark	RK3576-benchmark	True
+settings	遥测会话	2310	session	vision 库末样本	40abd67214374c36993065b7ced37d2d	原字段文本	文本	40abd67214374c36993065b7ced37d2d	40abd67214374c36993065b7ced37d2d	True
+settings	Agent 实例	2309	instance	vision 库末样本	a9132124-a46a-4539-9e20-6c23c3650d4f	原字段文本	文本	a9132124-a46a-4539-9e20-6c23c3650d4f	a9132124-a46a-4539-9e20-6c23c3650d4f	True
+settings	版本 / Git	2311	metadata.version,git	vision 库末样本	2.1 / 432ddbfbeccc-dirty	原字段文本	文本	2.1 / 432ddbfbeccc-dirty	2.1 / 432ddbfbeccc-dirty	True
+settings	操作系统 / 内核	2312	metadata.os,kernel	vision 库末样本	Ubuntu 22.04.5 LTS / 6.1.99-rk3576	原字段文本	文本	Ubuntu 22.04.5 LTS / 6.1.99-rk3576	Ubuntu 22.04.5 LTS / 6.1.99-rk3576	True
+settings	观察器 / DDS 域	2326	ros.available,domain	vision 库末样本	[True, '162']	可用性与观察器所报域	文本	快照可用 / 162	快照可用 / 162	True
+hardware	受监控进程	508	processes[0].name	vision 库末样本	python	原字段文本	文本	python	python	True
+process	名称	537	processes[0].name	vision 库末样本	python	原字段文本	文本	python	python	True
+process	线程名	548	processes[0].tasks[0].name	vision 库末样本	python	原字段文本	文本	python	python	True
+hardware	哪个匹配进程占用单核最多	499	processes[].cpu_pct	vision 库末样本	['python', 10190, 92.09209209209207]	同样本按进程单核占用取最大	%	python (PID 10190) · 92.1% 单核，当前匹配进程中最高	python (PID 10190) · 92.1% 单核，当前匹配进程中最高	True
+hardware	内存是否在增长	500	processes[].rss,system.mem_available	vision 库连续 10 条	[512000, 185442304, 2315177984]	按 PID 和启动标识分组，首末差最大的进程。窗内有回落	MiB	python · 10 次观测 RSS +176.36 MiB；系统可用 2,207.9 MiB	python · 10 次观测 RSS +176.36 MiB；系统可用 2,207.9 MiB	True
+process	当前匹配进程的主要负载	527	processes[].cpu_pct	vision 库末样本	['python', 10190, 92.09209209209207]	同样本按进程单核占用取最大	%	python (PID 10190) · 92.1% 单核，当前匹配进程中最高	python (PID 10190) · 92.1% 单核，当前匹配进程中最高	True
+process	同启动实例的 RSS 变化	528	processes[].rss,system.mem_available	vision 库连续 10 条	[512000, 185442304, 2315177984]	按 PID 和启动标识分组，首末差最大的进程。窗内有回落	MiB	python · 10 次观测 RSS +176.36 MiB；系统可用 2,207.9 MiB	python · 10 次观测 RSS +176.36 MiB；系统可用 2,207.9 MiB	True
+network	接收时间	592	received_ms	vision 库末样本	1797131378490	上海时区，精确到秒	时间	2026/12/13 11:09:38	2026/12/13 11:09:38	True
+network	遥测负载接收率	589	wire_bytes,receiver_mono_ms → payload_Bps	vision 末两样本	[18948, 1000]	当前线长除接收单调时间差，按 1024 换算	KiB/s	18.5 KiB/s	18.5 KiB/s	True
+network	结果话题	584	ros.vision.keys	vision 库末样本	/robot_vision/results	原字段文本	文本	/robot_vision/results	/robot_vision/results	True
+robot	最近结果	695	ros.vision.keys	vision 库末样本	/robot_vision/results	原字段文本	文本	/robot_vision/results	/robot_vision/results	True
+network	时钟质量	587	ros.clock_quality.method	vision 库末样本	ntpq root distance	原字段文本	文本	ntpq root distance	ntpq root distance	True
+network	接口	611	network.interfaces[0].name	vision 库末样本	lo	原字段文本	文本	lo	lo	True
+network	链路	614	network.interfaces[0].state	vision 库末样本	unknown	原字段文本	文本	unknown	unknown	True
+network	类型	612	network.interfaces[0].kind	vision 库末样本	loopback	接口类别中文映射	文本	回环	回环	True
+network	协议	621	network.sockets.keys	vision 库末样本	tcp	原字段文本	文本	tcp	tcp	True
+network	原始状态	622	network.sockets.tcp.states_hex	vision 库末样本	01	原字段文本	文本	01	01	True
+network	Topic	597	ros.graph.topics.keys	vision 库末样本	/robot_vision/preview/compressed	原字段文本	文本	/robot_vision/preview/compressed	/robot_vision/preview/compressed	True
+network	发布 / 订阅端点	599	ros.graph.topics[preview]	vision 库末样本	[1, 0]	对快照两类端点列表分别计数	个	1 / 0	1 / 0	True
+robot	Topic	653	ros.graph.topics.keys	vision 库末样本	/parameter_events	原字段文本	文本	/parameter_events	/parameter_events	True
+robot	Node	652	ros.graph.topics[0].publishers[0].node	vision 库末样本	/robotscope_benchmark_camera	原字段文本	文本	/robotscope_benchmark_camera	/robotscope_benchmark_camera	True
+robot	名称	655	ros.graph.services[0]	vision 库末样本	/robot_vision_detector/describe_parameters	原字段文本	文本	/robot_vision_detector/describe_parameters	/robot_vision_detector/describe_parameters	True
+robot	类型	656	ros.graph.services[0].types	vision 库末样本	rcl_interfaces/srv/DescribeParameters	原字段文本	文本	rcl_interfaces/srv/DescribeParameters	rcl_interfaces/srv/DescribeParameters	True
+robot	数据来源	769	hardware.npu.source	vision 库末样本	/sys/class/devfreq/27700000.npu	原字段文本	文本	/sys/class/devfreq/27700000.npu	/sys/class/devfreq/27700000.npu	True
+latency	Trace ID	793	spans.trace	vision 库全部视觉根段	a8272ba7f3da4d61b4dfb7ef2465ba2f	最慢根段 ID 的末 14 位	标识	dfb7ef2465ba2f	dfb7ef2465ba2f	True
+latency	标准差	851	vision.publish_ms	vision 库视觉发布阶段	0.05953936737191957	逐阶段结束减起点，按总体标准差取三位小数	ms	0.06	0.06	True
+latency	缺失	849	vision.publish_ms	vision 库全部视觉根段	0	逐帧唯一发布阶段数与根段数比较	个	0	0	True
+vision	同源阶段耗时变化	1335	ros.vision.detection_fps,inference_ms,queue_wait_ms	序号 30 接收点之前第 8 条遥测	[-0.17000000000000082, 10.61, -16.5390375]	末快照减前序中位数	FPS 与 ms	与此前 2 次遥测快照中位数比较 · 输出 -0.17 FPS，推理 +10.61 ms，排队 -16.54 ms	与此前 2 次遥测快照中位数比较 · 输出 -0.17 FPS，推理 +10.61 ms，排队 -16.54 ms	True
+vision	推理队列	1336	ros.vision.queue_length,queue_wait_ms,local_dropped	序号 30 接收点之前第 8 条遥测	[0, 8.199536, 17]	槽位、等待及累计丢弃分别格式化	帧和 ms	视觉槽 0 帧 · 等待 8.2 ms · 累计业务跳帧 17	视觉槽 0 帧 · 等待 8.2 ms · 累计业务跳帧 17	True
+vision	状态 / 阶段	1324	state,current_motion	独立任务 summary.yaml	COMPLETED · NONE	原字段文本	文本	COMPLETED · NONE	COMPLETED · NONE	True
+vision	结束原因	1325	reason	独立任务 summary.yaml	所有可达分支和有效前沿已处理，已到达返航位姿	原字段文本	文本	所有可达分支和有效前沿已处理，已到达返航位姿	所有可达分支和有效前沿已处理，已到达返航位姿	True
+vision	编号	1337	objects[0].id	独立任务 objects.json	OBJ-0003	原字段文本	文本	OBJ-0003	OBJ-0003	True
+vision	定位方式	1342	objects[0].method	独立任务 objects.json	multiview_bearings	原字段文本	文本	multiview_bearings	multiview_bearings	True
+vision	类别	1338	objects[0].class	独立任务 objects.json	cardboard_box	首个对象类别中文映射	文本	纸箱	纸箱	True
+map	状态 / 阶段	1261	state,current_motion	独立任务 summary.yaml	COMPLETED · NONE	原字段文本	文本	COMPLETED · NONE	COMPLETED · NONE	True
+map	结束原因	1262	reason	独立任务 summary.yaml	所有可达分支和有效前沿已处理，已到达返航位姿	原字段文本	文本	所有可达分支和有效前沿已处理，已到达返航位姿	所有可达分支和有效前沿已处理，已到达返航位姿	True
+map	编号	1271	objects[0].id	独立任务 objects.json	OBJ-0003	原字段文本	文本	OBJ-0003	OBJ-0003	True
+map	定位方式	1276	objects[0].method	独立任务 objects.json	multiview_bearings	原字段文本	文本	multiview_bearings	multiview_bearings	True
+map	类别	1272	objects[0].class	独立任务 objects.json	cardboard_box	首个对象类别中文映射	文本	纸箱	纸箱	True
+exploration	状态 / 阶段	1232	state,current_motion	独立任务 summary.yaml	COMPLETED · NONE	原字段文本	文本	COMPLETED · NONE	COMPLETED · NONE	True
+exploration	结束原因	1233	reason	独立任务 summary.yaml	所有可达分支和有效前沿已处理，已到达返航位姿	原字段文本	文本	所有可达分支和有效前沿已处理，已到达返航位姿	所有可达分支和有效前沿已处理，已到达返航位姿	True
+exploration	编号	1242	objects[0].id	独立任务 objects.json	OBJ-0003	原字段文本	文本	OBJ-0003	OBJ-0003	True
+exploration	定位方式	1247	objects[0].method	独立任务 objects.json	multiview_bearings	原字段文本	文本	multiview_bearings	multiview_bearings	True
+exploration	类别	1243	objects[0].class	独立任务 objects.json	cardboard_box	首个对象类别中文映射	文本	纸箱	纸箱	True
+plans	状态 / 阶段	1290	state,current_motion	独立任务 summary.yaml	COMPLETED · NONE	原字段文本	文本	COMPLETED · NONE	COMPLETED · NONE	True
+plans	结束原因	1291	reason	独立任务 summary.yaml	所有可达分支和有效前沿已处理，已到达返航位姿	原字段文本	文本	所有可达分支和有效前沿已处理，已到达返航位姿	所有可达分支和有效前沿已处理，已到达返航位姿	True
+plans	状态	1313	paths[0].state	独立任务 topology.yaml	EXPLORED	原字段文本	文本	EXPLORED	EXPLORED	True
+plans	尝试 / 遍历	1314	paths[0].attempts,traversed	独立任务 topology.yaml	[1, True]	首边次数与实际遍历标志	次与布尔值	1 / true	1 / true	True

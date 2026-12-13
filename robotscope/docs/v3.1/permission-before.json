@@ -1,0 +1,33 @@
+{
+  "direct": {
+    "quality": "permission_denied",
+    "reason": "无权读取分核统计",
+    "load_pct": null,
+    "hz": 950000000,
+    "age_ms": 1,
+    "ttl_ms": null,
+    "valid_cores": 0,
+    "total_cores": 2
+  },
+  "dom": "NPU 平均核心负载\n?\n不可用\n950 MHz · 无权读取分核统计",
+  "mirror": {
+    "quality": "valid",
+    "reason": null,
+    "load_pct": 0.0,
+    "hz": 950000000,
+    "age_ms": 25,
+    "ttl_ms": 750,
+    "valid_cores": 2,
+    "total_cores": 2
+  },
+  "expired": {
+    "quality": "stale",
+    "reason": "分核快照过期或时间无效",
+    "load_pct": null,
+    "hz": 950000000,
+    "age_ms": 1,
+    "ttl_ms": null,
+    "valid_cores": 0,
+    "total_cores": 2
+  }
+}

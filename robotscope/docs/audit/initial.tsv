@@ -1,0 +1,1047 @@
+视图	行	位置	标识	数据族	状态
+dashboard/app.js	161	tuple	process	SSE latest	BLOCKED
+dashboard/app.js	172	table	设备	SSE latest	BLOCKED
+dashboard/app.js	173	table	Agent 实例	SSE latest	BLOCKED
+dashboard/app.js	174	table	最近接收	SSE latest	BLOCKED
+dashboard/app.js	175	table	样本序号	SSE latest	BLOCKED
+dashboard/app.js	176	table	系统 CPU	SSE latest	BLOCKED
+dashboard/app.js	177	table	内存	SSE latest	BLOCKED
+dashboard/app.js	178	table	观测状态	SSE latest	BLOCKED
+dashboard/app.js	171	tuple	设备	SSE latest	BLOCKED
+dashboard/app.js	216	tuple	overview	SSE latest	BLOCKED
+dashboard/app.js	220	tuple	overview	SSE latest	BLOCKED
+dashboard/app.js	282	tuple	map	SSE latest	BLOCKED
+dashboard/app.js	355	tuple	full	SSE latest	BLOCKED
+dashboard/app.js	356	tuple	custom	SSE latest	BLOCKED
+dashboard/collection.js	42	tuple	monitor	collection	BLOCKED
+dashboard/collection.js	57	table	机器人	collection	BLOCKED
+dashboard/collection.js	57	table	会话	collection	BLOCKED
+dashboard/collection.js	57	table	环境	collection	BLOCKED
+dashboard/collection.js	57	table	模式	collection	BLOCKED
+dashboard/collection.js	57	table	数据来源	collection	BLOCKED
+dashboard/collection.js	57	table	状态	collection	BLOCKED
+dashboard/collection.js	57	tuple	机器人	collection	BLOCKED
+dashboard/collection.js	127	table	话题	collection	BLOCKED
+dashboard/collection.js	128	table	角色	collection	BLOCKED
+dashboard/collection.js	129	table	发现状态	collection	BLOCKED
+dashboard/collection.js	130	table	接收	collection	BLOCKED
+dashboard/collection.js	131	table	写入	collection	BLOCKED
+dashboard/collection.js	132	table	平均 Hz	collection	BLOCKED
+dashboard/collection.js	133	table	队列丢弃	collection	BLOCKED
+dashboard/collection.js	134	table	空间丢弃	collection	BLOCKED
+dashboard/collection.js	135	table	DDS 报告丢失	collection	BLOCKED
+dashboard/collection.js	126	tuple	话题	collection	BLOCKED
+dashboard/collection.js	141	table	任务	collection	BLOCKED
+dashboard/collection.js	141	table	结果	collection	BLOCKED
+dashboard/collection.js	141	table	原因	collection	BLOCKED
+dashboard/collection.js	141	table	有效 / 总步数	collection	BLOCKED
+dashboard/collection.js	141	tuple	任务	collection	BLOCKED
+dashboard/collection.js	169	table	接收时间	collection	BLOCKED
+dashboard/collection.js	169	table	原因	collection	BLOCKED
+dashboard/collection.js	169	table	前 / 后秒数	collection	BLOCKED
+dashboard/collection.js	169	tuple	接收时间	collection	BLOCKED
+dashboard/collection.js	181	tuple	navigation	collection	BLOCKED
+dashboard/collection.js	182	tuple	vision	collection	BLOCKED
+dashboard/collection.js	209	tuple	play	collection	BLOCKED
+dashboard/collection.js	210	tuple	pause	collection	BLOCKED
+dashboard/collection.js	211	tuple	resume	collection	BLOCKED
+dashboard/collection.js	212	tuple	rate	collection	BLOCKED
+dashboard/collection.js	213	tuple	end-playback	collection	BLOCKED
+dashboard/collection.js	236	tuple	机器人 / 采集会话	collection	BLOCKED
+dashboard/collection.js	237	tuple	遥测会话关联	collection	BLOCKED
+dashboard/collection.js	242	tuple	环境 / 模式	collection	BLOCKED
+dashboard/collection.js	243	tuple	状态 / 原因	collection	BLOCKED
+dashboard/collection.js	244	tuple	录制时长	collection	BLOCKED
+dashboard/collection.js	245	tuple	文件大小 / 队列峰值	collection	BLOCKED
+dashboard/collection.js	254	tuple	最近更新	collection	BLOCKED
+dashboard/collection.js	257	tuple	录制文件校验	collection	BLOCKED
+dashboard/collection.js	265	tuple	缺失角色	collection	BLOCKED
+dashboard/collection.js	270	tuple	时钟段 / 近期时钟异常	collection	BLOCKED
+dashboard/collection.js	279	tuple	补传链路	collection	BLOCKED
+dashboard/collection.js	280	tuple	待传 / 已确认 / 重试	collection	BLOCKED
+dashboard/collection.js	286	tuple	电脑已收补传	collection	BLOCKED
+dashboard/collection.js	338	tuple	有效样本 / 总决策	collection	BLOCKED
+dashboard/collection.js	339	tuple	无效样本 / 有效率	collection	BLOCKED
+dashboard/collection.js	349	tuple	雷达 / 其余状态 / 动作维度	collection	BLOCKED
+dashboard/collection.js	357	tuple	NPZ 形状校验	collection	BLOCKED
+dashboard/collection.js	358	tuple	导出方法 / 路径	collection	BLOCKED
+dashboard/collection.js	370	tuple	本地回放控制	collection	BLOCKED
+dashboard/collection.js	374	tuple	播放器	collection	BLOCKED
+dashboard/collection.js	384	tuple	目标 / 输入	collection	BLOCKED
+dashboard/collection.js	388	tuple	隔离域 / 倍率 / 故障位置	collection	BLOCKED
+dashboard/collection.js	416	tuple	环境 / 模式	collection	BLOCKED
+dashboard/collection.js	417	tuple	配置的采集角色	collection	BLOCKED
+dashboard/collection.js	418	tuple	配置入口	collection	BLOCKED
+dashboard/collection.js	419	tuple	本次录制开销	collection	BLOCKED
+dashboard/components/business.js	25	tuple	当前任务与位置	ros graph	BLOCKED
+dashboard/components/business.js	31	tuple	CPU 与内存	ros graph	BLOCKED
+dashboard/components/business.js	35	tuple	NPU 与热区	ros graph	BLOCKED
+dashboard/components/business.js	41	tuple	实例和生命周期	ros graph	BLOCKED
+dashboard/components/business.js	47	tuple	业务传输	ros graph	BLOCKED
+dashboard/components/business.js	51	tuple	中间件丢失数	ros graph	BLOCKED
+dashboard/components/business.js	57	tuple	传感器与执行反馈	ros graph	BLOCKED
+dashboard/components/business.js	63	tuple	地图与定位	ros graph	BLOCKED
+dashboard/components/business.js	69	tuple	任务进展	ros graph	BLOCKED
+dashboard/components/business.js	75	tuple	规划与实际执行	ros graph	BLOCKED
+dashboard/components/business.js	81	tuple	语义物体与二维框	ros graph	BLOCKED
+dashboard/components/business.js	87	tuple	巡检覆盖	ros graph	BLOCKED
+dashboard/components/business.js	93	tuple	开关实验	ros graph	BLOCKED
+dashboard/components/business.js	99	tuple	A/B 与定位误差	ros graph	BLOCKED
+dashboard/components/business.js	105	tuple	训练曲线	ros graph	BLOCKED
+dashboard/components/business.js	111	tuple	录制与训练有效性	ros graph	BLOCKED
+dashboard/components/business.js	117	tuple	窗口统计	ros graph	BLOCKED
+dashboard/components/business.js	123	tuple	来源与生成时刻	ros graph	BLOCKED
+dashboard/components/business.js	129	tuple	事件频度	ros graph	BLOCKED
+dashboard/components/business.js	135	tuple	窗口覆盖	ros graph	BLOCKED
+dashboard/components/business.js	141	tuple	实例配置	ros graph	BLOCKED
+dashboard/components/business.js	225	tuple	同时段关联事件	ros graph	BLOCKED
+dashboard/components/business.js	231	tuple	应核查的证据	ros graph	BLOCKED
+dashboard/components/business.js	232	tuple	降低怀疑优先级的条件	ros graph	BLOCKED
+dashboard/components/business.js	233	tuple	仍待确认	ros graph	BLOCKED
+dashboard/components/business.js	234	tuple	观测范围	ros graph	BLOCKED
+dashboard/components/business.js	284	tuple	相机	ros graph	BLOCKED
+dashboard/components/business.js	286	tuple	IMU	ros graph	BLOCKED
+dashboard/components/business.js	288	tuple	导航与探索	ros graph	BLOCKED
+dashboard/components/business.js	313	table	业务	ros graph	BLOCKED
+dashboard/components/business.js	314	table	Topic	ros graph	BLOCKED
+dashboard/components/business.js	315	table	状态	ros graph	BLOCKED
+dashboard/components/business.js	316	table	发布 / 订阅端点	ros graph	BLOCKED
+dashboard/components/business.js	317	table	观察接收 Hz	ros graph	BLOCKED
+dashboard/components/business.js	318	table	业务端埋点 Hz	ros graph	BLOCKED
+dashboard/components/business.js	319	table	源戳节奏 Hz	ros graph	BLOCKED
+dashboard/components/business.js	320	table	距接收 s	ros graph	BLOCKED
+dashboard/components/business.js	321	table	证据	ros graph	BLOCKED
+dashboard/components/business.js	312	tuple	业务	ros graph	BLOCKED
+dashboard/components/business.js	328	table	时间	ros graph	BLOCKED
+dashboard/components/business.js	328	table	事件	ros graph	BLOCKED
+dashboard/components/business.js	328	table	定位	ros graph	BLOCKED
+dashboard/components/business.js	328	tuple	时间	ros graph	BLOCKED
+dashboard/components/business.js	329	table	关联故障窗口	ros graph	BLOCKED
+dashboard/components/business.js	329	table	触发类型	ros graph	BLOCKED
+dashboard/components/business.js	329	table	查看证据	ros graph	BLOCKED
+dashboard/components/business.js	329	tuple	关联故障窗口	ros graph	BLOCKED
+dashboard/components/business.js	339	tuple	状态	ros graph	BLOCKED
+dashboard/components/business.js	340	tuple	观察器所在 DDS 域	ros graph	BLOCKED
+dashboard/components/business.js	341	tuple	源消息时间戳 ns	ros graph	BLOCKED
+dashboard/components/business.js	342	tuple	间隔 / 相对近期均值抖动 ms	ros graph	BLOCKED
+dashboard/components/business.js	343	tuple	观察器回调执行 ms	ros graph	BLOCKED
+dashboard/components/business.js	344	tuple	回调排队 / 队列积压	ros graph	BLOCKED
+dashboard/components/business.js	345	tuple	Header 龄期 ms	ros graph	BLOCKED
+dashboard/components/business.js	346	tuple	业务序列缺口	ros graph	BLOCKED
+dashboard/components/business.js	347	tuple	序列化前至回调 ms	ros graph	BLOCKED
+dashboard/components/business.js	348	tuple	源坐标系	ros graph	BLOCKED
+dashboard/components/business.js	349	tuple	实际接收数	ros graph	BLOCKED
+dashboard/components/business.js	350	tuple	最近载荷解析错误	ros graph	BLOCKED
+dashboard/components/business.js	351	tuple	发布端实测 Hz	ros graph	BLOCKED
+dashboard/components/business.js	352	tuple	本地接收频率	ros graph	BLOCKED
+dashboard/components/business.js	353	tuple	接收龄期	ros graph	BLOCKED
+dashboard/components/business.js	354	tuple	超时配置	ros graph	BLOCKED
+dashboard/components/business.js	355	tuple	DDS 报告丢失	ros graph	BLOCKED
+dashboard/components/business.js	356	tuple	端点策略冲突	ros graph	BLOCKED
+dashboard/components/business.js	361	table	端点	ros graph	BLOCKED
+dashboard/components/business.js	361	table	节点	ros graph	BLOCKED
+dashboard/components/business.js	361	table	可靠性	ros graph	BLOCKED
+dashboard/components/business.js	361	table	持久性	ros graph	BLOCKED
+dashboard/components/business.js	361	table	depth	ros graph	BLOCKED
+dashboard/components/business.js	361	tuple	端点	ros graph	BLOCKED
+dashboard/components/business.js	362	tuple	publishers	ros graph	BLOCKED
+dashboard/components/business.js	474	tuple	结果话题	ros graph	BLOCKED
+dashboard/components/business.js	475	tuple	输入至结果就绪	ros graph	BLOCKED
+dashboard/components/business.js	476	tuple	队列等待 / 模型推理	ros graph	BLOCKED
+dashboard/components/business.js	480	tuple	时钟质量	ros graph	BLOCKED
+dashboard/components/business.js	481	tuple	执行器响应	ros graph	BLOCKED
+dashboard/components/charts.js	4	tuple	blue	window	BLOCKED
+dashboard/components/charts.js	91	tuple	ArrowRight	window	BLOCKED
+dashboard/components/charts.js	140	tuple	start	window	BLOCKED
+dashboard/components/charts.js	324	tuple	WARN	window	BLOCKED
+dashboard/components/correlation.js	13	call	metricHelp	profile	BLOCKED
+dashboard/components/correlation.js	144	call	metricHelp	profile	BLOCKED
+dashboard/components/correlation.js	182	tuple	agent.cpu_pct	profile	BLOCKED
+dashboard/components/correlation.js	183	tuple	agent.rss	profile	BLOCKED
+dashboard/components/correlation.js	184	tuple	agent.collect_ms	profile	BLOCKED
+dashboard/components/correlation.js	185	tuple	transport.rtt_ms	profile	BLOCKED
+dashboard/components/correlation.js	186	tuple	tracing.write_ms	profile	BLOCKED
+dashboard/components/correlation.js	188	call	point	profile	BLOCKED
+dashboard/components/correlation.js	199	tuple	depth	profile	BLOCKED
+dashboard/components/correlation.js	201	call	metricHelp	profile	BLOCKED
+dashboard/components/correlation.js	209	table	进程实例	profile	BLOCKED
+dashboard/components/correlation.js	210	table	已接收	profile	BLOCKED
+dashboard/components/correlation.js	211	table	缓冲区占用 / 容量	profile	BLOCKED
+dashboard/components/correlation.js	212	table	生产端丢失	profile	BLOCKED
+dashboard/components/correlation.js	213	table	丢失率	profile	BLOCKED
+dashboard/components/correlation.js	214	table	接收端丢弃	profile	BLOCKED
+dashboard/components/correlation.js	215	table	服务端处理 ms	profile	BLOCKED
+dashboard/components/correlation.js	208	tuple	进程实例	profile	BLOCKED
+dashboard/components/correlation.js	251	table	分钟起点	profile	BLOCKED
+dashboard/components/correlation.js	252	table	阶段	profile	BLOCKED
+dashboard/components/correlation.js	253	table	进程 / 话题 / 模型 / 批次	profile	BLOCKED
+dashboard/components/correlation.js	254	table	样本	profile	BLOCKED
+dashboard/components/correlation.js	255	table	均值 ms	profile	BLOCKED
+dashboard/components/correlation.js	256	table	最大观测值 ms	profile	BLOCKED
+dashboard/components/correlation.js	250	tuple	分钟起点	profile	BLOCKED
+dashboard/components/correlation.js	264	call	metricHelp	profile	BLOCKED
+dashboard/components/correlation.js	288	tuple	control.period_ms	profile	BLOCKED
+dashboard/components/correlation.js	290	call	line	profile	BLOCKED
+dashboard/components/correlation.js	294	tuple	control.jitter_ms	profile	BLOCKED
+dashboard/components/correlation.js	294	call	line	profile	BLOCKED
+dashboard/components/correlation.js	329	tuple	vision.queue_length	profile	BLOCKED
+dashboard/components/distribution.js	28	tuple	A	distribution	BLOCKED
+dashboard/components/distribution.js	70	tuple	cpu	distribution	BLOCKED
+dashboard/components/distribution.js	71	tuple	mem	distribution	BLOCKED
+dashboard/components/distribution.js	72	tuple	rtt	distribution	BLOCKED
+dashboard/components/distribution.js	73	tuple	npu	distribution	BLOCKED
+dashboard/components/distribution.js	74	tuple	/robot_vision/results inference_ms	distribution	BLOCKED
+dashboard/components/distribution.js	75	tuple	/vision/performance inference_ms	distribution	BLOCKED
+dashboard/components/distribution.js	76	tuple	/robot_vision/results detection_fps	distribution	BLOCKED
+dashboard/components/distribution.js	77	tuple	/robot_vision/results local_arrival_to_result_ms	distribution	BLOCKED
+dashboard/components/distribution.js	83	tuple	full	distribution	BLOCKED
+dashboard/components/distribution.js	84	tuple	range	distribution	BLOCKED
+dashboard/components/distribution.js	98	table	实例	distribution	BLOCKED
+dashboard/components/distribution.js	99	table	有效 / 缺失	distribution	BLOCKED
+dashboard/components/distribution.js	100	table	最小 / 最大	distribution	BLOCKED
+dashboard/components/distribution.js	101	table	样本均值	distribution	BLOCKED
+dashboard/components/distribution.js	102	table	时间加权均值	distribution	BLOCKED
+dashboard/components/distribution.js	103	table	标准差	distribution	BLOCKED
+dashboard/components/distribution.js	104	table	P50 / P95 / P99	distribution	BLOCKED
+dashboard/components/distribution.js	105	table	接收范围	distribution	BLOCKED
+dashboard/components/distribution.js	97	tuple	实例	distribution	BLOCKED
+dashboard/components/spatial.js	5	tuple	探索	mission	BLOCKED
+dashboard/components/spatial.js	6	tuple	回溯	mission	BLOCKED
+dashboard/components/spatial.js	7	tuple	前沿补查	mission	BLOCKED
+dashboard/components/spatial.js	8	tuple	返航	mission	BLOCKED
+dashboard/components/spatial.js	9	tuple	视觉补查	mission	BLOCKED
+dashboard/components/spatial.js	10	tuple	未分阶段	mission	BLOCKED
+dashboard/components/spatial.js	255	tuple	node	mission	BLOCKED
+dashboard/components/spatial.js	276	tuple	home	mission	BLOCKED
+dashboard/components/spatial.js	277	tuple	target	mission	BLOCKED
+dashboard/components/spatial.js	283	tuple	object	mission	BLOCKED
+dashboard/components/ui.js	229	call	metricHelp	shared	BLOCKED
+dashboard/components/ui.js	330	tuple	含义	shared	BLOCKED
+dashboard/components/ui.js	331	tuple	计算公式	shared	BLOCKED
+dashboard/components/ui.js	332	tuple	单位	shared	BLOCKED
+dashboard/components/ui.js	333	tuple	数据来源	shared	BLOCKED
+dashboard/components/ui.js	347	tuple	统计窗口	shared	BLOCKED
+dashboard/components/ui.js	354	tuple	有效样本数量	shared	BLOCKED
+dashboard/components/ui.js	355	tuple	配置预算	shared	BLOCKED
+dashboard/components/ui.js	361	tuple	可能原因	shared	BLOCKED
+dashboard/components/ui.js	362	tuple	建议检查	shared	BLOCKED
+dashboard/components/ui.js	363	tuple	优化方向	shared	BLOCKED
+dashboard/components/ui.js	373	tuple	Enter	shared	BLOCKED
+dashboard/components/waterfall.js	6	tuple	fusion	traces	BLOCKED
+dashboard/components/waterfall.js	22	tuple	起点偏移	traces	BLOCKED
+dashboard/components/waterfall.js	23	tuple	终点偏移	traces	BLOCKED
+dashboard/components/waterfall.js	24	tuple	持续时间	traces	BLOCKED
+dashboard/components/waterfall.js	25	tuple	父阶段	traces	BLOCKED
+dashboard/components/waterfall.js	29	tuple	阶段标识	traces	BLOCKED
+dashboard/components/waterfall.js	30	tuple	进程实例	traces	BLOCKED
+dashboard/components/waterfall.js	31	tuple	序号	traces	BLOCKED
+dashboard/components/waterfall.js	32	tuple	状态	traces	BLOCKED
+dashboard/components/waterfall.js	46	call	metricHelp	traces	BLOCKED
+dashboard/components/waterfall.js	105	table	阶段	traces	BLOCKED
+dashboard/components/waterfall.js	105	table	参考耗时	traces	BLOCKED
+dashboard/components/waterfall.js	105	table	所选耗时	traces	BLOCKED
+dashboard/components/waterfall.js	105	table	变化量	traces	BLOCKED
+dashboard/components/waterfall.js	105	table	变化比例	traces	BLOCKED
+dashboard/components/waterfall.js	105	tuple	阶段	traces	BLOCKED
+dashboard/components/waterfall.js	167	call	metricHelp	traces	BLOCKED
+dashboard/components/waterfall.js	209	call	metricHelp	traces	BLOCKED
+dashboard/core/evidence.js	4	tuple	相机	incident	BLOCKED
+dashboard/core/evidence.js	5	tuple	激光雷达	incident	BLOCKED
+dashboard/core/evidence.js	6	tuple	IMU	incident	BLOCKED
+dashboard/core/evidence.js	7	tuple	里程计	incident	BLOCKED
+dashboard/core/evidence.js	8	tuple	视觉结果	incident	BLOCKED
+dashboard/core/evidence.js	14	tuple	导航与探索	incident	BLOCKED
+dashboard/core/evidence.js	21	tuple	控制请求与反馈	incident	BLOCKED
+dashboard/core/evidence.js	100	tuple	相机输入	incident	BLOCKED
+dashboard/core/evidence.js	106	tuple	视觉输出	incident	BLOCKED
+dashboard/core/evidence.js	112	tuple	模型推理	incident	BLOCKED
+dashboard/core/evidence.js	118	tuple	推理 P95	incident	BLOCKED
+dashboard/core/evidence.js	124	tuple	视觉待处理帧	incident	BLOCKED
+dashboard/core/evidence.js	130	tuple	入队至开始解码	incident	BLOCKED
+dashboard/core/evidence.js	136	tuple	视觉累计跳帧	incident	BLOCKED
+dashboard/core/evidence.js	142	tuple	本机输入至结果	incident	BLOCKED
+dashboard/core/evidence.js	148	tuple	系统 CPU	incident	BLOCKED
+dashboard/core/evidence.js	154	tuple	匹配进程最大 RSS	incident	BLOCKED
+dashboard/core/evidence.js	160	tuple	匹配进程最高 CPU	incident	BLOCKED
+dashboard/core/evidence.js	166	tuple	系统可用内存	incident	BLOCKED
+dashboard/core/evidence.js	172	tuple	单进程最多线程	incident	BLOCKED
+dashboard/core/evidence.js	178	tuple	单进程最多 FD	incident	BLOCKED
+dashboard/core/evidence.js	184	tuple	温区最高读数	incident	BLOCKED
+dashboard/core/evidence.js	190	tuple	阶段与里程	incident	BLOCKED
+dashboard/core/evidence.js	196	tuple	指令发布计数	incident	BLOCKED
+dashboard/core/evidence.js	202	tuple	NPU 驱动负载	incident	BLOCKED
+dashboard/core/evidence.js	208	tuple	接口收发	incident	BLOCKED
+dashboard/core/evidence.js	214	tuple	遥测心跳往返	incident	BLOCKED
+dashboard/core/evidence.js	220	tuple	采样调度抖动	incident	BLOCKED
+dashboard/core/evidence.js	226	tuple	Agent 遥测队列	incident	BLOCKED
+dashboard/core/evidence.js	232	tuple	Topic 接收频率	incident	BLOCKED
+dashboard/core/evidence.js	238	tuple	距最后接收	incident	BLOCKED
+dashboard/core/evidence.js	247	tuple	视觉输入帧率下降	incident	BLOCKED
+dashboard/core/evidence.js	249	tuple	input	incident	BLOCKED
+dashboard/core/evidence.js	255	tuple	视觉输出帧率下降	incident	BLOCKED
+dashboard/core/evidence.js	257	tuple	input	incident	BLOCKED
+dashboard/core/evidence.js	263	tuple	推理延迟升高	incident	BLOCKED
+dashboard/core/evidence.js	265	tuple	inference	incident	BLOCKED
+dashboard/core/evidence.js	271	tuple	相机数据中断	incident	BLOCKED
+dashboard/core/evidence.js	273	tuple	input	incident	BLOCKED
+dashboard/core/evidence.js	279	tuple	激光雷达中断	incident	BLOCKED
+dashboard/core/evidence.js	281	tuple	topic	incident	BLOCKED
+dashboard/core/evidence.js	287	tuple	IMU 或里程计过期	incident	BLOCKED
+dashboard/core/evidence.js	289	tuple	topic	incident	BLOCKED
+dashboard/core/evidence.js	295	tuple	节点发现与 QoS 配对	incident	BLOCKED
+dashboard/core/evidence.js	297	tuple	topic	incident	BLOCKED
+dashboard/core/evidence.js	303	tuple	PC 与板端断连	incident	BLOCKED
+dashboard/core/evidence.js	305	tuple	rtt	incident	BLOCKED
+dashboard/core/evidence.js	311	tuple	自主探索任务停滞	incident	BLOCKED
+dashboard/core/evidence.js	313	tuple	progress	incident	BLOCKED
+dashboard/core/evidence.js	319	tuple	控制指令通信中断	incident	BLOCKED
+dashboard/core/evidence.js	321	tuple	cmd	incident	BLOCKED
+dashboard/core/evidence.js	327	tuple	系统资源竞争	incident	BLOCKED
+dashboard/core/evidence.js	329	tuple	proc	incident	BLOCKED
+dashboard/core/evidence.js	335	tuple	推理队列积压	incident	BLOCKED
+dashboard/core/evidence.js	337	tuple	queue	incident	BLOCKED
+dashboard/core/evidence.js	343	tuple	机器人端到端响应延迟异常	incident	BLOCKED
+dashboard/core/evidence.js	345	tuple	latency	incident	BLOCKED
+dashboard/core/metrics.js	48	tuple	B/s	metrics	BLOCKED
+dashboard/core/metrics.js	235	tuple	FATAL	metrics	BLOCKED
+dashboard/core/store.js	82	tuple	sequence_duplicate	shared	BLOCKED
+dashboard/pages/events.js	45	tuple	desc	events	BLOCKED
+dashboard/pages/events.js	46	tuple	asc	events	BLOCKED
+dashboard/pages/events.js	53	tuple	off	events	BLOCKED
+dashboard/pages/events.js	54	tuple	on	events	BLOCKED
+dashboard/pages/events.js	61	tuple	past	events	BLOCKED
+dashboard/pages/events.js	62	tuple	future	events	BLOCKED
+dashboard/pages/events.js	63	tuple	all	events	BLOCKED
+dashboard/pages/events.js	77	table	接收时间	events	BLOCKED
+dashboard/pages/events.js	78	table	设备 / 实例	events	BLOCKED
+dashboard/pages/events.js	79	table	等级	events	BLOCKED
+dashboard/pages/events.js	80	table	中文名称	events	BLOCKED
+dashboard/pages/events.js	81	table	原始事件类型	events	BLOCKED
+dashboard/pages/events.js	82	table	PID	events	BLOCKED
+dashboard/pages/events.js	83	table	次数	events	BLOCKED
+dashboard/pages/events.js	84	table	观测详情	events	BLOCKED
+dashboard/pages/events.js	76	tuple	接收时间	events	BLOCKED
+dashboard/pages/events.js	117	tuple	原始事件类型	events	BLOCKED
+dashboard/pages/events.js	118	tuple	接收时间	events	BLOCKED
+dashboard/pages/events.js	119	tuple	设备 / 实例	events	BLOCKED
+dashboard/pages/events.js	120	tuple	进程 PID	events	BLOCKED
+dashboard/pages/events.js	121	tuple	严重等级	events	BLOCKED
+dashboard/pages/events.js	122	tuple	观测详情	events	BLOCKED
+dashboard/pages/events.js	123	tuple	记录编号	events	BLOCKED
+dashboard/pages/events.js	233	tuple	ERROR	events	BLOCKED
+dashboard/pages/events.js	252	tuple	blue	events	BLOCKED
+dashboard/pages/experiments.js	40	tuple	#5acaba	experiments lab	BLOCKED
+dashboard/pages/experiments.js	133	table	来源	experiments lab	BLOCKED
+dashboard/pages/experiments.js	133	table	类型	experiments lab	BLOCKED
+dashboard/pages/experiments.js	133	table	文件	experiments lab	BLOCKED
+dashboard/pages/experiments.js	133	table	大小 KiB	experiments lab	BLOCKED
+dashboard/pages/experiments.js	133	table	更新时间	experiments lab	BLOCKED
+dashboard/pages/experiments.js	133	table	下载	experiments lab	BLOCKED
+dashboard/pages/experiments.js	133	tuple	来源	experiments lab	BLOCKED
+dashboard/pages/experiments.js	230	tuple	Epoch 数	experiments lab	BLOCKED
+dashboard/pages/experiments.js	231	tuple	数据划分	experiments lab	BLOCKED
+dashboard/pages/experiments.js	232	tuple	mAP50	experiments lab	BLOCKED
+dashboard/pages/experiments.js	233	tuple	mAP50–95	experiments lab	BLOCKED
+dashboard/pages/experiments.js	234	tuple	权重	experiments lab	BLOCKED
+dashboard/pages/experiments.js	243	table	类别	experiments lab	BLOCKED
+dashboard/pages/experiments.js	244	table	精确率 Precision	experiments lab	BLOCKED
+dashboard/pages/experiments.js	245	table	召回率 Recall	experiments lab	BLOCKED
+dashboard/pages/experiments.js	246	table	AP50	experiments lab	BLOCKED
+dashboard/pages/experiments.js	247	table	AP50–95	experiments lab	BLOCKED
+dashboard/pages/experiments.js	242	tuple	类别	experiments lab	BLOCKED
+dashboard/pages/experiments.js	257	tuple	BoxPR_curve.png	experiments lab	BLOCKED
+dashboard/pages/experiments.js	278	table	运行号	experiments lab	BLOCKED
+dashboard/pages/experiments.js	278	table	停止原因	experiments lab	BLOCKED
+dashboard/pages/experiments.js	278	table	仿真外墙钟 s	experiments lab	BLOCKED
+dashboard/pages/experiments.js	278	table	距离 m	experiments lab	BLOCKED
+dashboard/pages/experiments.js	278	table	确认静止	experiments lab	BLOCKED
+dashboard/pages/experiments.js	278	tuple	运行号	experiments lab	BLOCKED
+dashboard/pages/experiments.js	289	tuple	有效区段	experiments lab	BLOCKED
+dashboard/pages/experiments.js	290	tuple	实测距离 m	experiments lab	BLOCKED
+dashboard/pages/experiments.js	291	tuple	处理帧	experiments lab	BLOCKED
+dashboard/pages/experiments.js	292	tuple	二维检测框	experiments lab	BLOCKED
+dashboard/pages/experiments.js	293	tuple	有效 FPS	experiments lab	BLOCKED
+dashboard/pages/experiments.js	294	tuple	参考坐标系	experiments lab	BLOCKED
+dashboard/pages/experiments.js	328	table	指标	experiments lab	BLOCKED
+dashboard/pages/experiments.js	328	table	A	experiments lab	BLOCKED
+dashboard/pages/experiments.js	328	table	B	experiments lab	BLOCKED
+dashboard/pages/experiments.js	328	table	B − A	experiments lab	BLOCKED
+dashboard/pages/experiments.js	328	table	相对变化	experiments lab	BLOCKED
+dashboard/pages/experiments.js	328	tuple	指标	experiments lab	BLOCKED
+dashboard/pages/experiments.js	336	tuple	任务	experiments lab	BLOCKED
+dashboard/pages/experiments.js	337	tuple	坐标配准 x/y/yaw	experiments lab	BLOCKED
+dashboard/pages/experiments.js	338	tuple	匹配门限 m	experiments lab	BLOCKED
+dashboard/pages/experiments.js	339	tuple	逐件匹配	experiments lab	BLOCKED
+dashboard/pages/experiments.js	340	tuple	漏报 / 误报	experiments lab	BLOCKED
+dashboard/pages/experiments.js	341	tuple	参考	experiments lab	BLOCKED
+dashboard/pages/experiments.js	344	table	编号	experiments lab	BLOCKED
+dashboard/pages/experiments.js	344	table	类别	experiments lab	BLOCKED
+dashboard/pages/experiments.js	344	table	误差 m	experiments lab	BLOCKED
+dashboard/pages/experiments.js	344	table	观测帧	experiments lab	BLOCKED
+dashboard/pages/experiments.js	344	tuple	编号	experiments lab	BLOCKED
+dashboard/pages/experiments.js	371	tuple	distance_m	experiments lab	BLOCKED
+dashboard/pages/experiments.js	401	tuple	scene-comparison.csv	experiments lab	BLOCKED
+dashboard/pages/experiments.js	416	table	场景	experiments lab	BLOCKED
+dashboard/pages/experiments.js	417	table	版本	experiments lab	BLOCKED
+dashboard/pages/experiments.js	418	table	终态	experiments lab	BLOCKED
+dashboard/pages/experiments.js	419	table	规划轮数	experiments lab	BLOCKED
+dashboard/pages/experiments.js	420	table	障碍停车	experiments lab	BLOCKED
+dashboard/pages/experiments.js	421	table	实走 m	experiments lab	BLOCKED
+dashboard/pages/experiments.js	422	table	已测 / 可观测自由格	experiments lab	BLOCKED
+dashboard/pages/experiments.js	423	table	覆盖 %	experiments lab	BLOCKED
+dashboard/pages/experiments.js	415	tuple	场景	experiments lab	BLOCKED
+dashboard/pages/experiments.js	451	table	版本	experiments lab	BLOCKED
+dashboard/pages/experiments.js	451	table	地图龄期 s	experiments lab	BLOCKED
+dashboard/pages/experiments.js	451	table	拒绝	experiments lab	BLOCKED
+dashboard/pages/experiments.js	451	table	限速步数	experiments lab	BLOCKED
+dashboard/pages/experiments.js	451	table	实走 m	experiments lab	BLOCKED
+dashboard/pages/experiments.js	451	table	父节点误差 m	experiments lab	BLOCKED
+dashboard/pages/experiments.js	451	tuple	版本	experiments lab	BLOCKED
+dashboard/pages/experiments.js	464	table	参数	experiments lab	BLOCKED
+dashboard/pages/experiments.js	464	table	基线	experiments lab	BLOCKED
+dashboard/pages/experiments.js	464	table	修订	experiments lab	BLOCKED
+dashboard/pages/experiments.js	464	tuple	参数	experiments lab	BLOCKED
+dashboard/pages/experiments.js	484	tuple	设备	experiments lab	BLOCKED
+dashboard/pages/experiments.js	485	tuple	系统	experiments lab	BLOCKED
+dashboard/pages/experiments.js	486	tuple	Git	experiments lab	BLOCKED
+dashboard/pages/experiments.js	487	tuple	预热输出数	experiments lab	BLOCKED
+dashboard/pages/experiments.js	488	tuple	遥测周期 ms	experiments lab	BLOCKED
+dashboard/pages/experiments.js	491	table	批次	experiments lab	BLOCKED
+dashboard/pages/experiments.js	492	table	监控	experiments lab	BLOCKED
+dashboard/pages/experiments.js	493	table	输入 Hz	experiments lab	BLOCKED
+dashboard/pages/experiments.js	494	table	输出 Hz	experiments lab	BLOCKED
+dashboard/pages/experiments.js	495	table	推理 P50/P95/P99 ms	experiments lab	BLOCKED
+dashboard/pages/experiments.js	496	table	遥测 B/s	experiments lab	BLOCKED
+dashboard/pages/experiments.js	497	table	样本数	experiments lab	BLOCKED
+dashboard/pages/experiments.js	490	tuple	批次	experiments lab	BLOCKED
+dashboard/pages/experiments.js	500	tuple	off	experiments lab	BLOCKED
+dashboard/pages/experiments.js	537	table	模式	experiments lab	BLOCKED
+dashboard/pages/experiments.js	538	table	窗口 s	experiments lab	BLOCKED
+dashboard/pages/experiments.js	539	table	实收数 / Hz	experiments lab	BLOCKED
+dashboard/pages/experiments.js	540	table	推理 P50 / P95 / P99 ms	experiments lab	BLOCKED
+dashboard/pages/experiments.js	541	table	本机响应 P95 ms	experiments lab	BLOCKED
+dashboard/pages/experiments.js	542	table	遥测 B/s	experiments lab	BLOCKED
+dashboard/pages/experiments.js	543	table	Agent 单核 %	experiments lab	BLOCKED
+dashboard/pages/experiments.js	536	tuple	模式	experiments lab	BLOCKED
+dashboard/pages/experiments.js	545	tuple	off	experiments lab	BLOCKED
+dashboard/pages/experiments.js	564	table	轮次 / 监控	experiments lab	BLOCKED
+dashboard/pages/experiments.js	565	table	耗墙钟 s	experiments lab	BLOCKED
+dashboard/pages/experiments.js	566	table	进程 CPU s	experiments lab	BLOCKED
+dashboard/pages/experiments.js	567	table	峰值 RSS KiB	experiments lab	BLOCKED
+dashboard/pages/experiments.js	568	table	规划 / 失败	experiments lab	BLOCKED
+dashboard/pages/experiments.js	569	table	距离 m	experiments lab	BLOCKED
+dashboard/pages/experiments.js	570	table	终态	experiments lab	BLOCKED
+dashboard/pages/experiments.js	563	tuple	轮次 / 监控	experiments lab	BLOCKED
+dashboard/pages/experiments.js	590	table	模式	experiments lab	BLOCKED
+dashboard/pages/experiments.js	591	table	轮数	experiments lab	BLOCKED
+dashboard/pages/experiments.js	592	table	板端采集单核 %	experiments lab	BLOCKED
+dashboard/pages/experiments.js	593	table	PC 采集单核 %	experiments lab	BLOCKED
+dashboard/pages/experiments.js	594	table	视觉 Hz	experiments lab	BLOCKED
+dashboard/pages/experiments.js	595	table	控制回调工作 P99 ms	experiments lab	BLOCKED
+dashboard/pages/experiments.js	589	tuple	模式	experiments lab	BLOCKED
+dashboard/pages/experiments.js	663	tuple	有效样本	experiments lab	BLOCKED
+dashboard/pages/experiments.js	664	tuple	平均值	experiments lab	BLOCKED
+dashboard/pages/experiments.js	670	tuple	最大观测值	experiments lab	BLOCKED
+dashboard/pages/experiments.js	671	tuple	耗时标准差	experiments lab	BLOCKED
+dashboard/pages/experiments.js	672	tuple	截止期违约率	experiments lab	BLOCKED
+dashboard/pages/experiments.js	680	tuple	丢帧率	experiments lab	BLOCKED
+dashboard/pages/experiments.js	688	tuple	输出帧率	experiments lab	BLOCKED
+dashboard/pages/experiments.js	690	tuple	backend	experiments lab	BLOCKED
+dashboard/pages/experiments.js	696	tuple	峰值常驻内存	experiments lab	BLOCKED
+dashboard/pages/experiments.js	697	tuple	遥测流量	experiments lab	BLOCKED
+dashboard/pages/experiments.js	698	tuple	任务成功率	experiments lab	BLOCKED
+dashboard/pages/experiments.js	713	tuple	指标	experiments lab	BLOCKED
+dashboard/pages/experiments.js	726	call	metricHelp	experiments lab	BLOCKED
+dashboard/pages/history.js	22	table	会话	sessions summary distribution	BLOCKED
+dashboard/pages/history.js	23	table	开始 / 结束	sessions summary distribution	BLOCKED
+dashboard/pages/history.js	24	table	时长	sessions summary distribution	BLOCKED
+dashboard/pages/history.js	25	table	设备数	sessions summary distribution	BLOCKED
+dashboard/pages/history.js	26	table	样本数	sessions summary distribution	BLOCKED
+dashboard/pages/history.js	27	table	状态	sessions summary distribution	BLOCKED
+dashboard/pages/history.js	28	table	结束原因	sessions summary distribution	BLOCKED
+dashboard/pages/history.js	29	table	警告 / 故障	sessions summary distribution	BLOCKED
+dashboard/pages/history.js	30	table	采样覆盖	sessions summary distribution	BLOCKED
+dashboard/pages/history.js	21	tuple	会话	sessions summary distribution	BLOCKED
+dashboard/pages/history.js	47	tuple	full	sessions summary distribution	BLOCKED
+dashboard/pages/history.js	48	tuple	current	sessions summary distribution	BLOCKED
+dashboard/pages/history.js	65	table	会话	sessions summary distribution	BLOCKED
+dashboard/pages/history.js	66	table	设备 / 实例	sessions summary distribution	BLOCKED
+dashboard/pages/history.js	67	table	观测起止	sessions summary distribution	BLOCKED
+dashboard/pages/history.js	68	table	样本数	sessions summary distribution	BLOCKED
+dashboard/pages/history.js	69	table	指标	sessions summary distribution	BLOCKED
+dashboard/pages/history.js	70	table	均值	sessions summary distribution	BLOCKED
+dashboard/pages/history.js	71	table	峰值	sessions summary distribution	BLOCKED
+dashboard/pages/history.js	72	table	有效读数	sessions summary distribution	BLOCKED
+dashboard/pages/history.js	64	tuple	会话	sessions summary distribution	BLOCKED
+dashboard/pages/history.js	188	tuple	系统 CPU	sessions summary distribution	BLOCKED
+dashboard/pages/history.js	189	tuple	内存使用率	sessions summary distribution	BLOCKED
+dashboard/pages/history.js	190	tuple	已用内存	sessions summary distribution	BLOCKED
+dashboard/pages/history.js	191	tuple	可用内存	sessions summary distribution	BLOCKED
+dashboard/pages/history.js	192	tuple	最高温区	sessions summary distribution	BLOCKED
+dashboard/pages/history.js	193	tuple	非回环接收	sessions summary distribution	BLOCKED
+dashboard/pages/history.js	194	tuple	非回环发送	sessions summary distribution	BLOCKED
+dashboard/pages/history.js	195	tuple	心跳 RTT	sessions summary distribution	BLOCKED
+dashboard/pages/history.js	196	tuple	采集耗时	sessions summary distribution	BLOCKED
+dashboard/pages/history.js	197	tuple	累计队列丢弃	sessions summary distribution	BLOCKED
+dashboard/pages/history.js	198	tuple	GPU 驱动	sessions summary distribution	BLOCKED
+dashboard/pages/history.js	199	tuple	NPU 驱动	sessions summary distribution	BLOCKED
+dashboard/pages/incidents.js	53	table	触发时间	incidents artifacts	BLOCKED
+dashboard/pages/incidents.js	54	table	严重度	incidents artifacts	BLOCKED
+dashboard/pages/incidents.js	55	table	触发事件	incidents artifacts	BLOCKED
+dashboard/pages/incidents.js	56	table	设备 / 实例	incidents artifacts	BLOCKED
+dashboard/pages/incidents.js	57	table	关联 PID	incidents artifacts	BLOCKED
+dashboard/pages/incidents.js	58	table	窗口状态	incidents artifacts	BLOCKED
+dashboard/pages/incidents.js	59	table	前 / 后覆盖	incidents artifacts	BLOCKED
+dashboard/pages/incidents.js	60	table	归档	incidents artifacts	BLOCKED
+dashboard/pages/incidents.js	61	table	事件编号	incidents artifacts	BLOCKED
+dashboard/pages/incidents.js	52	tuple	触发时间	incidents artifacts	BLOCKED
+dashboard/pages/incidents.js	69	table	记录时间	incidents artifacts	BLOCKED
+dashboard/pages/incidents.js	69	table	设备	incidents artifacts	BLOCKED
+dashboard/pages/incidents.js	69	table	工具	incidents artifacts	BLOCKED
+dashboard/pages/incidents.js	69	table	归档路径	incidents artifacts	BLOCKED
+dashboard/pages/incidents.js	69	tuple	记录时间	incidents artifacts	BLOCKED
+dashboard/pages/incidents.js	178	tuple	系统 CPU	incidents artifacts	BLOCKED
+dashboard/pages/incidents.js	179	tuple	系统可用内存	incidents artifacts	BLOCKED
+dashboard/pages/incidents.js	187	tuple	遥测心跳 RTT	incidents artifacts	BLOCKED
+dashboard/pages/incidents.js	188	tuple	NPU 驱动负载	incidents artifacts	BLOCKED
+dashboard/pages/incidents.js	189	tuple	最高温区	incidents artifacts	BLOCKED
+dashboard/pages/incidents.js	190	tuple	非回环接收	incidents artifacts	BLOCKED
+dashboard/pages/incidents.js	203	tuple	进程 RSS	incidents artifacts	BLOCKED
+dashboard/pages/incidents.js	211	tuple	文件描述符	incidents artifacts	BLOCKED
+dashboard/pages/incidents.js	212	tuple	进程 CPU	incidents artifacts	BLOCKED
+dashboard/pages/incidents.js	213	tuple	线程数	incidents artifacts	BLOCKED
+dashboard/pages/incidents.js	218	table	位置	incidents artifacts	BLOCKED
+dashboard/pages/incidents.js	219	table	接收时间	incidents artifacts	BLOCKED
+dashboard/pages/incidents.js	220	table	序号	incidents artifacts	BLOCKED
+dashboard/pages/incidents.js	221	table	CPU %	incidents artifacts	BLOCKED
+dashboard/pages/incidents.js	222	table	RSS MiB	incidents artifacts	BLOCKED
+dashboard/pages/incidents.js	223	table	FD	incidents artifacts	BLOCKED
+dashboard/pages/incidents.js	224	table	线程	incidents artifacts	BLOCKED
+dashboard/pages/incidents.js	225	table	ROS 观察器	incidents artifacts	BLOCKED
+dashboard/pages/incidents.js	217	tuple	位置	incidents artifacts	BLOCKED
+dashboard/pages/incidents.js	230	table	接收时间	incidents artifacts	BLOCKED
+dashboard/pages/incidents.js	231	table	任务状态	incidents artifacts	BLOCKED
+dashboard/pages/incidents.js	232	table	视觉结果话题	incidents artifacts	BLOCKED
+dashboard/pages/incidents.js	233	table	输出 FPS	incidents artifacts	BLOCKED
+dashboard/pages/incidents.js	234	table	推理 ms	incidents artifacts	BLOCKED
+dashboard/pages/incidents.js	235	table	超时话题	incidents artifacts	BLOCKED
+dashboard/pages/incidents.js	229	tuple	接收时间	incidents artifacts	BLOCKED
+dashboard/pages/incidents.js	251	table	接收时间	incidents artifacts	BLOCKED
+dashboard/pages/incidents.js	251	table	级别	incidents artifacts	BLOCKED
+dashboard/pages/incidents.js	251	table	事件类型	incidents artifacts	BLOCKED
+dashboard/pages/incidents.js	251	table	PID	incidents artifacts	BLOCKED
+dashboard/pages/incidents.js	251	table	原始线索	incidents artifacts	BLOCKED
+dashboard/pages/incidents.js	251	tuple	接收时间	incidents artifacts	BLOCKED
+dashboard/pages/incidents.js	256	table	时间	incidents artifacts	BLOCKED
+dashboard/pages/incidents.js	256	table	工具	incidents artifacts	BLOCKED
+dashboard/pages/incidents.js	256	table	路径	incidents artifacts	BLOCKED
+dashboard/pages/incidents.js	256	tuple	时间	incidents artifacts	BLOCKED
+dashboard/pages/incidents.js	302	call	line	incidents artifacts	BLOCKED
+dashboard/pages/incidents.js	308	tuple	cpu_warn	incidents artifacts	BLOCKED
+dashboard/pages/incidents.js	309	tuple	rss_growth_mib	incidents artifacts	BLOCKED
+dashboard/pages/incidents.js	320	tuple	归档窗口配置 前 / 后	incidents artifacts	BLOCKED
+dashboard/pages/incidents.js	328	tuple	根因证据	incidents artifacts	BLOCKED
+dashboard/pages/incidents.js	332	tuple	采样内告警配置	incidents artifacts	BLOCKED
+dashboard/pages/incidents.js	333	tuple	触发条件	incidents artifacts	BLOCKED
+dashboard/pages/incidents.js	339	tuple	设备 / 实例	incidents artifacts	BLOCKED
+dashboard/pages/incidents.js	340	tuple	窗口采样缺口	incidents artifacts	BLOCKED
+dashboard/pages/incidents.js	353	tuple	首次 / 最后触发	incidents artifacts	BLOCKED
+dashboard/pages/incidents.js	354	tuple	故障前 / 后实际覆盖	incidents artifacts	BLOCKED
+dashboard/pages/incidents.js	358	tuple	实际采样 / 触发前后样本	incidents artifacts	BLOCKED
+dashboard/pages/incidents.js	366	tuple	采样实际覆盖（前 / 后）	incidents artifacts	BLOCKED
+dashboard/pages/incidents.js	372	tuple	保存记录 / 窗口状态	incidents artifacts	BLOCKED
+dashboard/pages/incidents.js	376	tuple	关联进程实例	incidents artifacts	BLOCKED
+dashboard/pages/incidents.js	396	tuple	前一采样	incidents artifacts	BLOCKED
+dashboard/pages/incidents.js	397	tuple	触发采样	incidents artifacts	BLOCKED
+dashboard/pages/incidents.js	398	tuple	后一采样	incidents artifacts	BLOCKED
+dashboard/pages/incidents.js	436	tuple	已确认事实	incidents artifacts	BLOCKED
+dashboard/pages/incidents.js	444	tuple	相关观测	incidents artifacts	BLOCKED
+dashboard/pages/incidents.js	452	tuple	可能原因	incidents artifacts	BLOCKED
+dashboard/pages/incidents.js	458	tuple	尚待验证	incidents artifacts	BLOCKED
+dashboard/pages/latency.js	20	tuple	时延总览	spans resources	BLOCKED
+dashboard/pages/latency.js	73	call	metricHelp	spans resources	BLOCKED
+dashboard/pages/latency.js	140	call	metricHelp	spans resources	BLOCKED
+dashboard/pages/latency.js	162	table	链路 / 实例	spans resources	BLOCKED
+dashboard/pages/latency.js	163	table	核心指标 · ms	spans resources	BLOCKED
+dashboard/pages/latency.js	164	table	样本	spans resources	BLOCKED
+dashboard/pages/latency.js	165	table	P50	spans resources	BLOCKED
+dashboard/pages/latency.js	166	table	P95	spans resources	BLOCKED
+dashboard/pages/latency.js	167	table	P99	spans resources	BLOCKED
+dashboard/pages/latency.js	168	table	最大观测值	spans resources	BLOCKED
+dashboard/pages/latency.js	169	table	预算	spans resources	BLOCKED
+dashboard/pages/latency.js	170	table	超限率	spans resources	BLOCKED
+dashboard/pages/latency.js	171	table	状态	spans resources	BLOCKED
+dashboard/pages/latency.js	161	tuple	链路 / 实例	spans resources	BLOCKED
+dashboard/pages/latency.js	185	table	接收时刻	spans resources	BLOCKED
+dashboard/pages/latency.js	185	table	序号	spans resources	BLOCKED
+dashboard/pages/latency.js	185	table	Trace ID	spans resources	BLOCKED
+dashboard/pages/latency.js	185	table	观测值 ·  + unit(d.metric)	spans resources	BLOCKED
+dashboard/pages/latency.js	185	table	判据	spans resources	BLOCKED
+dashboard/pages/latency.js	185	tuple	接收时刻	spans resources	BLOCKED
+dashboard/pages/latency.js	207	table	指标	spans resources	BLOCKED
+dashboard/pages/latency.js	208	table	单位	spans resources	BLOCKED
+dashboard/pages/latency.js	209	table	有效样本	spans resources	BLOCKED
+dashboard/pages/latency.js	210	table	缺失	spans resources	BLOCKED
+dashboard/pages/latency.js	211	table	均值	spans resources	BLOCKED
+dashboard/pages/latency.js	212	table	标准差	spans resources	BLOCKED
+dashboard/pages/latency.js	213	table	P50	spans resources	BLOCKED
+dashboard/pages/latency.js	214	table	P95	spans resources	BLOCKED
+dashboard/pages/latency.js	215	table	P99	spans resources	BLOCKED
+dashboard/pages/latency.js	216	table	最大观测值	spans resources	BLOCKED
+dashboard/pages/latency.js	206	tuple	指标	spans resources	BLOCKED
+dashboard/pages/latency.js	224	call	metricHelp	spans resources	BLOCKED
+dashboard/pages/latency.js	353	tuple	tail	spans resources	BLOCKED
+dashboard/pages/latency.js	354	tuple	budget	spans resources	BLOCKED
+dashboard/pages/latency.js	355	tuple	none	spans resources	BLOCKED
+dashboard/pages/latency.js	375	call	metricHelp	spans resources	BLOCKED
+dashboard/pages/latency.js	382	call	metricHelp	spans resources	BLOCKED
+dashboard/pages/latency.js	522	call	metricHelp	spans resources	BLOCKED
+dashboard/pages/latency.js	544	call	metricHelp	spans resources	BLOCKED
+dashboard/pages/latency.js	552	call	trend	spans resources	BLOCKED
+dashboard/pages/missions.js	64	tuple	/exploration/imu_odom	missions detections	BLOCKED
+dashboard/pages/missions.js	135	tuple	exploration	missions detections	BLOCKED
+dashboard/pages/missions.js	136	tuple	vision	missions detections	BLOCKED
+dashboard/pages/missions.js	137	tuple	network	missions detections	BLOCKED
+dashboard/pages/missions.js	167	tuple	当前任务	missions detections	BLOCKED
+dashboard/pages/missions.js	168	tuple	运动阶段	missions detections	BLOCKED
+dashboard/pages/missions.js	169	tuple	当前位置	missions detections	BLOCKED
+dashboard/pages/missions.js	175	tuple	探索距离	missions detections	BLOCKED
+dashboard/pages/missions.js	179	tuple	视觉输入 / 输出	missions detections	BLOCKED
+dashboard/pages/missions.js	183	tuple	推理 / 本地输入至结果	missions detections	BLOCKED
+dashboard/pages/missions.js	266	tuple	源时间 s	missions detections	BLOCKED
+dashboard/pages/missions.js	267	tuple	编号	missions detections	BLOCKED
+dashboard/pages/missions.js	272	table	类别	missions detections	BLOCKED
+dashboard/pages/missions.js	272	table	二维检测框	missions detections	BLOCKED
+dashboard/pages/missions.js	272	table	定位实例	missions detections	BLOCKED
+dashboard/pages/missions.js	272	tuple	类别	missions detections	BLOCKED
+dashboard/pages/missions.js	275	table	阶段	missions detections	BLOCKED
+dashboard/pages/missions.js	276	table	距离 m	missions detections	BLOCKED
+dashboard/pages/missions.js	274	tuple	阶段	missions detections	BLOCKED
+dashboard/pages/missions.js	281	table	路径编号	missions detections	BLOCKED
+dashboard/pages/missions.js	282	table	起点 → 终点	missions detections	BLOCKED
+dashboard/pages/missions.js	283	table	实际长度 m	missions detections	BLOCKED
+dashboard/pages/missions.js	284	table	状态	missions detections	BLOCKED
+dashboard/pages/missions.js	285	table	尝试 / 遍历	missions detections	BLOCKED
+dashboard/pages/missions.js	286	table	详情	missions detections	BLOCKED
+dashboard/pages/missions.js	280	tuple	路径编号	missions detections	BLOCKED
+dashboard/pages/missions.js	334	tuple	分段	missions detections	BLOCKED
+dashboard/pages/missions.js	335	tuple	源任务	missions detections	BLOCKED
+dashboard/pages/missions.js	336	tuple	坐标系	missions detections	BLOCKED
+dashboard/pages/missions.js	337	tuple	几何状态	missions detections	BLOCKED
+dashboard/pages/missions.js	340	table	类别	missions detections	BLOCKED
+dashboard/pages/missions.js	341	table	置信度	missions detections	BLOCKED
+dashboard/pages/missions.js	342	table	像素框 xyxy	missions detections	BLOCKED
+dashboard/pages/missions.js	343	table	轨迹编号	missions detections	BLOCKED
+dashboard/pages/missions.js	344	table	空间实例	missions detections	BLOCKED
+dashboard/pages/missions.js	339	tuple	类别	missions detections	BLOCKED
+dashboard/pages/missions.js	377	table	曝光时间 ns	missions detections	BLOCKED
+dashboard/pages/missions.js	377	table	光学坐标系	missions detections	BLOCKED
+dashboard/pages/missions.js	377	table	图像像素	missions detections	BLOCKED
+dashboard/pages/missions.js	377	table	二维框数	missions detections	BLOCKED
+dashboard/pages/missions.js	377	table	证据	missions detections	BLOCKED
+dashboard/pages/missions.js	377	tuple	曝光时间 ns	missions detections	BLOCKED
+dashboard/pages/missions.js	459	tuple	观测阶段	missions detections	BLOCKED
+dashboard/pages/missions.js	460	tuple	最后已记录位姿 x/y m	missions detections	BLOCKED
+dashboard/pages/missions.js	464	tuple	源时间 s	missions detections	BLOCKED
+dashboard/pages/missions.js	552	tuple	节点 / 父节点	missions detections	BLOCKED
+dashboard/pages/missions.js	553	tuple	坐标 m	missions detections	BLOCKED
+dashboard/pages/missions.js	554	tuple	邻居	missions detections	BLOCKED
+dashboard/pages/missions.js	555	tuple	已访问 / 完成	missions detections	BLOCKED
+dashboard/pages/missions.js	556	tuple	建立时间 s	missions detections	BLOCKED
+dashboard/pages/missions.js	658	tuple	状态 / 阶段	missions detections	BLOCKED
+dashboard/pages/missions.js	662	tuple	结束原因	missions detections	BLOCKED
+dashboard/pages/missions.js	663	tuple	探索距离 / 仿真耗时	missions detections	BLOCKED
+dashboard/pages/missions.js	667	tuple	返航误差	missions detections	BLOCKED
+dashboard/pages/missions.js	671	tuple	可达自由覆盖率	missions detections	BLOCKED
+dashboard/pages/missions.js	677	tuple	定位实例 / 类别	missions detections	BLOCKED
+dashboard/pages/missions.js	681	tuple	二维框 / 待定位轨迹	missions detections	BLOCKED
+dashboard/pages/missions.js	692	tuple	相机处理帧 / 推理 P95	missions detections	BLOCKED
+dashboard/pages/missions.js	699	tuple	DFS 节点 / 路径	missions detections	BLOCKED
+dashboard/pages/missions.js	703	tuple	规划次数 / 失败	missions detections	BLOCKED
+dashboard/pages/missions.js	756	tuple	状态	missions detections	BLOCKED
+dashboard/pages/missions.js	757	tuple	失败记录	missions detections	BLOCKED
+dashboard/pages/missions.js	758	tuple	实测轨迹点	missions detections	BLOCKED
+dashboard/pages/missions.js	759	tuple	目标	missions detections	BLOCKED
+dashboard/pages/missions.js	760	tuple	长度 m	missions detections	BLOCKED
+dashboard/pages/missions.js	788	tuple	room	missions detections	BLOCKED
+dashboard/pages/network.js	103	cards	接口 RX	network agent	BLOCKED
+dashboard/pages/network.js	104	cards	接口 TX	network agent	BLOCKED
+dashboard/pages/network.js	105	cards	遥测 RTT	network agent	BLOCKED
+dashboard/pages/network.js	106	cards	采样抖动	network agent	BLOCKED
+dashboard/pages/network.js	107	cards	重连 / 发送错误	network agent	BLOCKED
+dashboard/pages/network.js	108	cards	队列 / 丢弃	network agent	BLOCKED
+dashboard/pages/network.js	103	tuple	接口 RX	network agent	BLOCKED
+dashboard/pages/network.js	104	tuple	接口 TX	network agent	BLOCKED
+dashboard/pages/network.js	105	tuple	遥测 RTT	network agent	BLOCKED
+dashboard/pages/network.js	106	tuple	采样抖动	network agent	BLOCKED
+dashboard/pages/network.js	107	tuple	重连 / 发送错误	network agent	BLOCKED
+dashboard/pages/network.js	108	tuple	队列 / 丢弃	network agent	BLOCKED
+dashboard/pages/network.js	126	table	接口	network agent	BLOCKED
+dashboard/pages/network.js	127	table	类型	network agent	BLOCKED
+dashboard/pages/network.js	128	table	IP 地址	network agent	BLOCKED
+dashboard/pages/network.js	129	table	链路	network agent	BLOCKED
+dashboard/pages/network.js	130	table	RX 速率	network agent	BLOCKED
+dashboard/pages/network.js	131	table	TX 速率	network agent	BLOCKED
+dashboard/pages/network.js	132	table	累计 RX / TX MiB	network agent	BLOCKED
+dashboard/pages/network.js	133	table	收 / 发包	network agent	BLOCKED
+dashboard/pages/network.js	134	table	RX / TX 错误	network agent	BLOCKED
+dashboard/pages/network.js	135	table	RX / TX 丢弃	network agent	BLOCKED
+dashboard/pages/network.js	125	tuple	接口	network agent	BLOCKED
+dashboard/pages/network.js	141	tuple	Agent	network agent	BLOCKED
+dashboard/pages/network.js	152	table	协议	network agent	BLOCKED
+dashboard/pages/network.js	153	table	原始状态	network agent	BLOCKED
+dashboard/pages/network.js	154	table	状态解释	network agent	BLOCKED
+dashboard/pages/network.js	155	table	数量	network agent	BLOCKED
+dashboard/pages/network.js	156	table	扫描状态	network agent	BLOCKED
+dashboard/pages/network.js	151	tuple	协议	network agent	BLOCKED
+dashboard/pages/network.js	202	tuple	all	network agent	BLOCKED
+dashboard/pages/network.js	210	tuple	rx	network agent	BLOCKED
+dashboard/pages/network.js	211	call	line	network agent	BLOCKED
+dashboard/pages/network.js	219	call	line	network agent	BLOCKED
+dashboard/pages/network.js	220	call	line	network agent	BLOCKED
+dashboard/pages/network.js	241	tuple	遥测负载接收率	network agent	BLOCKED
+dashboard/pages/network.js	242	tuple	采样间隔 / 抖动	network agent	BLOCKED
+dashboard/pages/network.js	246	tuple	最后恢复耗时	network agent	BLOCKED
+dashboard/pages/network.js	247	tuple	接收时间	network agent	BLOCKED
+dashboard/pages/network.js	248	tuple	逐跳单向延迟	network agent	BLOCKED
+dashboard/pages/network.js	249	tuple	存储	network agent	BLOCKED
+dashboard/pages/network.js	250	tuple	超大样本丢弃	network agent	BLOCKED
+dashboard/pages/overview.js	41	call	status	system hardware network agent	BLOCKED
+dashboard/pages/overview.js	46	call	status	system hardware network agent	BLOCKED
+dashboard/pages/overview.js	48	call	status	system hardware network agent	BLOCKED
+dashboard/pages/overview.js	49	call	status	system hardware network agent	BLOCKED
+dashboard/pages/overview.js	55	call	status	system hardware network agent	BLOCKED
+dashboard/pages/overview.js	56	call	status	system hardware network agent	BLOCKED
+dashboard/pages/overview.js	64	call	status	system hardware network agent	BLOCKED
+dashboard/pages/overview.js	87	call	status	system hardware network agent	BLOCKED
+dashboard/pages/overview.js	96	call	status	system hardware network agent	BLOCKED
+dashboard/pages/overview.js	108	call	status	system hardware network agent	BLOCKED
+dashboard/pages/overview.js	113	call	status	system hardware network agent	BLOCKED
+dashboard/pages/overview.js	118	call	sensor	system hardware network agent	BLOCKED
+dashboard/pages/overview.js	119	call	sensor	system hardware network agent	BLOCKED
+dashboard/pages/overview.js	120	call	sensor	system hardware network agent	BLOCKED
+dashboard/pages/overview.js	121	call	status	system hardware network agent	BLOCKED
+dashboard/pages/overview.js	126	call	status	system hardware network agent	BLOCKED
+dashboard/pages/overview.js	140	call	line	system hardware network agent	BLOCKED
+dashboard/pages/overview.js	181	cards	系统 CPU	system hardware network agent	BLOCKED
+dashboard/pages/overview.js	199	cards	内存使用	system hardware network agent	BLOCKED
+dashboard/pages/overview.js	208	cards	NPU 负载	system hardware network agent	BLOCKED
+dashboard/pages/overview.js	217	cards	最高温度	system hardware network agent	BLOCKED
+dashboard/pages/overview.js	228	cards	非回环吞吐	system hardware network agent	BLOCKED
+dashboard/pages/overview.js	229	cards	心跳 RTT	system hardware network agent	BLOCKED
+dashboard/pages/overview.js	180	tuple	系统 CPU	system hardware network agent	BLOCKED
+dashboard/pages/overview.js	186	tuple	系统 CPU	system hardware network agent	BLOCKED
+dashboard/pages/overview.js	198	tuple	内存使用	system hardware network agent	BLOCKED
+dashboard/pages/overview.js	207	tuple	NPU 负载	system hardware network agent	BLOCKED
+dashboard/pages/overview.js	216	tuple	最高温度	system hardware network agent	BLOCKED
+dashboard/pages/overview.js	228	tuple	非回环吞吐	system hardware network agent	BLOCKED
+dashboard/pages/overview.js	229	tuple	心跳 RTT	system hardware network agent	BLOCKED
+dashboard/pages/overview.js	235	tuple	resource	system hardware network agent	BLOCKED
+dashboard/pages/overview.js	236	tuple	memory	system hardware network agent	BLOCKED
+dashboard/pages/overview.js	237	tuple	freq	system hardware network agent	BLOCKED
+dashboard/pages/overview.js	238	tuple	load	system hardware network agent	BLOCKED
+dashboard/pages/overview.js	239	tuple	accelerator	system hardware network agent	BLOCKED
+dashboard/pages/overview.js	240	tuple	io	system hardware network agent	BLOCKED
+dashboard/pages/overview.js	265	table	接收时间	system hardware network agent	BLOCKED
+dashboard/pages/overview.js	265	table	等级	system hardware network agent	BLOCKED
+dashboard/pages/overview.js	265	table	观测事件	system hardware network agent	BLOCKED
+dashboard/pages/overview.js	265	table	PID	system hardware network agent	BLOCKED
+dashboard/pages/overview.js	265	tuple	接收时间	system hardware network agent	BLOCKED
+dashboard/pages/overview.js	272	table	块设备	system hardware network agent	BLOCKED
+dashboard/pages/overview.js	272	table	累计读取 MiB	system hardware network agent	BLOCKED
+dashboard/pages/overview.js	272	table	累计写入 MiB	system hardware network agent	BLOCKED
+dashboard/pages/overview.js	272	tuple	块设备	system hardware network agent	BLOCKED
+dashboard/pages/overview.js	275	table	温区	system hardware network agent	BLOCKED
+dashboard/pages/overview.js	275	table	温度 °C	system hardware network agent	BLOCKED
+dashboard/pages/overview.js	275	tuple	温区	system hardware network agent	BLOCKED
+dashboard/pages/overview.js	354	tuple	resource	system hardware network agent	BLOCKED
+dashboard/pages/overview.js	362	call	trend	system hardware network agent	BLOCKED
+dashboard/pages/overview.js	362	call	trend	system hardware network agent	BLOCKED
+dashboard/pages/overview.js	365	tuple	used	system hardware network agent	BLOCKED
+dashboard/pages/overview.js	366	tuple	available	system hardware network agent	BLOCKED
+dashboard/pages/overview.js	367	call	line	system hardware network agent	BLOCKED
+dashboard/pages/overview.js	370	call	line	system hardware network agent	BLOCKED
+dashboard/pages/overview.js	373	tuple	npu	system hardware network agent	BLOCKED
+dashboard/pages/overview.js	373	call	trend	system hardware network agent	BLOCKED
+dashboard/pages/overview.js	382	tuple	read_bytes	system hardware network agent	BLOCKED
+dashboard/pages/overview.js	394	call	line	system hardware network agent	BLOCKED
+dashboard/pages/overview.js	437	tuple	WARN	system hardware network agent	BLOCKED
+dashboard/pages/overview.js	454	tuple	设备 / 型号	system hardware network agent	BLOCKED
+dashboard/pages/overview.js	455	tuple	系统 / 架构	system hardware network agent	BLOCKED
+dashboard/pages/overview.js	456	tuple	监控进程 / 已知故障窗口	system hardware network agent	BLOCKED
+dashboard/pages/overview.js	460	tuple	GPU 驱动负载 / 频率	system hardware network agent	BLOCKED
+dashboard/pages/overview.js	464	tuple	磁盘可用 / 总量	system hardware network agent	BLOCKED
+dashboard/pages/overview.js	471	tuple	Swap 可用 / 总量	system hardware network agent	BLOCKED
+dashboard/pages/overview.js	475	tuple	采集耗时 / 采样周期	system hardware network agent	BLOCKED
+dashboard/pages/overview.js	479	tuple	队列积压 / 累计丢弃	system hardware network agent	BLOCKED
+dashboard/pages/overview.js	483	tuple	冷却设备	system hardware network agent	BLOCKED
+dashboard/pages/process.js	31	tuple	blue	process task	BLOCKED
+dashboard/pages/process.js	60	cards	监控进程	process task	BLOCKED
+dashboard/pages/process.js	61	cards	线程总数	process task	BLOCKED
+dashboard/pages/process.js	62	cards	CPU 最高	process task	BLOCKED
+dashboard/pages/process.js	63	cards	RSS 最大	process task	BLOCKED
+dashboard/pages/process.js	64	cards	FD 总数	process task	BLOCKED
+dashboard/pages/process.js	60	tuple	监控进程	process task	BLOCKED
+dashboard/pages/process.js	61	tuple	线程总数	process task	BLOCKED
+dashboard/pages/process.js	62	tuple	CPU 最高	process task	BLOCKED
+dashboard/pages/process.js	63	tuple	RSS 最大	process task	BLOCKED
+dashboard/pages/process.js	64	tuple	FD 总数	process task	BLOCKED
+dashboard/pages/process.js	83	table	PID / 启动标识	process task	BLOCKED
+dashboard/pages/process.js	84	table	进程	process task	BLOCKED
+dashboard/pages/process.js	85	table	首末观测	process task	BLOCKED
+dashboard/pages/process.js	86	table	采样数	process task	BLOCKED
+dashboard/pages/process.js	87	table	峰值 CPU	process task	BLOCKED
+dashboard/pages/process.js	88	table	峰值 RSS	process task	BLOCKED
+dashboard/pages/process.js	89	table	跳转	process task	BLOCKED
+dashboard/pages/process.js	82	tuple	PID / 启动标识	process task	BLOCKED
+dashboard/pages/process.js	146	table	PID / PPID	process task	BLOCKED
+dashboard/pages/process.js	147	table	名称	process task	BLOCKED
+dashboard/pages/process.js	148	table	状态	process task	BLOCKED
+dashboard/pages/process.js	149	table	CPU %	process task	BLOCKED
+dashboard/pages/process.js	150	table	RSS MiB	process task	BLOCKED
+dashboard/pages/process.js	151	table	VmSize MiB	process task	BLOCKED
+dashboard/pages/process.js	152	table	线程	process task	BLOCKED
+dashboard/pages/process.js	153	table	FD	process task	BLOCKED
+dashboard/pages/process.js	154	table	读取 / 写入 MiB	process task	BLOCKED
+dashboard/pages/process.js	155	table	小 / 大缺页	process task	BLOCKED
+dashboard/pages/process.js	145	tuple	PID / PPID	process task	BLOCKED
+dashboard/pages/process.js	176	table	PID	process task	BLOCKED
+dashboard/pages/process.js	177	table	TID	process task	BLOCKED
+dashboard/pages/process.js	178	table	线程名	process task	BLOCKED
+dashboard/pages/process.js	179	table	状态	process task	BLOCKED
+dashboard/pages/process.js	180	table	CPU %	process task	BLOCKED
+dashboard/pages/process.js	181	table	调度策略 / 优先级	process task	BLOCKED
+dashboard/pages/process.js	182	table	主动 / 被动切换	process task	BLOCKED
+dashboard/pages/process.js	175	tuple	PID	process task	BLOCKED
+dashboard/pages/process.js	217	tuple	会话 / 设备 / 实例	process task	BLOCKED
+dashboard/pages/process.js	221	tuple	PID / start_ticks	process task	BLOCKED
+dashboard/pages/process.js	222	tuple	状态	process task	BLOCKED
+dashboard/pages/process.js	223	tuple	主线程累计执行 ms	process task	BLOCKED
+dashboard/pages/process.js	224	tuple	主线程累计排队 ms	process task	BLOCKED
+dashboard/pages/process.js	230	tuple	主线程 CPU 亲和性	process task	BLOCKED
+dashboard/pages/process.js	231	tuple	深度调度采集	process task	BLOCKED
+dashboard/pages/process.js	232	tuple	命令行	process task	BLOCKED
+dashboard/pages/process.js	233	tuple	快照时刻	process task	BLOCKED
+dashboard/pages/process.js	234	tuple	线程采样覆盖	process task	BLOCKED
+dashboard/pages/process.js	255	call	line	process task	BLOCKED
+dashboard/pages/process.js	258	call	line	process task	BLOCKED
+dashboard/pages/process.js	263	tuple	voluntary_ctxt_switches	process task	BLOCKED
+dashboard/pages/process.js	264	call	line	process task	BLOCKED
+dashboard/pages/process.js	275	call	line	process task	BLOCKED
+dashboard/pages/process.js	288	table	接收时间	process task	BLOCKED
+dashboard/pages/process.js	288	table	类型	process task	BLOCKED
+dashboard/pages/process.js	288	table	观测	process task	BLOCKED
+dashboard/pages/process.js	288	tuple	接收时间	process task	BLOCKED
+dashboard/pages/process.js	293	table	时间	process task	BLOCKED
+dashboard/pages/process.js	293	table	故障编号	process task	BLOCKED
+dashboard/pages/process.js	293	table	窗口状态	process task	BLOCKED
+dashboard/pages/process.js	293	tuple	时间	process task	BLOCKED
+dashboard/pages/process.js	386	call	line	process task	BLOCKED
+dashboard/pages/process.js	429	tuple	所属进程实例	process task	BLOCKED
+dashboard/pages/process.js	430	tuple	TID / start_ticks	process task	BLOCKED
+dashboard/pages/process.js	431	tuple	调度策略 / 优先级	process task	BLOCKED
+dashboard/pages/process.js	435	tuple	实时优先级	process task	BLOCKED
+dashboard/pages/process.js	436	tuple	累计 CPU 执行 ms	process task	BLOCKED
+dashboard/pages/process.js	440	tuple	累计运行队列等待 ms	process task	BLOCKED
+dashboard/pages/process.js	446	tuple	CPU 亲和性	process task	BLOCKED
+dashboard/pages/process.js	447	tuple	累计迁核次数	process task	BLOCKED
+dashboard/pages/process.js	448	tuple	次要 / 主要缺页	process task	BLOCKED
+dashboard/pages/process.js	457	tuple	voluntary_ctxt_switches	process task	BLOCKED
+dashboard/pages/process.js	459	call	line	process task	BLOCKED
+dashboard/pages/process.js	523	call	line	process task	BLOCKED
+dashboard/pages/robot.js	30	tuple	graph	ros hardware	BLOCKED
+dashboard/pages/robot.js	31	tuple	sensor	ros hardware	BLOCKED
+dashboard/pages/robot.js	32	tuple	vision	ros hardware	BLOCKED
+dashboard/pages/robot.js	33	tuple	nav	ros hardware	BLOCKED
+dashboard/pages/robot.js	34	tuple	tf	ros hardware	BLOCKED
+dashboard/pages/robot.js	35	tuple	hw	ros hardware	BLOCKED
+dashboard/pages/robot.js	62	table	方向	ros hardware	BLOCKED
+dashboard/pages/robot.js	62	table	Node	ros hardware	BLOCKED
+dashboard/pages/robot.js	62	table	Topic	ros hardware	BLOCKED
+dashboard/pages/robot.js	62	tuple	方向	ros hardware	BLOCKED
+dashboard/pages/robot.js	67	table	类别	ros hardware	BLOCKED
+dashboard/pages/robot.js	67	table	名称	ros hardware	BLOCKED
+dashboard/pages/robot.js	67	table	类型	ros hardware	BLOCKED
+dashboard/pages/robot.js	67	tuple	类别	ros hardware	BLOCKED
+dashboard/pages/robot.js	76	tuple	Node	ros hardware	BLOCKED
+dashboard/pages/robot.js	77	tuple	Topic	ros hardware	BLOCKED
+dashboard/pages/robot.js	94	tuple	publishers	ros hardware	BLOCKED
+dashboard/pages/robot.js	95	tuple	subscribers	ros hardware	BLOCKED
+dashboard/pages/robot.js	116	tuple	Topic	ros hardware	BLOCKED
+dashboard/pages/robot.js	199	tuple	Service	ros hardware	BLOCKED
+dashboard/pages/robot.js	200	tuple	Action	ros hardware	BLOCKED
+dashboard/pages/robot.js	218	table	话题	ros hardware	BLOCKED
+dashboard/pages/robot.js	219	table	类型	ros hardware	BLOCKED
+dashboard/pages/robot.js	220	table	接收 Hz	ros hardware	BLOCKED
+dashboard/pages/robot.js	221	table	最近间隔 ms	ros hardware	BLOCKED
+dashboard/pages/robot.js	222	table	距接收 s	ros hardware	BLOCKED
+dashboard/pages/robot.js	223	table	接收端单调时间 ms	ros hardware	BLOCKED
+dashboard/pages/robot.js	224	table	发布者	ros hardware	BLOCKED
+dashboard/pages/robot.js	225	table	QoS	ros hardware	BLOCKED
+dashboard/pages/robot.js	226	table	DDS 丢失	ros hardware	BLOCKED
+dashboard/pages/robot.js	227	table	状态	ros hardware	BLOCKED
+dashboard/pages/robot.js	217	tuple	话题	ros hardware	BLOCKED
+dashboard/pages/robot.js	252	table	关节	ros hardware	BLOCKED
+dashboard/pages/robot.js	252	table	位置	ros hardware	BLOCKED
+dashboard/pages/robot.js	252	table	速度	ros hardware	BLOCKED
+dashboard/pages/robot.js	252	tuple	关节	ros hardware	BLOCKED
+dashboard/pages/robot.js	264	tuple	X	ros hardware	BLOCKED
+dashboard/pages/robot.js	265	call	line	ros hardware	BLOCKED
+dashboard/pages/robot.js	397	call	line	ros hardware	BLOCKED
+dashboard/pages/robot.js	411	tuple	最近结果	ros hardware	BLOCKED
+dashboard/pages/robot.js	412	tuple	结果采样新鲜度	ros hardware	BLOCKED
+dashboard/pages/robot.js	420	tuple	滚动分位数观测数	ros hardware	BLOCKED
+dashboard/pages/robot.js	421	tuple	待处理帧 / 本地丢弃	ros hardware	BLOCKED
+dashboard/pages/robot.js	425	tuple	本帧检测数量	ros hardware	BLOCKED
+dashboard/pages/robot.js	426	tuple	已载推理错误事件	ros hardware	BLOCKED
+dashboard/pages/robot.js	430	tuple	图像来源	ros hardware	BLOCKED
+dashboard/pages/robot.js	439	tuple	解码	ros hardware	BLOCKED
+dashboard/pages/robot.js	440	tuple	队列等待	ros hardware	BLOCKED
+dashboard/pages/robot.js	441	tuple	预处理	ros hardware	BLOCKED
+dashboard/pages/robot.js	442	tuple	推理调用	ros hardware	BLOCKED
+dashboard/pages/robot.js	443	tuple	后处理	ros hardware	BLOCKED
+dashboard/pages/robot.js	448	tuple	上一输出序号	ros hardware	BLOCKED
+dashboard/pages/robot.js	449	tuple	发布耗时	ros hardware	BLOCKED
+dashboard/pages/robot.js	450	tuple	预览编码耗时	ros hardware	BLOCKED
+dashboard/pages/robot.js	460	table	接收时间	ros hardware	BLOCKED
+dashboard/pages/robot.js	460	table	类型	ros hardware	BLOCKED
+dashboard/pages/robot.js	460	table	状态与原始线索	ros hardware	BLOCKED
+dashboard/pages/robot.js	460	tuple	接收时间	ros hardware	BLOCKED
+dashboard/pages/robot.js	469	tuple	探索任务 / Episode	ros hardware	BLOCKED
+dashboard/pages/robot.js	470	tuple	当前 / 前一状态	ros hardware	BLOCKED
+dashboard/pages/robot.js	474	tuple	当前拓扑节点 / 路径	ros hardware	BLOCKED
+dashboard/pages/robot.js	478	tuple	目标坐标	ros hardware	BLOCKED
+dashboard/pages/robot.js	479	tuple	规划尝试 / 成功	ros hardware	BLOCKED
+dashboard/pages/robot.js	483	tuple	最近规划耗时	ros hardware	BLOCKED
+dashboard/pages/robot.js	484	tuple	任务状态原因	ros hardware	BLOCKED
+dashboard/pages/robot.js	485	tuple	最近错误	ros hardware	BLOCKED
+dashboard/pages/robot.js	486	tuple	巡检状态	ros hardware	BLOCKED
+dashboard/pages/robot.js	487	tuple	传感器有效性	ros hardware	BLOCKED
+dashboard/pages/robot.js	497	tuple	位置 x / y	ros hardware	BLOCKED
+dashboard/pages/robot.js	498	tuple	线速度	ros hardware	BLOCKED
+dashboard/pages/robot.js	499	tuple	角速度	ros hardware	BLOCKED
+dashboard/pages/robot.js	500	tuple	零速请求	ros hardware	BLOCKED
+dashboard/pages/robot.js	508	tuple	保护输出	ros hardware	BLOCKED
+dashboard/pages/robot.js	509	tuple	停车反馈	ros hardware	BLOCKED
+dashboard/pages/robot.js	510	tuple	里程计静止核验	ros hardware	BLOCKED
+dashboard/pages/robot.js	518	tuple	物理停车反馈	ros hardware	BLOCKED
+dashboard/pages/robot.js	523	tuple	task_transition	ros hardware	BLOCKED
+dashboard/pages/robot.js	535	table	来源	ros hardware	BLOCKED
+dashboard/pages/robot.js	535	table	父帧	ros hardware	BLOCKED
+dashboard/pages/robot.js	535	table	子帧	ros hardware	BLOCKED
+dashboard/pages/robot.js	535	tuple	来源	ros hardware	BLOCKED
+dashboard/pages/robot.js	538	table	话题	ros hardware	BLOCKED
+dashboard/pages/robot.js	538	table	角色	ros hardware	BLOCKED
+dashboard/pages/robot.js	538	table	Node	ros hardware	BLOCKED
+dashboard/pages/robot.js	538	table	可靠性	ros hardware	BLOCKED
+dashboard/pages/robot.js	538	table	持久性	ros hardware	BLOCKED
+dashboard/pages/robot.js	538	table	History	ros hardware	BLOCKED
+dashboard/pages/robot.js	538	table	Depth	ros hardware	BLOCKED
+dashboard/pages/robot.js	538	tuple	话题	ros hardware	BLOCKED
+dashboard/pages/robot.js	544	tuple	/tf	ros hardware	BLOCKED
+dashboard/pages/robot.js	550	tuple	publishers	ros hardware	BLOCKED
+dashboard/pages/robot.js	567	table	设备	ros hardware	BLOCKED
+dashboard/pages/robot.js	568	table	名称	ros hardware	BLOCKED
+dashboard/pages/robot.js	569	table	驱动负载 %	ros hardware	BLOCKED
+dashboard/pages/robot.js	570	table	当前 MHz	ros hardware	BLOCKED
+dashboard/pages/robot.js	571	table	数据来源	ros hardware	BLOCKED
+dashboard/pages/robot.js	572	table	状态 / 原因	ros hardware	BLOCKED
+dashboard/pages/robot.js	566	tuple	设备	ros hardware	BLOCKED
+dashboard/pages/robot.js	580	tuple	npu	ros hardware	BLOCKED
+dashboard/pages/robot.js	593	tuple	NPU 厂商逐核原始读数	ros hardware	BLOCKED
+dashboard/pages/robot.js	597	tuple	驱动日志	ros hardware	BLOCKED
+dashboard/pages/robot.js	600	tuple	npu	ros hardware	BLOCKED
+dashboard/pages/robot.js	601	call	line	ros hardware	BLOCKED
+dashboard/pages/robot.js	656	tuple	观察器	ros hardware	BLOCKED
+dashboard/pages/robot.js	660	tuple	原始原因	ros hardware	BLOCKED
+dashboard/pages/robot.js	661	tuple	已载最近有效样本	ros hardware	BLOCKED
+dashboard/pages/robot.js	662	tuple	配置入口	ros hardware	BLOCKED
+dashboard/pages/workbench.js	19	tuple	实时观测	metadata settings system	BLOCKED
+dashboard/pages/workbench.js	22	tuple	overview	metadata settings system	BLOCKED
+dashboard/pages/workbench.js	23	tuple	hardware	metadata settings system	BLOCKED
+dashboard/pages/workbench.js	24	tuple	network	metadata settings system	BLOCKED
+dashboard/pages/workbench.js	27	tuple	性能分析	metadata settings system	BLOCKED
+dashboard/pages/workbench.js	30	tuple	latency	metadata settings system	BLOCKED
+dashboard/pages/workbench.js	31	tuple	experiments	metadata settings system	BLOCKED
+dashboard/pages/workbench.js	34	tuple	机器人业务	metadata settings system	BLOCKED
+dashboard/pages/workbench.js	37	tuple	exploration	metadata settings system	BLOCKED
+dashboard/pages/workbench.js	38	tuple	vision	metadata settings system	BLOCKED
+dashboard/pages/workbench.js	41	tuple	故障诊断	metadata settings system	BLOCKED
+dashboard/pages/workbench.js	41	tuple	incidents	metadata settings system	BLOCKED
+dashboard/pages/workbench.js	42	tuple	数据与管理	metadata settings system	BLOCKED
+dashboard/pages/workbench.js	45	tuple	history	metadata settings system	BLOCKED
+dashboard/pages/workbench.js	46	tuple	settings	metadata settings system	BLOCKED
+dashboard/pages/workbench.js	53	tuple	hardware	metadata settings system	BLOCKED
+dashboard/pages/workbench.js	54	tuple	process	metadata settings system	BLOCKED
+dashboard/pages/workbench.js	57	tuple	network	metadata settings system	BLOCKED
+dashboard/pages/workbench.js	58	tuple	robot	metadata settings system	BLOCKED
+dashboard/pages/workbench.js	61	tuple	exploration	metadata settings system	BLOCKED
+dashboard/pages/workbench.js	62	tuple	map	metadata settings system	BLOCKED
+dashboard/pages/workbench.js	63	tuple	plans	metadata settings system	BLOCKED
+dashboard/pages/workbench.js	64	tuple	patrol	metadata settings system	BLOCKED
+dashboard/pages/workbench.js	67	tuple	experiments	metadata settings system	BLOCKED
+dashboard/pages/workbench.js	68	tuple	performance	metadata settings system	BLOCKED
+dashboard/pages/workbench.js	69	tuple	training	metadata settings system	BLOCKED
+dashboard/pages/workbench.js	72	tuple	history	metadata settings system	BLOCKED
+dashboard/pages/workbench.js	73	tuple	collection	metadata settings system	BLOCKED
+dashboard/pages/workbench.js	74	tuple	reports	metadata settings system	BLOCKED
+dashboard/pages/workbench.js	77	tuple	incidents	metadata settings system	BLOCKED
+dashboard/pages/workbench.js	78	tuple	events	metadata settings system	BLOCKED
+dashboard/pages/workbench.js	206	table	受监控进程	metadata settings system	BLOCKED
+dashboard/pages/workbench.js	206	table	CPU 单核 %	metadata settings system	BLOCKED
+dashboard/pages/workbench.js	206	table	RSS MiB	metadata settings system	BLOCKED
+dashboard/pages/workbench.js	206	table	线程	metadata settings system	BLOCKED
+dashboard/pages/workbench.js	206	table	启动标识	metadata settings system	BLOCKED
+dashboard/pages/workbench.js	206	tuple	受监控进程	metadata settings system	BLOCKED
+dashboard/pages/workbench.js	212	table	核心	metadata settings system	BLOCKED
+dashboard/pages/workbench.js	212	table	负载 %	metadata settings system	BLOCKED
+dashboard/pages/workbench.js	212	table	频率 MHz	metadata settings system	BLOCKED
+dashboard/pages/workbench.js	212	table	调频策略	metadata settings system	BLOCKED
+dashboard/pages/workbench.js	212	table	在线观测	metadata settings system	BLOCKED
+dashboard/pages/workbench.js	212	tuple	核心	metadata settings system	BLOCKED
+dashboard/pages/workbench.js	244	tuple	系统内存可用 / 总量	metadata settings system	BLOCKED
+dashboard/pages/workbench.js	248	tuple	缓存 / 缓冲	metadata settings system	BLOCKED
+dashboard/pages/workbench.js	249	tuple	NPU / GPU	metadata settings system	BLOCKED
+dashboard/pages/workbench.js	253	tuple	采样开销	metadata settings system	BLOCKED
+dashboard/pages/workbench.js	254	tuple	CPU / 内存 / I/O 压力（10 秒）	metadata settings system	BLOCKED
+dashboard/pages/workbench.js	256	tuple	cpu	metadata settings system	BLOCKED
+dashboard/pages/workbench.js	264	tuple	热节流计数	metadata settings system	BLOCKED
+dashboard/pages/workbench.js	298	tuple	设备	metadata settings system	BLOCKED
+dashboard/pages/workbench.js	299	tuple	Agent 实例	metadata settings system	BLOCKED
+dashboard/pages/workbench.js	300	tuple	遥测会话	metadata settings system	BLOCKED
+dashboard/pages/workbench.js	301	tuple	版本 / Git	metadata settings system	BLOCKED
+dashboard/pages/workbench.js	302	tuple	操作系统 / 内核	metadata settings system	BLOCKED
+dashboard/pages/workbench.js	305	tuple	当前服务版本	metadata settings system	BLOCKED
+dashboard/pages/workbench.js	306	tuple	数据库 / 当前服务状态	metadata settings system	BLOCKED
+dashboard/pages/workbench.js	310	tuple	任务 / 录制根目录	metadata settings system	BLOCKED
+dashboard/pages/workbench.js	311	tuple	当前服务录制 / 回放权限	metadata settings system	BLOCKED
+dashboard/pages/workbench.js	317	tuple	预览服务配置	metadata settings system	BLOCKED
+dashboard/pages/workbench.js	318	tuple	当前服务窗口 前 / 后	metadata settings system	BLOCKED
+dashboard/pages/workbench.js	319	tuple	当前服务数据库配额	metadata settings system	BLOCKED
+dashboard/pages/workbench.js	322	tuple	采样周期	metadata settings system	BLOCKED
+dashboard/pages/workbench.js	323	tuple	匹配进程名	metadata settings system	BLOCKED
+dashboard/pages/workbench.js	324	tuple	显式 PID	metadata settings system	BLOCKED
+dashboard/pages/workbench.js	325	tuple	常驻进程策略	metadata settings system	BLOCKED
+dashboard/pages/workbench.js	332	tuple	遥测协议版本	metadata settings system	BLOCKED
+dashboard/pages/workbench.js	333	tuple	观察器业务告警配置	metadata settings system	BLOCKED
+dashboard/pages/workbench.js	359	tuple	观察器 / DDS 域	metadata settings system	BLOCKED
+dashboard/pages/workbench.js	365	tuple	采样内阈值	metadata settings system	BLOCKED
+dashboard/pages/workbench.js	382	tuple	patrol	metadata settings system	BLOCKED
+dashboard/pages/workbench.js	390	tuple	map	metadata settings system	BLOCKED
+dashboard/pages/workbench.js	470	tuple	机器人正在做什么	metadata settings system	BLOCKED
+dashboard/pages/workbench.js	471	tuple	感知是否更新	metadata settings system	BLOCKED
+dashboard/pages/workbench.js	474	tuple	哪个匹配进程占用单核最多	metadata settings system	BLOCKED
+dashboard/pages/workbench.js	475	tuple	内存是否在增长	metadata settings system	BLOCKED
+dashboard/pages/workbench.js	476	tuple	NPU 是否伴随推理变慢	metadata settings system	BLOCKED
+dashboard/pages/workbench.js	479	tuple	当前匹配进程的主要负载	metadata settings system	BLOCKED
+dashboard/pages/workbench.js	480	tuple	同启动实例的 RSS 变化	metadata settings system	BLOCKED
+dashboard/pages/workbench.js	483	tuple	业务话题更新情况	metadata settings system	BLOCKED
+dashboard/pages/workbench.js	484	tuple	当前任务进展	metadata settings system	BLOCKED
+dashboard/pages/workbench.js	487	tuple	当前视觉输出	metadata settings system	BLOCKED
+dashboard/pages/workbench.js	488	tuple	同源阶段耗时变化	metadata settings system	BLOCKED
+dashboard/pages/workbench.js	489	tuple	推理队列	metadata settings system	BLOCKED
+dashboard/pages/workbench.js	492	tuple	光标处的资源证据	metadata settings system	BLOCKED
+dashboard/pages/workbench.js	493	tuple	光标处的通信证据	metadata settings system	BLOCKED
+showcase/replay.js	75	tuple	pid	shared	BLOCKED
+showcase/replay.js	244	call	line	shared	BLOCKED
+showcase/replay.js	254	call	line	shared	BLOCKED

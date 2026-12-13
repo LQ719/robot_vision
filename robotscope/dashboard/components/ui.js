@@ -219,17 +219,42 @@ export function cards(parent, specs) {
       "队列 / 丢弃": "agent.queue_dropped",
       "系统 CPU": "system.cpu_pct",
       内存使用: "system.mem_pct",
-      "NPU 负载": "hardware.npu_pct",
+      "NPU 平均核心负载": "hardware.npu_pct",
       最高温度: "hardware.temperature",
       非回环吞吐: "transport.rx_Bps",
       "心跳 RTT": "transport.rtt_ms",
     }[label];
     if (mid)
       head.append(
-        metricHelp(mid, () => ({
-          window: "当前采样",
-          n: /[0-9]/.test(value.textContent) ? 1 : 0,
-        })),
+        metricHelp(
+          mid,
+          () => ({
+            ...(["接口 RX", "接口 TX"].includes(label)
+              ? {
+                  source: info.textContent + " · /proc/net/dev",
+                  meaning:
+                    info.textContent +
+                    "的" +
+                    (label === "接口 RX" ? "接收" : "发送") +
+                    "字节速率，未换算为链路利用率",
+                  formula:
+                    "所选接口字节增量 / 实际单调时间间隔，按 1024 换算显示单位",
+                  unit: unit.textContent || "B/s",
+                }
+              : label === "非回环吞吐"
+                ? {
+                    source: "非回环接口 · /proc/net/dev",
+                    meaning:
+                      "非回环接口双向吞吐，含虚拟接口。不能代表链路利用率。",
+                    formula: "接收与发送字节速率之和 / 1024",
+                    unit: "KiB/s",
+                  }
+                : {}),
+            window: "当前采样",
+            n: /[0-9]/.test(value.textContent) ? 1 : 0,
+          }),
+          ["非回环吞吐", "接口 RX", "接口 TX"].includes(label) ? label : "",
+        ),
       );
     line.append(value, unit, spark);
     card.append(head, line, info);

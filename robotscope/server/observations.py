@@ -2,6 +2,7 @@
 
 import json
 import math
+from quality import qualify, qualified
 from metrics import accumulate, number
 
 PAGE_BYTES = 3 << 20
@@ -44,7 +45,7 @@ def window(con, sid, args):
             size = len(row[0]) if fields == "payload" else 64
             if len(rows) == limit or (rows and used + size > PAGE_BYTES):
                 return rows, True
-            rows.append(json.loads(row[0]) if fields == "payload" else dict(row))
+            rows.append(qualified(json.loads(row[0])) if fields == "payload" else dict(row))
             used += size
         return rows, False
 
@@ -84,7 +85,7 @@ def incident_focus(con, incident):
         sql = f"""SELECT r.payload FROM incident_records m JOIN records r ON r.session=m.session AND r.id=m.id
             WHERE m.incident_id=? AND m.id{op}? AND r.kind='sample' ORDER BY m.id {order} LIMIT 16"""
         for (payload,) in con.execute(sql, (incident["incident_id"], boundary)):
-            record = json.loads(payload)
+            record = qualified(json.loads(payload))
             if record["id"] in rows:
                 continue
             d = record.get("data") or {}
@@ -348,6 +349,7 @@ def latest(con, sid, args):
 
 
 def measurements(d):
+    qualify(d)
     s, h, net = (d.get(k) or {} for k in ("system", "hardware", "network"))
     a = d.get("agent") or {}
     values = dict(
@@ -367,7 +369,7 @@ def measurements(d):
     for name in ("rx", "tx"):
         links = net.get("interfaces") or []
         rates = [i.get(name + "_Bps") for i in links if i.get("name") != "lo"]
-        if links and all(map(number, rates)):
+        if rates and all(map(number, rates)):
             values[name] = sum(rates)
     for topic, stats in ((d.get("ros") or {}).get("vision") or {}).items():
         for field in (
@@ -490,7 +492,9 @@ def statistics(con, sid, args, trend=False):
                 disconnected = at - old_at > 3 * interval_ms or (
                     seq is not None and old_seq is not None and seq != old_seq + 1
                 )
-                changed = values.keys() | old_fields if disconnected else values.keys() ^ old_fields
+                changed = (
+                    values.keys() | old_fields if disconnected else values.keys() ^ old_fields
+                )
                 for name in changed:
                     breaks = gaps.setdefault(name, [])
                     if not breaks or breaks[-1] != index:
@@ -524,7 +528,9 @@ def statistics(con, sid, args, trend=False):
                 sid, dict(args, device=g["device"], instance=g["instance"]), "i", "at_ms"
             )
             g["windows"] = dict(
-                con.execute(f"SELECT state,count(*) FROM incidents i WHERE {iw} GROUP BY state", ip)
+                con.execute(
+                    f"SELECT state,count(*) FROM incidents i WHERE {iw} GROUP BY state", ip
+                )
             )
             ranges = []
             for incident in con.execute(f"SELECT * FROM incidents i WHERE {iw}", ip):

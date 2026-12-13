@@ -135,7 +135,7 @@ Json metadata(const Config& cfg) {
           {"critical_names", cfg.critical_names},
           {"critical_pids", cfg.critical_pids},
           {"command_lines", cfg.command_lines},
-          {"version", "3.0"},
+          {"version", "3.1"},
           {"wire_version", 1},
           {"pids", cfg.pids},
           {"fd_every", cfg.fd_every},

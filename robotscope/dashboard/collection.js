@@ -413,7 +413,12 @@ export function collection(root) {
     stop.disabled = !d.enabled || !d.owned_running || busy;
     const kinds = d.profiles?.[mode] || [];
     profile([
-      ["环境 / 模式", (d.environment || "—") + " / " + mode],
+      [
+        "环境 / 模式",
+        S.status.public_archive
+          ? "未收录录制会话，环境与模式未知"
+          : (d.environment || "—") + " / " + mode,
+      ],
       ["配置的采集角色", kinds.join(", ") || "等待配置"],
       ["配置入口", "robotscope/config/collection.json"],
       [

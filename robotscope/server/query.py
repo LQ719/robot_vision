@@ -1,6 +1,7 @@
 """Parameterized read-only queries shared by HTTP and offline exports."""
 
 import json
+from quality import qualified
 import sqlite3
 from alerts import TYPES
 
@@ -41,7 +42,10 @@ def incident_coverage(con, incident):
 
 
 CLUES = {
-    **{k:"核对"+v[1]+"的阈值、关联链路及同一时间窗内的 CPU、队列、线程和时钟证据。" for k,v in TYPES.items()},
+    **{
+        k: "核对" + v[1] + "的阈值、关联链路及同一时间窗内的 CPU、队列、线程和时钟证据。"
+        for k, v in TYPES.items()
+    },
     "process_exited": "按 PID、start_ticks 和内核状态核对退出，再查同一时刻的进程日志或 core。",
     "process_disappeared": "按 PID 与 start_ticks 确认失去的进程实例，再核对退出日志、重启和 core。",
     "qos_incompatible": "对照直接发现的发布与订阅端点，逐对核查可靠性、持久性、类型与实际接收记录。",
@@ -81,7 +85,12 @@ def records(con, session, filters, limit=120, ascending=False):
         args.append(int(filters["pid"]))
     order = "ASC" if ascending else "DESC"
     sql = f"SELECT payload FROM records WHERE {' AND '.join(where)} ORDER BY id {order} LIMIT ?"
-    return (row[0] for row in con.execute(sql, (*args, limit)))
+    return (
+        json.dumps(qualified(json.loads(row[0])), ensure_ascii=False, separators=(",", ":"))
+        if '"npu"' in row[0]
+        else row[0]
+        for row in con.execute(sql, (*args, limit))
+    )
 
 
 def empty_result(endpoint):
@@ -189,7 +198,7 @@ def _query(con, endpoint, args):
             if size >= 6 << 20 or len(members) >= limit:
                 more = True
                 break
-            members.append(json.loads(row[0]))
+            members.append(qualified(json.loads(row[0])))
             size += len(row[0])
         trigger = con.execute(
             "SELECT json_extract(payload,'$.window_config_ms') FROM records WHERE session=? AND id=?",
@@ -200,7 +209,9 @@ def _query(con, endpoint, args):
             **dict(incident),
             records=members,
             **(
-                {"focus_records": incident_focus(con, incident)} if args.get("focus") == "1" else {}
+                {"focus_records": incident_focus(con, incident)}
+                if args.get("focus") == "1"
+                else {}
             ),
             more=more,
             coverage=incident_coverage(con, incident),
@@ -209,7 +220,9 @@ def _query(con, endpoint, args):
             **incident_bounds(con, incident),
             clues=list(
                 dict.fromkeys(
-                    CLUES[e["type"]] for e in json.loads(incident["triggers"]) if e["type"] in CLUES
+                    CLUES[e["type"]]
+                    for e in json.loads(incident["triggers"])
+                    if e["type"] in CLUES
                 )
             ),
             artifacts=[

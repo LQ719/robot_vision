@@ -1,3 +1,4 @@
+import { npuValue } from "./quality.js";
 export const valid = Number.isFinite;
 export const exceeds = (mid, value, budget) =>
   valid(value) &&
@@ -65,7 +66,7 @@ export function interfaceRate(interfaces, key, group = "external") {
       group === "all" ||
       (group === "external" ? i.name !== "lo" : i.name === group),
   );
-  if (!rows.length) return group === "external" ? 0 : null;
+  if (!rows.length) return null;
   return sumKnown(rows.map((i) => i[key + "_Bps"]));
 }
 export function metric(r, key) {
@@ -87,8 +88,14 @@ export function metric(r, key) {
     case "temp":
       return maximum((h.temperatures || []).map((t) => t.celsius));
     case "gpu":
+      return h.gpu?.load_pct;
     case "npu":
-      return h[key]?.load_pct;
+      return npuValue(h.npu);
+    case "throughput": {
+      const rx = metric(r, "rx"),
+        tx = metric(r, "tx");
+      return valid(rx) && valid(tx) ? rx + tx : null;
+    }
     case "rx":
     case "tx":
       return interfaceRate(d.network?.interfaces, key);

@@ -1,4 +1,19 @@
-# RobotScope V3.0 历史回放
+# RobotScope V3.1 历史回放
+
+本轮只生成本地文件，线上地址仍指向此前版本。旧线上快照中的 NPU 调频百分比不能用于性能判断。新旧归档使用各自的真实测量，下面的第 13、30 帧讲解专用于旧片段。
+
+## 新实测片段
+
+从仓库根目录运行以下命令，或双击已生成的单文件。原始数据库仅在验收机的忽略目录中。更换数据需要独立核对内容、来源、哈希、阶段数、任务边界、脱敏与浏览器结果，再更新 [reviewed.json](reviewed.json)。
+
+```bash
+python3 robotscope/showcase/build.py --db robotscope/data/v3.1-private/vision.sqlite --out robotscope/build-showcase-v31/index.html
+python3 robotscope/showcase/check.py "file://$PWD/robotscope/build-showcase-v31/index.html" --db robotscope/data/v3.1-private/vision.sqlite
+```
+
+这份短片段含 11 个遥测样本、58 帧视觉推理和 576 个阶段。点击「定位最慢帧」可比较第 51 帧和第 20 帧。根段内直接子阶段未覆盖时间从 1.78 ms 增至 77.36 ms，需补充埋点及调度证据。详情见[验收报告](../docs/DATA_ACCURACY_REMEDIATION.md)。
+
+## 已有线上入口
 
 **[打开在线回放](https://lq719.github.io/robot_vision/#network)** · [下载离线包](https://github.com/LQ719/robot_vision/archive/refs/heads/gh-pages.zip)
 
@@ -14,14 +29,14 @@
 
 [![同帧追踪瀑布与阶段耗时对比](screenshots/trace.png)](https://lq719.github.io/robot_vision/#latency)
 
-## 公开范围
+## 旧片段公开范围
 
-- 本次只读快照来自 RK3576 视觉测量，包含 10 个遥测采样、50 帧视觉数据、496 个追踪阶段。会话未配置业务时延预算，也未产生故障黑匣子记录。未采集的话题或指标保留原有的缺失提示。
+- 本次只读快照来自 RK3576 视觉测量，包含 10 个遥测采样、50 帧视觉数据、496 个追踪阶段。会话未配置业务时延预算。公开包未提供故障黑匣子，无法据此判断运行中有无故障。未采集的话题或指标保留原有的缺失提示。
 - 地图、11 张物体照片和 7,025 条逐帧检测摘要来自仓库中一份[独立探索任务](../../ros2_ws/exploration_runs/completed-1796965368311312355-2418)。11 组[实验归档](../docs/evidence/lab)各有独立的测量条件。请分别解读这些资料。
 - 公开版复用 [Dashboard](../dashboard) 和[服务端统计逻辑](../server/profiler.py)。浏览器在本地读取选定的快照，禁止联网查询，无法连接机器人、采集或控制设备。新采集的数据不会自动发布。
 - 构建器以只读模式打开指定数据库，检查会话、设备和记录数，过滤网络地址、主机名、启动标识、命令行、本地用户路径和 ROS 2 日志正文。公开页面中的数据可以被下载。更换归档前须复核公开内容与筛选规则。
 
-## 开发机生成与验证
+## 旧片段的构建与验证
 
 在仓库根目录执行。构建需要本次验收的原始数据库，路径见下方命令。原库保留在开发机上。构建使用 Pillow 和 PyYAML 读取地图与照片，浏览器回归测试使用 Python Playwright 和 Chromium。下面的安装命令在 Python 虚拟环境中执行。
 
@@ -40,12 +55,12 @@ python3 robotscope/showcase/check.py 'https://lq719.github.io/robot_vision/#netw
 
 ## 更新 GitHub Pages
 
-Pages 使用独立的 `gh-pages` 分支根目录。重新构建并核验 `robotscope/build-showcase/index.html` 后，可在临时目录更新该分支，保留 `.nojekyll`。下面命令只提交已检查的单个 HTML 文件。
+Pages 使用独立的 `gh-pages` 分支根目录。选择并核验目标归档后，可在临时目录更新该分支，保留 `.nojekyll`。下面命令只提交已检查的单个 HTML 文件。
 
 ```bash
 work=$(mktemp -d)
 git clone --single-branch --branch gh-pages https://github.com/LQ719/robot_vision.git "$work"
-cp robotscope/build-showcase/index.html "$work/index.html"
+cp robotscope/build-showcase-v31/index.html "$work/index.html"
 git -C "$work" add -- index.html
 git -C "$work" diff --cached --stat
 git -C "$work" commit -m "Update reviewed RobotScope history replay"

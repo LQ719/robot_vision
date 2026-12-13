@@ -58,5 +58,6 @@ class NetworkCollector {
   int64_t previous_ms_ = 0;
 };
 Json hardware();
+Json hardware_at(const fs::path& sys_class, const fs::path& debug, const fs::path& snapshot);
 Json metadata(const Config& cfg);
 }  // namespace scope

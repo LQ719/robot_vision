@@ -203,6 +203,7 @@ def summarize(values, budget=None, *, absolute=False):
         percentiles=quantiles(data, (50, 90, 95, 99, 99.9)),
         method="nearest rank · P99.9 n≥1000",
         budget_ms=budget,
+        violations=sum((abs(v) if absolute else v)>budget for v in data) if n and budget is not None else None,
         deadline_miss_rate=sum((abs(v) if absolute else v) > budget for v in data) / n
         if n and budget is not None
         else None,

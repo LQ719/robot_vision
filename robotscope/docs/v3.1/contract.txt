@@ -1,0 +1,6 @@
+A05 PASS
+A06 PASS
+A11 PASS
+A24 PASS
+A04 PASS
+PASS 36 vectors including NaN, Infinity, zero denominator, absolute and one-sided thresholds, 1105 samples and compact curves

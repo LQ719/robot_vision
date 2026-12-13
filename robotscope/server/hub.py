@@ -1,4 +1,5 @@
 import collections
+from quality import qualify
 import traces
 from alerts import Detector
 from retention import Detail
@@ -79,7 +80,7 @@ class Hub:
             now = record["receiver_mono_ms"]
             kind = record["kind"]
             if kind == "sample":
-                data = record["data"]
+                data = qualify(record["data"])
                 record["monitor"] = dict(
                     sources=[s for k, s in self.sources.items() if k[:2] == key],
                     write_ms=self.writer.write_ms,

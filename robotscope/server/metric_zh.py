@@ -13,7 +13,7 @@ NAMES = dict(
     memory_psi="内存压力",
     io_psi="I/O 压力",
     gpu_pct="GPU 负载",
-    npu_pct="NPU 负载",
+    npu_pct="NPU 平均核心负载",
     temperature="最高温度",
     runqueue_ms="累计运行队列等待",
     runtime_ms="累计线程执行时间",
@@ -105,6 +105,7 @@ SOURCES = dict(
     server="监控服务端",
 )
 FORMULAS = {
+    "hardware.npu_pct": "同一次 RKNPU 分核读数之和 / 全部核心数量。缺核不算均值，驱动忙碌率不代表理论 MAC 算力利用率",
     "process.threads": "汇总当前监控进程可见的线程数",
     "process.processes": "统计当前快照中的监控进程实例",
     "process.fd": "汇总当前监控进程可读取的文件描述符数量",

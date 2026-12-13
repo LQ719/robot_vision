@@ -46,7 +46,7 @@ export function network(root, actions) {
     pending = null,
     timer = 0,
     disposed = false;
-  if (["2.1", "3.0"].includes(S.status.version))
+  if (["2.1", "3.0", "3.1"].includes(S.status.version))
     import("../components/business.js")
       .then(({ commOverview }) => {
         if (!disposed) {
@@ -238,7 +238,7 @@ export function network(root, actions) {
       ]),
     );
     chainInfo([
-      ["遥测负载接收率", rate(c.last?.payload_Bps)],
+      ["遥测负载接收率", rate(c.stale ? null : c.last?.payload_Bps)],
       [
         "采样间隔 / 抖动",
         fmt(a.interval_ms) + " / " + fmt(a.jitter_ms) + " ms",

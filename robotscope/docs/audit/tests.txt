@@ -1,0 +1,27 @@
+基线 1fcf564，退出码 0 表示命令完成，历史库全部在副本上测试。
+robotscope	0
+100% tests passed, 0 tests failed out of 24
+Total Test time (real) =  83.38 sec
+vision-business	0
+Ran 36 tests in 0.223s
+OK
+ros-core	0
+100% tests passed, 0 tests failed out of 11
+Total Test time (real) =  61.60 sec
+browser-zh	0
+browser-stats	0
+browser-trend	0
+browser-waterfall	0
+browser-diagnosis	0
+browser-correlation	0
+browser-control	0
+browser-budget	0
+browser-empty	0
+jitter	0
+v3	0
+context	0
+profile_live	0
+alert	0
+frame	0
+replay	0
+PASS 114 vision and ROS 2 profiles against SQLite

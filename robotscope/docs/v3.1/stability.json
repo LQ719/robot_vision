@@ -1,0 +1,94 @@
+{
+  "elapsed_s": 97.35599676900078,
+  "samples": 195,
+  "missing": 1,
+  "loss": 0.00510204081632653,
+  "valid": 195,
+  "dom_samples": 159,
+  "errors": [],
+  "model_sha256": "dcd13f14741074625ffbedd7829eaceede3d3faab6cd6a333be616829ac2d197",
+  "udp_echo": 762,
+  "connections": 2,
+  "max_reconnects": 1,
+  "cut_clear": 3,
+  "recovered": 101,
+  "max_rss_kib": 4404,
+  "agent_cpu_one_core_pct": 3.7388554591421084,
+  "mean_collect_ms": 16.47850733846154,
+  "p95_collect_ms": 33.058423,
+  "peak_c": 54.538,
+  "min_available_kib": 1757640,
+  "phases": {
+    "idle": {
+      "samples": 16,
+      "calls": 0,
+      "max0": 0,
+      "max1": 0
+    },
+    "core0": {
+      "samples": 18,
+      "calls": 365,
+      "max0": 49,
+      "max1": 0
+    },
+    "drain": {
+      "samples": 12,
+      "calls": 0,
+      "max0": 50,
+      "max1": 0
+    },
+    "core1": {
+      "samples": 18,
+      "calls": 323,
+      "max0": 0,
+      "max1": 43
+    },
+    "cool": {
+      "samples": 14,
+      "calls": 0,
+      "max0": 0,
+      "max1": 43
+    },
+    "cpu_udp": {
+      "samples": 14,
+      "calls": 0,
+      "max0": 0,
+      "max1": 0
+    },
+    "before": {
+      "samples": 18,
+      "calls": 0,
+      "max0": 0,
+      "max1": 0
+    },
+    "cut": {
+      "samples": 9,
+      "calls": 0,
+      "max0": 0,
+      "max1": 0
+    },
+    "recover": {
+      "samples": 70,
+      "calls": 0,
+      "max0": 0,
+      "max1": 0
+    }
+  },
+  "median_abs_errors": {
+    "cpu0": 1.0943396226415043,
+    "cpu1": 0.9565217391304337,
+    "cpu2": 1.078167115902973,
+    "cpu3": 1.0188679245283083,
+    "cpu4": 0.8936170212765937,
+    "cpu5": 0.1736864958749358,
+    "cpu6": 0.8085106382978751,
+    "cpu7": 0.7064364207221345,
+    "process": 0.4601630054443362,
+    "main_thread": 0.10527133315192527,
+    "rx_drops": 0,
+    "rx_Bps": 2680.5431789826252,
+    "tx_drops": 0,
+    "tx_Bps": 2680.5431789826252
+  },
+  "rate_recalc_max_error": 0.0
+}

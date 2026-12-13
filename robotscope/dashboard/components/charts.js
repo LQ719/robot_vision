@@ -40,6 +40,8 @@ export function plot(
     bottom = 125,
     stampList = [],
     signature = "";
+  const tickTime = (t) =>
+    opts.axis === "event" ? fmt(t / 1000, 4) + " s" : clock(t);
   let pointer = null;
   const x = (t) => left + ((t - x0) / Math.max(1, x1 - x0)) * (end - left);
   function position(line, t) {
@@ -54,7 +56,7 @@ export function plot(
       tip.hidden = true;
       return;
     }
-    const labels = [clock(t)];
+    const labels = [tickTime(t)];
     for (const row of series) {
       let best = null;
       for (const point of row.points)
@@ -68,7 +70,7 @@ export function plot(
             " " +
             unit +
             " @" +
-            clock(best[0]),
+            tickTime(best[0]),
         );
     }
     set(tip, labels.join(" · "));
@@ -131,7 +133,7 @@ export function plot(
     );
     const y = (v) =>
       bottom - ((v - lo) / Math.max(0.0001, hi - lo)) * (bottom - 10);
-    const gridKey = [width, hi, lo, x0, x1].join();
+    const gridKey = [opts.axis, width, hi, lo, x0, x1].join();
     if (signature !== gridKey) {
       signature = gridKey;
       if (!grid.children.length) {
@@ -151,7 +153,7 @@ export function plot(
       for (let i = 0; i < 3; i++) {
         const tick = grid.children[8 + i];
         attr(tick, { x: left + ((end - left) * i) / 2, y: height - 5 });
-        set(tick, clock(x0 + ((x1 - x0) * i) / 2));
+        set(tick, tickTime(x0 + ((x1 - x0) * i) / 2));
       }
     }
     while (curves.children.length > series.length) curves.lastChild.remove();

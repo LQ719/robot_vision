@@ -47,6 +47,11 @@ const facts = {
 };
 export function incidents(root, actions) {
   const listPanel = panel(root, "故障记录", 12, "窗口按设备与 Agent 实例归档");
+  if (S.status.public_archive)
+    note(
+      listPanel,
+      "公开归档未收录故障黑匣子与原始产物，不能据此判定没有故障。",
+    );
   const list = table(
     listPanel,
     [
@@ -135,7 +140,7 @@ export function incidents(root, actions) {
         actions.jump(i.at_ms, i.device, i.instance),
       ),
     );
-    if (["2.1", "3.0"].includes(S.status.version)) {
+    if (["2.1", "3.0", "3.1"].includes(S.status.version)) {
       const link = el("a", "download", "下载诊断报告");
       link.href =
         "/api/diagnostic-report?" +
@@ -143,7 +148,8 @@ export function incidents(root, actions) {
       link.download = "";
       head.firstChild.append(link);
     }
-    if (["2.1", "3.0"].includes(S.status.version)) detailBox.prepend(head);
+    if (["2.1", "3.0", "3.1"].includes(S.status.version))
+      detailBox.prepend(head);
     const summary = kv(head),
       triggerEvents = triggers(i),
       target = triggerEvents.find((e) => e.pid != null);
@@ -185,7 +191,7 @@ export function incidents(root, actions) {
         },
       ],
       ["遥测心跳 RTT", "ms", (r) => metric(r, "rtt")],
-      ["NPU 驱动负载", "%", (r) => metric(r, "npu")],
+      ["NPU 平均核心负载", "%", (r) => metric(r, "npu")],
       ["最高温区", "°C", (r) => metric(r, "temp")],
       [
         "非回环接收",
@@ -240,7 +246,7 @@ export function incidents(root, actions) {
       ev = kv(chain);
     const checks = panel(detailBox, "核查线索", 5),
       ul = el("ul");
-    if (["2.1", "3.0"].includes(S.status.version)) {
+    if (["2.1", "3.0", "3.1"].includes(S.status.version)) {
       head.after(chain, checks);
     }
     for (const clue of i.clues || []) ul.append(el("li", "", clue));

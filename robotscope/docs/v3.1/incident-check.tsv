@@ -1,0 +1,3 @@
+试验	窗口记录数	前ms	后ms	状态	观测事件
+vision-run	46	38079	5650	partial	vision_result_timeout
+stability-render	185	59881	29872	complete	link_lost,link_restored,sequence_gap

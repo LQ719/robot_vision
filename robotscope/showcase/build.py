@@ -3,6 +3,7 @@
 import argparse
 import base64
 import gzip
+import hashlib
 import html
 import json
 import posixpath
@@ -29,7 +30,8 @@ from experiments import Experiments, Lab
 from missions import Missions
 from query import query
 
-SESSION = "40abd67214374c36993065b7ced37d2d"
+REVIEWED = json.loads((HERE / "reviewed.json").read_text())
+SESSION = REVIEWED["legacy"]["session"]
 MISSION = "completed-1796965368311312355-2418"
 DEVICE = "RK3576-benchmark"
 # Only publish the measurement chosen for the portfolio. Never scan other databases.
@@ -112,20 +114,48 @@ def asset(data, key, content):
     data["assets"][key] = [name, mime, base64.b64encode(raw).decode("ascii")]
 
 
-def telemetry(con):
+def review(db):
+    wal = Path(str(db) + "-wal")
+    if wal.exists() and wal.stat().st_size > 32:
+        raise ValueError("数据库尚有未合并的写入")
+    with db.open("rb") as f:
+        h = hashlib.sha256()
+        for block in iter(lambda: f.read(1048576), b""):
+            h.update(block)
+    for doc in REVIEWED.values():
+        if doc["sha256"] == h.hexdigest():
+            return doc
+    raise ValueError("数据库未经审核或内容已变化，禁止导出")
+
+
+def telemetry(con, reviewed=REVIEWED["legacy"]):
+    sid = reviewed["session"]
     con.row_factory = sqlite3.Row
     sessions = query(con, "sessions", {"stats": "1"})
     if (
         len(sessions) != 1
-        or sessions[0]["id"] != SESSION
-        or sessions[0]["samples"] != 10
+        or sessions[0]["id"] != sid
+        or sessions[0]["samples"] != reviewed["samples"]
     ):
-        raise ValueError("仅允许导出已审核的 10 采样视觉回放库")
-    devices = query(con, "devices", {"session": SESSION})
-    if len(devices) != 1 or devices[0]["device"] != DEVICE or sessions[0]["incidents"]:
+        raise ValueError("仅允许完整匹配已审核的视觉会话")
+    devices = query(con, "devices", {"session": sid})
+    if (
+        len(devices) != 1
+        or devices[0]["device"] != DEVICE
+        or devices[0]["instance"] != reviewed["instance"]
+        or sessions[0]["incidents"]
+    ):
         raise ValueError("归档与公开演示范围不一致")
-    scope = dict(session=SESSION, device=DEVICE, instance=devices[0]["instance"])
+    scope = dict(session=sid, device=DEVICE, instance=devices[0]["instance"])
     samples = query(con, "window", scope)["records"]
+    if len(samples) != reviewed["samples"] or any(
+        (
+            r["data"]["hardware"]["npu"].get("quality")
+            != ("valid" if reviewed == REVIEWED["v31"] else "legacy_unreliable")
+        )
+        for r in samples
+    ):
+        raise ValueError("采样数量或 NPU 数据质量与审核不符")
     events = query(con, "events", {**scope, "limit": 500})
     # Eliminate free-form logs from telemetry. Keep the type and time for replay.
     for record in samples:
@@ -137,7 +167,7 @@ def telemetry(con):
     for event in events:
         if event["type"] == "rosout":
             event["detail"] = "ROS 2 日志正文未公开"
-    # A closed range on ten snapshots has only 55 possible non-empty subsets.
+    # The reviewed clips are short. Precompute each nonempty closed sample range.
     # Reuse the server's exact CPU, process, time-weighted and histogram logic.
     ranges = {}
     for i, first in enumerate(samples):
@@ -147,18 +177,15 @@ def telemetry(con):
                 summary=query(con, "summary", args),
                 lifecycles=query(con, "lifecycles", args),
                 distributions={
-                    m: query(con, "distribution", {**args, "metric": m})
-                    for m in DISTRIBUTIONS
+                    m: query(con, "distribution", {**args, "metric": m}) for m in DISTRIBUTIONS
                 },
             )
     latest = []
-    for (at,) in con.execute(
-        "SELECT DISTINCT received_ms FROM records ORDER BY received_ms"
-    ):
+    for (at,) in con.execute("SELECT DISTINCT received_ms FROM records ORDER BY received_ms"):
         latest += query(con, "latest", {**scope, "to": at})
     with TemporaryDirectory() as tmp:
         collection = Collections(Path(tmp), False, "robot01", "simulation").view(
-            telemetry_session=SESSION
+            telemetry_session=sid
         )
     return dict(
         sessions=sessions,
@@ -170,17 +197,24 @@ def telemetry(con):
         ranges=ranges,
         collection=collection,
         metrics=dict(metrics=metrics.REGISTRY, aliases=metrics.ALIASES),
-        profile=profiles(con, scope),
+        reviewed=reviewed,
+        profile=profiles(con, scope, reviewed),
     )
 
 
-def profiles(con, scope):
+def profiles(con, scope, reviewed):
     # Same interval validation, P50 baseline, grouping and nearest snapshot as the live server.
     model = profiler.profile(con, {**scope, "context": "resource"})
     by_trace = defaultdict(list)
     spans = traces.read(con, scope)
-    if len(spans) != 496 or model["truncated"]:
-        raise ValueError("逐帧归档与审核的 496 段不符")
+    if (
+        len(spans) != reviewed["spans"]
+        or model["truncated"]
+        or len(model["points"]) != reviewed["frames"]
+        or model["normal"]["seq"] != reviewed["reference"]
+        or model["tail"][0]["seq"] != reviewed["slow"]
+    ):
+        raise ValueError("追踪范围与已审核片段不符")
     for s in spans:
         by_trace[s["trace_id"]].append(s)
     chains = {key: traces.reconstruct(rows) for key, rows in by_trace.items()}
@@ -202,9 +236,7 @@ def profiles(con, scope):
         for s in spans:
             if profiler.identity(s) == key:
                 for mid, value in profiler.values(s):
-                    points[mid].append(
-                        profiler.point(s, value if metrics.number(value) else None)
-                    )
+                    points[mid].append(profiler.point(s, value if metrics.number(value) else None))
         series[group["id"]] = points
     return dict(
         model=model,
@@ -246,6 +278,11 @@ def reports(data):
                 "photo/" + str(obj["id"]),
                 missions.asset(MISSION, "photo", obj["id"]),
             )
+    m["files"] = [
+        f
+        for f in m["files"]
+        if f["id"] in {"map", "room", "trajectory"} and f["id"] in data["assets"]
+    ]
     # Only the web projection, never the full raw JSONL, images or a directory tree.
     frames = []
     offset = 0
@@ -289,9 +326,7 @@ def modules():
                 "return publicAsset(endpoint, args);",
             )
         elif name == "pages/experiments.js":
-            code = replace(
-                code, 'location.href = asset("experiment-asset", {', "saveAsset({"
-            )
+            code = replace(code, 'location.href = asset("experiment-asset", {', "saveAsset({")
             code = replace(code, 'text: "下载原件"', 'text: "下载公开版"')
             code += """\nfunction saveAsset(args) {
               const a = document.createElement("a");
@@ -302,9 +337,7 @@ def modules():
 
         # Normalise relative module specifiers before embedding as Blob modules.
         def local(match):
-            target = posixpath.normpath(
-                posixpath.join(posixpath.dirname(name), match[2])
-            )
+            target = posixpath.normpath(posixpath.join(posixpath.dirname(name), match[2]))
             return match[1] + "rs/" + target
 
         result["rs/" + name] = re.sub(
@@ -333,11 +366,11 @@ def render(data):
         '<script type="module" src="/app.js"></script>',
         """<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' blob:; style-src 'unsafe-inline'; img-src blob: data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
     <meta name="referrer" content="no-referrer">
-    <meta name="description" content="RobotScope V3.0 · RK3576 板端实测，播放 ROS 2 通信记录，追踪视觉推理与图像排队耗时。">
+    <meta name="description" content="RobotScope V3.1 · RK3576 板端实测，播放 ROS 2 通信记录，追踪视觉推理与图像排队耗时。">
     <link rel="icon" href="data:,">""",
     )
     index = replace(
-        index, "RobotScope · 机器人运行观测与诊断", "RobotScope V3.0 · RK3576 实测回放"
+        index, "RobotScope · 机器人运行观测与诊断", "RobotScope V3.1 · RK3576 实测回放"
     )
     index = replace(index, "本机观测服务", "公开归档 · 只读")
     index = replace(
@@ -349,9 +382,7 @@ def render(data):
     public = encode(data)
     if PRIVATE.search(public):
         raise ValueError("归档仍含敏感字段")
-    packed = gzip.compress(
-        encode([data, modules()]).encode("utf-8"), compresslevel=7, mtime=0
-    )
+    packed = gzip.compress(encode([data, modules()]).encode("utf-8"), compresslevel=7, mtime=0)
     raw = base64.b64encode(packed).decode("ascii")
     loader = (HERE / "load.js").read_text()
     if "</script" in loader:
@@ -368,16 +399,17 @@ def render(data):
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser(description=__doc__)
-    ap.add_argument(
-        "--db", type=Path, default=ROOT / "data/v3-acceptance-20261213/vision.sqlite"
-    )
+    ap.add_argument("--db", type=Path, default=ROOT / "data/v3-acceptance-20261213/vision.sqlite")
     ap.add_argument("--out", type=Path, default=ROOT / "build-showcase/index.html")
     args = ap.parse_args()
+    reviewed = review(args.db)
     with closing(
-        sqlite3.connect(args.db.resolve().as_uri() + "?mode=ro", uri=True)
+        sqlite3.connect(args.db.resolve().as_uri() + "?mode=ro&immutable=1", uri=True)
     ) as connection:
         connection.execute("BEGIN")
-        data = telemetry(connection)
+        data = telemetry(connection, reviewed)
+    if review(args.db) != reviewed:
+        raise ValueError("构建期间原库发生变化")
     data["assets"] = {}
     reports(data)
     output = render(data)
@@ -388,5 +420,7 @@ if __name__ == "__main__":
         len(output.encode("utf8")),
         "bytes,",
         len(data["frames"]),
-        "archived detection frames",
+        "independent archived detections,",
+        reviewed["frames"],
+        "telemetry frames",
     )

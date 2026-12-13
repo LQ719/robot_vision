@@ -1,0 +1,45 @@
+页面	图形	图例	独算点数	SVG点数	最大坐标差px	一致
+overview	资源趋势 · %	系统 CPU · %	9	9	0.04931	True
+overview	资源趋势 · %	内存使用率 · %	10	10	0.04931	True
+overview	资源趋势 · MHz	cpu0 · MHz	10	10	0.04931	True
+overview	资源趋势 · MHz	cpu1 · MHz	10	10	0.04931	True
+overview	资源趋势 · MHz	cpu2 · MHz	10	10	0.04931	True
+overview	资源趋势 · MHz	cpu3 · MHz	10	10	0.04931	True
+overview	资源趋势 · MHz	cpu4 · MHz	10	10	0.04931	True
+overview	资源趋势 · MHz	cpu5 · MHz	10	10	0.04931	True
+overview	资源趋势 · MHz	cpu6 · MHz	10	10	0.04931	True
+overview	资源趋势 · MHz	cpu7 · MHz	10	10	0.04931	True
+overview	资源趋势 · GiB	已用 · GiB	10	10	0.04931	True
+overview	资源趋势 · GiB	可用 · GiB	10	10	0.04931	True
+overview	资源趋势 · 负载	1 分钟 · 负载	10	10	0.04931	True
+overview	资源趋势 · 负载	5 分钟 · 负载	10	10	0.04931	True
+overview	资源趋势 · 负载	15 分钟 · 负载	10	10	0.04931	True
+overview	资源趋势 · MiB/s	读取 · MiB/s	9	9	0.04931	True
+overview	资源趋势 · MiB/s	写入 · MiB/s	9	9	0.04931	True
+overview	资源趋势 · %	NPU 驱动 · %	10	10	0.04931	True
+overview	资源趋势 · %	GPU 驱动 · %	10	10	0.04931	True
+process	进程 CPU 趋势 · %	10190 · python · %	9	9	0.0452	True
+process	进程 CPU 趋势 · %	10193 · robotscope-agen · %	9	9	0.04902	True
+process	进程 RSS 趋势 · MiB	10190 · python · MiB	10	10	0.04621	True
+process	进程 RSS 趋势 · MiB	10193 · robotscope-agen · MiB	10	10	0.0452	True
+process	FD 总量趋势 · 个	监控进程 FD · 个	10	10	0.0452	True
+network	网络接口吞吐 · KiB/s	RX · KiB/s	9	9	0.04651	True
+network	网络接口吞吐 · KiB/s	TX · KiB/s	9	9	0.04745	True
+network	遥测心跳与采样抖动 · ms	RTT · ms	9	9	0.04708	True
+network	遥测心跳与采样抖动 · ms	调度抖动 · ms	10	10	0.04708	True
+robot	输入与检测输出 · FPS	输入 · FPS	5	5	0.0452	True
+robot	输入与检测输出 · FPS	输出 · FPS	5	5	0.04789	True
+robot	推理延迟 · ms	本帧 · ms	5	5	0.0452	True
+robot	推理延迟 · ms	P50 · ms	5	5	0.0452	True
+robot	推理延迟 · ms	P95 · ms	5	5	0.04792	True
+robot	推理延迟 · ms	P99 · ms	5	5	0.0452	True
+latency	时延趋势 · ms	视觉端到端时延 · ms	50	50	0.04975	True
+latency	时延趋势 · ms	模型推理调用 · ms	50	50	0.04975	True
+latency	CPU、NPU 与时延关联 · %	CPU 使用率 · %	7	7	0.04948	True
+latency	CPU、NPU 与时延关联 · %	NPU 负载 · %	7	7	0.04412	True
+latency	网络吞吐与时延关联 · KiB/s	非回环接收速率 · KiB/s	7	7	0.04572	True
+latency	网络吞吐与时延关联 · KiB/s	非回环发送速率 · KiB/s	7	7	0.04745	True
+latency	同帧队列长度 · 帧	等待队列长度 · 帧	50	50	0.04975	True
+latency	采集与遥测往返 · ms	采集耗时 · ms	10	10	0.04712	True
+latency	采集与遥测往返 · ms	遥测心跳往返时间 · ms	9	9	0.0452	True
+latency	采集端 CPU · %	CPU 使用率 · %	9	9	0.0452	True

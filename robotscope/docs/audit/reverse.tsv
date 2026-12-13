@@ -1,0 +1,2330 @@
+渲染行	页面	类型	名称	审计编号	状态	范围
+2	overview	card	系统 CPU	ui.overview.3a6895e62	PASS	代表值见指标表
+3	overview	card	内存使用	ui.overview.96b2b4aa0	PASS	代表值见指标表
+4	overview	card	NPU 负载	ui.overview.ca9a99230	CONFIRMED_BUG	代表值见指标表
+5	overview	card	最高温度	ui.overview.e6ac73fcc	CONFIRMED_BUG	代表值见指标表
+6	overview	card	非回环吞吐	ui.overview.44ae8f175	CONFIRMED_BUG	代表值见指标表
+7	overview	card	心跳 RTT	ui.overview.0d5206f1d	PASS	代表值见指标表
+8	overview	kv	当前任务	ui.overview.75db758de	BLOCKED	代表值见指标表
+9	overview	kv	运动阶段	ui.overview.3a9e40129	BLOCKED	代表值见指标表
+10	overview	kv	当前位置	ui.overview.6be6c8248	BLOCKED	代表值见指标表
+11	overview	kv	探索距离	ui.overview.b571c54d8	BLOCKED	代表值见指标表
+12	overview	kv	视觉输入 / 输出	ui.overview.c9e13e718	PASS	代表值见指标表
+13	overview	kv	推理 / 本地输入至结果	ui.overview.4e78411dc	PASS	代表值见指标表
+14	overview	kv	机器人正在做什么	ui.overview.53599e9d9	BLOCKED	代表值见指标表
+15	overview	kv	感知是否更新	ui.overview.c3d367287	BLOCKED	代表值见指标表
+16	overview	kv	设备 / 型号	ui.overview.2518e593f	PASS	代表值见指标表
+17	overview	kv	系统 / 架构	ui.overview.caea742a7	PASS	代表值见指标表
+18	overview	kv	监控进程 / 已知故障窗口	ui.overview.a0706542a	PASS	代表值见指标表
+19	overview	kv	GPU 驱动负载 / 频率	ui.overview.319a9351d	SUSPICIOUS	代表值见指标表
+20	overview	kv	磁盘可用 / 总量	ui.overview.b7462b273	PASS	代表值见指标表
+21	overview	kv	Swap 可用 / 总量	ui.overview.5becd31c1	PASS	代表值见指标表
+22	overview	kv	采集耗时 / 采样周期	ui.overview.e5cf97c44	PASS	代表值见指标表
+23	overview	kv	队列积压 / 累计丢弃	ui.overview.2c6622a4e	PASS	代表值见指标表
+24	overview	kv	冷却设备	ui.overview.33869a6e8	BLOCKED	代表值见指标表
+25	overview	table	接收时间	ui.overview.3d05ce660	BLOCKED	代表值见指标表
+26	overview	table	等级	ui.overview.337717173	BLOCKED	代表值见指标表
+27	overview	table	观测事件	ui.overview.8cf35d9f0	BLOCKED	代表值见指标表
+28	overview	table	PID	ui.overview.3f302a2a7	BLOCKED	代表值见指标表
+29	overview	table	块设备	ui.overview.dcfdbe8c6	PASS	代表值见指标表
+30	overview	table	累计读取 MiB	ui.overview.bd4a7fc9a	PASS	代表值见指标表
+31	overview	table	累计写入 MiB	ui.overview.94e1928c4	PASS	代表值见指标表
+32	overview	table	温区	ui.overview.a33dd2f91	PASS	代表值见指标表
+33	overview	table	温度 °C	ui.overview.1bbeeeb49	PASS	代表值见指标表
+34	overview	legend	系统 CPU · %	ui.overview.d9e783a3e	PASS	代表值见指标表
+35	overview	legend	内存使用率 · %	ui.overview.4253413e2	PASS	代表值见指标表
+36	overview	state	cpu0 使用率与频率	ui.overview.b309ea44c	PASS	代表值见指标表
+37	overview	state	cpu1 使用率与频率	ui.overview.a42a9aac7	PASS	代表值见指标表
+38	overview	state	cpu2 使用率与频率	ui.overview.5579b036c	PASS	代表值见指标表
+39	overview	state	cpu3 使用率与频率	ui.overview.448afa2f4	PASS	代表值见指标表
+40	overview	state	cpu4 使用率与频率	ui.overview.37d13d2d6	PASS	代表值见指标表
+41	overview	state	cpu5 使用率与频率	ui.overview.c0ebd973f	PASS	代表值见指标表
+42	overview	state	cpu6 使用率与频率	ui.overview.565b86a3b	PASS	代表值见指标表
+43	overview	state	cpu7 使用率与频率	ui.overview.50efccab0	PASS	代表值见指标表
+44	overview	state	Linux Agent	ui.overview.ccc3f4eb2	BLOCKED	代表值见指标表
+45	overview	state	遥测连接	ui.overview.2bf273f78	BLOCKED	代表值见指标表
+46	overview	state	SQLite 存储	ui.overview.5ee1089a0	BLOCKED	代表值见指标表
+47	overview	state	ROS 2 观察器	ui.overview.b0876052e	BLOCKED	代表值见指标表
+48	overview	state	相机输入	ui.overview.30b4d3b87	BLOCKED	代表值见指标表
+49	overview	state	视觉推理	ui.overview.4df91b0ad	BLOCKED	代表值见指标表
+50	overview	state	激光雷达	ui.overview.2054efadd	BLOCKED	代表值见指标表
+51	overview	state	IMU	ui.overview.c74b0a481	BLOCKED	代表值见指标表
+52	overview	state	里程计	ui.overview.0b3f5bee4	BLOCKED	代表值见指标表
+53	overview	state	自主探索	ui.overview.de2246e5c	BLOCKED	代表值见指标表
+54	overview	state	传感器录制	ui.overview.84ff32a27	BLOCKED	代表值见指标表
+55	overview	help	CPU 使用率	text.55	BLOCKED	帮助或标题本身未作数值证明
+56	overview	help	内存使用率	system.mem_pct	BLOCKED	帮助或标题本身未作数值证明
+57	overview	help	NPU 负载	ui.overview.ca9a99230	BLOCKED	帮助或标题本身未作数值证明
+58	overview	help	最高温度	ui.overview.e6ac73fcc	BLOCKED	帮助或标题本身未作数值证明
+59	overview	help	非回环接收速率	transport.rx_Bps	BLOCKED	帮助或标题本身未作数值证明
+60	overview	help	遥测心跳往返时间	text.60	BLOCKED	帮助或标题本身未作数值证明
+61	overview	plot	米制坐标地图，可拖动平移、滚轮缩放或点击查看实测要素	ui.overview.98535abe8	BLOCKED	代表值见指标表
+62	overview	plot	资源趋势 · %	ui.overview.4b2731b3b	PASS	代表值见指标表
+63	overview	panel	机器人位置与任务	text.63	BLOCKED	帮助或标题本身未作数值证明
+64	overview	panel	任务与感知	text.64	BLOCKED	帮助或标题本身未作数值证明
+65	overview	panel	当前观测能说明什么	text.65	BLOCKED	帮助或标题本身未作数值证明
+66	overview	panel	资源趋势	text.66	BLOCKED	帮助或标题本身未作数值证明
+67	overview	panel	CPU 核心	text.67	BLOCKED	帮助或标题本身未作数值证明
+68	overview	panel	机器人运行状态	text.68	BLOCKED	帮助或标题本身未作数值证明
+69	overview	panel	最近异常	text.69	BLOCKED	帮助或标题本身未作数值证明
+70	overview	panel	硬件与采集	text.70	BLOCKED	帮助或标题本身未作数值证明
+71	overview	panel	磁盘与温区	text.71	BLOCKED	帮助或标题本身未作数值证明
+72	overview.accelerator	card	系统 CPU	ui.overview.3a6895e62	BLOCKED	同名重复出现，未从代表行继承通过
+73	overview.accelerator	card	内存使用	ui.overview.96b2b4aa0	BLOCKED	同名重复出现，未从代表行继承通过
+74	overview.accelerator	card	NPU 负载	ui.overview.ca9a99230	BLOCKED	同名重复出现，未从代表行继承通过
+75	overview.accelerator	card	最高温度	ui.overview.e6ac73fcc	BLOCKED	同名重复出现，未从代表行继承通过
+76	overview.accelerator	card	非回环吞吐	ui.overview.44ae8f175	BLOCKED	同名重复出现，未从代表行继承通过
+77	overview.accelerator	card	心跳 RTT	ui.overview.0d5206f1d	BLOCKED	同名重复出现，未从代表行继承通过
+78	overview.accelerator	kv	当前任务	ui.overview.75db758de	BLOCKED	同名重复出现，未从代表行继承通过
+79	overview.accelerator	kv	运动阶段	ui.overview.3a9e40129	BLOCKED	同名重复出现，未从代表行继承通过
+80	overview.accelerator	kv	当前位置	ui.overview.6be6c8248	BLOCKED	同名重复出现，未从代表行继承通过
+81	overview.accelerator	kv	探索距离	ui.overview.b571c54d8	BLOCKED	同名重复出现，未从代表行继承通过
+82	overview.accelerator	kv	视觉输入 / 输出	ui.overview.c9e13e718	BLOCKED	同名重复出现，未从代表行继承通过
+83	overview.accelerator	kv	推理 / 本地输入至结果	ui.overview.4e78411dc	BLOCKED	同名重复出现，未从代表行继承通过
+84	overview.accelerator	kv	机器人正在做什么	ui.overview.53599e9d9	BLOCKED	同名重复出现，未从代表行继承通过
+85	overview.accelerator	kv	感知是否更新	ui.overview.c3d367287	BLOCKED	同名重复出现，未从代表行继承通过
+86	overview.accelerator	kv	设备 / 型号	ui.overview.2518e593f	BLOCKED	同名重复出现，未从代表行继承通过
+87	overview.accelerator	kv	系统 / 架构	ui.overview.caea742a7	BLOCKED	同名重复出现，未从代表行继承通过
+88	overview.accelerator	kv	监控进程 / 已知故障窗口	ui.overview.a0706542a	BLOCKED	同名重复出现，未从代表行继承通过
+89	overview.accelerator	kv	GPU 驱动负载 / 频率	ui.overview.319a9351d	BLOCKED	同名重复出现，未从代表行继承通过
+90	overview.accelerator	kv	磁盘可用 / 总量	ui.overview.b7462b273	BLOCKED	同名重复出现，未从代表行继承通过
+91	overview.accelerator	kv	Swap 可用 / 总量	ui.overview.5becd31c1	BLOCKED	同名重复出现，未从代表行继承通过
+92	overview.accelerator	kv	采集耗时 / 采样周期	ui.overview.e5cf97c44	BLOCKED	同名重复出现，未从代表行继承通过
+93	overview.accelerator	kv	队列积压 / 累计丢弃	ui.overview.2c6622a4e	BLOCKED	同名重复出现，未从代表行继承通过
+94	overview.accelerator	kv	冷却设备	ui.overview.33869a6e8	BLOCKED	同名重复出现，未从代表行继承通过
+95	overview.accelerator	table	接收时间	ui.overview.3d05ce660	BLOCKED	同名重复出现，未从代表行继承通过
+96	overview.accelerator	table	等级	ui.overview.337717173	BLOCKED	同名重复出现，未从代表行继承通过
+97	overview.accelerator	table	观测事件	ui.overview.8cf35d9f0	BLOCKED	同名重复出现，未从代表行继承通过
+98	overview.accelerator	table	PID	ui.overview.3f302a2a7	BLOCKED	同名重复出现，未从代表行继承通过
+99	overview.accelerator	table	块设备	ui.overview.dcfdbe8c6	BLOCKED	同名重复出现，未从代表行继承通过
+100	overview.accelerator	table	累计读取 MiB	ui.overview.bd4a7fc9a	BLOCKED	同名重复出现，未从代表行继承通过
+101	overview.accelerator	table	累计写入 MiB	ui.overview.94e1928c4	BLOCKED	同名重复出现，未从代表行继承通过
+102	overview.accelerator	table	温区	ui.overview.a33dd2f91	BLOCKED	同名重复出现，未从代表行继承通过
+103	overview.accelerator	table	温度 °C	ui.overview.1bbeeeb49	BLOCKED	同名重复出现，未从代表行继承通过
+104	overview.accelerator	legend	NPU 驱动 · %	ui.overview.bb80fd201	CONFIRMED_BUG	代表值见指标表
+105	overview.accelerator	legend	GPU 驱动 · %	ui.overview.9d132ad97	SUSPICIOUS	代表值见指标表
+106	overview.accelerator	state	cpu0 使用率与频率	ui.overview.b309ea44c	BLOCKED	同名重复出现，未从代表行继承通过
+107	overview.accelerator	state	cpu1 使用率与频率	ui.overview.a42a9aac7	BLOCKED	同名重复出现，未从代表行继承通过
+108	overview.accelerator	state	cpu2 使用率与频率	ui.overview.5579b036c	BLOCKED	同名重复出现，未从代表行继承通过
+109	overview.accelerator	state	cpu3 使用率与频率	ui.overview.448afa2f4	BLOCKED	同名重复出现，未从代表行继承通过
+110	overview.accelerator	state	cpu4 使用率与频率	ui.overview.37d13d2d6	BLOCKED	同名重复出现，未从代表行继承通过
+111	overview.accelerator	state	cpu5 使用率与频率	ui.overview.c0ebd973f	BLOCKED	同名重复出现，未从代表行继承通过
+112	overview.accelerator	state	cpu6 使用率与频率	ui.overview.565b86a3b	BLOCKED	同名重复出现，未从代表行继承通过
+113	overview.accelerator	state	cpu7 使用率与频率	ui.overview.50efccab0	BLOCKED	同名重复出现，未从代表行继承通过
+114	overview.accelerator	state	Linux Agent	ui.overview.ccc3f4eb2	BLOCKED	同名重复出现，未从代表行继承通过
+115	overview.accelerator	state	遥测连接	ui.overview.2bf273f78	BLOCKED	同名重复出现，未从代表行继承通过
+116	overview.accelerator	state	SQLite 存储	ui.overview.5ee1089a0	BLOCKED	同名重复出现，未从代表行继承通过
+117	overview.accelerator	state	ROS 2 观察器	ui.overview.b0876052e	BLOCKED	同名重复出现，未从代表行继承通过
+118	overview.accelerator	state	相机输入	ui.overview.30b4d3b87	BLOCKED	同名重复出现，未从代表行继承通过
+119	overview.accelerator	state	视觉推理	ui.overview.4df91b0ad	BLOCKED	同名重复出现，未从代表行继承通过
+120	overview.accelerator	state	激光雷达	ui.overview.2054efadd	BLOCKED	同名重复出现，未从代表行继承通过
+121	overview.accelerator	state	IMU	ui.overview.c74b0a481	BLOCKED	同名重复出现，未从代表行继承通过
+122	overview.accelerator	state	里程计	ui.overview.0b3f5bee4	BLOCKED	同名重复出现，未从代表行继承通过
+123	overview.accelerator	state	自主探索	ui.overview.de2246e5c	BLOCKED	同名重复出现，未从代表行继承通过
+124	overview.accelerator	state	传感器录制	ui.overview.84ff32a27	BLOCKED	同名重复出现，未从代表行继承通过
+125	overview.accelerator	help	CPU 使用率	text.125	BLOCKED	帮助或标题本身未作数值证明
+126	overview.accelerator	help	内存使用率	system.mem_pct	BLOCKED	帮助或标题本身未作数值证明
+127	overview.accelerator	help	NPU 负载	ui.overview.ca9a99230	BLOCKED	帮助或标题本身未作数值证明
+128	overview.accelerator	help	最高温度	ui.overview.e6ac73fcc	BLOCKED	帮助或标题本身未作数值证明
+129	overview.accelerator	help	非回环接收速率	transport.rx_Bps	BLOCKED	帮助或标题本身未作数值证明
+130	overview.accelerator	help	遥测心跳往返时间	text.130	BLOCKED	帮助或标题本身未作数值证明
+131	overview.accelerator	plot	米制坐标地图，可拖动平移、滚轮缩放或点击查看实测要素	ui.overview.98535abe8	BLOCKED	同名重复出现，未从代表行继承通过
+132	overview.accelerator	plot	资源趋势 · %	ui.overview.4b2731b3b	BLOCKED	同名重复出现，未从代表行继承通过
+133	overview.accelerator	panel	机器人位置与任务	text.133	BLOCKED	帮助或标题本身未作数值证明
+134	overview.accelerator	panel	任务与感知	text.134	BLOCKED	帮助或标题本身未作数值证明
+135	overview.accelerator	panel	当前观测能说明什么	text.135	BLOCKED	帮助或标题本身未作数值证明
+136	overview.accelerator	panel	资源趋势	text.136	BLOCKED	帮助或标题本身未作数值证明
+137	overview.accelerator	panel	CPU 核心	text.137	BLOCKED	帮助或标题本身未作数值证明
+138	overview.accelerator	panel	机器人运行状态	text.138	BLOCKED	帮助或标题本身未作数值证明
+139	overview.accelerator	panel	最近异常	text.139	BLOCKED	帮助或标题本身未作数值证明
+140	overview.accelerator	panel	硬件与采集	text.140	BLOCKED	帮助或标题本身未作数值证明
+141	overview.accelerator	panel	磁盘与温区	text.141	BLOCKED	帮助或标题本身未作数值证明
+142	overview.freq	card	系统 CPU	ui.overview.3a6895e62	BLOCKED	同名重复出现，未从代表行继承通过
+143	overview.freq	card	内存使用	ui.overview.96b2b4aa0	BLOCKED	同名重复出现，未从代表行继承通过
+144	overview.freq	card	NPU 负载	ui.overview.ca9a99230	BLOCKED	同名重复出现，未从代表行继承通过
+145	overview.freq	card	最高温度	ui.overview.e6ac73fcc	BLOCKED	同名重复出现，未从代表行继承通过
+146	overview.freq	card	非回环吞吐	ui.overview.44ae8f175	BLOCKED	同名重复出现，未从代表行继承通过
+147	overview.freq	card	心跳 RTT	ui.overview.0d5206f1d	BLOCKED	同名重复出现，未从代表行继承通过
+148	overview.freq	kv	当前任务	ui.overview.75db758de	BLOCKED	同名重复出现，未从代表行继承通过
+149	overview.freq	kv	运动阶段	ui.overview.3a9e40129	BLOCKED	同名重复出现，未从代表行继承通过
+150	overview.freq	kv	当前位置	ui.overview.6be6c8248	BLOCKED	同名重复出现，未从代表行继承通过
+151	overview.freq	kv	探索距离	ui.overview.b571c54d8	BLOCKED	同名重复出现，未从代表行继承通过
+152	overview.freq	kv	视觉输入 / 输出	ui.overview.c9e13e718	BLOCKED	同名重复出现，未从代表行继承通过
+153	overview.freq	kv	推理 / 本地输入至结果	ui.overview.4e78411dc	BLOCKED	同名重复出现，未从代表行继承通过
+154	overview.freq	kv	机器人正在做什么	ui.overview.53599e9d9	BLOCKED	同名重复出现，未从代表行继承通过
+155	overview.freq	kv	感知是否更新	ui.overview.c3d367287	BLOCKED	同名重复出现，未从代表行继承通过
+156	overview.freq	kv	设备 / 型号	ui.overview.2518e593f	BLOCKED	同名重复出现，未从代表行继承通过
+157	overview.freq	kv	系统 / 架构	ui.overview.caea742a7	BLOCKED	同名重复出现，未从代表行继承通过
+158	overview.freq	kv	监控进程 / 已知故障窗口	ui.overview.a0706542a	BLOCKED	同名重复出现，未从代表行继承通过
+159	overview.freq	kv	GPU 驱动负载 / 频率	ui.overview.319a9351d	BLOCKED	同名重复出现，未从代表行继承通过
+160	overview.freq	kv	磁盘可用 / 总量	ui.overview.b7462b273	BLOCKED	同名重复出现，未从代表行继承通过
+161	overview.freq	kv	Swap 可用 / 总量	ui.overview.5becd31c1	BLOCKED	同名重复出现，未从代表行继承通过
+162	overview.freq	kv	采集耗时 / 采样周期	ui.overview.e5cf97c44	BLOCKED	同名重复出现，未从代表行继承通过
+163	overview.freq	kv	队列积压 / 累计丢弃	ui.overview.2c6622a4e	BLOCKED	同名重复出现，未从代表行继承通过
+164	overview.freq	kv	冷却设备	ui.overview.33869a6e8	BLOCKED	同名重复出现，未从代表行继承通过
+165	overview.freq	table	接收时间	ui.overview.3d05ce660	BLOCKED	同名重复出现，未从代表行继承通过
+166	overview.freq	table	等级	ui.overview.337717173	BLOCKED	同名重复出现，未从代表行继承通过
+167	overview.freq	table	观测事件	ui.overview.8cf35d9f0	BLOCKED	同名重复出现，未从代表行继承通过
+168	overview.freq	table	PID	ui.overview.3f302a2a7	BLOCKED	同名重复出现，未从代表行继承通过
+169	overview.freq	table	块设备	ui.overview.dcfdbe8c6	BLOCKED	同名重复出现，未从代表行继承通过
+170	overview.freq	table	累计读取 MiB	ui.overview.bd4a7fc9a	BLOCKED	同名重复出现，未从代表行继承通过
+171	overview.freq	table	累计写入 MiB	ui.overview.94e1928c4	BLOCKED	同名重复出现，未从代表行继承通过
+172	overview.freq	table	温区	ui.overview.a33dd2f91	BLOCKED	同名重复出现，未从代表行继承通过
+173	overview.freq	table	温度 °C	ui.overview.1bbeeeb49	BLOCKED	同名重复出现，未从代表行继承通过
+174	overview.freq	legend	cpu0 · MHz	ui.overview.7d6564335	PASS	代表值见指标表
+175	overview.freq	legend	cpu1 · MHz	ui.overview.f2fa6bcdc	PASS	代表值见指标表
+176	overview.freq	legend	cpu2 · MHz	ui.overview.47db7146c	PASS	代表值见指标表
+177	overview.freq	legend	cpu3 · MHz	ui.overview.e20126fcb	PASS	代表值见指标表
+178	overview.freq	legend	cpu4 · MHz	ui.overview.503923e20	PASS	代表值见指标表
+179	overview.freq	legend	cpu5 · MHz	ui.overview.28016a774	PASS	代表值见指标表
+180	overview.freq	legend	cpu6 · MHz	ui.overview.2aa0d16df	PASS	代表值见指标表
+181	overview.freq	legend	cpu7 · MHz	ui.overview.68cc55b8f	PASS	代表值见指标表
+182	overview.freq	state	cpu0 使用率与频率	ui.overview.b309ea44c	BLOCKED	同名重复出现，未从代表行继承通过
+183	overview.freq	state	cpu1 使用率与频率	ui.overview.a42a9aac7	BLOCKED	同名重复出现，未从代表行继承通过
+184	overview.freq	state	cpu2 使用率与频率	ui.overview.5579b036c	BLOCKED	同名重复出现，未从代表行继承通过
+185	overview.freq	state	cpu3 使用率与频率	ui.overview.448afa2f4	BLOCKED	同名重复出现，未从代表行继承通过
+186	overview.freq	state	cpu4 使用率与频率	ui.overview.37d13d2d6	BLOCKED	同名重复出现，未从代表行继承通过
+187	overview.freq	state	cpu5 使用率与频率	ui.overview.c0ebd973f	BLOCKED	同名重复出现，未从代表行继承通过
+188	overview.freq	state	cpu6 使用率与频率	ui.overview.565b86a3b	BLOCKED	同名重复出现，未从代表行继承通过
+189	overview.freq	state	cpu7 使用率与频率	ui.overview.50efccab0	BLOCKED	同名重复出现，未从代表行继承通过
+190	overview.freq	state	Linux Agent	ui.overview.ccc3f4eb2	BLOCKED	同名重复出现，未从代表行继承通过
+191	overview.freq	state	遥测连接	ui.overview.2bf273f78	BLOCKED	同名重复出现，未从代表行继承通过
+192	overview.freq	state	SQLite 存储	ui.overview.5ee1089a0	BLOCKED	同名重复出现，未从代表行继承通过
+193	overview.freq	state	ROS 2 观察器	ui.overview.b0876052e	BLOCKED	同名重复出现，未从代表行继承通过
+194	overview.freq	state	相机输入	ui.overview.30b4d3b87	BLOCKED	同名重复出现，未从代表行继承通过
+195	overview.freq	state	视觉推理	ui.overview.4df91b0ad	BLOCKED	同名重复出现，未从代表行继承通过
+196	overview.freq	state	激光雷达	ui.overview.2054efadd	BLOCKED	同名重复出现，未从代表行继承通过
+197	overview.freq	state	IMU	ui.overview.c74b0a481	BLOCKED	同名重复出现，未从代表行继承通过
+198	overview.freq	state	里程计	ui.overview.0b3f5bee4	BLOCKED	同名重复出现，未从代表行继承通过
+199	overview.freq	state	自主探索	ui.overview.de2246e5c	BLOCKED	同名重复出现，未从代表行继承通过
+200	overview.freq	state	传感器录制	ui.overview.84ff32a27	BLOCKED	同名重复出现，未从代表行继承通过
+201	overview.freq	help	CPU 使用率	text.201	BLOCKED	帮助或标题本身未作数值证明
+202	overview.freq	help	内存使用率	system.mem_pct	BLOCKED	帮助或标题本身未作数值证明
+203	overview.freq	help	NPU 负载	ui.overview.ca9a99230	BLOCKED	帮助或标题本身未作数值证明
+204	overview.freq	help	最高温度	ui.overview.e6ac73fcc	BLOCKED	帮助或标题本身未作数值证明
+205	overview.freq	help	非回环接收速率	transport.rx_Bps	BLOCKED	帮助或标题本身未作数值证明
+206	overview.freq	help	遥测心跳往返时间	text.206	BLOCKED	帮助或标题本身未作数值证明
+207	overview.freq	plot	米制坐标地图，可拖动平移、滚轮缩放或点击查看实测要素	ui.overview.98535abe8	BLOCKED	同名重复出现，未从代表行继承通过
+208	overview.freq	plot	资源趋势 · MHz	ui.overview.5de85a0a2	PASS	代表值见指标表
+209	overview.freq	panel	机器人位置与任务	text.209	BLOCKED	帮助或标题本身未作数值证明
+210	overview.freq	panel	任务与感知	text.210	BLOCKED	帮助或标题本身未作数值证明
+211	overview.freq	panel	当前观测能说明什么	text.211	BLOCKED	帮助或标题本身未作数值证明
+212	overview.freq	panel	资源趋势	text.212	BLOCKED	帮助或标题本身未作数值证明
+213	overview.freq	panel	CPU 核心	text.213	BLOCKED	帮助或标题本身未作数值证明
+214	overview.freq	panel	机器人运行状态	text.214	BLOCKED	帮助或标题本身未作数值证明
+215	overview.freq	panel	最近异常	text.215	BLOCKED	帮助或标题本身未作数值证明
+216	overview.freq	panel	硬件与采集	text.216	BLOCKED	帮助或标题本身未作数值证明
+217	overview.freq	panel	磁盘与温区	text.217	BLOCKED	帮助或标题本身未作数值证明
+218	overview.memory	card	系统 CPU	ui.overview.3a6895e62	BLOCKED	同名重复出现，未从代表行继承通过
+219	overview.memory	card	内存使用	ui.overview.96b2b4aa0	BLOCKED	同名重复出现，未从代表行继承通过
+220	overview.memory	card	NPU 负载	ui.overview.ca9a99230	BLOCKED	同名重复出现，未从代表行继承通过
+221	overview.memory	card	最高温度	ui.overview.e6ac73fcc	BLOCKED	同名重复出现，未从代表行继承通过
+222	overview.memory	card	非回环吞吐	ui.overview.44ae8f175	BLOCKED	同名重复出现，未从代表行继承通过
+223	overview.memory	card	心跳 RTT	ui.overview.0d5206f1d	BLOCKED	同名重复出现，未从代表行继承通过
+224	overview.memory	kv	当前任务	ui.overview.75db758de	BLOCKED	同名重复出现，未从代表行继承通过
+225	overview.memory	kv	运动阶段	ui.overview.3a9e40129	BLOCKED	同名重复出现，未从代表行继承通过
+226	overview.memory	kv	当前位置	ui.overview.6be6c8248	BLOCKED	同名重复出现，未从代表行继承通过
+227	overview.memory	kv	探索距离	ui.overview.b571c54d8	BLOCKED	同名重复出现，未从代表行继承通过
+228	overview.memory	kv	视觉输入 / 输出	ui.overview.c9e13e718	BLOCKED	同名重复出现，未从代表行继承通过
+229	overview.memory	kv	推理 / 本地输入至结果	ui.overview.4e78411dc	BLOCKED	同名重复出现，未从代表行继承通过
+230	overview.memory	kv	机器人正在做什么	ui.overview.53599e9d9	BLOCKED	同名重复出现，未从代表行继承通过
+231	overview.memory	kv	感知是否更新	ui.overview.c3d367287	BLOCKED	同名重复出现，未从代表行继承通过
+232	overview.memory	kv	设备 / 型号	ui.overview.2518e593f	BLOCKED	同名重复出现，未从代表行继承通过
+233	overview.memory	kv	系统 / 架构	ui.overview.caea742a7	BLOCKED	同名重复出现，未从代表行继承通过
+234	overview.memory	kv	监控进程 / 已知故障窗口	ui.overview.a0706542a	BLOCKED	同名重复出现，未从代表行继承通过
+235	overview.memory	kv	GPU 驱动负载 / 频率	ui.overview.319a9351d	BLOCKED	同名重复出现，未从代表行继承通过
+236	overview.memory	kv	磁盘可用 / 总量	ui.overview.b7462b273	BLOCKED	同名重复出现，未从代表行继承通过
+237	overview.memory	kv	Swap 可用 / 总量	ui.overview.5becd31c1	BLOCKED	同名重复出现，未从代表行继承通过
+238	overview.memory	kv	采集耗时 / 采样周期	ui.overview.e5cf97c44	BLOCKED	同名重复出现，未从代表行继承通过
+239	overview.memory	kv	队列积压 / 累计丢弃	ui.overview.2c6622a4e	BLOCKED	同名重复出现，未从代表行继承通过
+240	overview.memory	kv	冷却设备	ui.overview.33869a6e8	BLOCKED	同名重复出现，未从代表行继承通过
+241	overview.memory	table	接收时间	ui.overview.3d05ce660	BLOCKED	同名重复出现，未从代表行继承通过
+242	overview.memory	table	等级	ui.overview.337717173	BLOCKED	同名重复出现，未从代表行继承通过
+243	overview.memory	table	观测事件	ui.overview.8cf35d9f0	BLOCKED	同名重复出现，未从代表行继承通过
+244	overview.memory	table	PID	ui.overview.3f302a2a7	BLOCKED	同名重复出现，未从代表行继承通过
+245	overview.memory	table	块设备	ui.overview.dcfdbe8c6	BLOCKED	同名重复出现，未从代表行继承通过
+246	overview.memory	table	累计读取 MiB	ui.overview.bd4a7fc9a	BLOCKED	同名重复出现，未从代表行继承通过
+247	overview.memory	table	累计写入 MiB	ui.overview.94e1928c4	BLOCKED	同名重复出现，未从代表行继承通过
+248	overview.memory	table	温区	ui.overview.a33dd2f91	BLOCKED	同名重复出现，未从代表行继承通过
+249	overview.memory	table	温度 °C	ui.overview.1bbeeeb49	BLOCKED	同名重复出现，未从代表行继承通过
+250	overview.memory	legend	已用 · GiB	ui.overview.4b563c4d6	PASS	代表值见指标表
+251	overview.memory	legend	可用 · GiB	ui.overview.a8b1f8dec	PASS	代表值见指标表
+252	overview.memory	state	cpu0 使用率与频率	ui.overview.b309ea44c	BLOCKED	同名重复出现，未从代表行继承通过
+253	overview.memory	state	cpu1 使用率与频率	ui.overview.a42a9aac7	BLOCKED	同名重复出现，未从代表行继承通过
+254	overview.memory	state	cpu2 使用率与频率	ui.overview.5579b036c	BLOCKED	同名重复出现，未从代表行继承通过
+255	overview.memory	state	cpu3 使用率与频率	ui.overview.448afa2f4	BLOCKED	同名重复出现，未从代表行继承通过
+256	overview.memory	state	cpu4 使用率与频率	ui.overview.37d13d2d6	BLOCKED	同名重复出现，未从代表行继承通过
+257	overview.memory	state	cpu5 使用率与频率	ui.overview.c0ebd973f	BLOCKED	同名重复出现，未从代表行继承通过
+258	overview.memory	state	cpu6 使用率与频率	ui.overview.565b86a3b	BLOCKED	同名重复出现，未从代表行继承通过
+259	overview.memory	state	cpu7 使用率与频率	ui.overview.50efccab0	BLOCKED	同名重复出现，未从代表行继承通过
+260	overview.memory	state	Linux Agent	ui.overview.ccc3f4eb2	BLOCKED	同名重复出现，未从代表行继承通过
+261	overview.memory	state	遥测连接	ui.overview.2bf273f78	BLOCKED	同名重复出现，未从代表行继承通过
+262	overview.memory	state	SQLite 存储	ui.overview.5ee1089a0	BLOCKED	同名重复出现，未从代表行继承通过
+263	overview.memory	state	ROS 2 观察器	ui.overview.b0876052e	BLOCKED	同名重复出现，未从代表行继承通过
+264	overview.memory	state	相机输入	ui.overview.30b4d3b87	BLOCKED	同名重复出现，未从代表行继承通过
+265	overview.memory	state	视觉推理	ui.overview.4df91b0ad	BLOCKED	同名重复出现，未从代表行继承通过
+266	overview.memory	state	激光雷达	ui.overview.2054efadd	BLOCKED	同名重复出现，未从代表行继承通过
+267	overview.memory	state	IMU	ui.overview.c74b0a481	BLOCKED	同名重复出现，未从代表行继承通过
+268	overview.memory	state	里程计	ui.overview.0b3f5bee4	BLOCKED	同名重复出现，未从代表行继承通过
+269	overview.memory	state	自主探索	ui.overview.de2246e5c	BLOCKED	同名重复出现，未从代表行继承通过
+270	overview.memory	state	传感器录制	ui.overview.84ff32a27	BLOCKED	同名重复出现，未从代表行继承通过
+271	overview.memory	help	CPU 使用率	text.271	BLOCKED	帮助或标题本身未作数值证明
+272	overview.memory	help	内存使用率	system.mem_pct	BLOCKED	帮助或标题本身未作数值证明
+273	overview.memory	help	NPU 负载	ui.overview.ca9a99230	BLOCKED	帮助或标题本身未作数值证明
+274	overview.memory	help	最高温度	ui.overview.e6ac73fcc	BLOCKED	帮助或标题本身未作数值证明
+275	overview.memory	help	非回环接收速率	transport.rx_Bps	BLOCKED	帮助或标题本身未作数值证明
+276	overview.memory	help	遥测心跳往返时间	text.276	BLOCKED	帮助或标题本身未作数值证明
+277	overview.memory	plot	米制坐标地图，可拖动平移、滚轮缩放或点击查看实测要素	ui.overview.98535abe8	BLOCKED	同名重复出现，未从代表行继承通过
+278	overview.memory	plot	资源趋势 · GiB	ui.overview.f453dca5e	PASS	代表值见指标表
+279	overview.memory	panel	机器人位置与任务	text.279	BLOCKED	帮助或标题本身未作数值证明
+280	overview.memory	panel	任务与感知	text.280	BLOCKED	帮助或标题本身未作数值证明
+281	overview.memory	panel	当前观测能说明什么	text.281	BLOCKED	帮助或标题本身未作数值证明
+282	overview.memory	panel	资源趋势	text.282	BLOCKED	帮助或标题本身未作数值证明
+283	overview.memory	panel	CPU 核心	text.283	BLOCKED	帮助或标题本身未作数值证明
+284	overview.memory	panel	机器人运行状态	text.284	BLOCKED	帮助或标题本身未作数值证明
+285	overview.memory	panel	最近异常	text.285	BLOCKED	帮助或标题本身未作数值证明
+286	overview.memory	panel	硬件与采集	text.286	BLOCKED	帮助或标题本身未作数值证明
+287	overview.memory	panel	磁盘与温区	text.287	BLOCKED	帮助或标题本身未作数值证明
+288	overview.load	card	系统 CPU	ui.overview.3a6895e62	BLOCKED	同名重复出现，未从代表行继承通过
+289	overview.load	card	内存使用	ui.overview.96b2b4aa0	BLOCKED	同名重复出现，未从代表行继承通过
+290	overview.load	card	NPU 负载	ui.overview.ca9a99230	BLOCKED	同名重复出现，未从代表行继承通过
+291	overview.load	card	最高温度	ui.overview.e6ac73fcc	BLOCKED	同名重复出现，未从代表行继承通过
+292	overview.load	card	非回环吞吐	ui.overview.44ae8f175	BLOCKED	同名重复出现，未从代表行继承通过
+293	overview.load	card	心跳 RTT	ui.overview.0d5206f1d	BLOCKED	同名重复出现，未从代表行继承通过
+294	overview.load	kv	当前任务	ui.overview.75db758de	BLOCKED	同名重复出现，未从代表行继承通过
+295	overview.load	kv	运动阶段	ui.overview.3a9e40129	BLOCKED	同名重复出现，未从代表行继承通过
+296	overview.load	kv	当前位置	ui.overview.6be6c8248	BLOCKED	同名重复出现，未从代表行继承通过
+297	overview.load	kv	探索距离	ui.overview.b571c54d8	BLOCKED	同名重复出现，未从代表行继承通过
+298	overview.load	kv	视觉输入 / 输出	ui.overview.c9e13e718	BLOCKED	同名重复出现，未从代表行继承通过
+299	overview.load	kv	推理 / 本地输入至结果	ui.overview.4e78411dc	BLOCKED	同名重复出现，未从代表行继承通过
+300	overview.load	kv	机器人正在做什么	ui.overview.53599e9d9	BLOCKED	同名重复出现，未从代表行继承通过
+301	overview.load	kv	感知是否更新	ui.overview.c3d367287	BLOCKED	同名重复出现，未从代表行继承通过
+302	overview.load	kv	设备 / 型号	ui.overview.2518e593f	BLOCKED	同名重复出现，未从代表行继承通过
+303	overview.load	kv	系统 / 架构	ui.overview.caea742a7	BLOCKED	同名重复出现，未从代表行继承通过
+304	overview.load	kv	监控进程 / 已知故障窗口	ui.overview.a0706542a	BLOCKED	同名重复出现，未从代表行继承通过
+305	overview.load	kv	GPU 驱动负载 / 频率	ui.overview.319a9351d	BLOCKED	同名重复出现，未从代表行继承通过
+306	overview.load	kv	磁盘可用 / 总量	ui.overview.b7462b273	BLOCKED	同名重复出现，未从代表行继承通过
+307	overview.load	kv	Swap 可用 / 总量	ui.overview.5becd31c1	BLOCKED	同名重复出现，未从代表行继承通过
+308	overview.load	kv	采集耗时 / 采样周期	ui.overview.e5cf97c44	BLOCKED	同名重复出现，未从代表行继承通过
+309	overview.load	kv	队列积压 / 累计丢弃	ui.overview.2c6622a4e	BLOCKED	同名重复出现，未从代表行继承通过
+310	overview.load	kv	冷却设备	ui.overview.33869a6e8	BLOCKED	同名重复出现，未从代表行继承通过
+311	overview.load	table	接收时间	ui.overview.3d05ce660	BLOCKED	同名重复出现，未从代表行继承通过
+312	overview.load	table	等级	ui.overview.337717173	BLOCKED	同名重复出现，未从代表行继承通过
+313	overview.load	table	观测事件	ui.overview.8cf35d9f0	BLOCKED	同名重复出现，未从代表行继承通过
+314	overview.load	table	PID	ui.overview.3f302a2a7	BLOCKED	同名重复出现，未从代表行继承通过
+315	overview.load	table	块设备	ui.overview.dcfdbe8c6	BLOCKED	同名重复出现，未从代表行继承通过
+316	overview.load	table	累计读取 MiB	ui.overview.bd4a7fc9a	BLOCKED	同名重复出现，未从代表行继承通过
+317	overview.load	table	累计写入 MiB	ui.overview.94e1928c4	BLOCKED	同名重复出现，未从代表行继承通过
+318	overview.load	table	温区	ui.overview.a33dd2f91	BLOCKED	同名重复出现，未从代表行继承通过
+319	overview.load	table	温度 °C	ui.overview.1bbeeeb49	BLOCKED	同名重复出现，未从代表行继承通过
+320	overview.load	legend	1 分钟 · 负载	ui.overview.705927173	PASS	代表值见指标表
+321	overview.load	legend	5 分钟 · 负载	ui.overview.dc60fb20e	PASS	代表值见指标表
+322	overview.load	legend	15 分钟 · 负载	ui.overview.0334659cf	PASS	代表值见指标表
+323	overview.load	state	cpu0 使用率与频率	ui.overview.b309ea44c	BLOCKED	同名重复出现，未从代表行继承通过
+324	overview.load	state	cpu1 使用率与频率	ui.overview.a42a9aac7	BLOCKED	同名重复出现，未从代表行继承通过
+325	overview.load	state	cpu2 使用率与频率	ui.overview.5579b036c	BLOCKED	同名重复出现，未从代表行继承通过
+326	overview.load	state	cpu3 使用率与频率	ui.overview.448afa2f4	BLOCKED	同名重复出现，未从代表行继承通过
+327	overview.load	state	cpu4 使用率与频率	ui.overview.37d13d2d6	BLOCKED	同名重复出现，未从代表行继承通过
+328	overview.load	state	cpu5 使用率与频率	ui.overview.c0ebd973f	BLOCKED	同名重复出现，未从代表行继承通过
+329	overview.load	state	cpu6 使用率与频率	ui.overview.565b86a3b	BLOCKED	同名重复出现，未从代表行继承通过
+330	overview.load	state	cpu7 使用率与频率	ui.overview.50efccab0	BLOCKED	同名重复出现，未从代表行继承通过
+331	overview.load	state	Linux Agent	ui.overview.ccc3f4eb2	BLOCKED	同名重复出现，未从代表行继承通过
+332	overview.load	state	遥测连接	ui.overview.2bf273f78	BLOCKED	同名重复出现，未从代表行继承通过
+333	overview.load	state	SQLite 存储	ui.overview.5ee1089a0	BLOCKED	同名重复出现，未从代表行继承通过
+334	overview.load	state	ROS 2 观察器	ui.overview.b0876052e	BLOCKED	同名重复出现，未从代表行继承通过
+335	overview.load	state	相机输入	ui.overview.30b4d3b87	BLOCKED	同名重复出现，未从代表行继承通过
+336	overview.load	state	视觉推理	ui.overview.4df91b0ad	BLOCKED	同名重复出现，未从代表行继承通过
+337	overview.load	state	激光雷达	ui.overview.2054efadd	BLOCKED	同名重复出现，未从代表行继承通过
+338	overview.load	state	IMU	ui.overview.c74b0a481	BLOCKED	同名重复出现，未从代表行继承通过
+339	overview.load	state	里程计	ui.overview.0b3f5bee4	BLOCKED	同名重复出现，未从代表行继承通过
+340	overview.load	state	自主探索	ui.overview.de2246e5c	BLOCKED	同名重复出现，未从代表行继承通过
+341	overview.load	state	传感器录制	ui.overview.84ff32a27	BLOCKED	同名重复出现，未从代表行继承通过
+342	overview.load	help	CPU 使用率	text.342	BLOCKED	帮助或标题本身未作数值证明
+343	overview.load	help	内存使用率	system.mem_pct	BLOCKED	帮助或标题本身未作数值证明
+344	overview.load	help	NPU 负载	ui.overview.ca9a99230	BLOCKED	帮助或标题本身未作数值证明
+345	overview.load	help	最高温度	ui.overview.e6ac73fcc	BLOCKED	帮助或标题本身未作数值证明
+346	overview.load	help	非回环接收速率	transport.rx_Bps	BLOCKED	帮助或标题本身未作数值证明
+347	overview.load	help	遥测心跳往返时间	text.347	BLOCKED	帮助或标题本身未作数值证明
+348	overview.load	plot	米制坐标地图，可拖动平移、滚轮缩放或点击查看实测要素	ui.overview.98535abe8	BLOCKED	同名重复出现，未从代表行继承通过
+349	overview.load	plot	资源趋势 · 负载	ui.overview.bb0dedfa7	PASS	代表值见指标表
+350	overview.load	panel	机器人位置与任务	text.350	BLOCKED	帮助或标题本身未作数值证明
+351	overview.load	panel	任务与感知	text.351	BLOCKED	帮助或标题本身未作数值证明
+352	overview.load	panel	当前观测能说明什么	text.352	BLOCKED	帮助或标题本身未作数值证明
+353	overview.load	panel	资源趋势	text.353	BLOCKED	帮助或标题本身未作数值证明
+354	overview.load	panel	CPU 核心	text.354	BLOCKED	帮助或标题本身未作数值证明
+355	overview.load	panel	机器人运行状态	text.355	BLOCKED	帮助或标题本身未作数值证明
+356	overview.load	panel	最近异常	text.356	BLOCKED	帮助或标题本身未作数值证明
+357	overview.load	panel	硬件与采集	text.357	BLOCKED	帮助或标题本身未作数值证明
+358	overview.load	panel	磁盘与温区	text.358	BLOCKED	帮助或标题本身未作数值证明
+359	overview.io	card	系统 CPU	ui.overview.3a6895e62	BLOCKED	同名重复出现，未从代表行继承通过
+360	overview.io	card	内存使用	ui.overview.96b2b4aa0	BLOCKED	同名重复出现，未从代表行继承通过
+361	overview.io	card	NPU 负载	ui.overview.ca9a99230	BLOCKED	同名重复出现，未从代表行继承通过
+362	overview.io	card	最高温度	ui.overview.e6ac73fcc	BLOCKED	同名重复出现，未从代表行继承通过
+363	overview.io	card	非回环吞吐	ui.overview.44ae8f175	BLOCKED	同名重复出现，未从代表行继承通过
+364	overview.io	card	心跳 RTT	ui.overview.0d5206f1d	BLOCKED	同名重复出现，未从代表行继承通过
+365	overview.io	kv	当前任务	ui.overview.75db758de	BLOCKED	同名重复出现，未从代表行继承通过
+366	overview.io	kv	运动阶段	ui.overview.3a9e40129	BLOCKED	同名重复出现，未从代表行继承通过
+367	overview.io	kv	当前位置	ui.overview.6be6c8248	BLOCKED	同名重复出现，未从代表行继承通过
+368	overview.io	kv	探索距离	ui.overview.b571c54d8	BLOCKED	同名重复出现，未从代表行继承通过
+369	overview.io	kv	视觉输入 / 输出	ui.overview.c9e13e718	BLOCKED	同名重复出现，未从代表行继承通过
+370	overview.io	kv	推理 / 本地输入至结果	ui.overview.4e78411dc	BLOCKED	同名重复出现，未从代表行继承通过
+371	overview.io	kv	机器人正在做什么	ui.overview.53599e9d9	BLOCKED	同名重复出现，未从代表行继承通过
+372	overview.io	kv	感知是否更新	ui.overview.c3d367287	BLOCKED	同名重复出现，未从代表行继承通过
+373	overview.io	kv	设备 / 型号	ui.overview.2518e593f	BLOCKED	同名重复出现，未从代表行继承通过
+374	overview.io	kv	系统 / 架构	ui.overview.caea742a7	BLOCKED	同名重复出现，未从代表行继承通过
+375	overview.io	kv	监控进程 / 已知故障窗口	ui.overview.a0706542a	BLOCKED	同名重复出现，未从代表行继承通过
+376	overview.io	kv	GPU 驱动负载 / 频率	ui.overview.319a9351d	BLOCKED	同名重复出现，未从代表行继承通过
+377	overview.io	kv	磁盘可用 / 总量	ui.overview.b7462b273	BLOCKED	同名重复出现，未从代表行继承通过
+378	overview.io	kv	Swap 可用 / 总量	ui.overview.5becd31c1	BLOCKED	同名重复出现，未从代表行继承通过
+379	overview.io	kv	采集耗时 / 采样周期	ui.overview.e5cf97c44	BLOCKED	同名重复出现，未从代表行继承通过
+380	overview.io	kv	队列积压 / 累计丢弃	ui.overview.2c6622a4e	BLOCKED	同名重复出现，未从代表行继承通过
+381	overview.io	kv	冷却设备	ui.overview.33869a6e8	BLOCKED	同名重复出现，未从代表行继承通过
+382	overview.io	table	接收时间	ui.overview.3d05ce660	BLOCKED	同名重复出现，未从代表行继承通过
+383	overview.io	table	等级	ui.overview.337717173	BLOCKED	同名重复出现，未从代表行继承通过
+384	overview.io	table	观测事件	ui.overview.8cf35d9f0	BLOCKED	同名重复出现，未从代表行继承通过
+385	overview.io	table	PID	ui.overview.3f302a2a7	BLOCKED	同名重复出现，未从代表行继承通过
+386	overview.io	table	块设备	ui.overview.dcfdbe8c6	BLOCKED	同名重复出现，未从代表行继承通过
+387	overview.io	table	累计读取 MiB	ui.overview.bd4a7fc9a	BLOCKED	同名重复出现，未从代表行继承通过
+388	overview.io	table	累计写入 MiB	ui.overview.94e1928c4	BLOCKED	同名重复出现，未从代表行继承通过
+389	overview.io	table	温区	ui.overview.a33dd2f91	BLOCKED	同名重复出现，未从代表行继承通过
+390	overview.io	table	温度 °C	ui.overview.1bbeeeb49	BLOCKED	同名重复出现，未从代表行继承通过
+391	overview.io	legend	读取 · MiB/s	ui.overview.565d565f3	PASS	代表值见指标表
+392	overview.io	legend	写入 · MiB/s	ui.overview.34b8c33fd	PASS	代表值见指标表
+393	overview.io	state	cpu0 使用率与频率	ui.overview.b309ea44c	BLOCKED	同名重复出现，未从代表行继承通过
+394	overview.io	state	cpu1 使用率与频率	ui.overview.a42a9aac7	BLOCKED	同名重复出现，未从代表行继承通过
+395	overview.io	state	cpu2 使用率与频率	ui.overview.5579b036c	BLOCKED	同名重复出现，未从代表行继承通过
+396	overview.io	state	cpu3 使用率与频率	ui.overview.448afa2f4	BLOCKED	同名重复出现，未从代表行继承通过
+397	overview.io	state	cpu4 使用率与频率	ui.overview.37d13d2d6	BLOCKED	同名重复出现，未从代表行继承通过
+398	overview.io	state	cpu5 使用率与频率	ui.overview.c0ebd973f	BLOCKED	同名重复出现，未从代表行继承通过
+399	overview.io	state	cpu6 使用率与频率	ui.overview.565b86a3b	BLOCKED	同名重复出现，未从代表行继承通过
+400	overview.io	state	cpu7 使用率与频率	ui.overview.50efccab0	BLOCKED	同名重复出现，未从代表行继承通过
+401	overview.io	state	Linux Agent	ui.overview.ccc3f4eb2	BLOCKED	同名重复出现，未从代表行继承通过
+402	overview.io	state	遥测连接	ui.overview.2bf273f78	BLOCKED	同名重复出现，未从代表行继承通过
+403	overview.io	state	SQLite 存储	ui.overview.5ee1089a0	BLOCKED	同名重复出现，未从代表行继承通过
+404	overview.io	state	ROS 2 观察器	ui.overview.b0876052e	BLOCKED	同名重复出现，未从代表行继承通过
+405	overview.io	state	相机输入	ui.overview.30b4d3b87	BLOCKED	同名重复出现，未从代表行继承通过
+406	overview.io	state	视觉推理	ui.overview.4df91b0ad	BLOCKED	同名重复出现，未从代表行继承通过
+407	overview.io	state	激光雷达	ui.overview.2054efadd	BLOCKED	同名重复出现，未从代表行继承通过
+408	overview.io	state	IMU	ui.overview.c74b0a481	BLOCKED	同名重复出现，未从代表行继承通过
+409	overview.io	state	里程计	ui.overview.0b3f5bee4	BLOCKED	同名重复出现，未从代表行继承通过
+410	overview.io	state	自主探索	ui.overview.de2246e5c	BLOCKED	同名重复出现，未从代表行继承通过
+411	overview.io	state	传感器录制	ui.overview.84ff32a27	BLOCKED	同名重复出现，未从代表行继承通过
+412	overview.io	help	CPU 使用率	text.412	BLOCKED	帮助或标题本身未作数值证明
+413	overview.io	help	内存使用率	system.mem_pct	BLOCKED	帮助或标题本身未作数值证明
+414	overview.io	help	NPU 负载	ui.overview.ca9a99230	BLOCKED	帮助或标题本身未作数值证明
+415	overview.io	help	最高温度	ui.overview.e6ac73fcc	BLOCKED	帮助或标题本身未作数值证明
+416	overview.io	help	非回环接收速率	transport.rx_Bps	BLOCKED	帮助或标题本身未作数值证明
+417	overview.io	help	遥测心跳往返时间	text.417	BLOCKED	帮助或标题本身未作数值证明
+418	overview.io	plot	米制坐标地图，可拖动平移、滚轮缩放或点击查看实测要素	ui.overview.98535abe8	BLOCKED	同名重复出现，未从代表行继承通过
+419	overview.io	plot	资源趋势 · MiB/s	ui.overview.4430d3fc6	PASS	代表值见指标表
+420	overview.io	panel	机器人位置与任务	text.420	BLOCKED	帮助或标题本身未作数值证明
+421	overview.io	panel	任务与感知	text.421	BLOCKED	帮助或标题本身未作数值证明
+422	overview.io	panel	当前观测能说明什么	text.422	BLOCKED	帮助或标题本身未作数值证明
+423	overview.io	panel	资源趋势	text.423	BLOCKED	帮助或标题本身未作数值证明
+424	overview.io	panel	CPU 核心	text.424	BLOCKED	帮助或标题本身未作数值证明
+425	overview.io	panel	机器人运行状态	text.425	BLOCKED	帮助或标题本身未作数值证明
+426	overview.io	panel	最近异常	text.426	BLOCKED	帮助或标题本身未作数值证明
+427	overview.io	panel	硬件与采集	text.427	BLOCKED	帮助或标题本身未作数值证明
+428	overview.io	panel	磁盘与温区	text.428	BLOCKED	帮助或标题本身未作数值证明
+429	overview.resource	card	系统 CPU	ui.overview.3a6895e62	BLOCKED	同名重复出现，未从代表行继承通过
+430	overview.resource	card	内存使用	ui.overview.96b2b4aa0	BLOCKED	同名重复出现，未从代表行继承通过
+431	overview.resource	card	NPU 负载	ui.overview.ca9a99230	BLOCKED	同名重复出现，未从代表行继承通过
+432	overview.resource	card	最高温度	ui.overview.e6ac73fcc	BLOCKED	同名重复出现，未从代表行继承通过
+433	overview.resource	card	非回环吞吐	ui.overview.44ae8f175	BLOCKED	同名重复出现，未从代表行继承通过
+434	overview.resource	card	心跳 RTT	ui.overview.0d5206f1d	BLOCKED	同名重复出现，未从代表行继承通过
+435	overview.resource	kv	当前任务	ui.overview.75db758de	BLOCKED	同名重复出现，未从代表行继承通过
+436	overview.resource	kv	运动阶段	ui.overview.3a9e40129	BLOCKED	同名重复出现，未从代表行继承通过
+437	overview.resource	kv	当前位置	ui.overview.6be6c8248	BLOCKED	同名重复出现，未从代表行继承通过
+438	overview.resource	kv	探索距离	ui.overview.b571c54d8	BLOCKED	同名重复出现，未从代表行继承通过
+439	overview.resource	kv	视觉输入 / 输出	ui.overview.c9e13e718	BLOCKED	同名重复出现，未从代表行继承通过
+440	overview.resource	kv	推理 / 本地输入至结果	ui.overview.4e78411dc	BLOCKED	同名重复出现，未从代表行继承通过
+441	overview.resource	kv	机器人正在做什么	ui.overview.53599e9d9	BLOCKED	同名重复出现，未从代表行继承通过
+442	overview.resource	kv	感知是否更新	ui.overview.c3d367287	BLOCKED	同名重复出现，未从代表行继承通过
+443	overview.resource	kv	设备 / 型号	ui.overview.2518e593f	BLOCKED	同名重复出现，未从代表行继承通过
+444	overview.resource	kv	系统 / 架构	ui.overview.caea742a7	BLOCKED	同名重复出现，未从代表行继承通过
+445	overview.resource	kv	监控进程 / 已知故障窗口	ui.overview.a0706542a	BLOCKED	同名重复出现，未从代表行继承通过
+446	overview.resource	kv	GPU 驱动负载 / 频率	ui.overview.319a9351d	BLOCKED	同名重复出现，未从代表行继承通过
+447	overview.resource	kv	磁盘可用 / 总量	ui.overview.b7462b273	BLOCKED	同名重复出现，未从代表行继承通过
+448	overview.resource	kv	Swap 可用 / 总量	ui.overview.5becd31c1	BLOCKED	同名重复出现，未从代表行继承通过
+449	overview.resource	kv	采集耗时 / 采样周期	ui.overview.e5cf97c44	BLOCKED	同名重复出现，未从代表行继承通过
+450	overview.resource	kv	队列积压 / 累计丢弃	ui.overview.2c6622a4e	BLOCKED	同名重复出现，未从代表行继承通过
+451	overview.resource	kv	冷却设备	ui.overview.33869a6e8	BLOCKED	同名重复出现，未从代表行继承通过
+452	overview.resource	table	接收时间	ui.overview.3d05ce660	BLOCKED	同名重复出现，未从代表行继承通过
+453	overview.resource	table	等级	ui.overview.337717173	BLOCKED	同名重复出现，未从代表行继承通过
+454	overview.resource	table	观测事件	ui.overview.8cf35d9f0	BLOCKED	同名重复出现，未从代表行继承通过
+455	overview.resource	table	PID	ui.overview.3f302a2a7	BLOCKED	同名重复出现，未从代表行继承通过
+456	overview.resource	table	块设备	ui.overview.dcfdbe8c6	BLOCKED	同名重复出现，未从代表行继承通过
+457	overview.resource	table	累计读取 MiB	ui.overview.bd4a7fc9a	BLOCKED	同名重复出现，未从代表行继承通过
+458	overview.resource	table	累计写入 MiB	ui.overview.94e1928c4	BLOCKED	同名重复出现，未从代表行继承通过
+459	overview.resource	table	温区	ui.overview.a33dd2f91	BLOCKED	同名重复出现，未从代表行继承通过
+460	overview.resource	table	温度 °C	ui.overview.1bbeeeb49	BLOCKED	同名重复出现，未从代表行继承通过
+461	overview.resource	legend	系统 CPU · %	ui.overview.d9e783a3e	BLOCKED	同名重复出现，未从代表行继承通过
+462	overview.resource	legend	内存使用率 · %	ui.overview.4253413e2	BLOCKED	同名重复出现，未从代表行继承通过
+463	overview.resource	state	cpu0 使用率与频率	ui.overview.b309ea44c	BLOCKED	同名重复出现，未从代表行继承通过
+464	overview.resource	state	cpu1 使用率与频率	ui.overview.a42a9aac7	BLOCKED	同名重复出现，未从代表行继承通过
+465	overview.resource	state	cpu2 使用率与频率	ui.overview.5579b036c	BLOCKED	同名重复出现，未从代表行继承通过
+466	overview.resource	state	cpu3 使用率与频率	ui.overview.448afa2f4	BLOCKED	同名重复出现，未从代表行继承通过
+467	overview.resource	state	cpu4 使用率与频率	ui.overview.37d13d2d6	BLOCKED	同名重复出现，未从代表行继承通过
+468	overview.resource	state	cpu5 使用率与频率	ui.overview.c0ebd973f	BLOCKED	同名重复出现，未从代表行继承通过
+469	overview.resource	state	cpu6 使用率与频率	ui.overview.565b86a3b	BLOCKED	同名重复出现，未从代表行继承通过
+470	overview.resource	state	cpu7 使用率与频率	ui.overview.50efccab0	BLOCKED	同名重复出现，未从代表行继承通过
+471	overview.resource	state	Linux Agent	ui.overview.ccc3f4eb2	BLOCKED	同名重复出现，未从代表行继承通过
+472	overview.resource	state	遥测连接	ui.overview.2bf273f78	BLOCKED	同名重复出现，未从代表行继承通过
+473	overview.resource	state	SQLite 存储	ui.overview.5ee1089a0	BLOCKED	同名重复出现，未从代表行继承通过
+474	overview.resource	state	ROS 2 观察器	ui.overview.b0876052e	BLOCKED	同名重复出现，未从代表行继承通过
+475	overview.resource	state	相机输入	ui.overview.30b4d3b87	BLOCKED	同名重复出现，未从代表行继承通过
+476	overview.resource	state	视觉推理	ui.overview.4df91b0ad	BLOCKED	同名重复出现，未从代表行继承通过
+477	overview.resource	state	激光雷达	ui.overview.2054efadd	BLOCKED	同名重复出现，未从代表行继承通过
+478	overview.resource	state	IMU	ui.overview.c74b0a481	BLOCKED	同名重复出现，未从代表行继承通过
+479	overview.resource	state	里程计	ui.overview.0b3f5bee4	BLOCKED	同名重复出现，未从代表行继承通过
+480	overview.resource	state	自主探索	ui.overview.de2246e5c	BLOCKED	同名重复出现，未从代表行继承通过
+481	overview.resource	state	传感器录制	ui.overview.84ff32a27	BLOCKED	同名重复出现，未从代表行继承通过
+482	overview.resource	help	CPU 使用率	text.482	BLOCKED	帮助或标题本身未作数值证明
+483	overview.resource	help	内存使用率	system.mem_pct	BLOCKED	帮助或标题本身未作数值证明
+484	overview.resource	help	NPU 负载	ui.overview.ca9a99230	BLOCKED	帮助或标题本身未作数值证明
+485	overview.resource	help	最高温度	ui.overview.e6ac73fcc	BLOCKED	帮助或标题本身未作数值证明
+486	overview.resource	help	非回环接收速率	transport.rx_Bps	BLOCKED	帮助或标题本身未作数值证明
+487	overview.resource	help	遥测心跳往返时间	text.487	BLOCKED	帮助或标题本身未作数值证明
+488	overview.resource	plot	米制坐标地图，可拖动平移、滚轮缩放或点击查看实测要素	ui.overview.98535abe8	BLOCKED	同名重复出现，未从代表行继承通过
+489	overview.resource	plot	资源趋势 · %	ui.overview.4b2731b3b	BLOCKED	同名重复出现，未从代表行继承通过
+490	overview.resource	panel	机器人位置与任务	text.490	BLOCKED	帮助或标题本身未作数值证明
+491	overview.resource	panel	任务与感知	text.491	BLOCKED	帮助或标题本身未作数值证明
+492	overview.resource	panel	当前观测能说明什么	text.492	BLOCKED	帮助或标题本身未作数值证明
+493	overview.resource	panel	资源趋势	text.493	BLOCKED	帮助或标题本身未作数值证明
+494	overview.resource	panel	CPU 核心	text.494	BLOCKED	帮助或标题本身未作数值证明
+495	overview.resource	panel	机器人运行状态	text.495	BLOCKED	帮助或标题本身未作数值证明
+496	overview.resource	panel	最近异常	text.496	BLOCKED	帮助或标题本身未作数值证明
+497	overview.resource	panel	硬件与采集	text.497	BLOCKED	帮助或标题本身未作数值证明
+498	overview.resource	panel	磁盘与温区	text.498	BLOCKED	帮助或标题本身未作数值证明
+499	hardware	kv	哪个匹配进程占用单核最多	ui.hardware.6bf04e2b5	PASS	代表值见指标表
+500	hardware	kv	内存是否在增长	ui.hardware.aead0e047	PASS	代表值见指标表
+501	hardware	kv	NPU 是否伴随推理变慢	ui.hardware.f70133543	CONFIRMED_BUG	代表值见指标表
+502	hardware	kv	系统内存可用 / 总量	ui.hardware.363539e52	PASS	代表值见指标表
+503	hardware	kv	缓存 / 缓冲	ui.hardware.9334891ab	PASS	代表值见指标表
+504	hardware	kv	NPU / GPU	ui.hardware.d29a9b883	CONFIRMED_BUG	代表值见指标表
+505	hardware	kv	采样开销	ui.hardware.41ed138cc	PASS	代表值见指标表
+506	hardware	kv	CPU / 内存 / I/O 压力（10 秒）	ui.hardware.115a917be	BLOCKED	代表值见指标表
+507	hardware	kv	热节流计数	ui.hardware.6bd8f0f47	BLOCKED	代表值见指标表
+508	hardware	table	受监控进程	ui.hardware.2e95493ae	PASS	代表值见指标表
+509	hardware	table	CPU 单核 %	ui.hardware.50431de14	PASS	代表值见指标表
+510	hardware	table	RSS MiB	ui.hardware.a3702ae29	PASS	代表值见指标表
+511	hardware	table	线程	ui.hardware.606f00b16	PASS	代表值见指标表
+512	hardware	table	启动标识	ui.hardware.00c2d91b6	PASS	代表值见指标表
+513	hardware	table	核心	ui.hardware.a8a88ddbe	PASS	代表值见指标表
+514	hardware	table	负载 %	ui.hardware.975637078	PASS	代表值见指标表
+515	hardware	table	频率 MHz	ui.hardware.d8f9ada89	PASS	代表值见指标表
+516	hardware	table	调频策略	ui.hardware.dd9c55a54	PASS	代表值见指标表
+517	hardware	table	在线观测	ui.hardware.cd60b30f1	BLOCKED	代表值见指标表
+518	hardware	panel	当前观测能说明什么	text.518	BLOCKED	帮助或标题本身未作数值证明
+519	hardware	panel	资源竞争与业务进程	text.519	BLOCKED	帮助或标题本身未作数值证明
+520	hardware	panel	内存与加速器	text.520	BLOCKED	帮助或标题本身未作数值证明
+521	hardware	panel	各核运行条件	text.521	BLOCKED	帮助或标题本身未作数值证明
+522	process	card	监控进程	ui.process.606c5fea6	PASS	代表值见指标表
+523	process	card	线程总数	ui.process.f514b3877	PASS	代表值见指标表
+524	process	card	CPU 最高	ui.process.cb52a8893	PASS	代表值见指标表
+525	process	card	RSS 最大	ui.process.45adee757	PASS	代表值见指标表
+526	process	card	FD 总数	ui.process.dde04755b	PASS	代表值见指标表
+527	process	kv	当前匹配进程的主要负载	ui.process.80f6948c0	PASS	代表值见指标表
+528	process	kv	同启动实例的 RSS 变化	ui.process.33caab932	PASS	代表值见指标表
+529	process	table	PID / 启动标识	ui.process.867a236f8	BLOCKED	代表值见指标表
+530	process	table	进程	ui.process.9bfb43ada	BLOCKED	代表值见指标表
+531	process	table	首末观测	ui.process.ce2da970f	BLOCKED	代表值见指标表
+532	process	table	采样数	ui.process.c0b62ecc5	BLOCKED	代表值见指标表
+533	process	table	峰值 CPU	ui.process.5266a8fcb	BLOCKED	代表值见指标表
+534	process	table	峰值 RSS	ui.process.41089b8ea	BLOCKED	代表值见指标表
+535	process	table	跳转	ui.process.afd0b9482	BLOCKED	代表值见指标表
+536	process	table	PID / PPID	ui.process.9a18f476a	PASS	代表值见指标表
+537	process	table	名称	ui.process.d44e9b3d3	PASS	代表值见指标表
+538	process	table	状态	ui.process.6320b4a87	BLOCKED	代表值见指标表
+539	process	table	CPU %	ui.process.487e07eca	PASS	代表值见指标表
+540	process	table	RSS MiB	ui.process.a3702ae29	PASS	代表值见指标表
+541	process	table	VmSize MiB	ui.process.be55d2f60	PASS	代表值见指标表
+542	process	table	线程	ui.process.606f00b16	PASS	代表值见指标表
+543	process	table	FD	ui.process.3928d6049	PASS	代表值见指标表
+544	process	table	读取 / 写入 MiB	ui.process.40b54dbf7	BLOCKED	代表值见指标表
+545	process	table	小 / 大缺页	ui.process.e8bc2bde6	PASS	代表值见指标表
+546	process	table	PID	ui.process.3f302a2a7	PASS	代表值见指标表
+547	process	table	TID	ui.process.86aae7d2a	PASS	代表值见指标表
+548	process	table	线程名	ui.process.745f9706a	PASS	代表值见指标表
+549	process	table	状态	ui.process.6320b4a87	BLOCKED	同名重复出现，未从代表行继承通过
+550	process	table	CPU %	ui.process.487e07eca	BLOCKED	同名重复出现，未从代表行继承通过
+551	process	table	调度策略 / 优先级	ui.process.57e510223	PASS	代表值见指标表
+552	process	table	主动 / 被动切换	ui.process.b9395cfd7	PASS	代表值见指标表
+553	process	legend	所选进程 · %	ui.process.00bf6ab16	PASS	代表值见指标表
+554	process	legend	所选进程 · %	ui.process.00bf6ab16	BLOCKED	同名重复出现，未从代表行继承通过
+555	process	legend	所选进程 · MiB	ui.process.fca2bdbf3	PASS	代表值见指标表
+556	process	legend	所选进程 · MiB	ui.process.fca2bdbf3	BLOCKED	同名重复出现，未从代表行继承通过
+557	process	legend	监控进程 FD · 个	ui.process.98192205b	PASS	代表值见指标表
+558	process	help	监控进程数	process.processes	BLOCKED	帮助或标题本身未作数值证明
+559	process	help	线程总数	ui.process.f514b3877	BLOCKED	帮助或标题本身未作数值证明
+560	process	help	CPU 使用率	text.560	BLOCKED	帮助或标题本身未作数值证明
+561	process	help	常驻内存	text.561	BLOCKED	帮助或标题本身未作数值证明
+562	process	help	文件描述符总数	process.fd	BLOCKED	帮助或标题本身未作数值证明
+563	process	plot	进程 CPU 趋势 · %	ui.process.58e9f847c	PASS	代表值见指标表
+564	process	plot	进程 RSS 趋势 · MiB	ui.process.218798f0d	PASS	代表值见指标表
+565	process	plot	FD 总量趋势 · 个	ui.process.55dc8126e	PASS	代表值见指标表
+566	process	panel	当前观测能说明什么	text.566	BLOCKED	帮助或标题本身未作数值证明
+567	process	panel	CPU 使用排行	text.567	BLOCKED	帮助或标题本身未作数值证明
+568	process	panel	常驻内存排行	text.568	BLOCKED	帮助或标题本身未作数值证明
+569	process	panel	文件描述符排行	text.569	BLOCKED	帮助或标题本身未作数值证明
+570	process	panel	历史进程生命周期	text.570	BLOCKED	帮助或标题本身未作数值证明
+571	process	panel	进程 CPU 趋势	text.571	BLOCKED	帮助或标题本身未作数值证明
+572	process	panel	进程 RSS 趋势	text.572	BLOCKED	帮助或标题本身未作数值证明
+573	process	panel	被监控的进程	text.573	BLOCKED	帮助或标题本身未作数值证明
+574	process	panel	线程采样分析	text.574	BLOCKED	帮助或标题本身未作数值证明
+575	process	panel	线程 CPU 热力图	text.575	BLOCKED	帮助或标题本身未作数值证明
+576	process	panel	描述符分类	text.576	BLOCKED	帮助或标题本身未作数值证明
+577	process	panel	FD 总量趋势	text.577	BLOCKED	帮助或标题本身未作数值证明
+578	network	card	接口 RX	ui.network.303c5789a	CONFIRMED_BUG	代表值见指标表
+579	network	card	接口 TX	ui.network.605894f30	CONFIRMED_BUG	代表值见指标表
+580	network	card	遥测 RTT	ui.network.4fe9ffd9a	PASS	代表值见指标表
+581	network	card	采样抖动	ui.network.e9fe43b71	PASS	代表值见指标表
+582	network	card	重连 / 发送错误	ui.network.724368274	PASS	代表值见指标表
+583	network	card	队列 / 丢弃	ui.network.125201e2b	PASS	代表值见指标表
+584	network	kv	结果话题	ui.network.0e00f4946	PASS	代表值见指标表
+585	network	kv	输入至结果就绪	ui.network.b8d399929	PASS	代表值见指标表
+586	network	kv	队列等待 / 模型推理	ui.network.726a4e3ae	PASS	代表值见指标表
+587	network	kv	时钟质量	ui.network.d600d10c3	PASS	代表值见指标表
+588	network	kv	执行器响应	ui.network.5c36be6fd	BLOCKED	代表值见指标表
+589	network	kv	遥测负载接收率	ui.network.e739ea0be	PASS	代表值见指标表
+590	network	kv	采样间隔 / 抖动	ui.network.0026c1d8a	PASS	代表值见指标表
+591	network	kv	最后恢复耗时	ui.network.6809752fe	BLOCKED	代表值见指标表
+592	network	kv	接收时间	ui.network.3d05ce660	PASS	代表值见指标表
+593	network	kv	逐跳单向延迟	ui.network.dc2b32310	BLOCKED	代表值见指标表
+594	network	kv	存储	ui.network.a3434acdd	BLOCKED	代表值见指标表
+595	network	kv	超大样本丢弃	ui.network.408869ee9	PASS	代表值见指标表
+596	network	table	业务	ui.network.9bd023a61	BLOCKED	代表值见指标表
+597	network	table	Topic	ui.network.7e61847d6	PASS	代表值见指标表
+598	network	table	状态	ui.network.6320b4a87	BLOCKED	代表值见指标表
+599	network	table	发布 / 订阅端点	ui.network.a0f6cd31f	PASS	代表值见指标表
+600	network	table	观察接收 Hz	ui.network.803cdbda8	BLOCKED	代表值见指标表
+601	network	table	业务端埋点 Hz	ui.network.7ed993046	BLOCKED	代表值见指标表
+602	network	table	源戳节奏 Hz	ui.network.58cc384a6	BLOCKED	代表值见指标表
+603	network	table	距接收 s	ui.network.98a3a3a54	BLOCKED	代表值见指标表
+604	network	table	证据	ui.network.d883c636d	BLOCKED	代表值见指标表
+605	network	table	时间	ui.network.8b6ff4985	BLOCKED	代表值见指标表
+606	network	table	事件	ui.network.c560201b3	BLOCKED	代表值见指标表
+607	network	table	定位	ui.network.49726f09c	BLOCKED	代表值见指标表
+608	network	table	关联故障窗口	ui.network.bce7ac503	BLOCKED	代表值见指标表
+609	network	table	触发类型	ui.network.97577ce7f	BLOCKED	代表值见指标表
+610	network	table	查看证据	ui.network.c031ba6c2	BLOCKED	代表值见指标表
+611	network	table	接口	ui.network.c80d51924	PASS	代表值见指标表
+612	network	table	类型	ui.network.ba40014ff	PASS	代表值见指标表
+613	network	table	IP 地址	ui.network.572c01ee2	BLOCKED	代表值见指标表
+614	network	table	链路	ui.network.c00455239	PASS	代表值见指标表
+615	network	table	RX 速率	ui.network.c9b76919a	PASS	代表值见指标表
+616	network	table	TX 速率	ui.network.d678cb684	PASS	代表值见指标表
+617	network	table	累计 RX / TX MiB	ui.network.581d6b4df	PASS	代表值见指标表
+618	network	table	收 / 发包	ui.network.0172cba7f	PASS	代表值见指标表
+619	network	table	RX / TX 错误	ui.network.fea54b61d	PASS	代表值见指标表
+620	network	table	RX / TX 丢弃	ui.network.22adcd905	PASS	代表值见指标表
+621	network	table	协议	ui.network.ab2f31f30	PASS	代表值见指标表
+622	network	table	原始状态	ui.network.972b218e5	PASS	代表值见指标表
+623	network	table	状态解释	ui.network.6b2c5ab8e	BLOCKED	代表值见指标表
+624	network	table	数量	ui.network.5e29d121d	PASS	代表值见指标表
+625	network	table	扫描状态	ui.network.ef8386084	BLOCKED	代表值见指标表
+626	network	legend	RX · KiB/s	ui.network.e0593e329	PASS	代表值见指标表
+627	network	legend	TX · KiB/s	ui.network.1e456eef3	PASS	代表值见指标表
+628	network	legend	RTT · ms	ui.network.3e58da430	PASS	代表值见指标表
+629	network	legend	调度抖动 · ms	ui.network.a8f57e45d	PASS	代表值见指标表
+630	network	help	非回环接收速率	transport.rx_Bps	BLOCKED	帮助或标题本身未作数值证明
+631	network	help	非回环发送速率	transport.tx_Bps	BLOCKED	帮助或标题本身未作数值证明
+632	network	help	遥测心跳往返时间	text.632	BLOCKED	帮助或标题本身未作数值证明
+633	network	help	采样唤醒偏差	agent.jitter_ms	BLOCKED	帮助或标题本身未作数值证明
+634	network	help	遥测重连次数	agent.reconnects	BLOCKED	帮助或标题本身未作数值证明
+635	network	help	队列丢弃	agent.queue_dropped	BLOCKED	帮助或标题本身未作数值证明
+636	network	plot	网络接口吞吐 · KiB/s	ui.network.6eb7a374d	PASS	代表值见指标表
+637	network	plot	遥测心跳与采样抖动 · ms	ui.network.6d5c42e38	PASS	代表值见指标表
+638	network	panel	设备与业务通信总览	text.638	BLOCKED	帮助或标题本身未作数值证明
+639	network	panel	此刻需要核查	text.639	BLOCKED	帮助或标题本身未作数值证明
+640	network	panel	ROS 2 Topic 通信状态	text.640	BLOCKED	帮助或标题本身未作数值证明
+641	network	panel	业务链路延迟分析	text.641	BLOCKED	帮助或标题本身未作数值证明
+642	network	panel	通信事件与故障关联	text.642	BLOCKED	帮助或标题本身未作数值证明
+643	network	panel	网络接口吞吐	text.643	BLOCKED	帮助或标题本身未作数值证明
+644	network	panel	接口明细	text.644	BLOCKED	帮助或标题本身未作数值证明
+645	network	panel	Socket 状态分布	text.645	BLOCKED	帮助或标题本身未作数值证明
+646	network	panel	TCP / UDP 明细	text.646	BLOCKED	帮助或标题本身未作数值证明
+647	network	panel	遥测心跳与采样抖动	text.647	BLOCKED	帮助或标题本身未作数值证明
+648	network	panel	遥测链路	text.648	BLOCKED	帮助或标题本身未作数值证明
+649	robot	kv	业务话题更新情况	ui.robot.21a3f74e2	BLOCKED	代表值见指标表
+650	robot	kv	当前任务进展	ui.robot.0d1744236	BLOCKED	代表值见指标表
+651	robot	table	方向	ui.robot.1121471a0	BLOCKED	代表值见指标表
+652	robot	table	Node	ui.robot.e93372533	PASS	代表值见指标表
+653	robot	table	Topic	ui.robot.7e61847d6	PASS	代表值见指标表
+654	robot	table	类别	ui.robot.0d12cbd65	BLOCKED	代表值见指标表
+655	robot	table	名称	ui.robot.d44e9b3d3	PASS	代表值见指标表
+656	robot	table	类型	ui.robot.ba40014ff	PASS	代表值见指标表
+657	robot	plot	所选拓扑实体的实际端点	ui.robot.2815754bc	BLOCKED	代表值见指标表
+658	robot	panel	当前观测能说明什么	text.658	BLOCKED	帮助或标题本身未作数值证明
+659	robot	panel	节点与话题	text.659	BLOCKED	帮助或标题本身未作数值证明
+660	robot	panel	选中实体的端点	text.660	BLOCKED	帮助或标题本身未作数值证明
+661	robot	panel	Service 与 Action	text.661	BLOCKED	帮助或标题本身未作数值证明
+662	robot.sensor	kv	业务话题更新情况	ui.robot.21a3f74e2	BLOCKED	同名重复出现，未从代表行继承通过
+663	robot.sensor	kv	当前任务进展	ui.robot.0d1744236	BLOCKED	同名重复出现，未从代表行继承通过
+664	robot.sensor	table	话题	ui.robot.a2c81c5a9	BLOCKED	代表值见指标表
+665	robot.sensor	table	类型	ui.robot.ba40014ff	BLOCKED	同名重复出现，未从代表行继承通过
+666	robot.sensor	table	接收 Hz	ui.robot.db5c4891c	PASS	代表值见指标表
+667	robot.sensor	table	最近间隔 ms	ui.robot.f0aca1e0e	PASS	代表值见指标表
+668	robot.sensor	table	距接收 s	ui.robot.98a3a3a54	PASS	代表值见指标表
+669	robot.sensor	table	接收端单调时间 ms	ui.robot.04db1da26	PASS	代表值见指标表
+670	robot.sensor	table	发布者	ui.robot.440712bdc	BLOCKED	代表值见指标表
+671	robot.sensor	table	QoS	ui.robot.e761cb546	BLOCKED	代表值见指标表
+672	robot.sensor	table	DDS 丢失	ui.robot.958ee138b	PASS	代表值见指标表
+673	robot.sensor	table	状态	ui.robot.6320b4a87	BLOCKED	代表值见指标表
+674	robot.sensor	table	关节	ui.robot.630e5531e	BLOCKED	代表值见指标表
+675	robot.sensor	table	位置	ui.robot.1fb4d574d	BLOCKED	代表值见指标表
+676	robot.sensor	table	速度	ui.robot.0e14d148b	BLOCKED	代表值见指标表
+677	robot.sensor	legend	X · m/s²	ui.robot.7300ccce5	BLOCKED	代表值见指标表
+678	robot.sensor	legend	Y · m/s²	ui.robot.212030f9a	BLOCKED	代表值见指标表
+679	robot.sensor	legend	Z · m/s²	ui.robot.7d1da0524	BLOCKED	代表值见指标表
+680	robot.sensor	legend	X · rad/s	ui.robot.eb0007480	BLOCKED	代表值见指标表
+681	robot.sensor	legend	Y · rad/s	ui.robot.9c3e5a864	BLOCKED	代表值见指标表
+682	robot.sensor	legend	Z · rad/s	ui.robot.132194e05	BLOCKED	代表值见指标表
+683	robot.sensor	plot	雷达平面采样	ui.robot.398487c21	BLOCKED	代表值见指标表
+684	robot.sensor	plot	平面里程计轨迹	ui.robot.165546215	BLOCKED	代表值见指标表
+685	robot.sensor	plot	IMU 加速度与角速度 · m/s²	ui.robot.3b75dc49d	BLOCKED	代表值见指标表
+686	robot.sensor	plot	IMU 加速度与角速度 · rad/s	ui.robot.19a0051c2	BLOCKED	代表值见指标表
+687	robot.sensor	panel	当前观测能说明什么	text.687	BLOCKED	帮助或标题本身未作数值证明
+688	robot.sensor	panel	传感器与接收质量	text.688	BLOCKED	帮助或标题本身未作数值证明
+689	robot.sensor	panel	LaserScan 平面采样	text.689	BLOCKED	帮助或标题本身未作数值证明
+690	robot.sensor	panel	里程计轨迹	text.690	BLOCKED	帮助或标题本身未作数值证明
+691	robot.sensor	panel	IMU 加速度与角速度	text.691	BLOCKED	帮助或标题本身未作数值证明
+692	robot.sensor	panel	关节状态与测量反馈	text.692	BLOCKED	帮助或标题本身未作数值证明
+693	robot.vision	kv	业务话题更新情况	ui.robot.21a3f74e2	BLOCKED	同名重复出现，未从代表行继承通过
+694	robot.vision	kv	当前任务进展	ui.robot.0d1744236	BLOCKED	同名重复出现，未从代表行继承通过
+695	robot.vision	kv	最近结果	ui.robot.8f0ef3b2b	PASS	代表值见指标表
+696	robot.vision	kv	结果采样新鲜度	ui.robot.a5b7b6717	BLOCKED	代表值见指标表
+697	robot.vision	kv	滚动分位数观测数	ui.robot.bbc7f847b	PASS	代表值见指标表
+698	robot.vision	kv	待处理帧 / 本地丢弃	ui.robot.1009c2f34	PASS	代表值见指标表
+699	robot.vision	kv	本帧检测数量	ui.robot.d89d6588f	PASS	代表值见指标表
+700	robot.vision	kv	已载推理错误事件	ui.robot.9c2d17f2e	BLOCKED	代表值见指标表
+701	robot.vision	kv	图像来源	ui.robot.948e2b310	BLOCKED	代表值见指标表
+702	robot.vision	kv	上一输出序号	ui.robot.9e79982d8	PASS	代表值见指标表
+703	robot.vision	kv	发布耗时	ui.robot.001cdeb17	PASS	代表值见指标表
+704	robot.vision	kv	预览编码耗时	ui.robot.aed5a680a	BLOCKED	代表值见指标表
+705	robot.vision	legend	输入 · FPS	ui.robot.513411c62	PASS	代表值见指标表
+706	robot.vision	legend	输出 · FPS	ui.robot.45c7d7bc9	PASS	代表值见指标表
+707	robot.vision	legend	本帧 · ms	ui.robot.52e7a6cf6	PASS	代表值见指标表
+708	robot.vision	legend	P50 · ms	ui.robot.7b4222319	PASS	代表值见指标表
+709	robot.vision	legend	P95 · ms	ui.robot.da71146a5	PASS	代表值见指标表
+710	robot.vision	legend	P99 · ms	ui.robot.afc0646d9	PASS	代表值见指标表
+711	robot.vision	plot	输入与检测输出 · FPS	ui.robot.ad0c2de5b	PASS	代表值见指标表
+712	robot.vision	plot	推理延迟 · ms	ui.robot.b18a57089	PASS	代表值见指标表
+713	robot.vision	panel	当前观测能说明什么	text.713	BLOCKED	帮助或标题本身未作数值证明
+714	robot.vision	panel	视觉结果流	text.714	BLOCKED	帮助或标题本身未作数值证明
+715	robot.vision	panel	输入与检测输出	text.715	BLOCKED	帮助或标题本身未作数值证明
+716	robot.vision	panel	推理延迟	text.716	BLOCKED	帮助或标题本身未作数值证明
+717	robot.vision	panel	本帧阶段耗时	text.717	BLOCKED	帮助或标题本身未作数值证明
+718	robot.vision	panel	发布与编码	text.718	BLOCKED	帮助或标题本身未作数值证明
+719	robot.nav	kv	业务话题更新情况	ui.robot.21a3f74e2	BLOCKED	同名重复出现，未从代表行继承通过
+720	robot.nav	kv	当前任务进展	ui.robot.0d1744236	BLOCKED	同名重复出现，未从代表行继承通过
+721	robot.nav	kv	探索任务 / Episode	ui.robot.8f81181ad	BLOCKED	代表值见指标表
+722	robot.nav	kv	当前 / 前一状态	ui.robot.bdb9a9b92	BLOCKED	代表值见指标表
+723	robot.nav	kv	当前拓扑节点 / 路径	ui.robot.569967171	BLOCKED	代表值见指标表
+724	robot.nav	kv	目标坐标	ui.robot.c5a1b4970	BLOCKED	代表值见指标表
+725	robot.nav	kv	规划尝试 / 成功	ui.robot.6031f8253	BLOCKED	代表值见指标表
+726	robot.nav	kv	最近规划耗时	ui.robot.c42607190	BLOCKED	代表值见指标表
+727	robot.nav	kv	任务状态原因	ui.robot.7c642b7d5	BLOCKED	代表值见指标表
+728	robot.nav	kv	最近错误	ui.robot.1c6c23d43	BLOCKED	代表值见指标表
+729	robot.nav	kv	巡检状态	ui.robot.a6728e2f5	BLOCKED	代表值见指标表
+730	robot.nav	kv	传感器有效性	ui.robot.8ded21852	BLOCKED	代表值见指标表
+731	robot.nav	kv	位置 x / y	ui.robot.974e93b83	CONFIRMED_BUG	代表值见指标表
+732	robot.nav	kv	线速度	ui.robot.3ef59632f	CONFIRMED_BUG	代表值见指标表
+733	robot.nav	kv	角速度	ui.robot.6d6c08422	CONFIRMED_BUG	代表值见指标表
+734	robot.nav	kv	零速请求	ui.robot.accdd1d37	BLOCKED	代表值见指标表
+735	robot.nav	kv	保护输出	ui.robot.6efa46ef7	BLOCKED	代表值见指标表
+736	robot.nav	kv	停车反馈	ui.robot.74fb26211	BLOCKED	代表值见指标表
+737	robot.nav	kv	里程计静止核验	ui.robot.14c85c874	BLOCKED	代表值见指标表
+738	robot.nav	kv	物理停车反馈	ui.robot.2c9ea1099	BLOCKED	代表值见指标表
+739	robot.nav	table	接收时间	ui.robot.3d05ce660	BLOCKED	代表值见指标表
+740	robot.nav	table	类型	ui.robot.ba40014ff	BLOCKED	同名重复出现，未从代表行继承通过
+741	robot.nav	table	状态与原始线索	ui.robot.f33daaf6d	BLOCKED	代表值见指标表
+742	robot.nav	panel	当前观测能说明什么	text.742	BLOCKED	帮助或标题本身未作数值证明
+743	robot.nav	panel	探索与巡检状态	text.743	BLOCKED	帮助或标题本身未作数值证明
+744	robot.nav	panel	里程计与停车反馈	text.744	BLOCKED	帮助或标题本身未作数值证明
+745	robot.nav	panel	状态转换时间线	text.745	BLOCKED	帮助或标题本身未作数值证明
+746	robot.tf	kv	业务话题更新情况	ui.robot.21a3f74e2	BLOCKED	同名重复出现，未从代表行继承通过
+747	robot.tf	kv	当前任务进展	ui.robot.0d1744236	BLOCKED	同名重复出现，未从代表行继承通过
+748	robot.tf	table	来源	ui.robot.a488e93d6	BLOCKED	代表值见指标表
+749	robot.tf	table	父帧	ui.robot.6f0afac1c	BLOCKED	代表值见指标表
+750	robot.tf	table	子帧	ui.robot.846394037	BLOCKED	代表值见指标表
+751	robot.tf	table	话题	ui.robot.a2c81c5a9	BLOCKED	同名重复出现，未从代表行继承通过
+752	robot.tf	table	角色	ui.robot.c47b54e84	BLOCKED	代表值见指标表
+753	robot.tf	table	Node	ui.robot.e93372533	BLOCKED	同名重复出现，未从代表行继承通过
+754	robot.tf	table	可靠性	ui.robot.b260b013c	BLOCKED	代表值见指标表
+755	robot.tf	table	持久性	ui.robot.1b14f92d8	BLOCKED	代表值见指标表
+756	robot.tf	table	History	ui.robot.0e7696009	BLOCKED	代表值见指标表
+757	robot.tf	table	Depth	ui.robot.f1dbc3397	BLOCKED	代表值见指标表
+758	robot.tf	panel	当前观测能说明什么	text.758	BLOCKED	帮助或标题本身未作数值证明
+759	robot.tf	panel	TF 坐标关系	text.759	BLOCKED	帮助或标题本身未作数值证明
+760	robot.tf	panel	端点 QoS	text.760	BLOCKED	帮助或标题本身未作数值证明
+761	robot.hw	kv	业务话题更新情况	ui.robot.21a3f74e2	BLOCKED	同名重复出现，未从代表行继承通过
+762	robot.hw	kv	当前任务进展	ui.robot.0d1744236	BLOCKED	同名重复出现，未从代表行继承通过
+763	robot.hw	kv	NPU 厂商逐核原始读数	ui.robot.3f947abcf	LIMITATION	代表值见指标表
+764	robot.hw	kv	驱动日志	ui.robot.bc0c17c31	BLOCKED	代表值见指标表
+765	robot.hw	table	设备	ui.robot.e1506406a	BLOCKED	代表值见指标表
+766	robot.hw	table	名称	ui.robot.d44e9b3d3	BLOCKED	同名重复出现，未从代表行继承通过
+767	robot.hw	table	驱动负载 %	ui.robot.6396a6747	CONFIRMED_BUG	代表值见指标表
+768	robot.hw	table	当前 MHz	ui.robot.02cb8b11f	PASS	代表值见指标表
+769	robot.hw	table	数据来源	ui.robot.6e89737a0	PASS	代表值见指标表
+770	robot.hw	table	状态 / 原因	ui.robot.75c71a9a9	BLOCKED	代表值见指标表
+771	robot.hw	legend	NPU · %	ui.robot.106884b4c	CONFIRMED_BUG	代表值见指标表
+772	robot.hw	legend	GPU · %	ui.robot.64332679d	BLOCKED	代表值见指标表
+773	robot.hw	plot	驱动负载趋势 · %	ui.robot.90e5cbd26	BLOCKED	代表值见指标表
+774	robot.hw	panel	当前观测能说明什么	text.774	BLOCKED	帮助或标题本身未作数值证明
+775	robot.hw	panel	加速器驱动	text.775	BLOCKED	帮助或标题本身未作数值证明
+776	robot.hw	panel	厂商逐核与驱动日志	text.776	BLOCKED	帮助或标题本身未作数值证明
+777	robot.hw	panel	驱动负载趋势	text.777	BLOCKED	帮助或标题本身未作数值证明
+778	robot.graph	kv	业务话题更新情况	ui.robot.21a3f74e2	BLOCKED	同名重复出现，未从代表行继承通过
+779	robot.graph	kv	当前任务进展	ui.robot.0d1744236	BLOCKED	同名重复出现，未从代表行继承通过
+780	robot.graph	table	方向	ui.robot.1121471a0	BLOCKED	同名重复出现，未从代表行继承通过
+781	robot.graph	table	Node	ui.robot.e93372533	BLOCKED	同名重复出现，未从代表行继承通过
+782	robot.graph	table	Topic	ui.robot.7e61847d6	BLOCKED	同名重复出现，未从代表行继承通过
+783	robot.graph	table	类别	ui.robot.0d12cbd65	BLOCKED	同名重复出现，未从代表行继承通过
+784	robot.graph	table	名称	ui.robot.d44e9b3d3	BLOCKED	同名重复出现，未从代表行继承通过
+785	robot.graph	table	类型	ui.robot.ba40014ff	BLOCKED	同名重复出现，未从代表行继承通过
+786	robot.graph	plot	所选拓扑实体的实际端点	ui.robot.2815754bc	BLOCKED	同名重复出现，未从代表行继承通过
+787	robot.graph	panel	当前观测能说明什么	text.787	BLOCKED	帮助或标题本身未作数值证明
+788	robot.graph	panel	节点与话题	text.788	BLOCKED	帮助或标题本身未作数值证明
+789	robot.graph	panel	选中实体的端点	text.789	BLOCKED	帮助或标题本身未作数值证明
+790	robot.graph	panel	Service 与 Action	text.790	BLOCKED	帮助或标题本身未作数值证明
+791	latency	table	接收时刻	ui.latency.023f408c2	LIMITATION	代表值见指标表
+792	latency	table	序号	ui.latency.1fc12f2e4	PASS	代表值见指标表
+793	latency	table	Trace ID	ui.latency.c4cbbc62b	PASS	代表值见指标表
+794	latency	table	观测值 · ms	ui.latency.0b052b070	PASS	代表值见指标表
+795	latency	table	判据	ui.latency.851d2e436	BLOCKED	代表值见指标表
+796	latency	table	链路 / 实例	ui.latency.cdc9b3a86	BLOCKED	代表值见指标表
+797	latency	table	核心指标 · ms	ui.latency.008417fdd	BLOCKED	代表值见指标表
+798	latency	table	样本	ui.latency.6661c42b5	PASS	代表值见指标表
+799	latency	table	P50	ui.latency.fa4cedf31	PASS	代表值见指标表
+800	latency	table	P95	ui.latency.aebf8ec13	PASS	代表值见指标表
+801	latency	table	P99	ui.latency.0a2efb1ea	PASS	代表值见指标表
+802	latency	table	最大观测值	ui.latency.4b5d2d13e	PASS	代表值见指标表
+803	latency	table	预算	ui.latency.bd8dbd572	LIMITATION	代表值见指标表
+804	latency	table	超限率	ui.latency.4b476bd22	LIMITATION	代表值见指标表
+805	latency	table	状态	ui.latency.6320b4a87	BLOCKED	代表值见指标表
+806	latency	score	均值	ui.latency.711116397	PASS	代表值见指标表
+807	latency	score	时延预算	ui.latency.02a63f9fb	LIMITATION	代表值见指标表
+808	latency	score	P50	ui.latency.fa4cedf31	BLOCKED	同名重复出现，未从代表行继承通过
+809	latency	score	P95	ui.latency.aebf8ec13	BLOCKED	同名重复出现，未从代表行继承通过
+810	latency	score	P99	ui.latency.0a2efb1ea	BLOCKED	同名重复出现，未从代表行继承通过
+811	latency	score	最大观测值	ui.latency.4b5d2d13e	BLOCKED	同名重复出现，未从代表行继承通过
+812	latency	score	超限率	ui.latency.4b476bd22	BLOCKED	同名重复出现，未从代表行继承通过
+813	latency	score	有效样本	ui.latency.148b57d90	PASS	代表值见指标表
+814	latency	legend	视觉端到端时延 · ms	ui.latency.3c23646fb	PASS	代表值见指标表
+815	latency	legend	模型推理调用 · ms	ui.latency.9e66adb05	PASS	代表值见指标表
+816	latency	help	视觉端到端时延	vision.local_e2e_ms	BLOCKED	帮助或标题本身未作数值证明
+817	latency	help	均值	ui.latency.711116397	BLOCKED	帮助或标题本身未作数值证明
+818	latency	help	时延预算	ui.latency.02a63f9fb	BLOCKED	帮助或标题本身未作数值证明
+819	latency	help	P50	ui.latency.fa4cedf31	BLOCKED	帮助或标题本身未作数值证明
+820	latency	help	P95	ui.latency.aebf8ec13	BLOCKED	帮助或标题本身未作数值证明
+821	latency	help	P99	ui.latency.0a2efb1ea	BLOCKED	帮助或标题本身未作数值证明
+822	latency	help	最大观测值	ui.latency.4b5d2d13e	BLOCKED	帮助或标题本身未作数值证明
+823	latency	help	超限率	ui.latency.4b476bd22	BLOCKED	帮助或标题本身未作数值证明
+824	latency	help	有效样本	ui.latency.148b57d90	BLOCKED	帮助或标题本身未作数值证明
+825	latency	help	视觉端到端时延	vision.local_e2e_ms	BLOCKED	帮助或标题本身未作数值证明
+826	latency	help	模型推理调用	vision.inference_ms	BLOCKED	帮助或标题本身未作数值证明
+827	latency	help	视觉端到端时延	vision.local_e2e_ms	BLOCKED	帮助或标题本身未作数值证明
+828	latency	help	观察器回调耗时	ros.callback_ms	BLOCKED	帮助或标题本身未作数值证明
+829	latency	help	观察器回调耗时	ros.callback_ms	BLOCKED	帮助或标题本身未作数值证明
+830	latency	plot	时延趋势 · ms	ui.latency.30608728c	PASS	代表值见指标表
+831	latency	plot	时延直方图及累积分布图	ui.latency.9e7d29223	PASS	代表值见指标表
+832	latency	panel	时延趋势	text.832	BLOCKED	帮助或标题本身未作数值证明
+833	latency	panel	直方图与累积分布	text.833	BLOCKED	帮助或标题本身未作数值证明
+834	latency	panel	慢帧与异常任务	text.834	BLOCKED	帮助或标题本身未作数值证明
+835	latency	panel	各链路健康状态	text.835	BLOCKED	帮助或标题本身未作数值证明
+836	latency.trace	table	阶段	ui.latency.59eb8d03e	BLOCKED	代表值见指标表
+837	latency.trace	table	参考耗时	ui.latency.546f6cb94	PASS	代表值见指标表
+838	latency.trace	table	所选耗时	ui.latency.2ce9479ad	PASS	代表值见指标表
+839	latency.trace	table	变化量	ui.latency.6f503b761	CONFIRMED_BUG	代表值见指标表
+840	latency.trace	table	变化比例	ui.latency.43df478b1	PASS	代表值见指标表
+841	latency.trace	table	接收时刻	ui.latency.023f408c2	BLOCKED	同名重复出现，未从代表行继承通过
+842	latency.trace	table	序号	ui.latency.1fc12f2e4	BLOCKED	同名重复出现，未从代表行继承通过
+843	latency.trace	table	Trace ID	ui.latency.c4cbbc62b	BLOCKED	同名重复出现，未从代表行继承通过
+844	latency.trace	table	观测值 · ms	ui.latency.0b052b070	BLOCKED	同名重复出现，未从代表行继承通过
+845	latency.trace	table	判据	ui.latency.851d2e436	BLOCKED	同名重复出现，未从代表行继承通过
+846	latency.trace	table	指标	ui.latency.b87e67c7d	BLOCKED	代表值见指标表
+847	latency.trace	table	单位	ui.latency.80b19d68b	BLOCKED	代表值见指标表
+848	latency.trace	table	有效样本	ui.latency.148b57d90	BLOCKED	同名重复出现，未从代表行继承通过
+849	latency.trace	table	缺失	ui.latency.65364e6fd	PASS	代表值见指标表
+850	latency.trace	table	均值	ui.latency.711116397	BLOCKED	同名重复出现，未从代表行继承通过
+851	latency.trace	table	标准差	ui.latency.35372df61	PASS	代表值见指标表
+852	latency.trace	table	P50	ui.latency.fa4cedf31	BLOCKED	同名重复出现，未从代表行继承通过
+853	latency.trace	table	P95	ui.latency.aebf8ec13	BLOCKED	同名重复出现，未从代表行继承通过
+854	latency.trace	table	P99	ui.latency.0a2efb1ea	BLOCKED	同名重复出现，未从代表行继承通过
+855	latency.trace	table	最大观测值	ui.latency.4b5d2d13e	BLOCKED	同名重复出现，未从代表行继承通过
+856	latency.trace	score	均值	ui.latency.711116397	BLOCKED	同名重复出现，未从代表行继承通过
+857	latency.trace	score	时延预算	ui.latency.02a63f9fb	BLOCKED	同名重复出现，未从代表行继承通过
+858	latency.trace	score	P50	ui.latency.fa4cedf31	BLOCKED	同名重复出现，未从代表行继承通过
+859	latency.trace	score	P95	ui.latency.aebf8ec13	BLOCKED	同名重复出现，未从代表行继承通过
+860	latency.trace	score	P99	ui.latency.0a2efb1ea	BLOCKED	同名重复出现，未从代表行继承通过
+861	latency.trace	score	最大观测值	ui.latency.4b5d2d13e	BLOCKED	同名重复出现，未从代表行继承通过
+862	latency.trace	score	超限率	ui.latency.4b476bd22	BLOCKED	同名重复出现，未从代表行继承通过
+863	latency.trace	score	有效样本	ui.latency.148b57d90	BLOCKED	同名重复出现，未从代表行继承通过
+864	latency.trace	legend	视觉端到端时延 · ms	ui.latency.3c23646fb	BLOCKED	同名重复出现，未从代表行继承通过
+865	latency.trace	legend	模型推理调用 · ms	ui.latency.9e66adb05	BLOCKED	同名重复出现，未从代表行继承通过
+866	latency.trace	help	视觉端到端时延	vision.local_e2e_ms	BLOCKED	帮助或标题本身未作数值证明
+867	latency.trace	help	均值	ui.latency.711116397	BLOCKED	帮助或标题本身未作数值证明
+868	latency.trace	help	时延预算	ui.latency.02a63f9fb	BLOCKED	帮助或标题本身未作数值证明
+869	latency.trace	help	P50	ui.latency.fa4cedf31	BLOCKED	帮助或标题本身未作数值证明
+870	latency.trace	help	P95	ui.latency.aebf8ec13	BLOCKED	帮助或标题本身未作数值证明
+871	latency.trace	help	P99	ui.latency.0a2efb1ea	BLOCKED	帮助或标题本身未作数值证明
+872	latency.trace	help	最大观测值	ui.latency.4b5d2d13e	BLOCKED	帮助或标题本身未作数值证明
+873	latency.trace	help	超限率	ui.latency.4b476bd22	BLOCKED	帮助或标题本身未作数值证明
+874	latency.trace	help	有效样本	ui.latency.148b57d90	BLOCKED	帮助或标题本身未作数值证明
+875	latency.trace	help	视觉端到端时延	vision.local_e2e_ms	BLOCKED	帮助或标题本身未作数值证明
+876	latency.trace	help	模型推理调用	vision.inference_ms	BLOCKED	帮助或标题本身未作数值证明
+877	latency.trace	help	视觉端到端时延	vision.local_e2e_ms	BLOCKED	帮助或标题本身未作数值证明
+878	latency.trace	help	图像排队等待	vision.queue_wait_ms	BLOCKED	帮助或标题本身未作数值证明
+879	latency.trace	help	图像解码	vision.decode_ms	BLOCKED	帮助或标题本身未作数值证明
+880	latency.trace	help	预处理	vision.preprocess_ms	BLOCKED	帮助或标题本身未作数值证明
+881	latency.trace	help	模型推理调用	vision.inference_ms	BLOCKED	帮助或标题本身未作数值证明
+882	latency.trace	help	后处理与非极大值抑制	vision.postprocess_ms	BLOCKED	帮助或标题本身未作数值证明
+883	latency.trace	help	目标跟踪	vision.tracking_ms	BLOCKED	帮助或标题本身未作数值证明
+884	latency.trace	help	结果序列化	vision.serialization_ms	BLOCKED	帮助或标题本身未作数值证明
+885	latency.trace	help	发布调用	vision.publish_ms	BLOCKED	帮助或标题本身未作数值证明
+886	latency.trace	help	观察器回调耗时	ros.callback_ms	BLOCKED	帮助或标题本身未作数值证明
+887	latency.trace	help	发布调用	vision.publish_ms	BLOCKED	帮助或标题本身未作数值证明
+888	latency.trace	help	结果序列化	vision.serialization_ms	BLOCKED	帮助或标题本身未作数值证明
+889	latency.trace	help	目标跟踪	vision.tracking_ms	BLOCKED	帮助或标题本身未作数值证明
+890	latency.trace	help	后处理与非极大值抑制	vision.postprocess_ms	BLOCKED	帮助或标题本身未作数值证明
+891	latency.trace	help	模型推理调用	vision.inference_ms	BLOCKED	帮助或标题本身未作数值证明
+892	latency.trace	help	预处理	vision.preprocess_ms	BLOCKED	帮助或标题本身未作数值证明
+893	latency.trace	help	图像解码	vision.decode_ms	BLOCKED	帮助或标题本身未作数值证明
+894	latency.trace	help	图像排队等待	vision.queue_wait_ms	BLOCKED	帮助或标题本身未作数值证明
+895	latency.trace	help	视觉端到端时延	vision.local_e2e_ms	BLOCKED	帮助或标题本身未作数值证明
+896	latency.trace	help	输出帧率	vision.fps	BLOCKED	帮助或标题本身未作数值证明
+897	latency.trace	plot	时延趋势 · ms	ui.latency.30608728c	BLOCKED	同名重复出现，未从代表行继承通过
+898	latency.trace	plot	时延直方图及累积分布图	ui.latency.9e7d29223	BLOCKED	同名重复出现，未从代表行继承通过
+899	latency.trace	panel	时延趋势	text.899	BLOCKED	帮助或标题本身未作数值证明
+900	latency.trace	panel	逐帧 Trace 瀑布图	text.900	BLOCKED	帮助或标题本身未作数值证明
+901	latency.trace	panel	正常帧与异常帧对比	text.901	BLOCKED	帮助或标题本身未作数值证明
+902	latency.trace	panel	瓶颈诊断与优化建议	text.902	BLOCKED	帮助或标题本身未作数值证明
+903	latency.trace	panel	直方图与累积分布	text.903	BLOCKED	帮助或标题本身未作数值证明
+904	latency.trace	panel	慢帧与异常任务	text.904	BLOCKED	帮助或标题本身未作数值证明
+905	latency.trace	panel	视觉指标明细	text.905	BLOCKED	帮助或标题本身未作数值证明
+906	latency.0	table	接收时刻	ui.latency.023f408c2	BLOCKED	同名重复出现，未从代表行继承通过
+907	latency.0	table	序号	ui.latency.1fc12f2e4	BLOCKED	同名重复出现，未从代表行继承通过
+908	latency.0	table	Trace ID	ui.latency.c4cbbc62b	BLOCKED	同名重复出现，未从代表行继承通过
+909	latency.0	table	观测值 · ms	ui.latency.0b052b070	BLOCKED	同名重复出现，未从代表行继承通过
+910	latency.0	table	判据	ui.latency.851d2e436	BLOCKED	同名重复出现，未从代表行继承通过
+911	latency.0	table	链路 / 实例	ui.latency.cdc9b3a86	BLOCKED	同名重复出现，未从代表行继承通过
+912	latency.0	table	核心指标 · ms	ui.latency.008417fdd	BLOCKED	同名重复出现，未从代表行继承通过
+913	latency.0	table	样本	ui.latency.6661c42b5	BLOCKED	同名重复出现，未从代表行继承通过
+914	latency.0	table	P50	ui.latency.fa4cedf31	BLOCKED	同名重复出现，未从代表行继承通过
+915	latency.0	table	P95	ui.latency.aebf8ec13	BLOCKED	同名重复出现，未从代表行继承通过
+916	latency.0	table	P99	ui.latency.0a2efb1ea	BLOCKED	同名重复出现，未从代表行继承通过
+917	latency.0	table	最大观测值	ui.latency.4b5d2d13e	BLOCKED	同名重复出现，未从代表行继承通过
+918	latency.0	table	预算	ui.latency.bd8dbd572	BLOCKED	同名重复出现，未从代表行继承通过
+919	latency.0	table	超限率	ui.latency.4b476bd22	BLOCKED	同名重复出现，未从代表行继承通过
+920	latency.0	table	状态	ui.latency.6320b4a87	BLOCKED	同名重复出现，未从代表行继承通过
+921	latency.0	score	均值	ui.latency.711116397	BLOCKED	同名重复出现，未从代表行继承通过
+922	latency.0	score	时延预算	ui.latency.02a63f9fb	BLOCKED	同名重复出现，未从代表行继承通过
+923	latency.0	score	P50	ui.latency.fa4cedf31	BLOCKED	同名重复出现，未从代表行继承通过
+924	latency.0	score	P95	ui.latency.aebf8ec13	BLOCKED	同名重复出现，未从代表行继承通过
+925	latency.0	score	P99	ui.latency.0a2efb1ea	BLOCKED	同名重复出现，未从代表行继承通过
+926	latency.0	score	最大观测值	ui.latency.4b5d2d13e	BLOCKED	同名重复出现，未从代表行继承通过
+927	latency.0	score	超限率	ui.latency.4b476bd22	BLOCKED	同名重复出现，未从代表行继承通过
+928	latency.0	score	有效样本	ui.latency.148b57d90	BLOCKED	同名重复出现，未从代表行继承通过
+929	latency.0	legend	视觉端到端时延 · ms	ui.latency.3c23646fb	BLOCKED	同名重复出现，未从代表行继承通过
+930	latency.0	legend	模型推理调用 · ms	ui.latency.9e66adb05	BLOCKED	同名重复出现，未从代表行继承通过
+931	latency.0	help	视觉端到端时延	vision.local_e2e_ms	BLOCKED	帮助或标题本身未作数值证明
+932	latency.0	help	均值	ui.latency.711116397	BLOCKED	帮助或标题本身未作数值证明
+933	latency.0	help	时延预算	ui.latency.02a63f9fb	BLOCKED	帮助或标题本身未作数值证明
+934	latency.0	help	P50	ui.latency.fa4cedf31	BLOCKED	帮助或标题本身未作数值证明
+935	latency.0	help	P95	ui.latency.aebf8ec13	BLOCKED	帮助或标题本身未作数值证明
+936	latency.0	help	P99	ui.latency.0a2efb1ea	BLOCKED	帮助或标题本身未作数值证明
+937	latency.0	help	最大观测值	ui.latency.4b5d2d13e	BLOCKED	帮助或标题本身未作数值证明
+938	latency.0	help	超限率	ui.latency.4b476bd22	BLOCKED	帮助或标题本身未作数值证明
+939	latency.0	help	有效样本	ui.latency.148b57d90	BLOCKED	帮助或标题本身未作数值证明
+940	latency.0	help	视觉端到端时延	vision.local_e2e_ms	BLOCKED	帮助或标题本身未作数值证明
+941	latency.0	help	模型推理调用	vision.inference_ms	BLOCKED	帮助或标题本身未作数值证明
+942	latency.0	help	视觉端到端时延	vision.local_e2e_ms	BLOCKED	帮助或标题本身未作数值证明
+943	latency.0	help	观察器回调耗时	ros.callback_ms	BLOCKED	帮助或标题本身未作数值证明
+944	latency.0	help	观察器回调耗时	ros.callback_ms	BLOCKED	帮助或标题本身未作数值证明
+945	latency.0	plot	时延趋势 · ms	ui.latency.30608728c	BLOCKED	同名重复出现，未从代表行继承通过
+946	latency.0	plot	时延直方图及累积分布图	ui.latency.9e7d29223	BLOCKED	同名重复出现，未从代表行继承通过
+947	latency.0	panel	时延趋势	text.947	BLOCKED	帮助或标题本身未作数值证明
+948	latency.0	panel	直方图与累积分布	text.948	BLOCKED	帮助或标题本身未作数值证明
+949	latency.0	panel	慢帧与异常任务	text.949	BLOCKED	帮助或标题本身未作数值证明
+950	latency.0	panel	各链路健康状态	text.950	BLOCKED	帮助或标题本身未作数值证明
+951	latency.1	table	接收时刻	ui.latency.023f408c2	BLOCKED	同名重复出现，未从代表行继承通过
+952	latency.1	table	序号	ui.latency.1fc12f2e4	BLOCKED	同名重复出现，未从代表行继承通过
+953	latency.1	table	Trace ID	ui.latency.c4cbbc62b	BLOCKED	同名重复出现，未从代表行继承通过
+954	latency.1	table	观测值 · ms	ui.latency.0b052b070	BLOCKED	同名重复出现，未从代表行继承通过
+955	latency.1	table	判据	ui.latency.851d2e436	BLOCKED	同名重复出现，未从代表行继承通过
+956	latency.1	table	指标	ui.latency.b87e67c7d	BLOCKED	同名重复出现，未从代表行继承通过
+957	latency.1	table	单位	ui.latency.80b19d68b	BLOCKED	同名重复出现，未从代表行继承通过
+958	latency.1	table	有效样本	ui.latency.148b57d90	BLOCKED	同名重复出现，未从代表行继承通过
+959	latency.1	table	缺失	ui.latency.65364e6fd	BLOCKED	同名重复出现，未从代表行继承通过
+960	latency.1	table	均值	ui.latency.711116397	BLOCKED	同名重复出现，未从代表行继承通过
+961	latency.1	table	标准差	ui.latency.35372df61	BLOCKED	同名重复出现，未从代表行继承通过
+962	latency.1	table	P50	ui.latency.fa4cedf31	BLOCKED	同名重复出现，未从代表行继承通过
+963	latency.1	table	P95	ui.latency.aebf8ec13	BLOCKED	同名重复出现，未从代表行继承通过
+964	latency.1	table	P99	ui.latency.0a2efb1ea	BLOCKED	同名重复出现，未从代表行继承通过
+965	latency.1	table	最大观测值	ui.latency.4b5d2d13e	BLOCKED	同名重复出现，未从代表行继承通过
+966	latency.1	score	均值	ui.latency.711116397	BLOCKED	同名重复出现，未从代表行继承通过
+967	latency.1	score	时延预算	ui.latency.02a63f9fb	BLOCKED	同名重复出现，未从代表行继承通过
+968	latency.1	score	P50	ui.latency.fa4cedf31	BLOCKED	同名重复出现，未从代表行继承通过
+969	latency.1	score	P95	ui.latency.aebf8ec13	BLOCKED	同名重复出现，未从代表行继承通过
+970	latency.1	score	P99	ui.latency.0a2efb1ea	BLOCKED	同名重复出现，未从代表行继承通过
+971	latency.1	score	最大观测值	ui.latency.4b5d2d13e	BLOCKED	同名重复出现，未从代表行继承通过
+972	latency.1	score	超限率	ui.latency.4b476bd22	BLOCKED	同名重复出现，未从代表行继承通过
+973	latency.1	score	有效样本	ui.latency.148b57d90	BLOCKED	同名重复出现，未从代表行继承通过
+974	latency.1	legend	视觉端到端时延 · ms	ui.latency.3c23646fb	BLOCKED	同名重复出现，未从代表行继承通过
+975	latency.1	legend	模型推理调用 · ms	ui.latency.9e66adb05	BLOCKED	同名重复出现，未从代表行继承通过
+976	latency.1	help	视觉端到端时延	vision.local_e2e_ms	BLOCKED	帮助或标题本身未作数值证明
+977	latency.1	help	均值	ui.latency.711116397	BLOCKED	帮助或标题本身未作数值证明
+978	latency.1	help	时延预算	ui.latency.02a63f9fb	BLOCKED	帮助或标题本身未作数值证明
+979	latency.1	help	P50	ui.latency.fa4cedf31	BLOCKED	帮助或标题本身未作数值证明
+980	latency.1	help	P95	ui.latency.aebf8ec13	BLOCKED	帮助或标题本身未作数值证明
+981	latency.1	help	P99	ui.latency.0a2efb1ea	BLOCKED	帮助或标题本身未作数值证明
+982	latency.1	help	最大观测值	ui.latency.4b5d2d13e	BLOCKED	帮助或标题本身未作数值证明
+983	latency.1	help	超限率	ui.latency.4b476bd22	BLOCKED	帮助或标题本身未作数值证明
+984	latency.1	help	有效样本	ui.latency.148b57d90	BLOCKED	帮助或标题本身未作数值证明
+985	latency.1	help	视觉端到端时延	vision.local_e2e_ms	BLOCKED	帮助或标题本身未作数值证明
+986	latency.1	help	模型推理调用	vision.inference_ms	BLOCKED	帮助或标题本身未作数值证明
+987	latency.1	help	发布调用	vision.publish_ms	BLOCKED	帮助或标题本身未作数值证明
+988	latency.1	help	结果序列化	vision.serialization_ms	BLOCKED	帮助或标题本身未作数值证明
+989	latency.1	help	目标跟踪	vision.tracking_ms	BLOCKED	帮助或标题本身未作数值证明
+990	latency.1	help	后处理与非极大值抑制	vision.postprocess_ms	BLOCKED	帮助或标题本身未作数值证明
+991	latency.1	help	模型推理调用	vision.inference_ms	BLOCKED	帮助或标题本身未作数值证明
+992	latency.1	help	预处理	vision.preprocess_ms	BLOCKED	帮助或标题本身未作数值证明
+993	latency.1	help	图像解码	vision.decode_ms	BLOCKED	帮助或标题本身未作数值证明
+994	latency.1	help	图像排队等待	vision.queue_wait_ms	BLOCKED	帮助或标题本身未作数值证明
+995	latency.1	help	视觉端到端时延	vision.local_e2e_ms	BLOCKED	帮助或标题本身未作数值证明
+996	latency.1	help	输出帧率	vision.fps	BLOCKED	帮助或标题本身未作数值证明
+997	latency.1	plot	时延趋势 · ms	ui.latency.30608728c	BLOCKED	同名重复出现，未从代表行继承通过
+998	latency.1	plot	时延直方图及累积分布图	ui.latency.9e7d29223	BLOCKED	同名重复出现，未从代表行继承通过
+999	latency.1	panel	时延趋势	text.999	BLOCKED	帮助或标题本身未作数值证明
+1000	latency.1	panel	直方图与累积分布	text.1000	BLOCKED	帮助或标题本身未作数值证明
+1001	latency.1	panel	慢帧与异常任务	text.1001	BLOCKED	帮助或标题本身未作数值证明
+1002	latency.1	panel	视觉指标明细	text.1002	BLOCKED	帮助或标题本身未作数值证明
+1003	latency.2	table	接收时刻	ui.latency.023f408c2	BLOCKED	同名重复出现，未从代表行继承通过
+1004	latency.2	table	序号	ui.latency.1fc12f2e4	BLOCKED	同名重复出现，未从代表行继承通过
+1005	latency.2	table	Trace ID	ui.latency.c4cbbc62b	BLOCKED	同名重复出现，未从代表行继承通过
+1006	latency.2	table	观测值 · ms	ui.latency.0b052b070	BLOCKED	同名重复出现，未从代表行继承通过
+1007	latency.2	table	判据	ui.latency.851d2e436	BLOCKED	同名重复出现，未从代表行继承通过
+1008	latency.2	table	指标	ui.latency.b87e67c7d	BLOCKED	同名重复出现，未从代表行继承通过
+1009	latency.2	table	单位	ui.latency.80b19d68b	BLOCKED	同名重复出现，未从代表行继承通过
+1010	latency.2	table	有效样本	ui.latency.148b57d90	BLOCKED	同名重复出现，未从代表行继承通过
+1011	latency.2	table	缺失	ui.latency.65364e6fd	BLOCKED	同名重复出现，未从代表行继承通过
+1012	latency.2	table	均值	ui.latency.711116397	BLOCKED	同名重复出现，未从代表行继承通过
+1013	latency.2	table	标准差	ui.latency.35372df61	BLOCKED	同名重复出现，未从代表行继承通过
+1014	latency.2	table	P50	ui.latency.fa4cedf31	BLOCKED	同名重复出现，未从代表行继承通过
+1015	latency.2	table	P95	ui.latency.aebf8ec13	BLOCKED	同名重复出现，未从代表行继承通过
+1016	latency.2	table	P99	ui.latency.0a2efb1ea	BLOCKED	同名重复出现，未从代表行继承通过
+1017	latency.2	table	最大观测值	ui.latency.4b5d2d13e	BLOCKED	同名重复出现，未从代表行继承通过
+1018	latency.2	score	均值	ui.latency.711116397	BLOCKED	同名重复出现，未从代表行继承通过
+1019	latency.2	score	时延预算	ui.latency.02a63f9fb	BLOCKED	同名重复出现，未从代表行继承通过
+1020	latency.2	score	P50	ui.latency.fa4cedf31	BLOCKED	同名重复出现，未从代表行继承通过
+1021	latency.2	score	P95	ui.latency.aebf8ec13	BLOCKED	同名重复出现，未从代表行继承通过
+1022	latency.2	score	P99	ui.latency.0a2efb1ea	BLOCKED	同名重复出现，未从代表行继承通过
+1023	latency.2	score	最大观测值	ui.latency.4b5d2d13e	BLOCKED	同名重复出现，未从代表行继承通过
+1024	latency.2	score	超限率	ui.latency.4b476bd22	BLOCKED	同名重复出现，未从代表行继承通过
+1025	latency.2	score	有效样本	ui.latency.148b57d90	BLOCKED	同名重复出现，未从代表行继承通过
+1026	latency.2	legend	观察器回调耗时 · ms	ui.latency.7e434810f	BLOCKED	代表值见指标表
+1027	latency.2	help	观察器回调耗时	ros.callback_ms	BLOCKED	帮助或标题本身未作数值证明
+1028	latency.2	help	均值	ui.latency.711116397	BLOCKED	帮助或标题本身未作数值证明
+1029	latency.2	help	时延预算	ui.latency.02a63f9fb	BLOCKED	帮助或标题本身未作数值证明
+1030	latency.2	help	P50	ui.latency.fa4cedf31	BLOCKED	帮助或标题本身未作数值证明
+1031	latency.2	help	P95	ui.latency.aebf8ec13	BLOCKED	帮助或标题本身未作数值证明
+1032	latency.2	help	P99	ui.latency.0a2efb1ea	BLOCKED	帮助或标题本身未作数值证明
+1033	latency.2	help	最大观测值	ui.latency.4b5d2d13e	BLOCKED	帮助或标题本身未作数值证明
+1034	latency.2	help	超限率	ui.latency.4b476bd22	BLOCKED	帮助或标题本身未作数值证明
+1035	latency.2	help	有效样本	ui.latency.148b57d90	BLOCKED	帮助或标题本身未作数值证明
+1036	latency.2	help	观察器回调耗时	ros.callback_ms	BLOCKED	帮助或标题本身未作数值证明
+1037	latency.2	help	观察器回调耗时	ros.callback_ms	BLOCKED	帮助或标题本身未作数值证明
+1038	latency.2	help	队列积压	ros.backlog	BLOCKED	帮助或标题本身未作数值证明
+1039	latency.2	help	回调等待	ros.callback_wait_ms	BLOCKED	帮助或标题本身未作数值证明
+1040	latency.2	help	消息数据龄期	ros.data_age_ms	BLOCKED	帮助或标题本身未作数值证明
+1041	latency.2	help	消息到达间隔	ros.interval_ms	BLOCKED	帮助或标题本身未作数值证明
+1042	latency.2	help	消息间隔抖动	ros.jitter_ms	BLOCKED	帮助或标题本身未作数值证明
+1043	latency.2	help	序列化前至回调	ros.prepare_to_callback_ms	BLOCKED	帮助或标题本身未作数值证明
+1044	latency.2	help	业务序列缺口	ros.sequence_gap	BLOCKED	帮助或标题本身未作数值证明
+1045	latency.2	help	发布至回调	ros.publish_to_receive_ms	BLOCKED	帮助或标题本身未作数值证明
+1046	latency.2	plot	时延趋势 · ms	ui.latency.30608728c	BLOCKED	同名重复出现，未从代表行继承通过
+1047	latency.2	plot	时延直方图及累积分布图	ui.latency.9e7d29223	BLOCKED	同名重复出现，未从代表行继承通过
+1048	latency.2	panel	时延趋势	text.1048	BLOCKED	帮助或标题本身未作数值证明
+1049	latency.2	panel	时钟质量与测量边界	text.1049	BLOCKED	帮助或标题本身未作数值证明
+1050	latency.2	panel	直方图与累积分布	text.1050	BLOCKED	帮助或标题本身未作数值证明
+1051	latency.2	panel	慢帧与异常任务	text.1051	BLOCKED	帮助或标题本身未作数值证明
+1052	latency.2	panel	ROS 2指标明细	text.1052	BLOCKED	帮助或标题本身未作数值证明
+1053	latency.3	panel	运动规划时延	text.1053	BLOCKED	帮助或标题本身未作数值证明
+1054	latency.4	panel	控制实时性	text.1054	BLOCKED	帮助或标题本身未作数值证明
+1055	latency.5	table	接收时刻	ui.latency.023f408c2	BLOCKED	同名重复出现，未从代表行继承通过
+1056	latency.5	table	序号	ui.latency.1fc12f2e4	BLOCKED	同名重复出现，未从代表行继承通过
+1057	latency.5	table	Trace ID	ui.latency.c4cbbc62b	BLOCKED	同名重复出现，未从代表行继承通过
+1058	latency.5	table	观测值 · ms	ui.latency.0b052b070	BLOCKED	同名重复出现，未从代表行继承通过
+1059	latency.5	table	判据	ui.latency.851d2e436	BLOCKED	同名重复出现，未从代表行继承通过
+1060	latency.5	table	指标	ui.latency.b87e67c7d	BLOCKED	同名重复出现，未从代表行继承通过
+1061	latency.5	table	单位	ui.latency.80b19d68b	BLOCKED	同名重复出现，未从代表行继承通过
+1062	latency.5	table	有效样本	ui.latency.148b57d90	BLOCKED	同名重复出现，未从代表行继承通过
+1063	latency.5	table	缺失	ui.latency.65364e6fd	BLOCKED	同名重复出现，未从代表行继承通过
+1064	latency.5	table	均值	ui.latency.711116397	BLOCKED	同名重复出现，未从代表行继承通过
+1065	latency.5	table	标准差	ui.latency.35372df61	BLOCKED	同名重复出现，未从代表行继承通过
+1066	latency.5	table	P50	ui.latency.fa4cedf31	BLOCKED	同名重复出现，未从代表行继承通过
+1067	latency.5	table	P95	ui.latency.aebf8ec13	BLOCKED	同名重复出现，未从代表行继承通过
+1068	latency.5	table	P99	ui.latency.0a2efb1ea	BLOCKED	同名重复出现，未从代表行继承通过
+1069	latency.5	table	最大观测值	ui.latency.4b5d2d13e	BLOCKED	同名重复出现，未从代表行继承通过
+1070	latency.5	score	均值	ui.latency.711116397	BLOCKED	同名重复出现，未从代表行继承通过
+1071	latency.5	score	时延预算	ui.latency.02a63f9fb	BLOCKED	同名重复出现，未从代表行继承通过
+1072	latency.5	score	P50	ui.latency.fa4cedf31	BLOCKED	同名重复出现，未从代表行继承通过
+1073	latency.5	score	P95	ui.latency.aebf8ec13	BLOCKED	同名重复出现，未从代表行继承通过
+1074	latency.5	score	P99	ui.latency.0a2efb1ea	BLOCKED	同名重复出现，未从代表行继承通过
+1075	latency.5	score	最大观测值	ui.latency.4b5d2d13e	BLOCKED	同名重复出现，未从代表行继承通过
+1076	latency.5	score	超限率	ui.latency.4b476bd22	BLOCKED	同名重复出现，未从代表行继承通过
+1077	latency.5	score	有效样本	ui.latency.148b57d90	BLOCKED	同名重复出现，未从代表行继承通过
+1078	latency.5	legend	视觉端到端时延 · ms	ui.latency.3c23646fb	BLOCKED	同名重复出现，未从代表行继承通过
+1079	latency.5	legend	CPU 使用率 · %	ui.latency.7b1a20a3e	PASS	代表值见指标表
+1080	latency.5	legend	NPU 负载 · %	ui.latency.3e59fffec	CONFIRMED_BUG	代表值见指标表
+1081	latency.5	legend	非回环接收速率 · KiB/s	ui.latency.330da7881	PASS	代表值见指标表
+1082	latency.5	legend	非回环发送速率 · KiB/s	ui.latency.385355127	PASS	代表值见指标表
+1083	latency.5	legend	等待队列长度 · 帧	ui.latency.88d410d99	PASS	代表值见指标表
+1084	latency.5	help	视觉端到端时延	vision.local_e2e_ms	BLOCKED	帮助或标题本身未作数值证明
+1085	latency.5	help	均值	ui.latency.711116397	BLOCKED	帮助或标题本身未作数值证明
+1086	latency.5	help	时延预算	ui.latency.02a63f9fb	BLOCKED	帮助或标题本身未作数值证明
+1087	latency.5	help	P50	ui.latency.fa4cedf31	BLOCKED	帮助或标题本身未作数值证明
+1088	latency.5	help	P95	ui.latency.aebf8ec13	BLOCKED	帮助或标题本身未作数值证明
+1089	latency.5	help	P99	ui.latency.0a2efb1ea	BLOCKED	帮助或标题本身未作数值证明
+1090	latency.5	help	最大观测值	ui.latency.4b5d2d13e	BLOCKED	帮助或标题本身未作数值证明
+1091	latency.5	help	超限率	ui.latency.4b476bd22	BLOCKED	帮助或标题本身未作数值证明
+1092	latency.5	help	有效样本	ui.latency.148b57d90	BLOCKED	帮助或标题本身未作数值证明
+1093	latency.5	help	视觉端到端时延	vision.local_e2e_ms	BLOCKED	帮助或标题本身未作数值证明
+1094	latency.5	help	CPU 使用率	ui.latency.1c82e5547	BLOCKED	帮助或标题本身未作数值证明
+1095	latency.5	help	NPU 负载	text.1095	BLOCKED	帮助或标题本身未作数值证明
+1096	latency.5	help	非回环接收速率	transport.rx_Bps	BLOCKED	帮助或标题本身未作数值证明
+1097	latency.5	help	非回环发送速率	transport.tx_Bps	BLOCKED	帮助或标题本身未作数值证明
+1098	latency.5	help	等待队列长度	vision.queue_length	BLOCKED	帮助或标题本身未作数值证明
+1099	latency.5	help	发布调用	vision.publish_ms	BLOCKED	帮助或标题本身未作数值证明
+1100	latency.5	help	结果序列化	vision.serialization_ms	BLOCKED	帮助或标题本身未作数值证明
+1101	latency.5	help	目标跟踪	vision.tracking_ms	BLOCKED	帮助或标题本身未作数值证明
+1102	latency.5	help	后处理与非极大值抑制	vision.postprocess_ms	BLOCKED	帮助或标题本身未作数值证明
+1103	latency.5	help	模型推理调用	vision.inference_ms	BLOCKED	帮助或标题本身未作数值证明
+1104	latency.5	help	预处理	vision.preprocess_ms	BLOCKED	帮助或标题本身未作数值证明
+1105	latency.5	help	图像解码	vision.decode_ms	BLOCKED	帮助或标题本身未作数值证明
+1106	latency.5	help	图像排队等待	vision.queue_wait_ms	BLOCKED	帮助或标题本身未作数值证明
+1107	latency.5	help	视觉端到端时延	vision.local_e2e_ms	BLOCKED	帮助或标题本身未作数值证明
+1108	latency.5	help	输出帧率	vision.fps	BLOCKED	帮助或标题本身未作数值证明
+1109	latency.5	plot	时延趋势 · ms	ui.latency.30608728c	BLOCKED	同名重复出现，未从代表行继承通过
+1110	latency.5	plot	CPU、NPU 与时延关联 · %	ui.latency.57c89f99e	CONFIRMED_BUG	代表值见指标表
+1111	latency.5	plot	网络吞吐与时延关联 · KiB/s	ui.latency.30692681b	PASS	代表值见指标表
+1112	latency.5	plot	同帧队列长度 · 帧	ui.latency.dcbff02a6	PASS	代表值见指标表
+1113	latency.5	plot	线程活动与重叠	ui.latency.25c730d04	BLOCKED	代表值见指标表
+1114	latency.5	plot	时延直方图及累积分布图	ui.latency.9e7d29223	BLOCKED	同名重复出现，未从代表行继承通过
+1115	latency.5	panel	时延趋势	text.1115	BLOCKED	帮助或标题本身未作数值证明
+1116	latency.5	panel	时钟质量与测量边界	text.1116	BLOCKED	帮助或标题本身未作数值证明
+1117	latency.5	panel	CPU、NPU 与时延关联	text.1117	BLOCKED	帮助或标题本身未作数值证明
+1118	latency.5	panel	网络吞吐与时延关联	text.1118	BLOCKED	帮助或标题本身未作数值证明
+1119	latency.5	panel	同帧队列长度	text.1119	BLOCKED	帮助或标题本身未作数值证明
+1120	latency.5	panel	多线程执行时间线	text.1120	BLOCKED	帮助或标题本身未作数值证明
+1121	latency.5	panel	直方图与累积分布	text.1121	BLOCKED	帮助或标题本身未作数值证明
+1122	latency.5	panel	慢帧与异常任务	text.1122	BLOCKED	帮助或标题本身未作数值证明
+1123	latency.5	panel	视觉指标明细	text.1123	BLOCKED	帮助或标题本身未作数值证明
+1124	latency.6	table	阶段	ui.latency.59eb8d03e	BLOCKED	同名重复出现，未从代表行继承通过
+1125	latency.6	table	参考耗时	ui.latency.546f6cb94	BLOCKED	同名重复出现，未从代表行继承通过
+1126	latency.6	table	所选耗时	ui.latency.2ce9479ad	BLOCKED	同名重复出现，未从代表行继承通过
+1127	latency.6	table	变化量	ui.latency.6f503b761	BLOCKED	同名重复出现，未从代表行继承通过
+1128	latency.6	table	变化比例	ui.latency.43df478b1	BLOCKED	同名重复出现，未从代表行继承通过
+1129	latency.6	table	接收时刻	ui.latency.023f408c2	BLOCKED	同名重复出现，未从代表行继承通过
+1130	latency.6	table	序号	ui.latency.1fc12f2e4	BLOCKED	同名重复出现，未从代表行继承通过
+1131	latency.6	table	Trace ID	ui.latency.c4cbbc62b	BLOCKED	同名重复出现，未从代表行继承通过
+1132	latency.6	table	观测值 · ms	ui.latency.0b052b070	BLOCKED	同名重复出现，未从代表行继承通过
+1133	latency.6	table	判据	ui.latency.851d2e436	BLOCKED	同名重复出现，未从代表行继承通过
+1134	latency.6	table	指标	ui.latency.b87e67c7d	BLOCKED	同名重复出现，未从代表行继承通过
+1135	latency.6	table	单位	ui.latency.80b19d68b	BLOCKED	同名重复出现，未从代表行继承通过
+1136	latency.6	table	有效样本	ui.latency.148b57d90	BLOCKED	同名重复出现，未从代表行继承通过
+1137	latency.6	table	缺失	ui.latency.65364e6fd	BLOCKED	同名重复出现，未从代表行继承通过
+1138	latency.6	table	均值	ui.latency.711116397	BLOCKED	同名重复出现，未从代表行继承通过
+1139	latency.6	table	标准差	ui.latency.35372df61	BLOCKED	同名重复出现，未从代表行继承通过
+1140	latency.6	table	P50	ui.latency.fa4cedf31	BLOCKED	同名重复出现，未从代表行继承通过
+1141	latency.6	table	P95	ui.latency.aebf8ec13	BLOCKED	同名重复出现，未从代表行继承通过
+1142	latency.6	table	P99	ui.latency.0a2efb1ea	BLOCKED	同名重复出现，未从代表行继承通过
+1143	latency.6	table	最大观测值	ui.latency.4b5d2d13e	BLOCKED	同名重复出现，未从代表行继承通过
+1144	latency.6	score	均值	ui.latency.711116397	BLOCKED	同名重复出现，未从代表行继承通过
+1145	latency.6	score	时延预算	ui.latency.02a63f9fb	BLOCKED	同名重复出现，未从代表行继承通过
+1146	latency.6	score	P50	ui.latency.fa4cedf31	BLOCKED	同名重复出现，未从代表行继承通过
+1147	latency.6	score	P95	ui.latency.aebf8ec13	BLOCKED	同名重复出现，未从代表行继承通过
+1148	latency.6	score	P99	ui.latency.0a2efb1ea	BLOCKED	同名重复出现，未从代表行继承通过
+1149	latency.6	score	最大观测值	ui.latency.4b5d2d13e	BLOCKED	同名重复出现，未从代表行继承通过
+1150	latency.6	score	超限率	ui.latency.4b476bd22	BLOCKED	同名重复出现，未从代表行继承通过
+1151	latency.6	score	有效样本	ui.latency.148b57d90	BLOCKED	同名重复出现，未从代表行继承通过
+1152	latency.6	legend	视觉端到端时延 · ms	ui.latency.3c23646fb	BLOCKED	同名重复出现，未从代表行继承通过
+1153	latency.6	help	视觉端到端时延	vision.local_e2e_ms	BLOCKED	帮助或标题本身未作数值证明
+1154	latency.6	help	均值	ui.latency.711116397	BLOCKED	帮助或标题本身未作数值证明
+1155	latency.6	help	时延预算	ui.latency.02a63f9fb	BLOCKED	帮助或标题本身未作数值证明
+1156	latency.6	help	P50	ui.latency.fa4cedf31	BLOCKED	帮助或标题本身未作数值证明
+1157	latency.6	help	P95	ui.latency.aebf8ec13	BLOCKED	帮助或标题本身未作数值证明
+1158	latency.6	help	P99	ui.latency.0a2efb1ea	BLOCKED	帮助或标题本身未作数值证明
+1159	latency.6	help	最大观测值	ui.latency.4b5d2d13e	BLOCKED	帮助或标题本身未作数值证明
+1160	latency.6	help	超限率	ui.latency.4b476bd22	BLOCKED	帮助或标题本身未作数值证明
+1161	latency.6	help	有效样本	ui.latency.148b57d90	BLOCKED	帮助或标题本身未作数值证明
+1162	latency.6	help	视觉端到端时延	vision.local_e2e_ms	BLOCKED	帮助或标题本身未作数值证明
+1163	latency.6	help	视觉端到端时延	vision.local_e2e_ms	BLOCKED	帮助或标题本身未作数值证明
+1164	latency.6	help	图像排队等待	vision.queue_wait_ms	BLOCKED	帮助或标题本身未作数值证明
+1165	latency.6	help	图像解码	vision.decode_ms	BLOCKED	帮助或标题本身未作数值证明
+1166	latency.6	help	预处理	vision.preprocess_ms	BLOCKED	帮助或标题本身未作数值证明
+1167	latency.6	help	模型推理调用	vision.inference_ms	BLOCKED	帮助或标题本身未作数值证明
+1168	latency.6	help	后处理与非极大值抑制	vision.postprocess_ms	BLOCKED	帮助或标题本身未作数值证明
+1169	latency.6	help	目标跟踪	vision.tracking_ms	BLOCKED	帮助或标题本身未作数值证明
+1170	latency.6	help	结果序列化	vision.serialization_ms	BLOCKED	帮助或标题本身未作数值证明
+1171	latency.6	help	发布调用	vision.publish_ms	BLOCKED	帮助或标题本身未作数值证明
+1172	latency.6	help	观察器回调耗时	ros.callback_ms	BLOCKED	帮助或标题本身未作数值证明
+1173	latency.6	help	发布调用	vision.publish_ms	BLOCKED	帮助或标题本身未作数值证明
+1174	latency.6	help	结果序列化	vision.serialization_ms	BLOCKED	帮助或标题本身未作数值证明
+1175	latency.6	help	目标跟踪	vision.tracking_ms	BLOCKED	帮助或标题本身未作数值证明
+1176	latency.6	help	后处理与非极大值抑制	vision.postprocess_ms	BLOCKED	帮助或标题本身未作数值证明
+1177	latency.6	help	模型推理调用	vision.inference_ms	BLOCKED	帮助或标题本身未作数值证明
+1178	latency.6	help	预处理	vision.preprocess_ms	BLOCKED	帮助或标题本身未作数值证明
+1179	latency.6	help	图像解码	vision.decode_ms	BLOCKED	帮助或标题本身未作数值证明
+1180	latency.6	help	图像排队等待	vision.queue_wait_ms	BLOCKED	帮助或标题本身未作数值证明
+1181	latency.6	help	视觉端到端时延	vision.local_e2e_ms	BLOCKED	帮助或标题本身未作数值证明
+1182	latency.6	help	输出帧率	vision.fps	BLOCKED	帮助或标题本身未作数值证明
+1183	latency.6	plot	时延趋势 · ms	ui.latency.30608728c	BLOCKED	同名重复出现，未从代表行继承通过
+1184	latency.6	plot	时延直方图及累积分布图	ui.latency.9e7d29223	BLOCKED	同名重复出现，未从代表行继承通过
+1185	latency.6	panel	时延趋势	text.1185	BLOCKED	帮助或标题本身未作数值证明
+1186	latency.6	panel	逐帧 Trace 瀑布图	text.1186	BLOCKED	帮助或标题本身未作数值证明
+1187	latency.6	panel	正常帧与异常帧对比	text.1187	BLOCKED	帮助或标题本身未作数值证明
+1188	latency.6	panel	瓶颈诊断与优化建议	text.1188	BLOCKED	帮助或标题本身未作数值证明
+1189	latency.6	panel	直方图与累积分布	text.1189	BLOCKED	帮助或标题本身未作数值证明
+1190	latency.6	panel	慢帧与异常任务	text.1190	BLOCKED	帮助或标题本身未作数值证明
+1191	latency.6	panel	视觉指标明细	text.1191	BLOCKED	帮助或标题本身未作数值证明
+1192	latency.7	table	进程实例	ui.latency.3144d167b	BLOCKED	代表值见指标表
+1193	latency.7	table	已接收	ui.latency.92f20b9fa	BLOCKED	代表值见指标表
+1194	latency.7	table	缓冲区占用 / 容量	ui.latency.9c59d7b04	BLOCKED	代表值见指标表
+1195	latency.7	table	生产端丢失	ui.latency.0286dc4eb	BLOCKED	代表值见指标表
+1196	latency.7	table	丢失率	ui.latency.7985b80bf	BLOCKED	代表值见指标表
+1197	latency.7	table	接收端丢弃	ui.latency.21ef30c41	BLOCKED	代表值见指标表
+1198	latency.7	table	服务端处理 ms	ui.latency.a92031cbe	BLOCKED	代表值见指标表
+1199	latency.7	table	分钟起点	ui.latency.3a3a1b927	BLOCKED	代表值见指标表
+1200	latency.7	table	阶段	ui.latency.59eb8d03e	BLOCKED	同名重复出现，未从代表行继承通过
+1201	latency.7	table	进程 / 话题 / 模型 / 批次	ui.latency.75da75f48	BLOCKED	代表值见指标表
+1202	latency.7	table	样本	ui.latency.6661c42b5	BLOCKED	同名重复出现，未从代表行继承通过
+1203	latency.7	table	均值 ms	ui.latency.5f8ba36fd	BLOCKED	代表值见指标表
+1204	latency.7	table	最大观测值 ms	ui.latency.2b0e4b4dd	BLOCKED	代表值见指标表
+1205	latency.7	score	CPU 使用率	ui.latency.1c82e5547	PASS	代表值见指标表
+1206	latency.7	score	常驻内存	ui.latency.92d13afee	PASS	代表值见指标表
+1207	latency.7	score	采集耗时	ui.latency.db08006da	PASS	代表值见指标表
+1208	latency.7	score	遥测心跳往返时间	ui.latency.57f17399f	PASS	代表值见指标表
+1209	latency.7	score	数据库事务耗时	ui.latency.199a452cd	BLOCKED	代表值见指标表
+1210	latency.7	legend	采集耗时 · ms	ui.latency.8b7b0b24f	PASS	代表值见指标表
+1211	latency.7	legend	遥测心跳往返时间 · ms	ui.latency.deb88908c	PASS	代表值见指标表
+1212	latency.7	legend	CPU 使用率 · %	ui.latency.7b1a20a3e	BLOCKED	同名重复出现，未从代表行继承通过
+1213	latency.7	help	CPU 使用率	ui.latency.1c82e5547	BLOCKED	帮助或标题本身未作数值证明
+1214	latency.7	help	常驻内存	ui.latency.92d13afee	BLOCKED	帮助或标题本身未作数值证明
+1215	latency.7	help	采集耗时	ui.latency.db08006da	BLOCKED	帮助或标题本身未作数值证明
+1216	latency.7	help	遥测心跳往返时间	ui.latency.57f17399f	BLOCKED	帮助或标题本身未作数值证明
+1217	latency.7	help	数据库事务耗时	ui.latency.199a452cd	BLOCKED	帮助或标题本身未作数值证明
+1218	latency.7	help	追踪缓冲区占用	tracing.depth	BLOCKED	帮助或标题本身未作数值证明
+1219	latency.7	help	追踪事件丢失	tracing.dropped	BLOCKED	帮助或标题本身未作数值证明
+1220	latency.7	help	追踪事件丢失率	tracing.drop_rate	BLOCKED	帮助或标题本身未作数值证明
+1221	latency.7	help	服务端处理耗时	tracing.processing_ms	BLOCKED	帮助或标题本身未作数值证明
+1222	latency.7	help	采集耗时	ui.latency.db08006da	BLOCKED	帮助或标题本身未作数值证明
+1223	latency.7	help	遥测心跳往返时间	ui.latency.57f17399f	BLOCKED	帮助或标题本身未作数值证明
+1224	latency.7	help	CPU 使用率	ui.latency.1c82e5547	BLOCKED	帮助或标题本身未作数值证明
+1225	latency.7	plot	采集与遥测往返 · ms	ui.latency.964cff028	PASS	代表值见指标表
+1226	latency.7	plot	采集端 CPU · %	ui.latency.749557220	PASS	代表值见指标表
+1227	latency.7	panel	监控自身开销	text.1227	BLOCKED	帮助或标题本身未作数值证明
+1228	latency.7	panel	追踪缓冲与丢失	text.1228	BLOCKED	帮助或标题本身未作数值证明
+1229	latency.7	panel	采集与遥测往返	text.1229	BLOCKED	帮助或标题本身未作数值证明
+1230	latency.7	panel	采集端 CPU	text.1230	BLOCKED	帮助或标题本身未作数值证明
+1231	latency.7	panel	按分钟聚合的已接收阶段	text.1231	BLOCKED	帮助或标题本身未作数值证明
+1232	exploration	kv	状态 / 阶段	ui.exploration.0570f8e65	PASS	代表值见指标表
+1233	exploration	kv	结束原因	ui.exploration.cdf04d177	PASS	代表值见指标表
+1234	exploration	kv	探索距离 / 仿真耗时	ui.exploration.bcfe153b4	PASS	代表值见指标表
+1235	exploration	kv	返航误差	ui.exploration.1d05dc9fe	PASS	代表值见指标表
+1236	exploration	kv	可达自由覆盖率	ui.exploration.af8013a56	LIMITATION	代表值见指标表
+1237	exploration	kv	定位实例 / 类别	ui.exploration.8eb95da50	PASS	代表值见指标表
+1238	exploration	kv	二维框 / 待定位轨迹	ui.exploration.00c875e60	PASS	代表值见指标表
+1239	exploration	kv	相机处理帧 / 推理 P95	ui.exploration.bd996259d	PASS	代表值见指标表
+1240	exploration	kv	DFS 节点 / 路径	ui.exploration.bf700d566	PASS	代表值见指标表
+1241	exploration	kv	规划次数 / 失败	ui.exploration.a8b1c04a8	PASS	代表值见指标表
+1242	exploration	table	编号	ui.exploration.fc1477214	PASS	代表值见指标表
+1243	exploration	table	类别	ui.exploration.0d12cbd65	PASS	代表值见指标表
+1244	exploration	table	位置 m	ui.exploration.4a63add07	PASS	代表值见指标表
+1245	exploration	table	置信度	ui.exploration.b4f01cf83	PASS	代表值见指标表
+1246	exploration	table	观测数	ui.exploration.cc7028f12	PASS	代表值见指标表
+1247	exploration	table	定位方式	ui.exploration.4f86a35f0	PASS	代表值见指标表
+1248	exploration	table	识别证据	ui.exploration.e0c64ca51	BLOCKED	代表值见指标表
+1249	exploration	table	类别	ui.exploration.0d12cbd65	BLOCKED	同名重复出现，未从代表行继承通过
+1250	exploration	table	二维检测框	ui.exploration.4cfdb06c6	PASS	代表值见指标表
+1251	exploration	table	定位实例	ui.exploration.e0fa441fa	PASS	代表值见指标表
+1252	exploration	table	阶段	ui.exploration.59eb8d03e	BLOCKED	代表值见指标表
+1253	exploration	table	距离 m	ui.exploration.3f0b10d62	PASS	代表值见指标表
+1254	exploration	plot	米制坐标地图，可拖动平移、滚轮缩放或点击查看实测要素	ui.exploration.98535abe8	BLOCKED	代表值见指标表
+1255	exploration	panel	当前遥测位姿与路径	text.1255	BLOCKED	帮助或标题本身未作数值证明
+1256	exploration	panel	房间探索与物体统计	text.1256	BLOCKED	帮助或标题本身未作数值证明
+1257	exploration	panel	任务归档摘要	text.1257	BLOCKED	帮助或标题本身未作数值证明
+1258	exploration	panel	已定位物体	text.1258	BLOCKED	帮助或标题本身未作数值证明
+1259	exploration	panel	分类统计	text.1259	BLOCKED	帮助或标题本身未作数值证明
+1260	exploration	panel	分阶段行驶距离	text.1260	BLOCKED	帮助或标题本身未作数值证明
+1261	map	kv	状态 / 阶段	ui.map.0570f8e65	PASS	代表值见指标表
+1262	map	kv	结束原因	ui.map.cdf04d177	PASS	代表值见指标表
+1263	map	kv	探索距离 / 仿真耗时	ui.map.bcfe153b4	PASS	代表值见指标表
+1264	map	kv	返航误差	ui.map.1d05dc9fe	PASS	代表值见指标表
+1265	map	kv	可达自由覆盖率	ui.map.af8013a56	LIMITATION	代表值见指标表
+1266	map	kv	定位实例 / 类别	ui.map.8eb95da50	PASS	代表值见指标表
+1267	map	kv	二维框 / 待定位轨迹	ui.map.00c875e60	PASS	代表值见指标表
+1268	map	kv	相机处理帧 / 推理 P95	ui.map.bd996259d	PASS	代表值见指标表
+1269	map	kv	DFS 节点 / 路径	ui.map.bf700d566	PASS	代表值见指标表
+1270	map	kv	规划次数 / 失败	ui.map.a8b1c04a8	PASS	代表值见指标表
+1271	map	table	编号	ui.map.fc1477214	PASS	代表值见指标表
+1272	map	table	类别	ui.map.0d12cbd65	PASS	代表值见指标表
+1273	map	table	位置 m	ui.map.4a63add07	PASS	代表值见指标表
+1274	map	table	置信度	ui.map.b4f01cf83	PASS	代表值见指标表
+1275	map	table	观测数	ui.map.cc7028f12	PASS	代表值见指标表
+1276	map	table	定位方式	ui.map.4f86a35f0	PASS	代表值见指标表
+1277	map	table	识别证据	ui.map.e0c64ca51	BLOCKED	代表值见指标表
+1278	map	table	类别	ui.map.0d12cbd65	BLOCKED	同名重复出现，未从代表行继承通过
+1279	map	table	二维检测框	ui.map.4cfdb06c6	PASS	代表值见指标表
+1280	map	table	定位实例	ui.map.e0fa441fa	PASS	代表值见指标表
+1281	map	table	阶段	ui.map.59eb8d03e	BLOCKED	代表值见指标表
+1282	map	table	距离 m	ui.map.3f0b10d62	PASS	代表值见指标表
+1283	map	plot	米制坐标地图，可拖动平移、滚轮缩放或点击查看实测要素	ui.map.98535abe8	BLOCKED	代表值见指标表
+1284	map	panel	当前遥测位姿与路径	text.1284	BLOCKED	帮助或标题本身未作数值证明
+1285	map	panel	地图与定位	text.1285	BLOCKED	帮助或标题本身未作数值证明
+1286	map	panel	任务归档摘要	text.1286	BLOCKED	帮助或标题本身未作数值证明
+1287	map	panel	已定位物体	text.1287	BLOCKED	帮助或标题本身未作数值证明
+1288	map	panel	分类统计	text.1288	BLOCKED	帮助或标题本身未作数值证明
+1289	map	panel	分阶段行驶距离	text.1289	BLOCKED	帮助或标题本身未作数值证明
+1290	plans	kv	状态 / 阶段	ui.plans.0570f8e65	PASS	代表值见指标表
+1291	plans	kv	结束原因	ui.plans.cdf04d177	PASS	代表值见指标表
+1292	plans	kv	探索距离 / 仿真耗时	ui.plans.bcfe153b4	PASS	代表值见指标表
+1293	plans	kv	返航误差	ui.plans.1d05dc9fe	PASS	代表值见指标表
+1294	plans	kv	可达自由覆盖率	ui.plans.af8013a56	LIMITATION	代表值见指标表
+1295	plans	kv	定位实例 / 类别	ui.plans.8eb95da50	PASS	代表值见指标表
+1296	plans	kv	二维框 / 待定位轨迹	ui.plans.00c875e60	PASS	代表值见指标表
+1297	plans	kv	相机处理帧 / 推理 P95	ui.plans.bd996259d	PASS	代表值见指标表
+1298	plans	kv	DFS 节点 / 路径	ui.plans.bf700d566	PASS	代表值见指标表
+1299	plans	kv	规划次数 / 失败	ui.plans.a8b1c04a8	PASS	代表值见指标表
+1300	plans	table	源时间 s	ui.plans.2d7fd01d3	PASS	代表值见指标表
+1301	plans	table	运动	ui.plans.a9d130d79	BLOCKED	代表值见指标表
+1302	plans	table	目标 x / y	ui.plans.1a358e1e8	PASS	代表值见指标表
+1303	plans	table	结果	ui.plans.bb7ef7349	BLOCKED	代表值见指标表
+1304	plans	table	原因	ui.plans.f029d9cb4	BLOCKED	代表值见指标表
+1305	plans	table	类别	ui.plans.0d12cbd65	BLOCKED	代表值见指标表
+1306	plans	table	二维检测框	ui.plans.4cfdb06c6	PASS	代表值见指标表
+1307	plans	table	定位实例	ui.plans.e0fa441fa	PASS	代表值见指标表
+1308	plans	table	阶段	ui.plans.59eb8d03e	BLOCKED	代表值见指标表
+1309	plans	table	距离 m	ui.plans.3f0b10d62	PASS	代表值见指标表
+1310	plans	table	路径编号	ui.plans.2b581a9c3	PASS	代表值见指标表
+1311	plans	table	起点 → 终点	ui.plans.c9a7f31f5	PASS	代表值见指标表
+1312	plans	table	实际长度 m	ui.plans.6d97ff6ee	PASS	代表值见指标表
+1313	plans	table	状态	ui.plans.6320b4a87	PASS	代表值见指标表
+1314	plans	table	尝试 / 遍历	ui.plans.7187eab19	PASS	代表值见指标表
+1315	plans	table	详情	ui.plans.979a33295	BLOCKED	代表值见指标表
+1316	plans	plot	米制坐标地图，可拖动平移、滚轮缩放或点击查看实测要素	ui.plans.98535abe8	BLOCKED	代表值见指标表
+1317	plans	panel	当前遥测位姿与路径	text.1317	BLOCKED	帮助或标题本身未作数值证明
+1318	plans	panel	规划记录与 DFS 拓扑	text.1318	BLOCKED	帮助或标题本身未作数值证明
+1319	plans	panel	任务归档摘要	text.1319	BLOCKED	帮助或标题本身未作数值证明
+1320	plans	panel	规划请求与结果	text.1320	BLOCKED	帮助或标题本身未作数值证明
+1321	plans	panel	分类统计	text.1321	BLOCKED	帮助或标题本身未作数值证明
+1322	plans	panel	分阶段行驶距离	text.1322	BLOCKED	帮助或标题本身未作数值证明
+1323	plans	panel	DFS 已保存路径	text.1323	BLOCKED	帮助或标题本身未作数值证明
+1324	vision	kv	状态 / 阶段	ui.vision.0570f8e65	PASS	代表值见指标表
+1325	vision	kv	结束原因	ui.vision.cdf04d177	PASS	代表值见指标表
+1326	vision	kv	探索距离 / 仿真耗时	ui.vision.bcfe153b4	PASS	代表值见指标表
+1327	vision	kv	返航误差	ui.vision.1d05dc9fe	PASS	代表值见指标表
+1328	vision	kv	可达自由覆盖率	ui.vision.af8013a56	LIMITATION	代表值见指标表
+1329	vision	kv	定位实例 / 类别	ui.vision.8eb95da50	PASS	代表值见指标表
+1330	vision	kv	二维框 / 待定位轨迹	ui.vision.00c875e60	PASS	代表值见指标表
+1331	vision	kv	相机处理帧 / 推理 P95	ui.vision.bd996259d	PASS	代表值见指标表
+1332	vision	kv	DFS 节点 / 路径	ui.vision.bf700d566	PASS	代表值见指标表
+1333	vision	kv	规划次数 / 失败	ui.vision.a8b1c04a8	PASS	代表值见指标表
+1334	vision	kv	当前视觉输出	ui.vision.8c131083f	BLOCKED	代表值见指标表
+1335	vision	kv	同源阶段耗时变化	ui.vision.a547f3a57	PASS	代表值见指标表
+1336	vision	kv	推理队列	ui.vision.07ae2c46b	PASS	代表值见指标表
+1337	vision	table	编号	ui.vision.fc1477214	PASS	代表值见指标表
+1338	vision	table	类别	ui.vision.0d12cbd65	PASS	代表值见指标表
+1339	vision	table	位置 m	ui.vision.4a63add07	PASS	代表值见指标表
+1340	vision	table	置信度	ui.vision.b4f01cf83	PASS	代表值见指标表
+1341	vision	table	观测数	ui.vision.cc7028f12	PASS	代表值见指标表
+1342	vision	table	定位方式	ui.vision.4f86a35f0	PASS	代表值见指标表
+1343	vision	table	识别证据	ui.vision.e0c64ca51	BLOCKED	代表值见指标表
+1344	vision	table	类别	ui.vision.0d12cbd65	BLOCKED	同名重复出现，未从代表行继承通过
+1345	vision	table	二维检测框	ui.vision.4cfdb06c6	PASS	代表值见指标表
+1346	vision	table	定位实例	ui.vision.e0fa441fa	PASS	代表值见指标表
+1347	vision	table	阶段	ui.vision.59eb8d03e	BLOCKED	代表值见指标表
+1348	vision	table	距离 m	ui.vision.3f0b10d62	PASS	代表值见指标表
+1349	vision	table	曝光时间 ns	ui.vision.5ced37f93	BLOCKED	同名重复出现，未从代表行继承通过
+1350	vision	table	光学坐标系	ui.vision.0abc50d2c	BLOCKED	同名重复出现，未从代表行继承通过
+1351	vision	table	图像像素	ui.vision.61f1ddfd8	BLOCKED	同名重复出现，未从代表行继承通过
+1352	vision	table	二维框数	ui.vision.d2430a81b	BLOCKED	同名重复出现，未从代表行继承通过
+1353	vision	table	证据	ui.vision.d883c636d	BLOCKED	同名重复出现，未从代表行继承通过
+1354	vision	plot	米制坐标地图，可拖动平移、滚轮缩放或点击查看实测要素	ui.vision.98535abe8	BLOCKED	代表值见指标表
+1355	vision	panel	实时相机预览	text.1355	BLOCKED	帮助或标题本身未作数值证明
+1356	vision	panel	同帧识别图像	text.1356	BLOCKED	帮助或标题本身未作数值证明
+1357	vision	panel	任务归档摘要	text.1357	BLOCKED	帮助或标题本身未作数值证明
+1358	vision	panel	当前观测能说明什么	text.1358	BLOCKED	帮助或标题本身未作数值证明
+1359	vision	panel	视觉证据与空间定位	text.1359	BLOCKED	帮助或标题本身未作数值证明
+1360	vision	panel	已定位物体	text.1360	BLOCKED	帮助或标题本身未作数值证明
+1361	vision	panel	分类统计	text.1361	BLOCKED	帮助或标题本身未作数值证明
+1362	vision	panel	分阶段行驶距离	text.1362	BLOCKED	帮助或标题本身未作数值证明
+1363	vision	panel	逐帧检测记录	text.1363	BLOCKED	帮助或标题本身未作数值证明
+1364	vision.frames	kv	状态 / 阶段	ui.vision.0570f8e65	BLOCKED	同名重复出现，未从代表行继承通过
+1365	vision.frames	kv	结束原因	ui.vision.cdf04d177	BLOCKED	同名重复出现，未从代表行继承通过
+1366	vision.frames	kv	探索距离 / 仿真耗时	ui.vision.bcfe153b4	BLOCKED	同名重复出现，未从代表行继承通过
+1367	vision.frames	kv	返航误差	ui.vision.1d05dc9fe	BLOCKED	同名重复出现，未从代表行继承通过
+1368	vision.frames	kv	可达自由覆盖率	ui.vision.af8013a56	BLOCKED	同名重复出现，未从代表行继承通过
+1369	vision.frames	kv	定位实例 / 类别	ui.vision.8eb95da50	BLOCKED	同名重复出现，未从代表行继承通过
+1370	vision.frames	kv	二维框 / 待定位轨迹	ui.vision.00c875e60	BLOCKED	同名重复出现，未从代表行继承通过
+1371	vision.frames	kv	相机处理帧 / 推理 P95	ui.vision.bd996259d	BLOCKED	同名重复出现，未从代表行继承通过
+1372	vision.frames	kv	DFS 节点 / 路径	ui.vision.bf700d566	BLOCKED	同名重复出现，未从代表行继承通过
+1373	vision.frames	kv	规划次数 / 失败	ui.vision.a8b1c04a8	BLOCKED	同名重复出现，未从代表行继承通过
+1374	vision.frames	kv	当前视觉输出	ui.vision.8c131083f	BLOCKED	同名重复出现，未从代表行继承通过
+1375	vision.frames	kv	同源阶段耗时变化	ui.vision.a547f3a57	BLOCKED	同名重复出现，未从代表行继承通过
+1376	vision.frames	kv	推理队列	ui.vision.07ae2c46b	BLOCKED	同名重复出现，未从代表行继承通过
+1377	vision.frames	table	编号	ui.vision.fc1477214	BLOCKED	同名重复出现，未从代表行继承通过
+1378	vision.frames	table	类别	ui.vision.0d12cbd65	BLOCKED	同名重复出现，未从代表行继承通过
+1379	vision.frames	table	位置 m	ui.vision.4a63add07	BLOCKED	同名重复出现，未从代表行继承通过
+1380	vision.frames	table	置信度	ui.vision.b4f01cf83	BLOCKED	同名重复出现，未从代表行继承通过
+1381	vision.frames	table	观测数	ui.vision.cc7028f12	BLOCKED	同名重复出现，未从代表行继承通过
+1382	vision.frames	table	定位方式	ui.vision.4f86a35f0	BLOCKED	同名重复出现，未从代表行继承通过
+1383	vision.frames	table	识别证据	ui.vision.e0c64ca51	BLOCKED	同名重复出现，未从代表行继承通过
+1384	vision.frames	table	类别	ui.vision.0d12cbd65	BLOCKED	同名重复出现，未从代表行继承通过
+1385	vision.frames	table	二维检测框	ui.vision.4cfdb06c6	BLOCKED	同名重复出现，未从代表行继承通过
+1386	vision.frames	table	定位实例	ui.vision.e0fa441fa	BLOCKED	同名重复出现，未从代表行继承通过
+1387	vision.frames	table	阶段	ui.vision.59eb8d03e	BLOCKED	同名重复出现，未从代表行继承通过
+1388	vision.frames	table	距离 m	ui.vision.3f0b10d62	BLOCKED	同名重复出现，未从代表行继承通过
+1389	vision.frames	table	曝光时间 ns	ui.vision.5ced37f93	PASS	代表值见指标表
+1390	vision.frames	table	光学坐标系	ui.vision.0abc50d2c	BLOCKED	代表值见指标表
+1391	vision.frames	table	图像像素	ui.vision.61f1ddfd8	PASS	代表值见指标表
+1392	vision.frames	table	二维框数	ui.vision.d2430a81b	PASS	代表值见指标表
+1393	vision.frames	table	证据	ui.vision.d883c636d	BLOCKED	代表值见指标表
+1394	vision.frames	plot	米制坐标地图，可拖动平移、滚轮缩放或点击查看实测要素	ui.vision.98535abe8	BLOCKED	同名重复出现，未从代表行继承通过
+1395	vision.frames	panel	实时相机预览	text.1395	BLOCKED	帮助或标题本身未作数值证明
+1396	vision.frames	panel	同帧识别图像	text.1396	BLOCKED	帮助或标题本身未作数值证明
+1397	vision.frames	panel	任务归档摘要	text.1397	BLOCKED	帮助或标题本身未作数值证明
+1398	vision.frames	panel	当前观测能说明什么	text.1398	BLOCKED	帮助或标题本身未作数值证明
+1399	vision.frames	panel	视觉证据与空间定位	text.1399	BLOCKED	帮助或标题本身未作数值证明
+1400	vision.frames	panel	已定位物体	text.1400	BLOCKED	帮助或标题本身未作数值证明
+1401	vision.frames	panel	分类统计	text.1401	BLOCKED	帮助或标题本身未作数值证明
+1402	vision.frames	panel	分阶段行驶距离	text.1402	BLOCKED	帮助或标题本身未作数值证明
+1403	vision.frames	panel	逐帧检测记录	text.1403	BLOCKED	帮助或标题本身未作数值证明
+1404	patrol	kv	有效区段	ui.patrol.75790dc89	LIMITATION	代表值见指标表
+1405	patrol	kv	实测距离 m	ui.patrol.7b279b87a	LIMITATION	代表值见指标表
+1406	patrol	kv	处理帧	ui.patrol.9819e622d	LIMITATION	代表值见指标表
+1407	patrol	kv	二维检测框	ui.patrol.4cfdb06c6	LIMITATION	代表值见指标表
+1408	patrol	kv	有效 FPS	ui.patrol.9e4f02f18	LIMITATION	代表值见指标表
+1409	patrol	kv	参考坐标系	ui.patrol.68d5fd70f	LIMITATION	代表值见指标表
+1410	patrol	kv	grid_m	ui.patrol.d2b6985d9	LIMITATION	代表值见指标表
+1411	patrol	kv	laser_known_free_m2	ui.patrol.eeaa60299	LIMITATION	代表值见指标表
+1412	patrol	kv	camera_seen_free_m2	ui.patrol.0ad86edfd	LIMITATION	代表值见指标表
+1413	patrol	kv	known_free_not_seen_m2	ui.patrol.ebb64e972	LIMITATION	代表值见指标表
+1414	patrol	kv	unknown_in_sampled_rectangle_m2	ui.patrol.0c5918854	LIMITATION	代表值见指标表
+1415	patrol	kv	visited_center_cells	ui.patrol.71d86f959	LIMITATION	代表值见指标表
+1416	patrol	kv	laser_projected_camera_frames	ui.patrol.bb739a6ae	LIMITATION	代表值见指标表
+1417	patrol	table	运行号	ui.patrol.a19358aa5	LIMITATION	代表值见指标表
+1418	patrol	table	停止原因	ui.patrol.56b06a031	LIMITATION	代表值见指标表
+1419	patrol	table	仿真外墙钟 s	ui.patrol.befb47dac	LIMITATION	代表值见指标表
+1420	patrol	table	距离 m	ui.patrol.3f0b10d62	LIMITATION	代表值见指标表
+1421	patrol	table	确认静止	ui.patrol.8fca52572	LIMITATION	代表值见指标表
+1422	patrol	panel	巡检区段与完成情况	text.1422	BLOCKED	帮助或标题本身未作数值证明
+1423	patrol	panel	巡检汇总	text.1423	BLOCKED	帮助或标题本身未作数值证明
+1424	patrol	panel	巡检覆盖与定位	text.1424	BLOCKED	帮助或标题本身未作数值证明
+1425	patrol	panel	有依据的覆盖指标	text.1425	BLOCKED	帮助或标题本身未作数值证明
+1426	experiments	kv	任务	ui.experiments.5253040db	LIMITATION	代表值见指标表
+1427	experiments	kv	坐标配准 x/y/yaw	ui.experiments.7ac76ffbb	LIMITATION	代表值见指标表
+1428	experiments	kv	匹配门限 m	ui.experiments.4973a12e6	LIMITATION	代表值见指标表
+1429	experiments	kv	逐件匹配	ui.experiments.1a82b0afd	LIMITATION	代表值见指标表
+1430	experiments	kv	漏报 / 误报	ui.experiments.45284efc0	LIMITATION	代表值见指标表
+1431	experiments	kv	参考	ui.experiments.c6f305e9b	LIMITATION	代表值见指标表
+1432	experiments	table	指标	ui.experiments.b87e67c7d	LIMITATION	代表值见指标表
+1433	experiments	table	单位	ui.experiments.80b19d68b	LIMITATION	代表值见指标表
+1434	experiments	table	CPU	ui.experiments.db9a4c7d4	LIMITATION	代表值见指标表
+1435	experiments	table	NPU	ui.experiments.e7e436371	LIMITATION	代表值见指标表
+1436	experiments	table	变化量（后组 − 前组）	ui.experiments.fe5b7f465	LIMITATION	代表值见指标表
+1437	experiments	table	指标	ui.experiments.b87e67c7d	BLOCKED	同名重复出现，未从代表行继承通过
+1438	experiments	table	A	ui.experiments.559aead08	LIMITATION	代表值见指标表
+1439	experiments	table	B	ui.experiments.df7e70e50	LIMITATION	代表值见指标表
+1440	experiments	table	B − A	ui.experiments.0861c57e9	LIMITATION	代表值见指标表
+1441	experiments	table	相对变化	ui.experiments.d26b480dd	LIMITATION	代表值见指标表
+1442	experiments	table	编号	ui.experiments.fc1477214	LIMITATION	代表值见指标表
+1443	experiments	table	类别	ui.experiments.0d12cbd65	LIMITATION	代表值见指标表
+1444	experiments	table	误差 m	ui.experiments.9991e7d27	LIMITATION	代表值见指标表
+1445	experiments	table	观测帧	ui.experiments.6bd27345e	LIMITATION	代表值见指标表
+1446	experiments	table	场景	ui.experiments.7f72f06a8	LIMITATION	代表值见指标表
+1447	experiments	table	版本	ui.experiments.5f76b2bf8	LIMITATION	代表值见指标表
+1448	experiments	table	终态	ui.experiments.70fd1f2de	LIMITATION	代表值见指标表
+1449	experiments	table	规划轮数	ui.experiments.fbcd82986	LIMITATION	代表值见指标表
+1450	experiments	table	障碍停车	ui.experiments.8a9fb5d58	LIMITATION	代表值见指标表
+1451	experiments	table	实走 m	ui.experiments.344908201	LIMITATION	代表值见指标表
+1452	experiments	table	已测 / 可观测自由格	ui.experiments.65d40e03a	LIMITATION	代表值见指标表
+1453	experiments	table	覆盖 %	ui.experiments.f17b1bf69	LIMITATION	代表值见指标表
+1454	experiments	table	版本	ui.experiments.5f76b2bf8	BLOCKED	同名重复出现，未从代表行继承通过
+1455	experiments	table	地图龄期 s	ui.experiments.6315ca38e	LIMITATION	代表值见指标表
+1456	experiments	table	拒绝	ui.experiments.136de7a8c	LIMITATION	代表值见指标表
+1457	experiments	table	限速步数	ui.experiments.a25cc3e06	LIMITATION	代表值见指标表
+1458	experiments	table	实走 m	ui.experiments.344908201	BLOCKED	同名重复出现，未从代表行继承通过
+1459	experiments	table	父节点误差 m	ui.experiments.844d86bff	LIMITATION	代表值见指标表
+1460	experiments	table	参数	ui.experiments.9634fb083	LIMITATION	代表值见指标表
+1461	experiments	table	基线	ui.experiments.a7ac587ab	LIMITATION	代表值见指标表
+1462	experiments	table	修订	ui.experiments.3c2e8a4c0	LIMITATION	代表值见指标表
+1463	experiments	help	有效样本	ui.latency.148b57d90	BLOCKED	帮助或标题本身未作数值证明
+1464	experiments	help	平均值	text.1464	BLOCKED	帮助或标题本身未作数值证明
+1465	experiments	help	P50	ui.latency.fa4cedf31	BLOCKED	帮助或标题本身未作数值证明
+1466	experiments	help	P95	ui.latency.aebf8ec13	BLOCKED	帮助或标题本身未作数值证明
+1467	experiments	help	P99	ui.latency.0a2efb1ea	BLOCKED	帮助或标题本身未作数值证明
+1468	experiments	help	最大观测值	ui.latency.4b5d2d13e	BLOCKED	帮助或标题本身未作数值证明
+1469	experiments	help	耗时标准差	text.1469	BLOCKED	帮助或标题本身未作数值证明
+1470	experiments	help	丢帧率	text.1470	BLOCKED	帮助或标题本身未作数值证明
+1471	experiments	help	输出帧率	vision.fps	BLOCKED	帮助或标题本身未作数值证明
+1472	experiments	help	视觉 CPU 中位数	text.1472	BLOCKED	帮助或标题本身未作数值证明
+1473	experiments	help	峰值常驻内存	text.1473	BLOCKED	帮助或标题本身未作数值证明
+1474	experiments	plot	耗时 · ms · 归档数据趋势	ui.experiments.150727bc1	BLOCKED	代表值见指标表
+1475	experiments	panel	时延实验室	text.1475	BLOCKED	帮助或标题本身未作数值证明
+1476	experiments	panel	同场景运行 A/B 对比	text.1476	BLOCKED	帮助或标题本身未作数值证明
+1477	experiments	panel	定位误差与独立真值	text.1477	BLOCKED	帮助或标题本身未作数值证明
+1478	experiments	panel	已匹配物体的实测误差	text.1478	BLOCKED	帮助或标题本身未作数值证明
+1479	experiments	panel	场景规划与可观测覆盖	text.1479	BLOCKED	帮助或标题本身未作数值证明
+1480	experiments	panel	制动规划检验	text.1480	BLOCKED	帮助或标题本身未作数值证明
+1481	experiments	panel	实验参数差异	text.1481	BLOCKED	帮助或标题本身未作数值证明
+1482	experiments.0	kv	任务	ui.experiments.5253040db	BLOCKED	同名重复出现，未从代表行继承通过
+1483	experiments.0	kv	坐标配准 x/y/yaw	ui.experiments.7ac76ffbb	BLOCKED	同名重复出现，未从代表行继承通过
+1484	experiments.0	kv	匹配门限 m	ui.experiments.4973a12e6	BLOCKED	同名重复出现，未从代表行继承通过
+1485	experiments.0	kv	逐件匹配	ui.experiments.1a82b0afd	BLOCKED	同名重复出现，未从代表行继承通过
+1486	experiments.0	kv	漏报 / 误报	ui.experiments.45284efc0	BLOCKED	同名重复出现，未从代表行继承通过
+1487	experiments.0	kv	参考	ui.experiments.c6f305e9b	BLOCKED	同名重复出现，未从代表行继承通过
+1488	experiments.0	table	指标	ui.experiments.b87e67c7d	BLOCKED	同名重复出现，未从代表行继承通过
+1489	experiments.0	table	单位	ui.experiments.80b19d68b	BLOCKED	同名重复出现，未从代表行继承通过
+1490	experiments.0	table	CPU	ui.experiments.db9a4c7d4	BLOCKED	同名重复出现，未从代表行继承通过
+1491	experiments.0	table	NPU	ui.experiments.e7e436371	BLOCKED	同名重复出现，未从代表行继承通过
+1492	experiments.0	table	变化量（后组 − 前组）	ui.experiments.fe5b7f465	BLOCKED	同名重复出现，未从代表行继承通过
+1493	experiments.0	table	指标	ui.experiments.b87e67c7d	BLOCKED	同名重复出现，未从代表行继承通过
+1494	experiments.0	table	A	ui.experiments.559aead08	BLOCKED	同名重复出现，未从代表行继承通过
+1495	experiments.0	table	B	ui.experiments.df7e70e50	BLOCKED	同名重复出现，未从代表行继承通过
+1496	experiments.0	table	B − A	ui.experiments.0861c57e9	BLOCKED	同名重复出现，未从代表行继承通过
+1497	experiments.0	table	相对变化	ui.experiments.d26b480dd	BLOCKED	同名重复出现，未从代表行继承通过
+1498	experiments.0	table	编号	ui.experiments.fc1477214	BLOCKED	同名重复出现，未从代表行继承通过
+1499	experiments.0	table	类别	ui.experiments.0d12cbd65	BLOCKED	同名重复出现，未从代表行继承通过
+1500	experiments.0	table	误差 m	ui.experiments.9991e7d27	BLOCKED	同名重复出现，未从代表行继承通过
+1501	experiments.0	table	观测帧	ui.experiments.6bd27345e	BLOCKED	同名重复出现，未从代表行继承通过
+1502	experiments.0	table	场景	ui.experiments.7f72f06a8	BLOCKED	同名重复出现，未从代表行继承通过
+1503	experiments.0	table	版本	ui.experiments.5f76b2bf8	BLOCKED	同名重复出现，未从代表行继承通过
+1504	experiments.0	table	终态	ui.experiments.70fd1f2de	BLOCKED	同名重复出现，未从代表行继承通过
+1505	experiments.0	table	规划轮数	ui.experiments.fbcd82986	BLOCKED	同名重复出现，未从代表行继承通过
+1506	experiments.0	table	障碍停车	ui.experiments.8a9fb5d58	BLOCKED	同名重复出现，未从代表行继承通过
+1507	experiments.0	table	实走 m	ui.experiments.344908201	BLOCKED	同名重复出现，未从代表行继承通过
+1508	experiments.0	table	已测 / 可观测自由格	ui.experiments.65d40e03a	BLOCKED	同名重复出现，未从代表行继承通过
+1509	experiments.0	table	覆盖 %	ui.experiments.f17b1bf69	BLOCKED	同名重复出现，未从代表行继承通过
+1510	experiments.0	table	版本	ui.experiments.5f76b2bf8	BLOCKED	同名重复出现，未从代表行继承通过
+1511	experiments.0	table	地图龄期 s	ui.experiments.6315ca38e	BLOCKED	同名重复出现，未从代表行继承通过
+1512	experiments.0	table	拒绝	ui.experiments.136de7a8c	BLOCKED	同名重复出现，未从代表行继承通过
+1513	experiments.0	table	限速步数	ui.experiments.a25cc3e06	BLOCKED	同名重复出现，未从代表行继承通过
+1514	experiments.0	table	实走 m	ui.experiments.344908201	BLOCKED	同名重复出现，未从代表行继承通过
+1515	experiments.0	table	父节点误差 m	ui.experiments.844d86bff	BLOCKED	同名重复出现，未从代表行继承通过
+1516	experiments.0	table	参数	ui.experiments.9634fb083	BLOCKED	同名重复出现，未从代表行继承通过
+1517	experiments.0	table	基线	ui.experiments.a7ac587ab	BLOCKED	同名重复出现，未从代表行继承通过
+1518	experiments.0	table	修订	ui.experiments.3c2e8a4c0	BLOCKED	同名重复出现，未从代表行继承通过
+1519	experiments.0	help	有效样本	ui.latency.148b57d90	BLOCKED	帮助或标题本身未作数值证明
+1520	experiments.0	help	平均值	text.1520	BLOCKED	帮助或标题本身未作数值证明
+1521	experiments.0	help	P50	ui.latency.fa4cedf31	BLOCKED	帮助或标题本身未作数值证明
+1522	experiments.0	help	P95	ui.latency.aebf8ec13	BLOCKED	帮助或标题本身未作数值证明
+1523	experiments.0	help	P99	ui.latency.0a2efb1ea	BLOCKED	帮助或标题本身未作数值证明
+1524	experiments.0	help	最大观测值	ui.latency.4b5d2d13e	BLOCKED	帮助或标题本身未作数值证明
+1525	experiments.0	help	耗时标准差	text.1525	BLOCKED	帮助或标题本身未作数值证明
+1526	experiments.0	help	丢帧率	text.1526	BLOCKED	帮助或标题本身未作数值证明
+1527	experiments.0	help	输出帧率	vision.fps	BLOCKED	帮助或标题本身未作数值证明
+1528	experiments.0	help	视觉 CPU 中位数	text.1528	BLOCKED	帮助或标题本身未作数值证明
+1529	experiments.0	help	峰值常驻内存	text.1529	BLOCKED	帮助或标题本身未作数值证明
+1530	experiments.0	plot	耗时 · ms · 归档数据趋势	ui.experiments.150727bc1	BLOCKED	同名重复出现，未从代表行继承通过
+1531	experiments.0	panel	时延实验室	text.1531	BLOCKED	帮助或标题本身未作数值证明
+1532	experiments.0	panel	同场景运行 A/B 对比	text.1532	BLOCKED	帮助或标题本身未作数值证明
+1533	experiments.0	panel	定位误差与独立真值	text.1533	BLOCKED	帮助或标题本身未作数值证明
+1534	experiments.0	panel	已匹配物体的实测误差	text.1534	BLOCKED	帮助或标题本身未作数值证明
+1535	experiments.0	panel	场景规划与可观测覆盖	text.1535	BLOCKED	帮助或标题本身未作数值证明
+1536	experiments.0	panel	制动规划检验	text.1536	BLOCKED	帮助或标题本身未作数值证明
+1537	experiments.0	panel	实验参数差异	text.1537	BLOCKED	帮助或标题本身未作数值证明
+1538	experiments.1	kv	任务	ui.experiments.5253040db	BLOCKED	同名重复出现，未从代表行继承通过
+1539	experiments.1	kv	坐标配准 x/y/yaw	ui.experiments.7ac76ffbb	BLOCKED	同名重复出现，未从代表行继承通过
+1540	experiments.1	kv	匹配门限 m	ui.experiments.4973a12e6	BLOCKED	同名重复出现，未从代表行继承通过
+1541	experiments.1	kv	逐件匹配	ui.experiments.1a82b0afd	BLOCKED	同名重复出现，未从代表行继承通过
+1542	experiments.1	kv	漏报 / 误报	ui.experiments.45284efc0	BLOCKED	同名重复出现，未从代表行继承通过
+1543	experiments.1	kv	参考	ui.experiments.c6f305e9b	BLOCKED	同名重复出现，未从代表行继承通过
+1544	experiments.1	table	指标	ui.experiments.b87e67c7d	BLOCKED	同名重复出现，未从代表行继承通过
+1545	experiments.1	table	单位	ui.experiments.80b19d68b	BLOCKED	同名重复出现，未从代表行继承通过
+1546	experiments.1	table	关闭监控	ui.experiments.86814b1e0	LIMITATION	代表值见指标表
+1547	experiments.1	table	开启监控	ui.experiments.f75e51006	LIMITATION	代表值见指标表
+1548	experiments.1	table	变化量（后组 − 前组）	ui.experiments.fe5b7f465	BLOCKED	同名重复出现，未从代表行继承通过
+1549	experiments.1	table	指标	ui.experiments.b87e67c7d	BLOCKED	同名重复出现，未从代表行继承通过
+1550	experiments.1	table	A	ui.experiments.559aead08	BLOCKED	同名重复出现，未从代表行继承通过
+1551	experiments.1	table	B	ui.experiments.df7e70e50	BLOCKED	同名重复出现，未从代表行继承通过
+1552	experiments.1	table	B − A	ui.experiments.0861c57e9	BLOCKED	同名重复出现，未从代表行继承通过
+1553	experiments.1	table	相对变化	ui.experiments.d26b480dd	BLOCKED	同名重复出现，未从代表行继承通过
+1554	experiments.1	table	编号	ui.experiments.fc1477214	BLOCKED	同名重复出现，未从代表行继承通过
+1555	experiments.1	table	类别	ui.experiments.0d12cbd65	BLOCKED	同名重复出现，未从代表行继承通过
+1556	experiments.1	table	误差 m	ui.experiments.9991e7d27	BLOCKED	同名重复出现，未从代表行继承通过
+1557	experiments.1	table	观测帧	ui.experiments.6bd27345e	BLOCKED	同名重复出现，未从代表行继承通过
+1558	experiments.1	table	场景	ui.experiments.7f72f06a8	BLOCKED	同名重复出现，未从代表行继承通过
+1559	experiments.1	table	版本	ui.experiments.5f76b2bf8	BLOCKED	同名重复出现，未从代表行继承通过
+1560	experiments.1	table	终态	ui.experiments.70fd1f2de	BLOCKED	同名重复出现，未从代表行继承通过
+1561	experiments.1	table	规划轮数	ui.experiments.fbcd82986	BLOCKED	同名重复出现，未从代表行继承通过
+1562	experiments.1	table	障碍停车	ui.experiments.8a9fb5d58	BLOCKED	同名重复出现，未从代表行继承通过
+1563	experiments.1	table	实走 m	ui.experiments.344908201	BLOCKED	同名重复出现，未从代表行继承通过
+1564	experiments.1	table	已测 / 可观测自由格	ui.experiments.65d40e03a	BLOCKED	同名重复出现，未从代表行继承通过
+1565	experiments.1	table	覆盖 %	ui.experiments.f17b1bf69	BLOCKED	同名重复出现，未从代表行继承通过
+1566	experiments.1	table	版本	ui.experiments.5f76b2bf8	BLOCKED	同名重复出现，未从代表行继承通过
+1567	experiments.1	table	地图龄期 s	ui.experiments.6315ca38e	BLOCKED	同名重复出现，未从代表行继承通过
+1568	experiments.1	table	拒绝	ui.experiments.136de7a8c	BLOCKED	同名重复出现，未从代表行继承通过
+1569	experiments.1	table	限速步数	ui.experiments.a25cc3e06	BLOCKED	同名重复出现，未从代表行继承通过
+1570	experiments.1	table	实走 m	ui.experiments.344908201	BLOCKED	同名重复出现，未从代表行继承通过
+1571	experiments.1	table	父节点误差 m	ui.experiments.844d86bff	BLOCKED	同名重复出现，未从代表行继承通过
+1572	experiments.1	table	参数	ui.experiments.9634fb083	BLOCKED	同名重复出现，未从代表行继承通过
+1573	experiments.1	table	基线	ui.experiments.a7ac587ab	BLOCKED	同名重复出现，未从代表行继承通过
+1574	experiments.1	table	修订	ui.experiments.3c2e8a4c0	BLOCKED	同名重复出现，未从代表行继承通过
+1575	experiments.1	help	有效样本	ui.latency.148b57d90	BLOCKED	帮助或标题本身未作数值证明
+1576	experiments.1	help	平均值	text.1576	BLOCKED	帮助或标题本身未作数值证明
+1577	experiments.1	help	P50	ui.latency.fa4cedf31	BLOCKED	帮助或标题本身未作数值证明
+1578	experiments.1	help	P95	ui.latency.aebf8ec13	BLOCKED	帮助或标题本身未作数值证明
+1579	experiments.1	help	P99	ui.latency.0a2efb1ea	BLOCKED	帮助或标题本身未作数值证明
+1580	experiments.1	help	最大观测值	ui.latency.4b5d2d13e	BLOCKED	帮助或标题本身未作数值证明
+1581	experiments.1	help	耗时标准差	text.1581	BLOCKED	帮助或标题本身未作数值证明
+1582	experiments.1	help	丢帧率	text.1582	BLOCKED	帮助或标题本身未作数值证明
+1583	experiments.1	help	输出帧率	vision.fps	BLOCKED	帮助或标题本身未作数值证明
+1584	experiments.1	help	视觉 CPU 中位数	text.1584	BLOCKED	帮助或标题本身未作数值证明
+1585	experiments.1	help	峰值常驻内存	text.1585	BLOCKED	帮助或标题本身未作数值证明
+1586	experiments.1	help	遥测流量	text.1586	BLOCKED	帮助或标题本身未作数值证明
+1587	experiments.1	plot	耗时 · ms · 归档数据趋势	ui.experiments.150727bc1	BLOCKED	同名重复出现，未从代表行继承通过
+1588	experiments.1	panel	时延实验室	text.1588	BLOCKED	帮助或标题本身未作数值证明
+1589	experiments.1	panel	同场景运行 A/B 对比	text.1589	BLOCKED	帮助或标题本身未作数值证明
+1590	experiments.1	panel	定位误差与独立真值	text.1590	BLOCKED	帮助或标题本身未作数值证明
+1591	experiments.1	panel	已匹配物体的实测误差	text.1591	BLOCKED	帮助或标题本身未作数值证明
+1592	experiments.1	panel	场景规划与可观测覆盖	text.1592	BLOCKED	帮助或标题本身未作数值证明
+1593	experiments.1	panel	制动规划检验	text.1593	BLOCKED	帮助或标题本身未作数值证明
+1594	experiments.1	panel	实验参数差异	text.1594	BLOCKED	帮助或标题本身未作数值证明
+1595	experiments.2	kv	任务	ui.experiments.5253040db	BLOCKED	同名重复出现，未从代表行继承通过
+1596	experiments.2	kv	坐标配准 x/y/yaw	ui.experiments.7ac76ffbb	BLOCKED	同名重复出现，未从代表行继承通过
+1597	experiments.2	kv	匹配门限 m	ui.experiments.4973a12e6	BLOCKED	同名重复出现，未从代表行继承通过
+1598	experiments.2	kv	逐件匹配	ui.experiments.1a82b0afd	BLOCKED	同名重复出现，未从代表行继承通过
+1599	experiments.2	kv	漏报 / 误报	ui.experiments.45284efc0	BLOCKED	同名重复出现，未从代表行继承通过
+1600	experiments.2	kv	参考	ui.experiments.c6f305e9b	BLOCKED	同名重复出现，未从代表行继承通过
+1601	experiments.2	table	指标	ui.experiments.b87e67c7d	BLOCKED	同名重复出现，未从代表行继承通过
+1602	experiments.2	table	单位	ui.experiments.80b19d68b	BLOCKED	同名重复出现，未从代表行继承通过
+1603	experiments.2	table	常规周期	ui.experiments.5748f1036	LIMITATION	代表值见指标表
+1604	experiments.2	table	短周期	ui.experiments.3c8c74dc2	LIMITATION	代表值见指标表
+1605	experiments.2	table	变化量（后组 − 前组）	ui.experiments.fe5b7f465	BLOCKED	同名重复出现，未从代表行继承通过
+1606	experiments.2	table	指标	ui.experiments.b87e67c7d	BLOCKED	同名重复出现，未从代表行继承通过
+1607	experiments.2	table	A	ui.experiments.559aead08	BLOCKED	同名重复出现，未从代表行继承通过
+1608	experiments.2	table	B	ui.experiments.df7e70e50	BLOCKED	同名重复出现，未从代表行继承通过
+1609	experiments.2	table	B − A	ui.experiments.0861c57e9	BLOCKED	同名重复出现，未从代表行继承通过
+1610	experiments.2	table	相对变化	ui.experiments.d26b480dd	BLOCKED	同名重复出现，未从代表行继承通过
+1611	experiments.2	table	编号	ui.experiments.fc1477214	BLOCKED	同名重复出现，未从代表行继承通过
+1612	experiments.2	table	类别	ui.experiments.0d12cbd65	BLOCKED	同名重复出现，未从代表行继承通过
+1613	experiments.2	table	误差 m	ui.experiments.9991e7d27	BLOCKED	同名重复出现，未从代表行继承通过
+1614	experiments.2	table	观测帧	ui.experiments.6bd27345e	BLOCKED	同名重复出现，未从代表行继承通过
+1615	experiments.2	table	场景	ui.experiments.7f72f06a8	BLOCKED	同名重复出现，未从代表行继承通过
+1616	experiments.2	table	版本	ui.experiments.5f76b2bf8	BLOCKED	同名重复出现，未从代表行继承通过
+1617	experiments.2	table	终态	ui.experiments.70fd1f2de	BLOCKED	同名重复出现，未从代表行继承通过
+1618	experiments.2	table	规划轮数	ui.experiments.fbcd82986	BLOCKED	同名重复出现，未从代表行继承通过
+1619	experiments.2	table	障碍停车	ui.experiments.8a9fb5d58	BLOCKED	同名重复出现，未从代表行继承通过
+1620	experiments.2	table	实走 m	ui.experiments.344908201	BLOCKED	同名重复出现，未从代表行继承通过
+1621	experiments.2	table	已测 / 可观测自由格	ui.experiments.65d40e03a	BLOCKED	同名重复出现，未从代表行继承通过
+1622	experiments.2	table	覆盖 %	ui.experiments.f17b1bf69	BLOCKED	同名重复出现，未从代表行继承通过
+1623	experiments.2	table	版本	ui.experiments.5f76b2bf8	BLOCKED	同名重复出现，未从代表行继承通过
+1624	experiments.2	table	地图龄期 s	ui.experiments.6315ca38e	BLOCKED	同名重复出现，未从代表行继承通过
+1625	experiments.2	table	拒绝	ui.experiments.136de7a8c	BLOCKED	同名重复出现，未从代表行继承通过
+1626	experiments.2	table	限速步数	ui.experiments.a25cc3e06	BLOCKED	同名重复出现，未从代表行继承通过
+1627	experiments.2	table	实走 m	ui.experiments.344908201	BLOCKED	同名重复出现，未从代表行继承通过
+1628	experiments.2	table	父节点误差 m	ui.experiments.844d86bff	BLOCKED	同名重复出现，未从代表行继承通过
+1629	experiments.2	table	参数	ui.experiments.9634fb083	BLOCKED	同名重复出现，未从代表行继承通过
+1630	experiments.2	table	基线	ui.experiments.a7ac587ab	BLOCKED	同名重复出现，未从代表行继承通过
+1631	experiments.2	table	修订	ui.experiments.3c2e8a4c0	BLOCKED	同名重复出现，未从代表行继承通过
+1632	experiments.2	help	有效样本	ui.latency.148b57d90	BLOCKED	帮助或标题本身未作数值证明
+1633	experiments.2	help	平均值	text.1633	BLOCKED	帮助或标题本身未作数值证明
+1634	experiments.2	help	P50	ui.latency.fa4cedf31	BLOCKED	帮助或标题本身未作数值证明
+1635	experiments.2	help	P95	ui.latency.aebf8ec13	BLOCKED	帮助或标题本身未作数值证明
+1636	experiments.2	help	P99	ui.latency.0a2efb1ea	BLOCKED	帮助或标题本身未作数值证明
+1637	experiments.2	help	最大观测值	ui.latency.4b5d2d13e	BLOCKED	帮助或标题本身未作数值证明
+1638	experiments.2	help	耗时标准差	text.1638	BLOCKED	帮助或标题本身未作数值证明
+1639	experiments.2	help	遥测流量	text.1639	BLOCKED	帮助或标题本身未作数值证明
+1640	experiments.2	plot	耗时 · ms · 归档数据趋势	ui.experiments.150727bc1	BLOCKED	同名重复出现，未从代表行继承通过
+1641	experiments.2	panel	时延实验室	text.1641	BLOCKED	帮助或标题本身未作数值证明
+1642	experiments.2	panel	同场景运行 A/B 对比	text.1642	BLOCKED	帮助或标题本身未作数值证明
+1643	experiments.2	panel	定位误差与独立真值	text.1643	BLOCKED	帮助或标题本身未作数值证明
+1644	experiments.2	panel	已匹配物体的实测误差	text.1644	BLOCKED	帮助或标题本身未作数值证明
+1645	experiments.2	panel	场景规划与可观测覆盖	text.1645	BLOCKED	帮助或标题本身未作数值证明
+1646	experiments.2	panel	制动规划检验	text.1646	BLOCKED	帮助或标题本身未作数值证明
+1647	experiments.2	panel	实验参数差异	text.1647	BLOCKED	帮助或标题本身未作数值证明
+1648	experiments.3	kv	任务	ui.experiments.5253040db	BLOCKED	同名重复出现，未从代表行继承通过
+1649	experiments.3	kv	坐标配准 x/y/yaw	ui.experiments.7ac76ffbb	BLOCKED	同名重复出现，未从代表行继承通过
+1650	experiments.3	kv	匹配门限 m	ui.experiments.4973a12e6	BLOCKED	同名重复出现，未从代表行继承通过
+1651	experiments.3	kv	逐件匹配	ui.experiments.1a82b0afd	BLOCKED	同名重复出现，未从代表行继承通过
+1652	experiments.3	kv	漏报 / 误报	ui.experiments.45284efc0	BLOCKED	同名重复出现，未从代表行继承通过
+1653	experiments.3	kv	参考	ui.experiments.c6f305e9b	BLOCKED	同名重复出现，未从代表行继承通过
+1654	experiments.3	table	指标	ui.experiments.b87e67c7d	BLOCKED	同名重复出现，未从代表行继承通过
+1655	experiments.3	table	单位	ui.experiments.80b19d68b	BLOCKED	同名重复出现，未从代表行继承通过
+1656	experiments.3	table	空载	ui.experiments.87a46a030	LIMITATION	代表值见指标表
+1657	experiments.3	table	同进程网格搜索	ui.experiments.a513cf5c2	LIMITATION	代表值见指标表
+1658	experiments.3	table	变化量（后组 − 前组）	ui.experiments.fe5b7f465	BLOCKED	同名重复出现，未从代表行继承通过
+1659	experiments.3	table	指标	ui.experiments.b87e67c7d	BLOCKED	同名重复出现，未从代表行继承通过
+1660	experiments.3	table	A	ui.experiments.559aead08	BLOCKED	同名重复出现，未从代表行继承通过
+1661	experiments.3	table	B	ui.experiments.df7e70e50	BLOCKED	同名重复出现，未从代表行继承通过
+1662	experiments.3	table	B − A	ui.experiments.0861c57e9	BLOCKED	同名重复出现，未从代表行继承通过
+1663	experiments.3	table	相对变化	ui.experiments.d26b480dd	BLOCKED	同名重复出现，未从代表行继承通过
+1664	experiments.3	table	编号	ui.experiments.fc1477214	BLOCKED	同名重复出现，未从代表行继承通过
+1665	experiments.3	table	类别	ui.experiments.0d12cbd65	BLOCKED	同名重复出现，未从代表行继承通过
+1666	experiments.3	table	误差 m	ui.experiments.9991e7d27	BLOCKED	同名重复出现，未从代表行继承通过
+1667	experiments.3	table	观测帧	ui.experiments.6bd27345e	BLOCKED	同名重复出现，未从代表行继承通过
+1668	experiments.3	table	场景	ui.experiments.7f72f06a8	BLOCKED	同名重复出现，未从代表行继承通过
+1669	experiments.3	table	版本	ui.experiments.5f76b2bf8	BLOCKED	同名重复出现，未从代表行继承通过
+1670	experiments.3	table	终态	ui.experiments.70fd1f2de	BLOCKED	同名重复出现，未从代表行继承通过
+1671	experiments.3	table	规划轮数	ui.experiments.fbcd82986	BLOCKED	同名重复出现，未从代表行继承通过
+1672	experiments.3	table	障碍停车	ui.experiments.8a9fb5d58	BLOCKED	同名重复出现，未从代表行继承通过
+1673	experiments.3	table	实走 m	ui.experiments.344908201	BLOCKED	同名重复出现，未从代表行继承通过
+1674	experiments.3	table	已测 / 可观测自由格	ui.experiments.65d40e03a	BLOCKED	同名重复出现，未从代表行继承通过
+1675	experiments.3	table	覆盖 %	ui.experiments.f17b1bf69	BLOCKED	同名重复出现，未从代表行继承通过
+1676	experiments.3	table	版本	ui.experiments.5f76b2bf8	BLOCKED	同名重复出现，未从代表行继承通过
+1677	experiments.3	table	地图龄期 s	ui.experiments.6315ca38e	BLOCKED	同名重复出现，未从代表行继承通过
+1678	experiments.3	table	拒绝	ui.experiments.136de7a8c	BLOCKED	同名重复出现，未从代表行继承通过
+1679	experiments.3	table	限速步数	ui.experiments.a25cc3e06	BLOCKED	同名重复出现，未从代表行继承通过
+1680	experiments.3	table	实走 m	ui.experiments.344908201	BLOCKED	同名重复出现，未从代表行继承通过
+1681	experiments.3	table	父节点误差 m	ui.experiments.844d86bff	BLOCKED	同名重复出现，未从代表行继承通过
+1682	experiments.3	table	参数	ui.experiments.9634fb083	BLOCKED	同名重复出现，未从代表行继承通过
+1683	experiments.3	table	基线	ui.experiments.a7ac587ab	BLOCKED	同名重复出现，未从代表行继承通过
+1684	experiments.3	table	修订	ui.experiments.3c2e8a4c0	BLOCKED	同名重复出现，未从代表行继承通过
+1685	experiments.3	help	有效样本	ui.latency.148b57d90	BLOCKED	帮助或标题本身未作数值证明
+1686	experiments.3	help	平均值	text.1686	BLOCKED	帮助或标题本身未作数值证明
+1687	experiments.3	help	P50	ui.latency.fa4cedf31	BLOCKED	帮助或标题本身未作数值证明
+1688	experiments.3	help	P95	ui.latency.aebf8ec13	BLOCKED	帮助或标题本身未作数值证明
+1689	experiments.3	help	P99	ui.latency.0a2efb1ea	BLOCKED	帮助或标题本身未作数值证明
+1690	experiments.3	help	最大观测值	ui.latency.4b5d2d13e	BLOCKED	帮助或标题本身未作数值证明
+1691	experiments.3	help	耗时标准差	text.1691	BLOCKED	帮助或标题本身未作数值证明
+1692	experiments.3	help	截止期违约率	text.1692	BLOCKED	帮助或标题本身未作数值证明
+1693	experiments.3	help	单核 CPU 占用	text.1693	BLOCKED	帮助或标题本身未作数值证明
+1694	experiments.3	help	峰值常驻内存	text.1694	BLOCKED	帮助或标题本身未作数值证明
+1695	experiments.3	plot	耗时 · ms · 归档数据趋势	ui.experiments.150727bc1	BLOCKED	同名重复出现，未从代表行继承通过
+1696	experiments.3	panel	时延实验室	text.1696	BLOCKED	帮助或标题本身未作数值证明
+1697	experiments.3	panel	同场景运行 A/B 对比	text.1697	BLOCKED	帮助或标题本身未作数值证明
+1698	experiments.3	panel	定位误差与独立真值	text.1698	BLOCKED	帮助或标题本身未作数值证明
+1699	experiments.3	panel	已匹配物体的实测误差	text.1699	BLOCKED	帮助或标题本身未作数值证明
+1700	experiments.3	panel	场景规划与可观测覆盖	text.1700	BLOCKED	帮助或标题本身未作数值证明
+1701	experiments.3	panel	制动规划检验	text.1701	BLOCKED	帮助或标题本身未作数值证明
+1702	experiments.3	panel	实验参数差异	text.1702	BLOCKED	帮助或标题本身未作数值证明
+1703	experiments.4	kv	任务	ui.experiments.5253040db	BLOCKED	同名重复出现，未从代表行继承通过
+1704	experiments.4	kv	坐标配准 x/y/yaw	ui.experiments.7ac76ffbb	BLOCKED	同名重复出现，未从代表行继承通过
+1705	experiments.4	kv	匹配门限 m	ui.experiments.4973a12e6	BLOCKED	同名重复出现，未从代表行继承通过
+1706	experiments.4	kv	逐件匹配	ui.experiments.1a82b0afd	BLOCKED	同名重复出现，未从代表行继承通过
+1707	experiments.4	kv	漏报 / 误报	ui.experiments.45284efc0	BLOCKED	同名重复出现，未从代表行继承通过
+1708	experiments.4	kv	参考	ui.experiments.c6f305e9b	BLOCKED	同名重复出现，未从代表行继承通过
+1709	experiments.4	table	指标	ui.experiments.b87e67c7d	BLOCKED	同名重复出现，未从代表行继承通过
+1710	experiments.4	table	单位	ui.experiments.80b19d68b	BLOCKED	同名重复出现，未从代表行继承通过
+1711	experiments.4	table	空载	ui.experiments.87a46a030	BLOCKED	同名重复出现，未从代表行继承通过
+1712	experiments.4	table	同核计算竞争	ui.experiments.a5384201c	LIMITATION	代表值见指标表
+1713	experiments.4	table	变化量（后组 − 前组）	ui.experiments.fe5b7f465	BLOCKED	同名重复出现，未从代表行继承通过
+1714	experiments.4	table	指标	ui.experiments.b87e67c7d	BLOCKED	同名重复出现，未从代表行继承通过
+1715	experiments.4	table	A	ui.experiments.559aead08	BLOCKED	同名重复出现，未从代表行继承通过
+1716	experiments.4	table	B	ui.experiments.df7e70e50	BLOCKED	同名重复出现，未从代表行继承通过
+1717	experiments.4	table	B − A	ui.experiments.0861c57e9	BLOCKED	同名重复出现，未从代表行继承通过
+1718	experiments.4	table	相对变化	ui.experiments.d26b480dd	BLOCKED	同名重复出现，未从代表行继承通过
+1719	experiments.4	table	编号	ui.experiments.fc1477214	BLOCKED	同名重复出现，未从代表行继承通过
+1720	experiments.4	table	类别	ui.experiments.0d12cbd65	BLOCKED	同名重复出现，未从代表行继承通过
+1721	experiments.4	table	误差 m	ui.experiments.9991e7d27	BLOCKED	同名重复出现，未从代表行继承通过
+1722	experiments.4	table	观测帧	ui.experiments.6bd27345e	BLOCKED	同名重复出现，未从代表行继承通过
+1723	experiments.4	table	场景	ui.experiments.7f72f06a8	BLOCKED	同名重复出现，未从代表行继承通过
+1724	experiments.4	table	版本	ui.experiments.5f76b2bf8	BLOCKED	同名重复出现，未从代表行继承通过
+1725	experiments.4	table	终态	ui.experiments.70fd1f2de	BLOCKED	同名重复出现，未从代表行继承通过
+1726	experiments.4	table	规划轮数	ui.experiments.fbcd82986	BLOCKED	同名重复出现，未从代表行继承通过
+1727	experiments.4	table	障碍停车	ui.experiments.8a9fb5d58	BLOCKED	同名重复出现，未从代表行继承通过
+1728	experiments.4	table	实走 m	ui.experiments.344908201	BLOCKED	同名重复出现，未从代表行继承通过
+1729	experiments.4	table	已测 / 可观测自由格	ui.experiments.65d40e03a	BLOCKED	同名重复出现，未从代表行继承通过
+1730	experiments.4	table	覆盖 %	ui.experiments.f17b1bf69	BLOCKED	同名重复出现，未从代表行继承通过
+1731	experiments.4	table	版本	ui.experiments.5f76b2bf8	BLOCKED	同名重复出现，未从代表行继承通过
+1732	experiments.4	table	地图龄期 s	ui.experiments.6315ca38e	BLOCKED	同名重复出现，未从代表行继承通过
+1733	experiments.4	table	拒绝	ui.experiments.136de7a8c	BLOCKED	同名重复出现，未从代表行继承通过
+1734	experiments.4	table	限速步数	ui.experiments.a25cc3e06	BLOCKED	同名重复出现，未从代表行继承通过
+1735	experiments.4	table	实走 m	ui.experiments.344908201	BLOCKED	同名重复出现，未从代表行继承通过
+1736	experiments.4	table	父节点误差 m	ui.experiments.844d86bff	BLOCKED	同名重复出现，未从代表行继承通过
+1737	experiments.4	table	参数	ui.experiments.9634fb083	BLOCKED	同名重复出现，未从代表行继承通过
+1738	experiments.4	table	基线	ui.experiments.a7ac587ab	BLOCKED	同名重复出现，未从代表行继承通过
+1739	experiments.4	table	修订	ui.experiments.3c2e8a4c0	BLOCKED	同名重复出现，未从代表行继承通过
+1740	experiments.4	help	有效样本	ui.latency.148b57d90	BLOCKED	帮助或标题本身未作数值证明
+1741	experiments.4	help	平均值	text.1741	BLOCKED	帮助或标题本身未作数值证明
+1742	experiments.4	help	P50	ui.latency.fa4cedf31	BLOCKED	帮助或标题本身未作数值证明
+1743	experiments.4	help	P95	ui.latency.aebf8ec13	BLOCKED	帮助或标题本身未作数值证明
+1744	experiments.4	help	P99	ui.latency.0a2efb1ea	BLOCKED	帮助或标题本身未作数值证明
+1745	experiments.4	help	最大观测值	ui.latency.4b5d2d13e	BLOCKED	帮助或标题本身未作数值证明
+1746	experiments.4	help	耗时标准差	text.1746	BLOCKED	帮助或标题本身未作数值证明
+1747	experiments.4	help	截止期违约率	text.1747	BLOCKED	帮助或标题本身未作数值证明
+1748	experiments.4	help	单核 CPU 占用	text.1748	BLOCKED	帮助或标题本身未作数值证明
+1749	experiments.4	help	峰值常驻内存	text.1749	BLOCKED	帮助或标题本身未作数值证明
+1750	experiments.4	plot	耗时 · ms · 归档数据趋势	ui.experiments.150727bc1	BLOCKED	同名重复出现，未从代表行继承通过
+1751	experiments.4	panel	时延实验室	text.1751	BLOCKED	帮助或标题本身未作数值证明
+1752	experiments.4	panel	同场景运行 A/B 对比	text.1752	BLOCKED	帮助或标题本身未作数值证明
+1753	experiments.4	panel	定位误差与独立真值	text.1753	BLOCKED	帮助或标题本身未作数值证明
+1754	experiments.4	panel	已匹配物体的实测误差	text.1754	BLOCKED	帮助或标题本身未作数值证明
+1755	experiments.4	panel	场景规划与可观测覆盖	text.1755	BLOCKED	帮助或标题本身未作数值证明
+1756	experiments.4	panel	制动规划检验	text.1756	BLOCKED	帮助或标题本身未作数值证明
+1757	experiments.4	panel	实验参数差异	text.1757	BLOCKED	帮助或标题本身未作数值证明
+1758	experiments.5	kv	任务	ui.experiments.5253040db	BLOCKED	同名重复出现，未从代表行继承通过
+1759	experiments.5	kv	坐标配准 x/y/yaw	ui.experiments.7ac76ffbb	BLOCKED	同名重复出现，未从代表行继承通过
+1760	experiments.5	kv	匹配门限 m	ui.experiments.4973a12e6	BLOCKED	同名重复出现，未从代表行继承通过
+1761	experiments.5	kv	逐件匹配	ui.experiments.1a82b0afd	BLOCKED	同名重复出现，未从代表行继承通过
+1762	experiments.5	kv	漏报 / 误报	ui.experiments.45284efc0	BLOCKED	同名重复出现，未从代表行继承通过
+1763	experiments.5	kv	参考	ui.experiments.c6f305e9b	BLOCKED	同名重复出现，未从代表行继承通过
+1764	experiments.5	table	指标	ui.experiments.b87e67c7d	BLOCKED	同名重复出现，未从代表行继承通过
+1765	experiments.5	table	单位	ui.experiments.80b19d68b	BLOCKED	同名重复出现，未从代表行继承通过
+1766	experiments.5	table	基准减速度	ui.experiments.923d37497	LIMITATION	代表值见指标表
+1767	experiments.5	table	对照减速度	ui.experiments.9c3eb0f1f	LIMITATION	代表值见指标表
+1768	experiments.5	table	变化量（后组 − 前组）	ui.experiments.fe5b7f465	BLOCKED	同名重复出现，未从代表行继承通过
+1769	experiments.5	table	指标	ui.experiments.b87e67c7d	BLOCKED	同名重复出现，未从代表行继承通过
+1770	experiments.5	table	A	ui.experiments.559aead08	BLOCKED	同名重复出现，未从代表行继承通过
+1771	experiments.5	table	B	ui.experiments.df7e70e50	BLOCKED	同名重复出现，未从代表行继承通过
+1772	experiments.5	table	B − A	ui.experiments.0861c57e9	BLOCKED	同名重复出现，未从代表行继承通过
+1773	experiments.5	table	相对变化	ui.experiments.d26b480dd	BLOCKED	同名重复出现，未从代表行继承通过
+1774	experiments.5	table	编号	ui.experiments.fc1477214	BLOCKED	同名重复出现，未从代表行继承通过
+1775	experiments.5	table	类别	ui.experiments.0d12cbd65	BLOCKED	同名重复出现，未从代表行继承通过
+1776	experiments.5	table	误差 m	ui.experiments.9991e7d27	BLOCKED	同名重复出现，未从代表行继承通过
+1777	experiments.5	table	观测帧	ui.experiments.6bd27345e	BLOCKED	同名重复出现，未从代表行继承通过
+1778	experiments.5	table	场景	ui.experiments.7f72f06a8	BLOCKED	同名重复出现，未从代表行继承通过
+1779	experiments.5	table	版本	ui.experiments.5f76b2bf8	BLOCKED	同名重复出现，未从代表行继承通过
+1780	experiments.5	table	终态	ui.experiments.70fd1f2de	BLOCKED	同名重复出现，未从代表行继承通过
+1781	experiments.5	table	规划轮数	ui.experiments.fbcd82986	BLOCKED	同名重复出现，未从代表行继承通过
+1782	experiments.5	table	障碍停车	ui.experiments.8a9fb5d58	BLOCKED	同名重复出现，未从代表行继承通过
+1783	experiments.5	table	实走 m	ui.experiments.344908201	BLOCKED	同名重复出现，未从代表行继承通过
+1784	experiments.5	table	已测 / 可观测自由格	ui.experiments.65d40e03a	BLOCKED	同名重复出现，未从代表行继承通过
+1785	experiments.5	table	覆盖 %	ui.experiments.f17b1bf69	BLOCKED	同名重复出现，未从代表行继承通过
+1786	experiments.5	table	版本	ui.experiments.5f76b2bf8	BLOCKED	同名重复出现，未从代表行继承通过
+1787	experiments.5	table	地图龄期 s	ui.experiments.6315ca38e	BLOCKED	同名重复出现，未从代表行继承通过
+1788	experiments.5	table	拒绝	ui.experiments.136de7a8c	BLOCKED	同名重复出现，未从代表行继承通过
+1789	experiments.5	table	限速步数	ui.experiments.a25cc3e06	BLOCKED	同名重复出现，未从代表行继承通过
+1790	experiments.5	table	实走 m	ui.experiments.344908201	BLOCKED	同名重复出现，未从代表行继承通过
+1791	experiments.5	table	父节点误差 m	ui.experiments.844d86bff	BLOCKED	同名重复出现，未从代表行继承通过
+1792	experiments.5	table	参数	ui.experiments.9634fb083	BLOCKED	同名重复出现，未从代表行继承通过
+1793	experiments.5	table	基线	ui.experiments.a7ac587ab	BLOCKED	同名重复出现，未从代表行继承通过
+1794	experiments.5	table	修订	ui.experiments.3c2e8a4c0	BLOCKED	同名重复出现，未从代表行继承通过
+1795	experiments.5	help	有效样本	ui.latency.148b57d90	BLOCKED	帮助或标题本身未作数值证明
+1796	experiments.5	help	平均值	text.1796	BLOCKED	帮助或标题本身未作数值证明
+1797	experiments.5	help	P50	ui.latency.fa4cedf31	BLOCKED	帮助或标题本身未作数值证明
+1798	experiments.5	help	P95	ui.latency.aebf8ec13	BLOCKED	帮助或标题本身未作数值证明
+1799	experiments.5	help	P99	ui.latency.0a2efb1ea	BLOCKED	帮助或标题本身未作数值证明
+1800	experiments.5	help	最大观测值	ui.latency.4b5d2d13e	BLOCKED	帮助或标题本身未作数值证明
+1801	experiments.5	help	耗时标准差	text.1801	BLOCKED	帮助或标题本身未作数值证明
+1802	experiments.5	help	单核 CPU 占用	text.1802	BLOCKED	帮助或标题本身未作数值证明
+1803	experiments.5	help	峰值常驻内存	text.1803	BLOCKED	帮助或标题本身未作数值证明
+1804	experiments.5	help	任务成功率	text.1804	BLOCKED	帮助或标题本身未作数值证明
+1805	experiments.5	plot	耗时 · ms · 归档数据趋势	ui.experiments.150727bc1	BLOCKED	同名重复出现，未从代表行继承通过
+1806	experiments.5	panel	时延实验室	text.1806	BLOCKED	帮助或标题本身未作数值证明
+1807	experiments.5	panel	同场景运行 A/B 对比	text.1807	BLOCKED	帮助或标题本身未作数值证明
+1808	experiments.5	panel	定位误差与独立真值	text.1808	BLOCKED	帮助或标题本身未作数值证明
+1809	experiments.5	panel	已匹配物体的实测误差	text.1809	BLOCKED	帮助或标题本身未作数值证明
+1810	experiments.5	panel	场景规划与可观测覆盖	text.1810	BLOCKED	帮助或标题本身未作数值证明
+1811	experiments.5	panel	制动规划检验	text.1811	BLOCKED	帮助或标题本身未作数值证明
+1812	experiments.5	panel	实验参数差异	text.1812	BLOCKED	帮助或标题本身未作数值证明
+1813	experiments.6	kv	任务	ui.experiments.5253040db	BLOCKED	同名重复出现，未从代表行继承通过
+1814	experiments.6	kv	坐标配准 x/y/yaw	ui.experiments.7ac76ffbb	BLOCKED	同名重复出现，未从代表行继承通过
+1815	experiments.6	kv	匹配门限 m	ui.experiments.4973a12e6	BLOCKED	同名重复出现，未从代表行继承通过
+1816	experiments.6	kv	逐件匹配	ui.experiments.1a82b0afd	BLOCKED	同名重复出现，未从代表行继承通过
+1817	experiments.6	kv	漏报 / 误报	ui.experiments.45284efc0	BLOCKED	同名重复出现，未从代表行继承通过
+1818	experiments.6	kv	参考	ui.experiments.c6f305e9b	BLOCKED	同名重复出现，未从代表行继承通过
+1819	experiments.6	table	指标	ui.experiments.b87e67c7d	BLOCKED	同名重复出现，未从代表行继承通过
+1820	experiments.6	table	单位	ui.experiments.80b19d68b	BLOCKED	同名重复出现，未从代表行继承通过
+1821	experiments.6	table	继承亲和性	ui.experiments.930806859	LIMITATION	代表值见指标表
+1822	experiments.6	table	单核绑定	ui.experiments.68575611f	LIMITATION	代表值见指标表
+1823	experiments.6	table	变化量（后组 − 前组）	ui.experiments.fe5b7f465	BLOCKED	同名重复出现，未从代表行继承通过
+1824	experiments.6	table	指标	ui.experiments.b87e67c7d	BLOCKED	同名重复出现，未从代表行继承通过
+1825	experiments.6	table	A	ui.experiments.559aead08	BLOCKED	同名重复出现，未从代表行继承通过
+1826	experiments.6	table	B	ui.experiments.df7e70e50	BLOCKED	同名重复出现，未从代表行继承通过
+1827	experiments.6	table	B − A	ui.experiments.0861c57e9	BLOCKED	同名重复出现，未从代表行继承通过
+1828	experiments.6	table	相对变化	ui.experiments.d26b480dd	BLOCKED	同名重复出现，未从代表行继承通过
+1829	experiments.6	table	编号	ui.experiments.fc1477214	BLOCKED	同名重复出现，未从代表行继承通过
+1830	experiments.6	table	类别	ui.experiments.0d12cbd65	BLOCKED	同名重复出现，未从代表行继承通过
+1831	experiments.6	table	误差 m	ui.experiments.9991e7d27	BLOCKED	同名重复出现，未从代表行继承通过
+1832	experiments.6	table	观测帧	ui.experiments.6bd27345e	BLOCKED	同名重复出现，未从代表行继承通过
+1833	experiments.6	table	场景	ui.experiments.7f72f06a8	BLOCKED	同名重复出现，未从代表行继承通过
+1834	experiments.6	table	版本	ui.experiments.5f76b2bf8	BLOCKED	同名重复出现，未从代表行继承通过
+1835	experiments.6	table	终态	ui.experiments.70fd1f2de	BLOCKED	同名重复出现，未从代表行继承通过
+1836	experiments.6	table	规划轮数	ui.experiments.fbcd82986	BLOCKED	同名重复出现，未从代表行继承通过
+1837	experiments.6	table	障碍停车	ui.experiments.8a9fb5d58	BLOCKED	同名重复出现，未从代表行继承通过
+1838	experiments.6	table	实走 m	ui.experiments.344908201	BLOCKED	同名重复出现，未从代表行继承通过
+1839	experiments.6	table	已测 / 可观测自由格	ui.experiments.65d40e03a	BLOCKED	同名重复出现，未从代表行继承通过
+1840	experiments.6	table	覆盖 %	ui.experiments.f17b1bf69	BLOCKED	同名重复出现，未从代表行继承通过
+1841	experiments.6	table	版本	ui.experiments.5f76b2bf8	BLOCKED	同名重复出现，未从代表行继承通过
+1842	experiments.6	table	地图龄期 s	ui.experiments.6315ca38e	BLOCKED	同名重复出现，未从代表行继承通过
+1843	experiments.6	table	拒绝	ui.experiments.136de7a8c	BLOCKED	同名重复出现，未从代表行继承通过
+1844	experiments.6	table	限速步数	ui.experiments.a25cc3e06	BLOCKED	同名重复出现，未从代表行继承通过
+1845	experiments.6	table	实走 m	ui.experiments.344908201	BLOCKED	同名重复出现，未从代表行继承通过
+1846	experiments.6	table	父节点误差 m	ui.experiments.844d86bff	BLOCKED	同名重复出现，未从代表行继承通过
+1847	experiments.6	table	参数	ui.experiments.9634fb083	BLOCKED	同名重复出现，未从代表行继承通过
+1848	experiments.6	table	基线	ui.experiments.a7ac587ab	BLOCKED	同名重复出现，未从代表行继承通过
+1849	experiments.6	table	修订	ui.experiments.3c2e8a4c0	BLOCKED	同名重复出现，未从代表行继承通过
+1850	experiments.6	help	有效样本	ui.latency.148b57d90	BLOCKED	帮助或标题本身未作数值证明
+1851	experiments.6	help	平均值	text.1851	BLOCKED	帮助或标题本身未作数值证明
+1852	experiments.6	help	P50	ui.latency.fa4cedf31	BLOCKED	帮助或标题本身未作数值证明
+1853	experiments.6	help	P95	ui.latency.aebf8ec13	BLOCKED	帮助或标题本身未作数值证明
+1854	experiments.6	help	P99	ui.latency.0a2efb1ea	BLOCKED	帮助或标题本身未作数值证明
+1855	experiments.6	help	最大观测值	ui.latency.4b5d2d13e	BLOCKED	帮助或标题本身未作数值证明
+1856	experiments.6	help	耗时标准差	text.1856	BLOCKED	帮助或标题本身未作数值证明
+1857	experiments.6	help	单核 CPU 占用	text.1857	BLOCKED	帮助或标题本身未作数值证明
+1858	experiments.6	help	峰值常驻内存	text.1858	BLOCKED	帮助或标题本身未作数值证明
+1859	experiments.6	plot	耗时 · ms · 归档数据趋势	ui.experiments.150727bc1	BLOCKED	同名重复出现，未从代表行继承通过
+1860	experiments.6	panel	时延实验室	text.1860	BLOCKED	帮助或标题本身未作数值证明
+1861	experiments.6	panel	同场景运行 A/B 对比	text.1861	BLOCKED	帮助或标题本身未作数值证明
+1862	experiments.6	panel	定位误差与独立真值	text.1862	BLOCKED	帮助或标题本身未作数值证明
+1863	experiments.6	panel	已匹配物体的实测误差	text.1863	BLOCKED	帮助或标题本身未作数值证明
+1864	experiments.6	panel	场景规划与可观测覆盖	text.1864	BLOCKED	帮助或标题本身未作数值证明
+1865	experiments.6	panel	制动规划检验	text.1865	BLOCKED	帮助或标题本身未作数值证明
+1866	experiments.6	panel	实验参数差异	text.1866	BLOCKED	帮助或标题本身未作数值证明
+1867	experiments.7	kv	任务	ui.experiments.5253040db	BLOCKED	同名重复出现，未从代表行继承通过
+1868	experiments.7	kv	坐标配准 x/y/yaw	ui.experiments.7ac76ffbb	BLOCKED	同名重复出现，未从代表行继承通过
+1869	experiments.7	kv	匹配门限 m	ui.experiments.4973a12e6	BLOCKED	同名重复出现，未从代表行继承通过
+1870	experiments.7	kv	逐件匹配	ui.experiments.1a82b0afd	BLOCKED	同名重复出现，未从代表行继承通过
+1871	experiments.7	kv	漏报 / 误报	ui.experiments.45284efc0	BLOCKED	同名重复出现，未从代表行继承通过
+1872	experiments.7	kv	参考	ui.experiments.c6f305e9b	BLOCKED	同名重复出现，未从代表行继承通过
+1873	experiments.7	table	指标	ui.experiments.b87e67c7d	BLOCKED	同名重复出现，未从代表行继承通过
+1874	experiments.7	table	单位	ui.experiments.80b19d68b	BLOCKED	同名重复出现，未从代表行继承通过
+1875	experiments.7	table	直接收发	ui.experiments.45ba92385	LIMITATION	代表值见指标表
+1876	experiments.7	table	接收前延迟	ui.experiments.a9330b93d	LIMITATION	代表值见指标表
+1877	experiments.7	table	变化量（后组 − 前组）	ui.experiments.fe5b7f465	BLOCKED	同名重复出现，未从代表行继承通过
+1878	experiments.7	table	指标	ui.experiments.b87e67c7d	BLOCKED	同名重复出现，未从代表行继承通过
+1879	experiments.7	table	A	ui.experiments.559aead08	BLOCKED	同名重复出现，未从代表行继承通过
+1880	experiments.7	table	B	ui.experiments.df7e70e50	BLOCKED	同名重复出现，未从代表行继承通过
+1881	experiments.7	table	B − A	ui.experiments.0861c57e9	BLOCKED	同名重复出现，未从代表行继承通过
+1882	experiments.7	table	相对变化	ui.experiments.d26b480dd	BLOCKED	同名重复出现，未从代表行继承通过
+1883	experiments.7	table	编号	ui.experiments.fc1477214	BLOCKED	同名重复出现，未从代表行继承通过
+1884	experiments.7	table	类别	ui.experiments.0d12cbd65	BLOCKED	同名重复出现，未从代表行继承通过
+1885	experiments.7	table	误差 m	ui.experiments.9991e7d27	BLOCKED	同名重复出现，未从代表行继承通过
+1886	experiments.7	table	观测帧	ui.experiments.6bd27345e	BLOCKED	同名重复出现，未从代表行继承通过
+1887	experiments.7	table	场景	ui.experiments.7f72f06a8	BLOCKED	同名重复出现，未从代表行继承通过
+1888	experiments.7	table	版本	ui.experiments.5f76b2bf8	BLOCKED	同名重复出现，未从代表行继承通过
+1889	experiments.7	table	终态	ui.experiments.70fd1f2de	BLOCKED	同名重复出现，未从代表行继承通过
+1890	experiments.7	table	规划轮数	ui.experiments.fbcd82986	BLOCKED	同名重复出现，未从代表行继承通过
+1891	experiments.7	table	障碍停车	ui.experiments.8a9fb5d58	BLOCKED	同名重复出现，未从代表行继承通过
+1892	experiments.7	table	实走 m	ui.experiments.344908201	BLOCKED	同名重复出现，未从代表行继承通过
+1893	experiments.7	table	已测 / 可观测自由格	ui.experiments.65d40e03a	BLOCKED	同名重复出现，未从代表行继承通过
+1894	experiments.7	table	覆盖 %	ui.experiments.f17b1bf69	BLOCKED	同名重复出现，未从代表行继承通过
+1895	experiments.7	table	版本	ui.experiments.5f76b2bf8	BLOCKED	同名重复出现，未从代表行继承通过
+1896	experiments.7	table	地图龄期 s	ui.experiments.6315ca38e	BLOCKED	同名重复出现，未从代表行继承通过
+1897	experiments.7	table	拒绝	ui.experiments.136de7a8c	BLOCKED	同名重复出现，未从代表行继承通过
+1898	experiments.7	table	限速步数	ui.experiments.a25cc3e06	BLOCKED	同名重复出现，未从代表行继承通过
+1899	experiments.7	table	实走 m	ui.experiments.344908201	BLOCKED	同名重复出现，未从代表行继承通过
+1900	experiments.7	table	父节点误差 m	ui.experiments.844d86bff	BLOCKED	同名重复出现，未从代表行继承通过
+1901	experiments.7	table	参数	ui.experiments.9634fb083	BLOCKED	同名重复出现，未从代表行继承通过
+1902	experiments.7	table	基线	ui.experiments.a7ac587ab	BLOCKED	同名重复出现，未从代表行继承通过
+1903	experiments.7	table	修订	ui.experiments.3c2e8a4c0	BLOCKED	同名重复出现，未从代表行继承通过
+1904	experiments.7	help	有效样本	ui.latency.148b57d90	BLOCKED	帮助或标题本身未作数值证明
+1905	experiments.7	help	平均值	text.1905	BLOCKED	帮助或标题本身未作数值证明
+1906	experiments.7	help	P50	ui.latency.fa4cedf31	BLOCKED	帮助或标题本身未作数值证明
+1907	experiments.7	help	P95	ui.latency.aebf8ec13	BLOCKED	帮助或标题本身未作数值证明
+1908	experiments.7	help	P99	ui.latency.0a2efb1ea	BLOCKED	帮助或标题本身未作数值证明
+1909	experiments.7	help	最大观测值	ui.latency.4b5d2d13e	BLOCKED	帮助或标题本身未作数值证明
+1910	experiments.7	help	耗时标准差	text.1910	BLOCKED	帮助或标题本身未作数值证明
+1911	experiments.7	help	单核 CPU 占用	text.1911	BLOCKED	帮助或标题本身未作数值证明
+1912	experiments.7	help	峰值常驻内存	text.1912	BLOCKED	帮助或标题本身未作数值证明
+1913	experiments.7	plot	耗时 · ms · 归档数据趋势	ui.experiments.150727bc1	BLOCKED	同名重复出现，未从代表行继承通过
+1914	experiments.7	panel	时延实验室	text.1914	BLOCKED	帮助或标题本身未作数值证明
+1915	experiments.7	panel	同场景运行 A/B 对比	text.1915	BLOCKED	帮助或标题本身未作数值证明
+1916	experiments.7	panel	定位误差与独立真值	text.1916	BLOCKED	帮助或标题本身未作数值证明
+1917	experiments.7	panel	已匹配物体的实测误差	text.1917	BLOCKED	帮助或标题本身未作数值证明
+1918	experiments.7	panel	场景规划与可观测覆盖	text.1918	BLOCKED	帮助或标题本身未作数值证明
+1919	experiments.7	panel	制动规划检验	text.1919	BLOCKED	帮助或标题本身未作数值证明
+1920	experiments.7	panel	实验参数差异	text.1920	BLOCKED	帮助或标题本身未作数值证明
+1921	experiments.8	kv	任务	ui.experiments.5253040db	BLOCKED	同名重复出现，未从代表行继承通过
+1922	experiments.8	kv	坐标配准 x/y/yaw	ui.experiments.7ac76ffbb	BLOCKED	同名重复出现，未从代表行继承通过
+1923	experiments.8	kv	匹配门限 m	ui.experiments.4973a12e6	BLOCKED	同名重复出现，未从代表行继承通过
+1924	experiments.8	kv	逐件匹配	ui.experiments.1a82b0afd	BLOCKED	同名重复出现，未从代表行继承通过
+1925	experiments.8	kv	漏报 / 误报	ui.experiments.45284efc0	BLOCKED	同名重复出现，未从代表行继承通过
+1926	experiments.8	kv	参考	ui.experiments.c6f305e9b	BLOCKED	同名重复出现，未从代表行继承通过
+1927	experiments.8	table	指标	ui.experiments.b87e67c7d	BLOCKED	同名重复出现，未从代表行继承通过
+1928	experiments.8	table	单位	ui.experiments.80b19d68b	BLOCKED	同名重复出现，未从代表行继承通过
+1929	experiments.8	table	复制	ui.experiments.63d90d977	LIMITATION	代表值见指标表
+1930	experiments.8	table	共享只读视图	ui.experiments.7a4597ca2	LIMITATION	代表值见指标表
+1931	experiments.8	table	变化量（后组 − 前组）	ui.experiments.fe5b7f465	BLOCKED	同名重复出现，未从代表行继承通过
+1932	experiments.8	table	指标	ui.experiments.b87e67c7d	BLOCKED	同名重复出现，未从代表行继承通过
+1933	experiments.8	table	A	ui.experiments.559aead08	BLOCKED	同名重复出现，未从代表行继承通过
+1934	experiments.8	table	B	ui.experiments.df7e70e50	BLOCKED	同名重复出现，未从代表行继承通过
+1935	experiments.8	table	B − A	ui.experiments.0861c57e9	BLOCKED	同名重复出现，未从代表行继承通过
+1936	experiments.8	table	相对变化	ui.experiments.d26b480dd	BLOCKED	同名重复出现，未从代表行继承通过
+1937	experiments.8	table	编号	ui.experiments.fc1477214	BLOCKED	同名重复出现，未从代表行继承通过
+1938	experiments.8	table	类别	ui.experiments.0d12cbd65	BLOCKED	同名重复出现，未从代表行继承通过
+1939	experiments.8	table	误差 m	ui.experiments.9991e7d27	BLOCKED	同名重复出现，未从代表行继承通过
+1940	experiments.8	table	观测帧	ui.experiments.6bd27345e	BLOCKED	同名重复出现，未从代表行继承通过
+1941	experiments.8	table	场景	ui.experiments.7f72f06a8	BLOCKED	同名重复出现，未从代表行继承通过
+1942	experiments.8	table	版本	ui.experiments.5f76b2bf8	BLOCKED	同名重复出现，未从代表行继承通过
+1943	experiments.8	table	终态	ui.experiments.70fd1f2de	BLOCKED	同名重复出现，未从代表行继承通过
+1944	experiments.8	table	规划轮数	ui.experiments.fbcd82986	BLOCKED	同名重复出现，未从代表行继承通过
+1945	experiments.8	table	障碍停车	ui.experiments.8a9fb5d58	BLOCKED	同名重复出现，未从代表行继承通过
+1946	experiments.8	table	实走 m	ui.experiments.344908201	BLOCKED	同名重复出现，未从代表行继承通过
+1947	experiments.8	table	已测 / 可观测自由格	ui.experiments.65d40e03a	BLOCKED	同名重复出现，未从代表行继承通过
+1948	experiments.8	table	覆盖 %	ui.experiments.f17b1bf69	BLOCKED	同名重复出现，未从代表行继承通过
+1949	experiments.8	table	版本	ui.experiments.5f76b2bf8	BLOCKED	同名重复出现，未从代表行继承通过
+1950	experiments.8	table	地图龄期 s	ui.experiments.6315ca38e	BLOCKED	同名重复出现，未从代表行继承通过
+1951	experiments.8	table	拒绝	ui.experiments.136de7a8c	BLOCKED	同名重复出现，未从代表行继承通过
+1952	experiments.8	table	限速步数	ui.experiments.a25cc3e06	BLOCKED	同名重复出现，未从代表行继承通过
+1953	experiments.8	table	实走 m	ui.experiments.344908201	BLOCKED	同名重复出现，未从代表行继承通过
+1954	experiments.8	table	父节点误差 m	ui.experiments.844d86bff	BLOCKED	同名重复出现，未从代表行继承通过
+1955	experiments.8	table	参数	ui.experiments.9634fb083	BLOCKED	同名重复出现，未从代表行继承通过
+1956	experiments.8	table	基线	ui.experiments.a7ac587ab	BLOCKED	同名重复出现，未从代表行继承通过
+1957	experiments.8	table	修订	ui.experiments.3c2e8a4c0	BLOCKED	同名重复出现，未从代表行继承通过
+1958	experiments.8	help	有效样本	ui.latency.148b57d90	BLOCKED	帮助或标题本身未作数值证明
+1959	experiments.8	help	平均值	text.1959	BLOCKED	帮助或标题本身未作数值证明
+1960	experiments.8	help	P50	ui.latency.fa4cedf31	BLOCKED	帮助或标题本身未作数值证明
+1961	experiments.8	help	P95	ui.latency.aebf8ec13	BLOCKED	帮助或标题本身未作数值证明
+1962	experiments.8	help	P99	ui.latency.0a2efb1ea	BLOCKED	帮助或标题本身未作数值证明
+1963	experiments.8	help	最大观测值	ui.latency.4b5d2d13e	BLOCKED	帮助或标题本身未作数值证明
+1964	experiments.8	help	耗时标准差	text.1964	BLOCKED	帮助或标题本身未作数值证明
+1965	experiments.8	help	单核 CPU 占用	text.1965	BLOCKED	帮助或标题本身未作数值证明
+1966	experiments.8	help	峰值常驻内存	text.1966	BLOCKED	帮助或标题本身未作数值证明
+1967	experiments.8	plot	耗时 · ms · 归档数据趋势	ui.experiments.150727bc1	BLOCKED	同名重复出现，未从代表行继承通过
+1968	experiments.8	panel	时延实验室	text.1968	BLOCKED	帮助或标题本身未作数值证明
+1969	experiments.8	panel	同场景运行 A/B 对比	text.1969	BLOCKED	帮助或标题本身未作数值证明
+1970	experiments.8	panel	定位误差与独立真值	text.1970	BLOCKED	帮助或标题本身未作数值证明
+1971	experiments.8	panel	已匹配物体的实测误差	text.1971	BLOCKED	帮助或标题本身未作数值证明
+1972	experiments.8	panel	场景规划与可观测覆盖	text.1972	BLOCKED	帮助或标题本身未作数值证明
+1973	experiments.8	panel	制动规划检验	text.1973	BLOCKED	帮助或标题本身未作数值证明
+1974	experiments.8	panel	实验参数差异	text.1974	BLOCKED	帮助或标题本身未作数值证明
+1975	experiments.9	kv	任务	ui.experiments.5253040db	BLOCKED	同名重复出现，未从代表行继承通过
+1976	experiments.9	kv	坐标配准 x/y/yaw	ui.experiments.7ac76ffbb	BLOCKED	同名重复出现，未从代表行继承通过
+1977	experiments.9	kv	匹配门限 m	ui.experiments.4973a12e6	BLOCKED	同名重复出现，未从代表行继承通过
+1978	experiments.9	kv	逐件匹配	ui.experiments.1a82b0afd	BLOCKED	同名重复出现，未从代表行继承通过
+1979	experiments.9	kv	漏报 / 误报	ui.experiments.45284efc0	BLOCKED	同名重复出现，未从代表行继承通过
+1980	experiments.9	kv	参考	ui.experiments.c6f305e9b	BLOCKED	同名重复出现，未从代表行继承通过
+1981	experiments.9	table	指标	ui.experiments.b87e67c7d	BLOCKED	同名重复出现，未从代表行继承通过
+1982	experiments.9	table	单位	ui.experiments.80b19d68b	BLOCKED	同名重复出现，未从代表行继承通过
+1983	experiments.9	table	同步	ui.experiments.dcfe516d1	LIMITATION	代表值见指标表
+1984	experiments.9	table	单工作线程	ui.experiments.5e02c445e	LIMITATION	代表值见指标表
+1985	experiments.9	table	变化量（后组 − 前组）	ui.experiments.fe5b7f465	BLOCKED	同名重复出现，未从代表行继承通过
+1986	experiments.9	table	指标	ui.experiments.b87e67c7d	BLOCKED	同名重复出现，未从代表行继承通过
+1987	experiments.9	table	A	ui.experiments.559aead08	BLOCKED	同名重复出现，未从代表行继承通过
+1988	experiments.9	table	B	ui.experiments.df7e70e50	BLOCKED	同名重复出现，未从代表行继承通过
+1989	experiments.9	table	B − A	ui.experiments.0861c57e9	BLOCKED	同名重复出现，未从代表行继承通过
+1990	experiments.9	table	相对变化	ui.experiments.d26b480dd	BLOCKED	同名重复出现，未从代表行继承通过
+1991	experiments.9	table	编号	ui.experiments.fc1477214	BLOCKED	同名重复出现，未从代表行继承通过
+1992	experiments.9	table	类别	ui.experiments.0d12cbd65	BLOCKED	同名重复出现，未从代表行继承通过
+1993	experiments.9	table	误差 m	ui.experiments.9991e7d27	BLOCKED	同名重复出现，未从代表行继承通过
+1994	experiments.9	table	观测帧	ui.experiments.6bd27345e	BLOCKED	同名重复出现，未从代表行继承通过
+1995	experiments.9	table	场景	ui.experiments.7f72f06a8	BLOCKED	同名重复出现，未从代表行继承通过
+1996	experiments.9	table	版本	ui.experiments.5f76b2bf8	BLOCKED	同名重复出现，未从代表行继承通过
+1997	experiments.9	table	终态	ui.experiments.70fd1f2de	BLOCKED	同名重复出现，未从代表行继承通过
+1998	experiments.9	table	规划轮数	ui.experiments.fbcd82986	BLOCKED	同名重复出现，未从代表行继承通过
+1999	experiments.9	table	障碍停车	ui.experiments.8a9fb5d58	BLOCKED	同名重复出现，未从代表行继承通过
+2000	experiments.9	table	实走 m	ui.experiments.344908201	BLOCKED	同名重复出现，未从代表行继承通过
+2001	experiments.9	table	已测 / 可观测自由格	ui.experiments.65d40e03a	BLOCKED	同名重复出现，未从代表行继承通过
+2002	experiments.9	table	覆盖 %	ui.experiments.f17b1bf69	BLOCKED	同名重复出现，未从代表行继承通过
+2003	experiments.9	table	版本	ui.experiments.5f76b2bf8	BLOCKED	同名重复出现，未从代表行继承通过
+2004	experiments.9	table	地图龄期 s	ui.experiments.6315ca38e	BLOCKED	同名重复出现，未从代表行继承通过
+2005	experiments.9	table	拒绝	ui.experiments.136de7a8c	BLOCKED	同名重复出现，未从代表行继承通过
+2006	experiments.9	table	限速步数	ui.experiments.a25cc3e06	BLOCKED	同名重复出现，未从代表行继承通过
+2007	experiments.9	table	实走 m	ui.experiments.344908201	BLOCKED	同名重复出现，未从代表行继承通过
+2008	experiments.9	table	父节点误差 m	ui.experiments.844d86bff	BLOCKED	同名重复出现，未从代表行继承通过
+2009	experiments.9	table	参数	ui.experiments.9634fb083	BLOCKED	同名重复出现，未从代表行继承通过
+2010	experiments.9	table	基线	ui.experiments.a7ac587ab	BLOCKED	同名重复出现，未从代表行继承通过
+2011	experiments.9	table	修订	ui.experiments.3c2e8a4c0	BLOCKED	同名重复出现，未从代表行继承通过
+2012	experiments.9	help	有效样本	ui.latency.148b57d90	BLOCKED	帮助或标题本身未作数值证明
+2013	experiments.9	help	平均值	text.2013	BLOCKED	帮助或标题本身未作数值证明
+2014	experiments.9	help	P50	ui.latency.fa4cedf31	BLOCKED	帮助或标题本身未作数值证明
+2015	experiments.9	help	P95	ui.latency.aebf8ec13	BLOCKED	帮助或标题本身未作数值证明
+2016	experiments.9	help	P99	ui.latency.0a2efb1ea	BLOCKED	帮助或标题本身未作数值证明
+2017	experiments.9	help	最大观测值	ui.latency.4b5d2d13e	BLOCKED	帮助或标题本身未作数值证明
+2018	experiments.9	help	耗时标准差	text.2018	BLOCKED	帮助或标题本身未作数值证明
+2019	experiments.9	help	输出帧率	vision.fps	BLOCKED	帮助或标题本身未作数值证明
+2020	experiments.9	help	单核 CPU 占用	text.2020	BLOCKED	帮助或标题本身未作数值证明
+2021	experiments.9	help	峰值常驻内存	text.2021	BLOCKED	帮助或标题本身未作数值证明
+2022	experiments.9	plot	耗时 · ms · 归档数据趋势	ui.experiments.150727bc1	BLOCKED	同名重复出现，未从代表行继承通过
+2023	experiments.9	panel	时延实验室	text.2023	BLOCKED	帮助或标题本身未作数值证明
+2024	experiments.9	panel	同场景运行 A/B 对比	text.2024	BLOCKED	帮助或标题本身未作数值证明
+2025	experiments.9	panel	定位误差与独立真值	text.2025	BLOCKED	帮助或标题本身未作数值证明
+2026	experiments.9	panel	已匹配物体的实测误差	text.2026	BLOCKED	帮助或标题本身未作数值证明
+2027	experiments.9	panel	场景规划与可观测覆盖	text.2027	BLOCKED	帮助或标题本身未作数值证明
+2028	experiments.9	panel	制动规划检验	text.2028	BLOCKED	帮助或标题本身未作数值证明
+2029	experiments.9	panel	实验参数差异	text.2029	BLOCKED	帮助或标题本身未作数值证明
+2030	experiments.10	kv	任务	ui.experiments.5253040db	BLOCKED	同名重复出现，未从代表行继承通过
+2031	experiments.10	kv	坐标配准 x/y/yaw	ui.experiments.7ac76ffbb	BLOCKED	同名重复出现，未从代表行继承通过
+2032	experiments.10	kv	匹配门限 m	ui.experiments.4973a12e6	BLOCKED	同名重复出现，未从代表行继承通过
+2033	experiments.10	kv	逐件匹配	ui.experiments.1a82b0afd	BLOCKED	同名重复出现，未从代表行继承通过
+2034	experiments.10	kv	漏报 / 误报	ui.experiments.45284efc0	BLOCKED	同名重复出现，未从代表行继承通过
+2035	experiments.10	kv	参考	ui.experiments.c6f305e9b	BLOCKED	同名重复出现，未从代表行继承通过
+2036	experiments.10	table	指标	ui.experiments.b87e67c7d	BLOCKED	同名重复出现，未从代表行继承通过
+2037	experiments.10	table	单位	ui.experiments.80b19d68b	BLOCKED	同名重复出现，未从代表行继承通过
+2038	experiments.10	table	有界 FIFO	ui.experiments.2783fae76	LIMITATION	代表值见指标表
+2039	experiments.10	table	仅最新帧	ui.experiments.0c888b455	LIMITATION	代表值见指标表
+2040	experiments.10	table	变化量（后组 − 前组）	ui.experiments.fe5b7f465	BLOCKED	同名重复出现，未从代表行继承通过
+2041	experiments.10	table	指标	ui.experiments.b87e67c7d	BLOCKED	同名重复出现，未从代表行继承通过
+2042	experiments.10	table	A	ui.experiments.559aead08	BLOCKED	同名重复出现，未从代表行继承通过
+2043	experiments.10	table	B	ui.experiments.df7e70e50	BLOCKED	同名重复出现，未从代表行继承通过
+2044	experiments.10	table	B − A	ui.experiments.0861c57e9	BLOCKED	同名重复出现，未从代表行继承通过
+2045	experiments.10	table	相对变化	ui.experiments.d26b480dd	BLOCKED	同名重复出现，未从代表行继承通过
+2046	experiments.10	table	编号	ui.experiments.fc1477214	BLOCKED	同名重复出现，未从代表行继承通过
+2047	experiments.10	table	类别	ui.experiments.0d12cbd65	BLOCKED	同名重复出现，未从代表行继承通过
+2048	experiments.10	table	误差 m	ui.experiments.9991e7d27	BLOCKED	同名重复出现，未从代表行继承通过
+2049	experiments.10	table	观测帧	ui.experiments.6bd27345e	BLOCKED	同名重复出现，未从代表行继承通过
+2050	experiments.10	table	场景	ui.experiments.7f72f06a8	BLOCKED	同名重复出现，未从代表行继承通过
+2051	experiments.10	table	版本	ui.experiments.5f76b2bf8	BLOCKED	同名重复出现，未从代表行继承通过
+2052	experiments.10	table	终态	ui.experiments.70fd1f2de	BLOCKED	同名重复出现，未从代表行继承通过
+2053	experiments.10	table	规划轮数	ui.experiments.fbcd82986	BLOCKED	同名重复出现，未从代表行继承通过
+2054	experiments.10	table	障碍停车	ui.experiments.8a9fb5d58	BLOCKED	同名重复出现，未从代表行继承通过
+2055	experiments.10	table	实走 m	ui.experiments.344908201	BLOCKED	同名重复出现，未从代表行继承通过
+2056	experiments.10	table	已测 / 可观测自由格	ui.experiments.65d40e03a	BLOCKED	同名重复出现，未从代表行继承通过
+2057	experiments.10	table	覆盖 %	ui.experiments.f17b1bf69	BLOCKED	同名重复出现，未从代表行继承通过
+2058	experiments.10	table	版本	ui.experiments.5f76b2bf8	BLOCKED	同名重复出现，未从代表行继承通过
+2059	experiments.10	table	地图龄期 s	ui.experiments.6315ca38e	BLOCKED	同名重复出现，未从代表行继承通过
+2060	experiments.10	table	拒绝	ui.experiments.136de7a8c	BLOCKED	同名重复出现，未从代表行继承通过
+2061	experiments.10	table	限速步数	ui.experiments.a25cc3e06	BLOCKED	同名重复出现，未从代表行继承通过
+2062	experiments.10	table	实走 m	ui.experiments.344908201	BLOCKED	同名重复出现，未从代表行继承通过
+2063	experiments.10	table	父节点误差 m	ui.experiments.844d86bff	BLOCKED	同名重复出现，未从代表行继承通过
+2064	experiments.10	table	参数	ui.experiments.9634fb083	BLOCKED	同名重复出现，未从代表行继承通过
+2065	experiments.10	table	基线	ui.experiments.a7ac587ab	BLOCKED	同名重复出现，未从代表行继承通过
+2066	experiments.10	table	修订	ui.experiments.3c2e8a4c0	BLOCKED	同名重复出现，未从代表行继承通过
+2067	experiments.10	help	有效样本	ui.latency.148b57d90	BLOCKED	帮助或标题本身未作数值证明
+2068	experiments.10	help	平均值	text.2068	BLOCKED	帮助或标题本身未作数值证明
+2069	experiments.10	help	P50	ui.latency.fa4cedf31	BLOCKED	帮助或标题本身未作数值证明
+2070	experiments.10	help	P95	ui.latency.aebf8ec13	BLOCKED	帮助或标题本身未作数值证明
+2071	experiments.10	help	P99	ui.latency.0a2efb1ea	BLOCKED	帮助或标题本身未作数值证明
+2072	experiments.10	help	最大观测值	ui.latency.4b5d2d13e	BLOCKED	帮助或标题本身未作数值证明
+2073	experiments.10	help	耗时标准差	text.2073	BLOCKED	帮助或标题本身未作数值证明
+2074	experiments.10	help	丢帧率	text.2074	BLOCKED	帮助或标题本身未作数值证明
+2075	experiments.10	help	输出帧率	vision.fps	BLOCKED	帮助或标题本身未作数值证明
+2076	experiments.10	help	单核 CPU 占用	text.2076	BLOCKED	帮助或标题本身未作数值证明
+2077	experiments.10	help	峰值常驻内存	text.2077	BLOCKED	帮助或标题本身未作数值证明
+2078	experiments.10	plot	耗时 · ms · 归档数据趋势	ui.experiments.150727bc1	BLOCKED	同名重复出现，未从代表行继承通过
+2079	experiments.10	panel	时延实验室	text.2079	BLOCKED	帮助或标题本身未作数值证明
+2080	experiments.10	panel	同场景运行 A/B 对比	text.2080	BLOCKED	帮助或标题本身未作数值证明
+2081	experiments.10	panel	定位误差与独立真值	text.2081	BLOCKED	帮助或标题本身未作数值证明
+2082	experiments.10	panel	已匹配物体的实测误差	text.2082	BLOCKED	帮助或标题本身未作数值证明
+2083	experiments.10	panel	场景规划与可观测覆盖	text.2083	BLOCKED	帮助或标题本身未作数值证明
+2084	experiments.10	panel	制动规划检验	text.2084	BLOCKED	帮助或标题本身未作数值证明
+2085	experiments.10	panel	实验参数差异	text.2085	BLOCKED	帮助或标题本身未作数值证明
+2086	training	kv	Epoch 数	ui.training.83e7a3000	LIMITATION	代表值见指标表
+2087	training	kv	数据划分	ui.training.c9545315d	LIMITATION	代表值见指标表
+2088	training	kv	mAP50	ui.training.dfdbebb15	LIMITATION	代表值见指标表
+2089	training	kv	mAP50–95	ui.training.4223024f0	LIMITATION	代表值见指标表
+2090	training	kv	权重	ui.training.db18831a0	LIMITATION	代表值见指标表
+2091	training	table	类别	ui.training.0d12cbd65	LIMITATION	代表值见指标表
+2092	training	table	精确率 Precision	ui.training.d63586a16	LIMITATION	代表值见指标表
+2093	training	table	召回率 Recall	ui.training.95e5a7170	LIMITATION	代表值见指标表
+2094	training	table	AP50	ui.training.2ff1a3e25	LIMITATION	代表值见指标表
+2095	training	table	AP50–95	ui.training.99c35470d	LIMITATION	代表值见指标表
+2096	training	plot	Epoch 1 – 1 · 归档数据趋势	ui.training.23ee58fd9	LIMITATION	代表值见指标表
+2097	training	panel	模型训练曲线	text.2097	BLOCKED	帮助或标题本身未作数值证明
+2098	training	panel	独立测试集	text.2098	BLOCKED	帮助或标题本身未作数值证明
+2099	training	panel	独立测试集逐类结果	text.2099	BLOCKED	帮助或标题本身未作数值证明
+2100	training	panel	BoxPR_curve.png	text.2100	BLOCKED	帮助或标题本身未作数值证明
+2101	training	panel	confusion_matrix.png	text.2101	BLOCKED	帮助或标题本身未作数值证明
+2102	performance	kv	设备	ui.performance.e1506406a	LIMITATION	代表值见指标表
+2103	performance	kv	系统	ui.performance.5b50d7c4b	LIMITATION	代表值见指标表
+2104	performance	kv	Git	ui.performance.b949c922b	LIMITATION	代表值见指标表
+2105	performance	kv	预热输出数	ui.performance.f4f27591c	LIMITATION	代表值见指标表
+2106	performance	kv	遥测周期 ms	ui.performance.e100c3427	LIMITATION	代表值见指标表
+2107	performance	table	批次	ui.performance.620226469	LIMITATION	代表值见指标表
+2108	performance	table	监控	ui.performance.fdc390061	LIMITATION	代表值见指标表
+2109	performance	table	输入 Hz	ui.performance.7b25dc62e	LIMITATION	代表值见指标表
+2110	performance	table	输出 Hz	ui.performance.0ca712eb0	LIMITATION	代表值见指标表
+2111	performance	table	推理 P50/P95/P99 ms	ui.performance.66a75687a	LIMITATION	代表值见指标表
+2112	performance	table	遥测 B/s	ui.performance.2274cae12	LIMITATION	代表值见指标表
+2113	performance	table	样本数	ui.performance.6ba51a529	LIMITATION	代表值见指标表
+2114	performance	table	模式	ui.performance.47a270081	LIMITATION	代表值见指标表
+2115	performance	table	窗口 s	ui.performance.5266546dc	LIMITATION	代表值见指标表
+2116	performance	table	实收数 / Hz	ui.performance.60c5822a6	LIMITATION	代表值见指标表
+2117	performance	table	推理 P50 / P95 / P99 ms	ui.performance.c4d633012	LIMITATION	代表值见指标表
+2118	performance	table	本机响应 P95 ms	ui.performance.7f1f33c35	LIMITATION	代表值见指标表
+2119	performance	table	遥测 B/s	ui.performance.2274cae12	BLOCKED	同名重复出现，未从代表行继承通过
+2120	performance	table	Agent 单核 %	ui.performance.b87509caf	LIMITATION	代表值见指标表
+2121	performance	table	轮次 / 监控	ui.performance.1887f38db	LIMITATION	代表值见指标表
+2122	performance	table	耗墙钟 s	ui.performance.a36fb4dd8	LIMITATION	代表值见指标表
+2123	performance	table	进程 CPU s	ui.performance.89158f043	LIMITATION	代表值见指标表
+2124	performance	table	峰值 RSS KiB	ui.performance.abd098eaf	LIMITATION	代表值见指标表
+2125	performance	table	规划 / 失败	ui.performance.3e07d26fb	LIMITATION	代表值见指标表
+2126	performance	table	距离 m	ui.performance.3f0b10d62	LIMITATION	代表值见指标表
+2127	performance	table	终态	ui.performance.70fd1f2de	LIMITATION	代表值见指标表
+2128	performance	table	模式	ui.performance.47a270081	BLOCKED	同名重复出现，未从代表行继承通过
+2129	performance	table	轮数	ui.performance.c3e860113	LIMITATION	代表值见指标表
+2130	performance	table	板端采集单核 %	ui.performance.5178f59d3	LIMITATION	代表值见指标表
+2131	performance	table	PC 采集单核 %	ui.performance.70d3d820b	LIMITATION	代表值见指标表
+2132	performance	table	视觉 Hz	ui.performance.282e82a1f	LIMITATION	代表值见指标表
+2133	performance	table	控制回调工作 P99 ms	ui.performance.1a5a28031	LIMITATION	代表值见指标表
+2134	performance	panel	视觉工作负载与监控开销	text.2134	BLOCKED	帮助或标题本身未作数值证明
+2135	performance	panel	实验条件	text.2135	BLOCKED	帮助或标题本身未作数值证明
+2136	performance	panel	本次 V2.1 板端复测	text.2136	BLOCKED	帮助或标题本身未作数值证明
+2137	performance	panel	探索离线开关对照	text.2137	BLOCKED	帮助或标题本身未作数值证明
+2138	performance	panel	录制配置实测	text.2138	BLOCKED	帮助或标题本身未作数值证明
+2139	history	table	会话	ui.history.a63280253	BLOCKED	代表值见指标表
+2140	history	table	开始 / 结束	ui.history.7a6c415b9	BLOCKED	代表值见指标表
+2141	history	table	时长	ui.history.04a95e065	PASS	代表值见指标表
+2142	history	table	设备数	ui.history.077e4f50a	PASS	代表值见指标表
+2143	history	table	样本数	ui.history.6ba51a529	PASS	代表值见指标表
+2144	history	table	状态	ui.history.6320b4a87	BLOCKED	代表值见指标表
+2145	history	table	结束原因	ui.history.cdf04d177	BLOCKED	代表值见指标表
+2146	history	table	警告 / 故障	ui.history.ba254420e	BLOCKED	代表值见指标表
+2147	history	table	采样覆盖	ui.history.9d262d59c	BLOCKED	代表值见指标表
+2148	history	table	会话	ui.history.a63280253	BLOCKED	同名重复出现，未从代表行继承通过
+2149	history	table	设备 / 实例	ui.history.9451c50e0	BLOCKED	同名重复出现，未从代表行继承通过
+2150	history	table	观测起止	ui.history.4aff6dd33	BLOCKED	同名重复出现，未从代表行继承通过
+2151	history	table	样本数	ui.history.6ba51a529	BLOCKED	同名重复出现，未从代表行继承通过
+2152	history	table	指标	ui.history.b87e67c7d	BLOCKED	同名重复出现，未从代表行继承通过
+2153	history	table	均值	ui.history.711116397	BLOCKED	同名重复出现，未从代表行继承通过
+2154	history	table	峰值	ui.history.5fa34377d	BLOCKED	同名重复出现，未从代表行继承通过
+2155	history	table	有效读数	ui.history.d2b3a9087	BLOCKED	同名重复出现，未从代表行继承通过
+2156	history	table	实例	ui.history.cc43dc69a	BLOCKED	同名重复出现，未从代表行继承通过
+2157	history	table	有效 / 缺失	ui.history.a10e8a885	BLOCKED	同名重复出现，未从代表行继承通过
+2158	history	table	最小 / 最大	ui.history.316dd3a6b	BLOCKED	同名重复出现，未从代表行继承通过
+2159	history	table	样本均值	ui.history.fc3759652	BLOCKED	同名重复出现，未从代表行继承通过
+2160	history	table	时间加权均值	ui.history.609d69102	BLOCKED	同名重复出现，未从代表行继承通过
+2161	history	table	标准差	ui.history.35372df61	BLOCKED	同名重复出现，未从代表行继承通过
+2162	history	table	P50 / P95 / P99	ui.history.bc960f7ca	BLOCKED	同名重复出现，未从代表行继承通过
+2163	history	table	接收范围	ui.history.263480c0d	BLOCKED	同名重复出现，未从代表行继承通过
+2164	history	panel	运行会话	text.2164	BLOCKED	帮助或标题本身未作数值证明
+2165	history	panel	会话分析与对比	text.2165	BLOCKED	帮助或标题本身未作数值证明
+2166	history	panel	离线导出	text.2166	BLOCKED	帮助或标题本身未作数值证明
+2167	history	panel	实例分布与 A/B 趋势	text.2167	BLOCKED	帮助或标题本身未作数值证明
+2168	history.summary	table	会话	ui.history.a63280253	BLOCKED	同名重复出现，未从代表行继承通过
+2169	history.summary	table	开始 / 结束	ui.history.7a6c415b9	BLOCKED	同名重复出现，未从代表行继承通过
+2170	history.summary	table	时长	ui.history.04a95e065	BLOCKED	同名重复出现，未从代表行继承通过
+2171	history.summary	table	设备数	ui.history.077e4f50a	BLOCKED	同名重复出现，未从代表行继承通过
+2172	history.summary	table	样本数	ui.history.6ba51a529	BLOCKED	同名重复出现，未从代表行继承通过
+2173	history.summary	table	状态	ui.history.6320b4a87	BLOCKED	同名重复出现，未从代表行继承通过
+2174	history.summary	table	结束原因	ui.history.cdf04d177	BLOCKED	同名重复出现，未从代表行继承通过
+2175	history.summary	table	警告 / 故障	ui.history.ba254420e	BLOCKED	同名重复出现，未从代表行继承通过
+2176	history.summary	table	采样覆盖	ui.history.9d262d59c	BLOCKED	同名重复出现，未从代表行继承通过
+2177	history.summary	table	会话	ui.history.a63280253	BLOCKED	同名重复出现，未从代表行继承通过
+2178	history.summary	table	设备 / 实例	ui.history.9451c50e0	BLOCKED	代表值见指标表
+2179	history.summary	table	观测起止	ui.history.4aff6dd33	BLOCKED	代表值见指标表
+2180	history.summary	table	样本数	ui.history.6ba51a529	BLOCKED	同名重复出现，未从代表行继承通过
+2181	history.summary	table	指标	ui.history.b87e67c7d	CONFIRMED_BUG	代表值见指标表
+2182	history.summary	table	均值	ui.history.711116397	CONFIRMED_BUG	代表值见指标表
+2183	history.summary	table	峰值	ui.history.5fa34377d	BLOCKED	代表值见指标表
+2184	history.summary	table	有效读数	ui.history.d2b3a9087	BLOCKED	代表值见指标表
+2185	history.summary	table	实例	ui.history.cc43dc69a	BLOCKED	同名重复出现，未从代表行继承通过
+2186	history.summary	table	有效 / 缺失	ui.history.a10e8a885	BLOCKED	同名重复出现，未从代表行继承通过
+2187	history.summary	table	最小 / 最大	ui.history.316dd3a6b	BLOCKED	同名重复出现，未从代表行继承通过
+2188	history.summary	table	样本均值	ui.history.fc3759652	BLOCKED	同名重复出现，未从代表行继承通过
+2189	history.summary	table	时间加权均值	ui.history.609d69102	BLOCKED	同名重复出现，未从代表行继承通过
+2190	history.summary	table	标准差	ui.history.35372df61	BLOCKED	同名重复出现，未从代表行继承通过
+2191	history.summary	table	P50 / P95 / P99	ui.history.bc960f7ca	BLOCKED	同名重复出现，未从代表行继承通过
+2192	history.summary	table	接收范围	ui.history.263480c0d	BLOCKED	同名重复出现，未从代表行继承通过
+2193	history.summary	panel	运行会话	text.2193	BLOCKED	帮助或标题本身未作数值证明
+2194	history.summary	panel	会话分析与对比	text.2194	BLOCKED	帮助或标题本身未作数值证明
+2195	history.summary	panel	离线导出	text.2195	BLOCKED	帮助或标题本身未作数值证明
+2196	history.summary	panel	实例分布与 A/B 趋势	text.2196	BLOCKED	帮助或标题本身未作数值证明
+2197	history.next	table	会话	ui.history.a63280253	BLOCKED	同名重复出现，未从代表行继承通过
+2198	history.next	table	开始 / 结束	ui.history.7a6c415b9	BLOCKED	同名重复出现，未从代表行继承通过
+2199	history.next	table	时长	ui.history.04a95e065	BLOCKED	同名重复出现，未从代表行继承通过
+2200	history.next	table	设备数	ui.history.077e4f50a	BLOCKED	同名重复出现，未从代表行继承通过
+2201	history.next	table	样本数	ui.history.6ba51a529	BLOCKED	同名重复出现，未从代表行继承通过
+2202	history.next	table	状态	ui.history.6320b4a87	BLOCKED	同名重复出现，未从代表行继承通过
+2203	history.next	table	结束原因	ui.history.cdf04d177	BLOCKED	同名重复出现，未从代表行继承通过
+2204	history.next	table	警告 / 故障	ui.history.ba254420e	BLOCKED	同名重复出现，未从代表行继承通过
+2205	history.next	table	采样覆盖	ui.history.9d262d59c	BLOCKED	同名重复出现，未从代表行继承通过
+2206	history.next	table	会话	ui.history.a63280253	BLOCKED	同名重复出现，未从代表行继承通过
+2207	history.next	table	设备 / 实例	ui.history.9451c50e0	BLOCKED	同名重复出现，未从代表行继承通过
+2208	history.next	table	观测起止	ui.history.4aff6dd33	BLOCKED	同名重复出现，未从代表行继承通过
+2209	history.next	table	样本数	ui.history.6ba51a529	BLOCKED	同名重复出现，未从代表行继承通过
+2210	history.next	table	指标	ui.history.b87e67c7d	BLOCKED	同名重复出现，未从代表行继承通过
+2211	history.next	table	均值	ui.history.711116397	BLOCKED	同名重复出现，未从代表行继承通过
+2212	history.next	table	峰值	ui.history.5fa34377d	BLOCKED	同名重复出现，未从代表行继承通过
+2213	history.next	table	有效读数	ui.history.d2b3a9087	BLOCKED	同名重复出现，未从代表行继承通过
+2214	history.next	table	实例	ui.history.cc43dc69a	BLOCKED	同名重复出现，未从代表行继承通过
+2215	history.next	table	有效 / 缺失	ui.history.a10e8a885	BLOCKED	同名重复出现，未从代表行继承通过
+2216	history.next	table	最小 / 最大	ui.history.316dd3a6b	BLOCKED	同名重复出现，未从代表行继承通过
+2217	history.next	table	样本均值	ui.history.fc3759652	BLOCKED	同名重复出现，未从代表行继承通过
+2218	history.next	table	时间加权均值	ui.history.609d69102	BLOCKED	同名重复出现，未从代表行继承通过
+2219	history.next	table	标准差	ui.history.35372df61	BLOCKED	同名重复出现，未从代表行继承通过
+2220	history.next	table	P50 / P95 / P99	ui.history.bc960f7ca	BLOCKED	同名重复出现，未从代表行继承通过
+2221	history.next	table	接收范围	ui.history.263480c0d	BLOCKED	同名重复出现，未从代表行继承通过
+2222	history.next	panel	运行会话	text.2222	BLOCKED	帮助或标题本身未作数值证明
+2223	history.next	panel	会话分析与对比	text.2223	BLOCKED	帮助或标题本身未作数值证明
+2224	history.next	panel	离线导出	text.2224	BLOCKED	帮助或标题本身未作数值证明
+2225	history.next	panel	实例分布与 A/B 趋势	text.2225	BLOCKED	帮助或标题本身未作数值证明
+2226	history.distribution	table	会话	ui.history.a63280253	BLOCKED	同名重复出现，未从代表行继承通过
+2227	history.distribution	table	开始 / 结束	ui.history.7a6c415b9	BLOCKED	同名重复出现，未从代表行继承通过
+2228	history.distribution	table	时长	ui.history.04a95e065	BLOCKED	同名重复出现，未从代表行继承通过
+2229	history.distribution	table	设备数	ui.history.077e4f50a	BLOCKED	同名重复出现，未从代表行继承通过
+2230	history.distribution	table	样本数	ui.history.6ba51a529	BLOCKED	同名重复出现，未从代表行继承通过
+2231	history.distribution	table	状态	ui.history.6320b4a87	BLOCKED	同名重复出现，未从代表行继承通过
+2232	history.distribution	table	结束原因	ui.history.cdf04d177	BLOCKED	同名重复出现，未从代表行继承通过
+2233	history.distribution	table	警告 / 故障	ui.history.ba254420e	BLOCKED	同名重复出现，未从代表行继承通过
+2234	history.distribution	table	采样覆盖	ui.history.9d262d59c	BLOCKED	同名重复出现，未从代表行继承通过
+2235	history.distribution	table	会话	ui.history.a63280253	BLOCKED	同名重复出现，未从代表行继承通过
+2236	history.distribution	table	设备 / 实例	ui.history.9451c50e0	BLOCKED	同名重复出现，未从代表行继承通过
+2237	history.distribution	table	观测起止	ui.history.4aff6dd33	BLOCKED	同名重复出现，未从代表行继承通过
+2238	history.distribution	table	样本数	ui.history.6ba51a529	BLOCKED	同名重复出现，未从代表行继承通过
+2239	history.distribution	table	指标	ui.history.b87e67c7d	BLOCKED	同名重复出现，未从代表行继承通过
+2240	history.distribution	table	均值	ui.history.711116397	BLOCKED	同名重复出现，未从代表行继承通过
+2241	history.distribution	table	峰值	ui.history.5fa34377d	BLOCKED	同名重复出现，未从代表行继承通过
+2242	history.distribution	table	有效读数	ui.history.d2b3a9087	BLOCKED	同名重复出现，未从代表行继承通过
+2243	history.distribution	table	实例	ui.history.cc43dc69a	BLOCKED	代表值见指标表
+2244	history.distribution	table	有效 / 缺失	ui.history.a10e8a885	PASS	代表值见指标表
+2245	history.distribution	table	最小 / 最大	ui.history.316dd3a6b	PASS	代表值见指标表
+2246	history.distribution	table	样本均值	ui.history.fc3759652	PASS	代表值见指标表
+2247	history.distribution	table	时间加权均值	ui.history.609d69102	PASS	代表值见指标表
+2248	history.distribution	table	标准差	ui.history.35372df61	PASS	代表值见指标表
+2249	history.distribution	table	P50 / P95 / P99	ui.history.bc960f7ca	PASS	代表值见指标表
+2250	history.distribution	table	接收范围	ui.history.263480c0d	BLOCKED	代表值见指标表
+2251	history.distribution	plot	各自接收时间范围 0–100% · 每桶实测最大值 · 归档数据趋势	ui.history.233909e6d	BLOCKED	代表值见指标表
+2252	history.distribution	plot	16 个等宽数值区间 · 14.2 至 41.2 · 归档数据趋势	ui.history.84753a158	BLOCKED	代表值见指标表
+2253	history.distribution	panel	运行会话	text.2253	BLOCKED	帮助或标题本身未作数值证明
+2254	history.distribution	panel	会话分析与对比	text.2254	BLOCKED	帮助或标题本身未作数值证明
+2255	history.distribution	panel	离线导出	text.2255	BLOCKED	帮助或标题本身未作数值证明
+2256	history.distribution	panel	实例分布与 A/B 趋势	text.2256	BLOCKED	帮助或标题本身未作数值证明
+2257	collection	kv	环境 / 模式	ui.collection.becda2aad	LIMITATION	代表值见指标表
+2258	collection	kv	配置的采集角色	ui.collection.b9b451658	BLOCKED	代表值见指标表
+2259	collection	kv	配置入口	ui.collection.808c8b9e5	BLOCKED	代表值见指标表
+2260	collection	kv	本次录制开销	ui.collection.719483297	BLOCKED	代表值见指标表
+2261	collection	table	机器人	ui.collection.a4d144148	BLOCKED	代表值见指标表
+2262	collection	table	会话	ui.collection.a63280253	BLOCKED	代表值见指标表
+2263	collection	table	环境	ui.collection.904dd029c	BLOCKED	代表值见指标表
+2264	collection	table	模式	ui.collection.47a270081	BLOCKED	代表值见指标表
+2265	collection	table	数据来源	ui.collection.6e89737a0	BLOCKED	代表值见指标表
+2266	collection	table	状态	ui.collection.6320b4a87	BLOCKED	代表值见指标表
+2267	collection	panel	传感器录制	ui.overview.84ff32a27	BLOCKED	帮助或标题本身未作数值证明
+2268	collection	panel	采集配置	text.2268	BLOCKED	帮助或标题本身未作数值证明
+2269	collection	panel	采集会话	text.2269	BLOCKED	帮助或标题本身未作数值证明
+2270	collection	panel	采集质量与训练数据	text.2270	BLOCKED	帮助或标题本身未作数值证明
+2271	reports	table	来源	ui.reports.a488e93d6	BLOCKED	代表值见指标表
+2272	reports	table	类型	ui.reports.ba40014ff	BLOCKED	代表值见指标表
+2273	reports	table	文件	ui.reports.39932f24f	BLOCKED	代表值见指标表
+2274	reports	table	大小 KiB	ui.reports.6ba2da34b	BLOCKED	代表值见指标表
+2275	reports	table	更新时间	ui.reports.0a5f9a892	BLOCKED	代表值见指标表
+2276	reports	table	下载	ui.reports.4673a2306	CONFIRMED_BUG	代表值见指标表
+2277	reports	panel	报告目录	text.2277	BLOCKED	帮助或标题本身未作数值证明
+2278	reports	panel	任务与诊断报告	text.2278	BLOCKED	帮助或标题本身未作数值证明
+2279	incidents	kv	光标处的资源证据	ui.incidents.9db448c7a	BLOCKED	代表值见指标表
+2280	incidents	kv	光标处的通信证据	ui.incidents.fb55090c2	BLOCKED	代表值见指标表
+2281	incidents	table	触发时间	ui.incidents.dfcc95a18	BLOCKED	代表值见指标表
+2282	incidents	table	严重度	ui.incidents.367839ef9	BLOCKED	代表值见指标表
+2283	incidents	table	触发事件	ui.incidents.0f2614846	BLOCKED	代表值见指标表
+2284	incidents	table	设备 / 实例	ui.incidents.9451c50e0	BLOCKED	代表值见指标表
+2285	incidents	table	关联 PID	ui.incidents.1c28566e1	BLOCKED	代表值见指标表
+2286	incidents	table	窗口状态	ui.incidents.356d09ae3	LIMITATION	代表值见指标表
+2287	incidents	table	前 / 后覆盖	ui.incidents.28902f3f1	BLOCKED	代表值见指标表
+2288	incidents	table	归档	ui.incidents.5292ab1a3	BLOCKED	代表值见指标表
+2289	incidents	table	事件编号	ui.incidents.478e880b9	BLOCKED	代表值见指标表
+2290	incidents	table	记录时间	ui.incidents.631e70296	BLOCKED	代表值见指标表
+2291	incidents	table	设备	ui.incidents.e1506406a	BLOCKED	代表值见指标表
+2292	incidents	table	工具	ui.incidents.5ca6730d4	BLOCKED	代表值见指标表
+2293	incidents	table	归档路径	ui.incidents.84997ceb0	LIMITATION	代表值见指标表
+2294	incidents	panel	当前观测能说明什么	text.2294	BLOCKED	帮助或标题本身未作数值证明
+2295	incidents	panel	故障记录	text.2295	BLOCKED	帮助或标题本身未作数值证明
+2296	incidents	panel	诊断归档	text.2296	BLOCKED	帮助或标题本身未作数值证明
+2297	events	table	接收时间	ui.events.3d05ce660	BLOCKED	代表值见指标表
+2298	events	table	设备 / 实例	ui.events.9451c50e0	BLOCKED	代表值见指标表
+2299	events	table	等级	ui.events.337717173	BLOCKED	代表值见指标表
+2300	events	table	中文名称	ui.events.89d302165	BLOCKED	代表值见指标表
+2301	events	table	原始事件类型	ui.events.412004dc0	BLOCKED	代表值见指标表
+2302	events	table	PID	ui.events.3f302a2a7	BLOCKED	代表值见指标表
+2303	events	table	次数	ui.events.05c518eb9	BLOCKED	代表值见指标表
+2304	events	table	观测详情	ui.events.969980161	BLOCKED	代表值见指标表
+2305	events	plot	各等级事件时间分布	ui.events.2b42a96ed	BLOCKED	代表值见指标表
+2306	events	panel	事件时间分布	text.2306	BLOCKED	帮助或标题本身未作数值证明
+2307	events	panel	运行事件	text.2307	BLOCKED	帮助或标题本身未作数值证明
+2308	settings	kv	设备	ui.settings.e1506406a	PASS	代表值见指标表
+2309	settings	kv	Agent 实例	ui.settings.559e41bb8	PASS	代表值见指标表
+2310	settings	kv	遥测会话	ui.settings.50826be5c	PASS	代表值见指标表
+2311	settings	kv	版本 / Git	ui.settings.41763b189	PASS	代表值见指标表
+2312	settings	kv	操作系统 / 内核	ui.settings.a1af93a4d	PASS	代表值见指标表
+2313	settings	kv	当前服务版本	ui.settings.5d7faea50	BLOCKED	代表值见指标表
+2314	settings	kv	数据库 / 当前服务状态	ui.settings.6cd1f0613	BLOCKED	代表值见指标表
+2315	settings	kv	任务 / 录制根目录	ui.settings.88a68995c	CONFIRMED_BUG	代表值见指标表
+2316	settings	kv	当前服务录制 / 回放权限	ui.settings.35423ac8f	BLOCKED	代表值见指标表
+2317	settings	kv	预览服务配置	ui.settings.f225dc3da	BLOCKED	代表值见指标表
+2318	settings	kv	当前服务窗口 前 / 后	ui.settings.699c050fb	BLOCKED	代表值见指标表
+2319	settings	kv	当前服务数据库配额	ui.settings.50d57f0f0	BLOCKED	代表值见指标表
+2320	settings	kv	采样周期	ui.settings.2e92ff692	PASS	代表值见指标表
+2321	settings	kv	匹配进程名	ui.settings.1f56278f2	BLOCKED	代表值见指标表
+2322	settings	kv	显式 PID	ui.settings.2c55f7886	PASS	代表值见指标表
+2323	settings	kv	常驻进程策略	ui.settings.39b3a0e0d	BLOCKED	代表值见指标表
+2324	settings	kv	遥测协议版本	ui.settings.b3f2c131a	PASS	代表值见指标表
+2325	settings	kv	观察器业务告警配置	ui.settings.b7f3012da	BLOCKED	代表值见指标表
+2326	settings	kv	观察器 / DDS 域	ui.settings.e26660a60	PASS	代表值见指标表
+2327	settings	kv	采样内阈值	ui.settings.3bc9d5172	BLOCKED	代表值见指标表
+2328	settings	panel	设备与实例	text.2328	BLOCKED	帮助或标题本身未作数值证明
+2329	settings	panel	观测服务与存储	text.2329	BLOCKED	帮助或标题本身未作数值证明
+2330	settings	panel	采集与告警配置	text.2330	BLOCKED	帮助或标题本身未作数值证明

@@ -1,0 +1,789 @@
+代码	行	采集及统计字段
+adapters/rk3576/hardware.cpp	24	if (mono_ms() >= refresh) {
+adapters/rk3576/hardware.cpp	38	refresh = mono_ms() + 30000;
+adapters/rk3576/hardware.cpp	57	"{""load_pct"", nullptr},"
+adapters/rk3576/hardware.cpp	72	"{""load_pct"", load},"
+adapters/ros2/adapter.py	19	from metrics import quantiles
+adapters/ros2/adapter.py	88	wall_ms=time.time_ns() // 1_000_000,
+adapters/ros2/adapter.py	93	start = time.monotonic_ns()
+adapters/ros2/adapter.py	97	end = time.monotonic_ns()
+adapters/ros2/adapter.py	103	callback_ms=(end - start) / 1e6,
+adapters/ros2/adapter.py	104	jitter_ms=jitter,
+adapters/ros2/adapter.py	105	data_age_ms=None,
+adapters/ros2/adapter.py	106	callback_wait_ms=None,
+adapters/ros2/adapter.py	109	prepare_to_callback_ms=None,
+adapters/ros2/adapter.py	111	error_ms=None,
+adapters/ros2/adapter.py	116	"details[""data_age_ms""] = self.sim.age(self.headers[topic][1][-1], now, self.timeout)"
+adapters/ros2/adapter.py	133	"prepare_to_callback_ms=result[""ms""],"
+adapters/ros2/adapter.py	134	"prepare_ns=obj[""trace_clock""][""mono""],"
+adapters/ros2/adapter.py	136	"error_ms=result[""error_ms""],"
+adapters/ros2/adapter.py	154	attrs = dict(details, topic=topic, interval_ms=interval, header_clock=self.header_clock)
+adapters/ros2/adapter.py	228	"fields[""detection_count""] = len(d[""detections""])"
+adapters/ros2/adapter.py	234	"self.header(topic, d.get(""stamp_ns""), d.get(""frame_id"") or d.get(""optical_frame""))"
+adapters/ros2/adapter.py	240	"latency = fields.get(""inference_ms"")"
+adapters/ros2/adapter.py	244	for p, v in quantiles(sorted(window)).items():
+adapters/ros2/adapter.py	245	"fields[f""inference_p{p}_ms""] = v"
+adapters/ros2/adapter.py	272	"""last_plan_ms"","
+adapters/ros2/adapter.py	301	"fields[""command_hz""] = (d[""commands_published""] - before) / (tick - prev_tick)"
+adapters/ros2/adapter.py	307	"for sequence, source_ns, old, new in d[""transitions""][-32:]:"
+adapters/ros2/adapter.py	316	"f""{topic} {old} → {new} · seq={sequence} · source_mono_ns={source_ns}"","
+adapters/ros2/adapter.py	423	source_stamp_ns=str(stamps[-1]) if stamps else None,
+adapters/ros2/adapter.py	426	header_hz=(len(stamps) - 1) * 1e9 / (stamps[-1] - stamps[0])
+adapters/ros2/adapter.py	431	interval_ms=(times[-1] - times[-2]) * 1000 if len(times) > 1 else None,
+adapters/ros2/adapter.py	434	last_rx_mono_ms=round(times[-1] * 1000) if times else None,
+adapters/ros2/adapter.py	464	mono_ms=int(now * 1000),
+adapters/ros2/adapter.py	557	publisher_count=len(pubs),
+adapters/ros2/adapter.py	558	subscriber_count=len(sinks),
+adapters/ros2/adapter.py	615	observer.dds_lost[topic] = int(event.total_count)
+adapters/ros2/adapter.py	619	"f""{topic} · middleware total={event.total_count} delta={event.total_count_change}"","
+adapters/ros2/business_rules.py	6	"""input_fps"","
+adapters/ros2/business_rules.py	7	"""detection_fps"","
+adapters/ros2/business_rules.py	8	"""inference_ms"","
+adapters/ros2/business_rules.py	9	"""queue_wait_ms"","
+adapters/ros2/business_rules.py	11	"""local_arrival_to_result_ms"","
+adapters/ros2/preview.py	88	stamp_ns=str(stamp.sec * 1000000000 + stamp.nanosec),
+capture/archive.py	95	def episode(folder, eid, start_ns, end_ns, outcome, reason, epoch=None):
+capture/archive.py	100	return save_episode(folder, eid, start_ns, end_ns, outcome, reason, epoch)
+capture/archive.py	103	def save_episode(folder, eid, start_ns, end_ns, outcome, reason, epoch):
+capture/archive.py	105	if start_ns < 0 or end_ns <= start_ns:
+capture/archive.py	112	start_rx_ns=start_ns,
+capture/archive.py	113	end_rx_ns=end_ns,
+capture/archive.py	126	"and start_ns <= other[""end_rx_ns""]"
+capture/archive.py	127	"and end_ns >= other[""start_rx_ns""]"
+capture/archive.py	146	peer_offset_ns=None,
+capture/archive.py	147	peer_uncertainty_ns=None,
+capture/archive.py	156	start = time.time_ns()
+capture/archive.py	157	mono = time.monotonic_ns()
+capture/archive.py	167	end = time.time_ns()
+capture/archive.py	168	elapsed = time.monotonic_ns() - mono
+capture/archive.py	177	peer_offset_ns=best[1],
+capture/archive.py	178	peer_uncertainty_ns=best[0] // 2 + 1000000,
+capture/archive.py	233	"topic.encode() + b""\0"" + ns.to_bytes(8, ""big"") + len(raw).to_bytes(8, ""big"") + raw"
+capture/bags.py	49	s = stats.setdefault(name, dict(count=0, first_ns=ns, last_ns=ns, bytes=0))
+capture/bags.py	51	"s[""first_ns""] = min(ns, s[""first_ns""])"
+capture/bags.py	52	"s[""last_ns""] = max(ns, s[""last_ns""])"
+capture/bags.py	54	"expected = {x[""topic_metadata""][""name""]: x[""message_count""] for x in m[""topics_with_message_count""]}"
+capture/bags.py	57	"or sum(s[""count""] for s in stats.values()) != m[""message_count""]"
+capture/bags.py	87	"has_data=bool(m[""message_count""]),"
+capture/bags.py	91	"total=m[""message_count""],"
+capture/dataset.py	60	"or type(d.get(""source_ns"")) is not int"
+capture/dataset.py	71	"keys = (""scan_ns"", ""seq"", ""source_ns"") if role == ""decision"" else (""scan_ns"",)"
+capture/dataset.py	134	"""SELECT mono_ns,clock_ns,epoch FROM arrivals WHERE topic=? AND rx_ns=?"", (name, recv)"
+capture/dataset.py	145	"src = d.get(""src"", d.get(""source_ns"", d.get(""scan_ns"")))"
+capture/dataset.py	149	"(role, d.get(""episode""), d.get(""seq"", d.get(""scan_ns"")), msg_hash(d)),"
+capture/dataset.py	171	"""SELECT stream,data,board_rx_ns FROM records WHERE stream IN ('decision','decision_scan') ORDER BY seq"""
+capture/dataset.py	176	"scan = d[""scan_ns""]"
+capture/dataset.py	193	"d[""board_backfill_rx_ns""] = board_rx"
+capture/dataset.py	196	"(role, epochs[0][0], d.get(""source_ns"", scan), -1, -1, None, ep, json.dumps(d)),"
+capture/dataset.py	320	def make_step(con, spec, epoch, rx, mono, clock_ns, d, method, episode, cfg):
+capture/dataset.py	327	scan_ns = -1
+capture/dataset.py	338	"source = d[""source_ns""]"
+capture/dataset.py	339	"scan_ns = d[""scan_ns""]"
+capture/dataset.py	340	"raw, _ = match(con, ""scan"", epoch, ""src"", scan_ns, exact=True)"
+capture/dataset.py	343	"feature, _ = match(con, ""decision_scan"", epoch, ""src"", scan_ns, exact=True, episode=episode)"
+capture/dataset.py	373	"period = d[""period_ms""]"
+capture/dataset.py	374	"work = d[""work_ms""]"
+capture/dataset.py	395	"scan_ns = scan[""src""]"
+capture/dataset.py	411	clock_ns is None
+capture/dataset.py	412	"or any(not 0 <= clock_ns - s[""src""] <= limit for s in (scan, pose_msg, tgt))"
+capture/dataset.py	500	rx_ns=rx,
+capture/dataset.py	501	rx_mono_ns=mono,
+capture/dataset.py	502	source_ns=source,
+capture/dataset.py	503	scan_ns=scan_ns,
+capture/dataset.py	505	scene_clock_ns=clock_ns if clock_ns is not None else -1,
+capture/dataset.py	513	guard_rx_delta_ns=guard_dt if guard_dt is not None else -1,
+capture/dataset.py	517	feedback_rx_delta_ns=feedback_dt if feedback_dt is not None else -1,
+capture/dataset.py	518	scan_age_ns=scan_age if scan_age is not None else -1,
+capture/dataset.py	519	odom_age_ns=odom_age if odom_age is not None else -1,
+capture/dataset.py	524	guard_request_mono_ns=anchor,
+capture/dataset.py	532	contact_rx_delta_ns=contact_dt if contact_dt is not None else -1,
+capture/dataset.py	534	period_ms=period,
+capture/dataset.py	535	work_ms=work,
+capture/dataset.py	536	"board_backfill_rx_ns=d.get(""board_backfill_rx_ns"", -1),"
+capture/dataset.py	542	approx_goal_rx_delta_ns=goal_age if goal_age is not None else -1,
+capture/dataset.py	543	source_clock_uncertainty_ns=clock_uncertainty,
+capture/dataset.py	603	"if c.get(""peer_offset_ns"") is not None and c.get(""peer_uncertainty_ns"") is not None:"
+capture/dataset.py	606	"c[""peer_offset_ns""],"
+capture/dataset.py	607	"c[""peer_uncertainty_ns""],"
+capture/dataset.py	647	for epoch, rx, mono, clock_ns, raw in con.execute(
+capture/dataset.py	655	"if e[""start_rx_ns""] <= rx <= e[""end_rx_ns""]"
+capture/dataset.py	666	row = make_step(con, spec, epoch, rx, mono, clock_ns, d, method, ep, cfg)
+capture/dataset.py	689	start_rx_ns=rx,
+capture/dataset.py	690	end_rx_ns=rx,
+capture/dataset.py	699	"if es[""start_rx_ns""] < 0:"
+capture/dataset.py	700	"es[""start_rx_ns""] = rx"
+capture/dataset.py	701	"es[""end_rx_ns""] = max(es[""end_rx_ns""], rx)"
+capture/faults.py	27	"selected.append(dict(evidence[f[""path""]], start_ns=start, end_ns=end))"
+capture/faults.py	32	"""SELECT topic,min(rx_ns),max(rx_ns),count(*),min(epoch),max(epoch) FROM arrivals WHERE rx_ns BETWEEN ? AND ? GROUP BY topic"","
+capture/faults.py	39	"(SELECT topic,seq,lag(seq) OVER(PARTITION BY topic ORDER BY seq) prev FROM arrivals WHERE rx_ns BETWEEN ? AND ?) WHERE seq>prev+1"""""","
+capture/faults.py	43	"bounds = db.execute(""SELECT min(rx_ns),max(rx_ns) FROM arrivals"").fetchone()"
+capture/faults.py	46	"available_bytes = sum(f[""bytes""] for f in evidence.values())"
+capture/faults.py	51	at_rx_ns=at,
+capture/faults.py	55	covered_start_ns=covered_start,
+capture/faults.py	56	covered_end_ns=covered_end,
+capture/faults.py	62	estimated_window_bytes=round(available_bytes / elapsed * (pre + post)) if elapsed > 0 else None,
+capture/faults.py	64	r[0]: dict(first_ns=r[1], last_ns=r[2], count=r[3], epoch_min=r[4], epoch_max=r[5])
+capture/faults.py	101	"add(e[""wall_ns""], e[""kind""])"
+capture/faults.py	104	"add(status[""updated_ns""], status[""reason""])"
+capture/faults.py	138	"""SELECT incident_id,at_ms,triggers FROM incidents WHERE session=?"","
+capture/record.py	65	first_budget_drop_ns=None,
+capture/record.py	66	last_budget_drop_ns=None,
+capture/record.py	68	first_drop_ns=None,
+capture/record.py	69	last_drop_ns=None,
+capture/record.py	70	first_rx_ns=None,
+capture/record.py	71	last_rx_ns=None,
+capture/record.py	77	self.clock_ns = None
+capture/record.py	89	self.actual_bytes = 0
+capture/record.py	100	kind=kind, wall_ns=time.time_ns(), mono_ns=time.monotonic_ns(), epoch=self.epoch, **detail
+capture/record.py	109	wall = time.time_ns()
+capture/record.py	110	mono = time.monotonic_ns()
+capture/record.py	117	if self.clock_ns is not None and value < self.clock_ns:
+capture/record.py	119	"self.event(""clock_rewind"", previous_ns=self.clock_ns, clock_ns=value)"
+capture/record.py	120	if self.clock_ns != value:
+capture/record.py	125	self.clock_ns = value
+capture/record.py	127	"if s[""first_rx_ns""] is None:"
+capture/record.py	128	"s[""first_rx_ns""] = wall"
+capture/record.py	129	"s[""last_rx_ns""] = wall"
+capture/record.py	141	self.clock_ns,
+capture/record.py	149	"s[""last_drop_ns""] = wall"
+capture/record.py	150	"if s[""first_drop_ns""] is None:"
+capture/record.py	151	"s[""first_drop_ns""] = wall"
+capture/record.py	172	"""CREATE TABLE arrivals(topic TEXT,seq INTEGER,rx_ns INTEGER,mono_ns INTEGER,clock_ns INTEGER,epoch INTEGER,PRIMARY KEY(topic,seq))"""
+capture/record.py	174	"db.execute(""CREATE INDEX arrival_time ON arrivals(topic,rx_ns)"")"
+capture/record.py	189	"quota = int(b[""quota_mib""] * 1048576) - self.storage_bytes() - reserved"
+capture/record.py	199	"stream[""last_budget_drop_ns""] = wall"
+capture/record.py	200	"if stream[""first_budget_drop_ns""] is None:"
+capture/record.py	201	"stream[""first_budget_drop_ns""] = wall"
+capture/record.py	211	"budget = b.get(""control_warning_ms"", 75)"
+capture/record.py	212	"if timing.get(""period_ms"", 0) > budget or timing.get(""work_ms"", 0) > budget:"
+capture/record.py	351	def storage_bytes(self):
+capture/record.py	366	self.actual_bytes = self.storage_bytes()
+capture/record.py	370	"if self.actual_bytes >= b[""quota_mib""] * 1048576:"
+capture/record.py	388	"(cpu is not None and cpu >= b[""cpu_high_pct""])"
+capture/record.py	393	"(cpu is None or cpu < b[""cpu_low_pct""])"
+capture/record.py	402	"""shed_low_priority"", cpu=cpu, queue_bytes=self.q.size, control_pressure=control_pressure"
+capture/record.py	410	if self.last_advance and time.monotonic_ns() - self.last_advance > 10**9 and not self.paused:
+capture/record.py	419	bytes=self.actual_bytes,
+capture/record.py	422	queue_bytes=self.q.size,
+capture/record.py	423	queue_peak_bytes=self.q.peak,
+capture/record.py	427	end_to_end_loss_rate=None,
+capture/record.py	428	updated_ns=time.time_ns(),
+capture/record.py	496	rec.actual_bytes = rec.storage_bytes()
+capture/record.py	497	"m.update(state=""failed"" if rec.error else ""stopped"", end_ns=time.time_ns(), reason=rec.reason)"
+capture/replay.py	46	"for x in metadata(folder / ""sensor_bag"")[""topics_with_message_count""]"
+capture/replay.py	47	"if x[""message_count""]"
+capture/replay.py	121	"start_ns = meta[""starting_time""][""nanoseconds_since_epoch""]"
+capture/replay.py	124	"opts.offset = max(0, (fault[""at_rx_ns""] - start_ns) / 1e9 - fault[""requested_pre_s""])"
+capture/replay.py	177	if rx > start_ns + int(opts.offset * 1e9):
+capture/replay.py	250	"k = d[""scan_ns""], d[""source_ns""]"
+capture/replay.py	308	"name = ""set_rate"" if opts.action == ""rate"" else opts.action"
+capture/session.py	84	"if not 0 < b[""cpu_low_pct""] < b[""cpu_high_pct""] <= 100:"
+capture/session.py	112	started_ns=time.time_ns(),
+capture/spool.py	46	CREATE TABLE IF NOT EXISTS losses(stream TEXT PRIMARY KEY,n INTEGER,first INTEGER,last INTEGER,first_ns INTEGER,last_ns INTEGER);
+capture/spool.py	55	"n=n+excluded.n,first=min(first,excluded.first),last=max(last,excluded.last),last_ns=excluded.last_ns"""""","
+capture/spool.py	90	now = time.time_ns()
+capture/spool.py	117	self.trim(time.time_ns())
+capture/spool.py	145	acked_bytes=sent[1],
+capture/spool.py	147	dict(stream=s, count=n, first_seq=a, last_seq=b, first_ns=t, last_ns=u)
+capture/spool.py	177	board_rx_ns INTEGER,board_mono_ns INTEGER,data TEXT,hash TEXT, PRIMARY KEY(robot,session,stream,seq));
+capture/spool.py	178	"CREATE TABLE IF NOT EXISTS receipts(sha TEXT PRIMARY KEY,at_ns INTEGER);"""""")"
+capture/spool.py	184	"type(r[""wall_ns""]) is not int"
+capture/spool.py	185	"or type(r[""mono_ns""]) is not int"
+capture/spool.py	199	"(*key, r[""wall_ns""], r[""mono_ns""], r[""data""], h),"
+capture/spool.py	201	"db.execute(""INSERT OR IGNORE INTO receipts VALUES(?,?)"", (sha, time.time_ns()))"
+capture/spool.py	253	"state.update(connection=""online"", last_ack_ns=time.time_ns(), error=None)"
+capture/spool.py	329	box.discard(role, 1, time.time_ns())
+capture/spool.py	333	buffers[role].append(dict(wall_ns=time.time_ns(), mono_ns=time.monotonic_ns(), data=data))
+capture/spool.py	362	box.trim(time.time_ns())
+capture/spool.py	371	wall_ns=time.time_ns(),
+capture/spool.py	372	mono_ns=time.monotonic_ns(),
+include/robotscope/common.hpp	18	int64_t mono_ms();
+include/robotscope/common.hpp	19	int64_t wall_ms();
+include/robotscope/common.hpp	25	Json counter_rate(uint64_t current, uint64_t previous, double seconds);
+include/robotscope/common.hpp	29	int port = 9411, interval_ms = 1000, hardware_every = 1, fd_every = 5, discover_every = 10;
+include/robotscope/realtime.hpp	5	int64_t previous = -1, misses = 0, streak = 0, max_ns = 0, count = 0;
+include/robotscope/realtime.hpp	11	"e.add(""target_period_ms"", period / 1e6);"
+include/robotscope/realtime.hpp	14	"e.add(""period_ms"", actual / 1e6);"
+include/robotscope/realtime.hpp	15	"e.add(""jitter_ms"", (actual - period) / 1e6);"
+include/robotscope/realtime.hpp	19	if (elapsed > max_ns) max_ns = elapsed;
+include/robotscope/realtime.hpp	20	"e.add(""max_observed_ms"", max_ns / 1e6);"
+include/robotscope/realtime.hpp	23	"e.add(""scheduling_delay_ms"", (e.start - release) / 1e6);"
+include/robotscope/realtime.hpp	24	"e.add(""response_ms"", (e.end - release) / 1e6);"
+include/robotscope/realtime.hpp	31	"e.add(""deadline_miss_count"", misses);"
+include/robotscope/realtime.hpp	32	"e.add(""deadline_miss_rate"", double(misses) / ++count);"
+include/robotscope/trace.hpp	111	"{""start_ns"", e.start},"
+include/robotscope/trace.hpp	112	"{""end_ns"", e.end},"
+include/robotscope/trace.hpp	113	"{""duration_ns"", e.end - e.start},"
+include/robotscope/wire.hpp	29	void send_frame(int fd, const Frame& frame, int timeout_ms = 1500);
+include/robotscope/wire.hpp	30	Frame recv_frame(int fd, int timeout_ms);
+include/robotscope/wire.hpp	32	std::atomic<int64_t> rtt_ms{-1}, heartbeats{0}, reconnects{0}, recovery_ms{-1}, send_errors{0};
+scripts/benchmark.py	47	max_fps=8,
+scripts/benchmark.py	153	"samples=[dict(offset_s=t-seen[0][0],**{k:m.get(k) for k in (""inference_ms"",""local_arrival_to_result_ms"",""process_cpu_percent"",""process_rss_mib"",""local_dropped"")}) for t,m in seen]"
+scripts/benchmark.py	158	return round(float(np.percentile(data, p)), 3) if data else None
+scripts/benchmark.py	163	received_hz=round((len(seen) - 1) / duration, 3),
+scripts/benchmark.py	164	"fps_p50=q(""detection_fps"", 50),"
+scripts/benchmark.py	165	"input_fps_p50=q(""input_fps"", 50),"
+scripts/benchmark.py	166	"inference_ms=[q(""inference_ms"", n) for n in (50, 95, 99)],"
+scripts/benchmark.py	169	"local_latency_p95=q(""local_arrival_to_result_ms"", 95),"
+scripts/benchmark.py	190	"statistics.mean(p[""cpu_pct""] for p in own if p[""cpu_pct""] is not None), 3"
+scripts/benchmark.py	194	"result[""jitter_p95_ms""] = round("
+scripts/benchmark.py	195	"float(np.percentile([d[""agent""][""jitter_ms""] for d in data], 95)), 3"
+scripts/benchmark.py	200	"sum(r[""wire_bytes""] for r in received_records[1:])"
+scripts/benchmark.py	202	"/ (data[-1][""mono_ms""] - data[0][""mono_ms""]),"
+scripts/benchmark.py	229	model_sha256=hashlib.sha256(model.read_bytes()).hexdigest(),
+scripts/benchmark.py	230	"image_sha256=hashlib.sha256((ROOT / ""assets/meeting.jpg"").read_bytes()).hexdigest(),"
+scripts/benchmark.py	235	).read_bytes()
+scripts/benchmark.py	245	output_limit_hz=8,
+scripts/benchmark_navigation.py	144	replay_sha256=hashlib.sha256(binary.read_bytes()).hexdigest(),
+scripts/benchmark_navigation.py	145	agent_interval_ms=1000,
+scripts/collection.py	124	args.folder, args.id, args.start_ns, args.end_ns, args.outcome, args.reason, args.epoch
+scripts/collection.py	144	if args.at_ns is None
+scripts/collection.py	145	else window(args.folder, args.id, args.at_ns, args.pre, args.post)
+scripts/collection_report.py	22	"if not m.get(""timer_ticks"") or not m[""vision_hz""]:"
+scripts/collection_report.py	33	"m[""bag_bytes""] = sum(i[""bytes""] for i in check[""files""])"
+scripts/collection_report.py	60	"vision_hz=mean(lambda r: r[""vision_hz""]),"
+scripts/collection_report.py	61	"timer_period_p99_ms=mean(lambda r: r[""timer_period_ms""][2]),"
+scripts/collection_report.py	62	"timer_work_p99_ms=mean(lambda r: r[""timer_work_ms""][2]),"
+scripts/collection_report.py	66	robot_collection_cpu_one_core_pct=mean(
+scripts/collection_report.py	68	"v[""cpu_one_core_pct""] for k, v in r[""processes""].items() if k.startswith(""board_"")"
+scripts/collection_report.py	71	pc_collection_cpu_one_core_pct=mean(
+scripts/collection_report.py	73	"v[""cpu_one_core_pct""] for k, v in r[""processes""].items() if k.startswith(""pc_"")"
+scripts/collection_report.py	82	"fps_loss = 100 * (1 - nav[""vision_hz""] / base[""vision_hz""])"
+scripts/collection_report.py	83	"period_increase = 100 * (nav[""timer_period_p99_ms""] / base[""timer_period_p99_ms""] - 1)"
+scripts/collection_report.py	97	control_target_hz=20,
+scripts/collection_report.py	98	input_camera_hz=15,
+scripts/collection_report.py	113	"monitor_cpu_at_most_3_pct=groups[""monitor""][""robot_collection_cpu_one_core_pct""] <= 3,"
+scripts/collection_report.py	114	navigation_fps_loss_pct=round(fps_loss, 3),
+scripts/collection_report.py	115	navigation_fps_within_5_pct=fps_loss <= 5,
+scripts/collection_report.py	116	navigation_period_p99_increase_pct=round(period_increase, 3),
+scripts/collection_report.py	117	navigation_period_p99_within_5_pct=period_increase <= 5,
+scripts/diagnose.py	168	started = time.time_ns() // 1_000_000
+scripts/diagnose.py	197	wall_ms=started,
+scripts/export.py	28	"filters.update({""from"": args.from_ms, ""to"": args.to_ms})"
+scripts/export.py	34	"else con.execute(""SELECT * FROM sessions ORDER BY started_ms DESC LIMIT 1"").fetchone()"
+scripts/export.py	59	"""received_ms"","
+scripts/export.py	60	"""wall_ms"","
+scripts/export.py	61	"""mono_ms"","
+scripts/export.py	62	"""cpu_pct"","
+scripts/export.py	82	"""received_ms"","
+scripts/export.py	85	"d.get(""wall_ms""),"
+scripts/export.py	86	"d.get(""mono_ms""),"
+scripts/export.py	87	"s.get(""cpu_pct""),"
+scripts/export.py	113	"cpu = (r[""data""].get(""system"") or {}).get(""cpu_pct"")"
+scripts/export.py	134	"f""- {i['at_ms']} · {i['device']} · {i['incident_id']} · {states.get(i['state'], i['state'])} · """
+scripts/latency_lab.py	43	now = time.perf_counter_ns
+scripts/latency_lab.py	54	period = round(a.period_ms * 1e6)
+scripts/latency_lab.py	74	wait(now() + round(a.work_ms * 1e6))
+scripts/latency_lab.py	96	extras.update(frame_drop_rate=(n - len(result)) / n, capacity=q.maxsize)
+scripts/latency_lab.py	133	"msg = i.to_bytes(4, ""little"") + bytes(1024)"
+scripts/latency_lab.py	137	time.sleep(a.delay_ms / 1000)
+scripts/latency_lab.py	140	"extras[""payload_bytes""] = len(msg) * n"
+scripts/latency_lab.py	146	hold_ms=100,
+scripts/latency_lab.py	148	step_ms=10,
+scripts/latency_lab.py	155	while stop.confirmed_ns is None and at < 60000000000:
+scripts/latency_lab.py	161	ms=stop.confirmed_ns / 1e6 if stop.confirmed_ns else None,
+scripts/latency_lab.py	202	delay_ms=(start - release) / 1e6,
+scripts/latency_lab.py	211	"extras[""deadline_miss_rate""] = sum(r[""miss""] for r in result) / n"
+scripts/latency_lab.py	215	cpu_pct=100 * (time.process_time() - cpu) / elapsed,
+scripts/latency_lab.py	231	interval = a.interval_ms // 2 if b else a.interval_ms
+scripts/latency_lab.py	235	cfg.write_text(json.dumps(dict(self=True, names=[], interval_ms=interval)))
+scripts/latency_lab.py	276	"ms=s[""data""][""agent""][""collect_ms""],"
+scripts/latency_lab.py	277	"wire_bytes=s[""wire_bytes""],"
+scripts/latency_lab.py	278	"jitter_ms=s[""data""][""agent""][""jitter_ms""],"
+scripts/latency_lab.py	282	"duration = (samples[-1][""data""][""mono_ms""] - samples[0][""data""][""mono_ms""]) / 1000"
+scripts/latency_lab.py	286	"interval_ms=interval, telemetry_Bps=sum(x[""wire_bytes""] for x in raw[1:]) / duration"
+scripts/latency_lab.py	298	"key = ""inference_ms"" if a.case == ""backend"" else ""local_arrival_to_result_ms"""
+scripts/latency_lab.py	305	frame_drop_rate=drops / (drops + len(data) - 1)
+scripts/latency_lab.py	308	"cpu_pct=summary[state][""vision_cpu_p50""],"
+scripts/latency_lab.py	310	"fps=summary[state][""received_hz""],"
+scripts/latency_lab.py	334	"item[""metrics""][""success_rate""] = stats[""n""] / len(item[""raw""])"
+scripts/latency_lab.py	346	"""output_limit_hz"","
+scripts/latency_lab.py	356	"k: after[""percentiles""][k] - v"
+scripts/latency_lab.py	357	"for k, v in before[""percentiles""].items()"
+scripts/latency_lab.py	358	"if k in after[""percentiles""]"
+scripts/latency_lab.py	372	"""queue"": (""samples"", ""work_ms"", ""period_ms""),"
+scripts/latency_lab.py	377	"""pressure"": (""samples"", ""period_ms""),"
+scripts/latency_lab.py	378	"""planning"": (""samples"", ""period_ms""),"
+scripts/latency_lab.py	379	"""network"": (""samples"", ""delay_ms""),"
+scripts/latency_lab.py	380	"""sampling"": (""interval_ms"", ""seconds""),"
+scripts/latency_lab.py	390	code_sha256=hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
+scripts/latency_lab.py	393	delta_ms=delta,
+scripts/latency_lab.py	414	and 0 < a.period_ms <= 100
+scripts/latency_lab.py	415	and 0 < a.work_ms <= 100
+scripts/latency_lab.py	416	and 0 <= a.delay_ms <= 100
+scripts/latency_lab.py	418	and 200 <= a.interval_ms <= 2000
+scripts/latency_lab.py	420	and a.samples * max(a.work_ms, a.delay_ms, a.period_ms) <= 60000
+scripts/latency_lab.py	432	"print(path.name, doc[""delta_ms""])"
+server/alerts.py	4	from metrics import number, quantiles, REGISTRY
+server/alerts.py	9	"""vision_latency_spike"": (""vision.local_e2e_ms"", ""视觉端到端时延超限""),"
+server/alerts.py	10	"""inference_latency_high"": (""vision.inference_ms"", ""推理调用超限""),"
+server/alerts.py	11	"""queue_wait_high"": (""vision.queue_wait_ms"", ""图像排队超限""),"
+server/alerts.py	13	"""control_jitter_high"": (""control.jitter_ms"", ""控制周期误差超限""),"
+server/alerts.py	14	"""planning_timeout"": (""planning.execution_ms"", ""运动规划超时""),"
+server/alerts.py	16	"""dds_latency_high"": (""ros.publish_to_receive_ms"", ""发布至回调时延超限""),"
+server/alerts.py	19	"""agent_overhead_high"": (""agent.collect_ms"", ""采集耗时超限""),"
+server/alerts.py	36	"""cooldown_ms"","
+server/alerts.py	44	"""threshold"", 0 if key in FLAGS else policy.get(""budgets_ms"", {}).get(key)"
+server/alerts.py	66	"(""cooldown_ms"", 0, 86400000),"
+server/alerts.py	111	"x = abs(x) if k == ""control.jitter_ms"" else x"
+server/alerts.py	118	"x = quantiles(sorted(h), (99,))[""99""]"
+server/alerts.py	131	"q[""until""] = t + cfg.get(""cooldown_ms"", 30000)"
+server/alerts.py	155	"for s in sorted(spans, key=lambda a: a[""end_ns""]):"
+server/alerts.py	166	"if ""ros.publish_to_receive_ms"" in self.rules and ("
+server/alerts.py	177	"""ros.publish_to_receive_ms"","
+server/alerts.py	178	"cb[""attributes""].get(""publish_to_receive_ms""),"
+server/alerts.py	192	"key, ""agent.collect_ms"", (data.get(""agent"") or {}).get(""collect_ms""), now"
+server/app.py	23	from history import Writer, encode, read_db, wall_ms
+server/app.py	160	"self.reply(200, mime, (ROOT / ""dashboard"" / file).read_bytes())"
+server/app.py	168	server_ms=wall_ms(),
+server/app.py	227	"""""""SELECT e.id,e.at_ms,e.level,e.type,e.pid,e.detail"
+server/app.py	244	"""at_ms"","
+server/app.py	245	"""last_trigger_ms"","
+server/app.py	248	"""configured_window_ms"","
+server/app.py	259	generated_ms=wall_ms(),
+server/app.py	433	[options.receiver, str(options.telemetry_port), str(options.timeout_ms)],
+server/app.py	444	wall_ms(),
+server/collection_view.py	63	"""started_ns"","
+server/collection_view.py	110	and failed.stat().st_mtime_ns > path.stat().st_mtime_ns
+server/collection_view.py	136	"if k in (""id"", ""at_rx_ns"", ""reason"", ""observed_pre_s"", ""observed_post_s"")"
+server/correlation.py	14	"+ "" AND kind='sample' ORDER BY received_ms DESC,id DESC LIMIT 321"","
+server/correlation.py	28	"t=r[""received_ms""],"
+server/correlation.py	29	"mono=d.get(""mono_ms""),"
+server/correlation.py	30	"interval=(d.get(""agent"") or {}).get(""interval_ms""),"
+server/correlation.py	37	"agent_cpu=agent.get(""cpu_pct""),"
+server/correlation.py	49	"key=lambda s: s[""start_ns""],"
+server/correlation.py	53	"origin = events[0][""start_ns""]"
+server/correlation.py	60	"start=(s[""start_ns""] - origin) / 1e6,"
+server/correlation.py	61	"end=(s[""end_ns""] - origin) / 1e6,"
+server/correlation.py	62	"t=s[""received_ms""],"
+server/correlation.py	79	"key=lambda s: s[""start_ns""],"
+server/correlation.py	115	"at = target[""received_ms""]"
+server/correlation.py	116	"mono = target[""start_ns""] / 1e6"
+server/correlation.py	121	"f""SELECT payload FROM records r WHERE {where} AND kind='sample' AND received_ms{op}? ORDER BY received_ms {order} LIMIT 3"","
+server/correlation.py	126	"interval = (data.get(""agent"") or {}).get(""interval_ms"")"
+server/correlation.py	129	"and number(data.get(""mono_ms""))"
+server/correlation.py	130	"and abs(data[""mono_ms""] - mono) <= interval"
+server/correlation.py	133	response = dict(received_ms=at)
+server/correlation.py	135	"nearest = min(candidates, key=lambda d: abs(d[""mono_ms""] - mono))"
+server/correlation.py	138	"offset_ms=nearest[""mono_ms""] - mono,"
+server/correlation.py	148	"cpu=t.get(""cpu_pct""),"
+server/correlation.py	149	"wait_ns=(t.get(""scheduler"") or {}).get(""wait_ns""),"
+server/correlation.py	156	"HAVING min(r.received_ms)<=? AND max(r.received_ms)>=? ORDER BY abs(i.at_ms-?) LIMIT 1"""""","
+server/distributions.py	14	"""cpu"": ""system.cpu_pct"","
+server/distributions.py	15	"""mem"": ""system.mem_pct"","
+server/distributions.py	17	"""npu"": ""hardware.npu.load_pct"","
+server/distributions.py	18	"""gpu"": ""hardware.gpu.load_pct"","
+server/distributions.py	19	"""rtt"": ""agent.rtt_ms"","
+server/distributions.py	20	"""collect"": ""agent.collect_ms"","
+server/distributions.py	30	"expr = ""json_extract(payload, '$.data.mono_ms', '$.data.agent.interval_ms', ?)"""
+server/distributions.py	33	"f""SELECT received_ms,seq,{expr} FROM records r WHERE {where} AND kind='sample' ORDER BY received_ms,id"","
+server/distributions.py	43	"mono = d.get(""mono_ms"")"
+server/distributions.py	44	"interval = (d.get(""agent"") or {}).get(""interval_ms"")"
+server/distributions.py	57	"f""SELECT min(received_ms),max(received_ms) FROM records r WHERE {where} AND kind='sample'"","
+server/distributions.py	113	"stddev=math.sqrt(max(0, state[""m2""] / n)) if n else None,"
+server/distributions.py	114	percentiles=q,
+server/distributions.py	116	weight_ms=weight,
+server/experiments.py	64	modified_ms=s.st_mtime_ns // 1000000,
+server/experiments.py	120	key=lambda p: p.stat().st_mtime_ns,
+server/history.py	14	id TEXT PRIMARY KEY, started_ms INTEGER NOT NULL, ended_ms INTEGER, state TEXT NOT NULL, reason TEXT);
+server/history.py	20	received_ms INTEGER, kind TEXT, seq INTEGER, payload TEXT NOT NULL, PRIMARY KEY(session,id));
+server/history.py	21	CREATE INDEX IF NOT EXISTS record_lookup ON records(session,device,received_ms,id);
+server/history.py	22	CREATE INDEX IF NOT EXISTS record_instance_time ON records(session,device,instance,kind,received_ms,id,seq);
+server/history.py	23	CREATE INDEX IF NOT EXISTS record_time ON records(session,received_ms,id);
+server/history.py	25	session TEXT, id INTEGER, ordinal INTEGER, device TEXT, at_ms INTEGER, level TEXT, type TEXT, pid INTEGER,
+server/history.py	27	CREATE INDEX IF NOT EXISTS event_lookup ON events(session,device,level,at_ms);
+server/history.py	30	first_id INTEGER, last_trigger_id INTEGER, at_ms INTEGER, state TEXT, triggers TEXT);
+server/history.py	35	session TEXT REFERENCES sessions ON DELETE CASCADE, device TEXT, at_ms INTEGER, tool TEXT, path TEXT,
+server/history.py	44	def wall_ms():
+server/history.py	45	return time.time_ns() // 1_000_000
+server/history.py	110	self.write_ms = None
+server/history.py	134	"con.execute(f""PRAGMA max_page_count={max(1, self.limit * 3 // 4 // pagesize)}"")"
+server/history.py	140	ended_ms=coalesce((SELECT max(received_ms) FROM records WHERE session=sessions.id),started_ms)
+server/history.py	153	"(SELECT id FROM sessions WHERE id<>? ORDER BY started_ms DESC LIMIT -1 OFFSET ?)"""""","
+server/history.py	171	"""SELECT id FROM sessions WHERE id<>? ORDER BY started_ms LIMIT 1"", (self.session,)"
+server/history.py	193	"r[""received_ms""],"
+server/history.py	199	WHERE session=? AND state<>'open' ORDER BY at_ms LIMIT
+server/history.py	203	"bounds = r.get(""window_config_ms"") or {}"
+server/history.py	211	"r[""received_ms""] - bounds.get(""pre"", 0),"
+server/history.py	212	"r[""received_ms""] + bounds.get(""post"", 0),"
+server/history.py	217	"""UPDATE trace_guards SET end_ms=max(end_ms,?) WHERE incident=?"","
+server/history.py	218	"(r[""received_ms""] + (r.get(""window_config_ms"") or {}).get(""post"", 0), ident),"
+server/history.py	254	"(sid, r[""id""], dev, inst, r[""received_ms""], r[""kind""], r.get(""seq""), payload),"
+server/history.py	264	"r[""received_ms""],"
+server/history.py	299	self.write_ms = round((time.monotonic() - start) * 1000, 3)
+server/history.py	315	"""UPDATE sessions SET ended_ms=?,state='stopped',reason=? WHERE id=?"","
+server/history.py	316	(wall_ms(), self.reason, self.session),
+server/history.py	338	last_write_ms=self.write_ms,
+server/hub.py	25	start = time.perf_counter_ns()
+server/hub.py	42	"bytes=prev.get(""bytes"", 0) + record[""wire_bytes""],"
+server/hub.py	43	processing_ms=(time.perf_counter_ns() - start) / 1e6,
+server/hub.py	53	"new_events = self.detector.batch(spans, record[""receiver_mono_ms""], loss, unique)"
+server/hub.py	54	"details = self.detail.select(key, record[""receiver_mono_ms""], unique, new_events)"
+server/hub.py	56	"self.sources[origin][""processing_ms""] = (time.perf_counter_ns() - start) / 1e6"
+server/hub.py	60	"record[""wire_bytes""] + (len(details) + len(unique)) * 640,"
+server/hub.py	66	"new_events = self.detector.sample(key, record[""data""], record[""receiver_mono_ms""])"
+server/hub.py	79	"now = record[""receiver_mono_ms""]"
+server/hub.py	85	write_ms=self.writer.write_ms,
+server/hub.py	130	"source_ms=e.get(""wall_ms""),"
+server/hub.py	135	"prev = state.get(""sample_ms"")"
+server/hub.py	137	"record[""payload_Bps""] = record[""wire_bytes""] * 1000 / (now - prev)"
+server/hub.py	138	"state[""sample_ms""] = now"
+server/hub.py	156	"record[""window_config_ms""] = {""pre"": self.recorder.pre, ""post"": self.recorder.post}"
+server/hub.py	169	changes = self.recorder.expire(time.monotonic_ns() // 1_000_000, finish)
+server/metric_zh.py	8	"cpu_pct=""CPU 使用率"","
+server/metric_zh.py	9	"mem_pct=""内存使用率"","
+server/metric_zh.py	15	"gpu_pct=""GPU 负载"","
+server/metric_zh.py	16	"npu_pct=""NPU 负载"","
+server/metric_zh.py	18	"runqueue_ms=""累计运行队列等待"","
+server/metric_zh.py	19	"runtime_ms=""累计线程执行时间"","
+server/metric_zh.py	23	"collect_ms=""采集耗时"","
+server/metric_zh.py	24	"jitter_ms=""周期误差"","
+server/metric_zh.py	27	"rtt_ms=""遥测心跳往返时间"","
+server/metric_zh.py	30	"callback_ms=""观察器回调耗时"","
+server/metric_zh.py	31	"interval_ms=""消息到达间隔"","
+server/metric_zh.py	32	"data_age_ms=""消息数据龄期"","
+server/metric_zh.py	33	"callback_wait_ms=""回调等待"","
+server/metric_zh.py	34	"publish_to_receive_ms=""发布至回调"","
+server/metric_zh.py	35	"prepare_to_callback_ms=""序列化前至回调"","
+server/metric_zh.py	39	"queue_wait_ms=""图像排队等待"","
+server/metric_zh.py	40	"decode_ms=""图像解码"","
+server/metric_zh.py	41	"preprocess_ms=""预处理"","
+server/metric_zh.py	42	"inference_ms=""模型推理调用"","
+server/metric_zh.py	43	"postprocess_ms=""后处理与非极大值抑制"","
+server/metric_zh.py	44	"tracking_ms=""目标跟踪"","
+server/metric_zh.py	45	"fusion_ms=""多帧语义融合"","
+server/metric_zh.py	46	"serialization_ms=""结果序列化"","
+server/metric_zh.py	47	"publish_ms=""发布调用"","
+server/metric_zh.py	48	"local_e2e_ms=""视觉端到端时延"","
+server/metric_zh.py	49	"jpeg_ms=""JPEG 编码"","
+server/metric_zh.py	50	"preview_publish_ms=""预览消息发布"","
+server/metric_zh.py	51	"latest_age_ms=""发布完成时帧龄"","
+server/metric_zh.py	52	"frame_drop_rate=""本地丢帧率"","
+server/metric_zh.py	53	"deadline_miss_rate=""截止期违约率"","
+server/metric_zh.py	60	"sensor_wait_ms=""传感器对齐等待"","
+server/metric_zh.py	61	"execution_ms=""执行耗时"","
+server/metric_zh.py	62	"map_update_ms=""地图更新"","
+server/metric_zh.py	63	"inflation_ms=""栅格证据与足迹膨胀更新"","
+server/metric_zh.py	64	"goal_selection_ms=""目标选择"","
+server/metric_zh.py	65	"astar_ms=""A* 搜索"","
+server/metric_zh.py	66	"path_generation_ms=""路径生成与简化"","
+server/metric_zh.py	67	"replan_wait_ms=""重新规划等待"","
+server/metric_zh.py	68	"lock_wait_ms=""获取锁耗时"","
+server/metric_zh.py	73	"target_period_ms=""目标周期"","
+server/metric_zh.py	74	"period_ms=""实际控制周期"","
+server/metric_zh.py	75	"scheduling_delay_ms=""调度延迟"","
+server/metric_zh.py	76	"sensor_age_ms=""扫描数据龄期"","
+server/metric_zh.py	77	"response_ms=""响应时间"","
+server/metric_zh.py	78	"max_observed_ms=""最大观测执行时间"","
+server/metric_zh.py	79	"deadline_miss_count=""超期次数"","
+server/metric_zh.py	81	"command_to_feedback_ms=""命令至首次反馈"","
+server/metric_zh.py	82	"obstacle_to_stop_ms=""障碍事件至确认停车"","
+server/metric_zh.py	83	"brake_decision_to_command_ms=""制动决策至发布返回"","
+server/metric_zh.py	84	"command_to_zero_velocity_ms=""命令至持续零速确认"","
+server/metric_zh.py	85	"processing_ms=""服务端处理耗时"","
+server/metric_zh.py	86	"write_ms=""数据库事务耗时"","
+server/metric_zh.py	89	"drop_rate=""追踪事件丢失率"","
+server/metric_zh.py	90	"worker_ms=""规划工作线程"","
+server/metric_zh.py	91	"distance_field_ms=""距离场搜索"","
+server/metric_zh.py	111	"""process.cpu_pct"": ""进程消耗 CPU 时间增量 / 墙钟时间增量 × 100%，单核为 100%"","
+server/metric_zh.py	112	"""agent.cpu_pct"": ""采集进程消耗 CPU 时间增量 / 墙钟时间增量 × 100%，单核为 100%"","
+server/metric_zh.py	113	"""agent.jitter_ms"": ""采集线程实际唤醒时间与计划时刻的差值"","
+server/metric_zh.py	114	"""agent.collect_ms"": ""所有采集器返回时刻 − 本轮开始时刻"","
+server/metric_zh.py	117	"""ros.interval_ms"": ""本次回调到达时刻 − 上次同话题到达时刻"","
+server/metric_zh.py	118	"""vision.queue_wait_ms"": ""本帧解码开始 − 本机回调到达，含工作线程限速"","
+server/metric_zh.py	119	"""vision.local_e2e_ms"": ""本帧 ROS 发布返回 − 本机图像回调到达"","
+server/metric_zh.py	120	"""system.cpu_pct"": ""100 × (总节拍增量 − 空闲增量) / 总节拍增量"","
+server/metric_zh.py	121	"""system.mem_pct"": ""100 × (总量 − 可用量) / 总量"","
+server/metric_zh.py	123	"""transport.rtt_ms"": ""收到 Pong − 发送 Ping，不能换算 DDS 单向时间"","
+server/metric_zh.py	124	"""control.jitter_ms"": ""实际控制周期 − 配置目标周期，保留正负号"","
+server/metric_zh.py	125	"""control.period_ms"": ""本回调开始 − 上次回调开始"","
+server/metric_zh.py	126	"""control.target_period_ms"": ""1000 / 配置的控制频率（Hz）"","
+server/metric_zh.py	127	"""control.response_ms"": ""完成时刻 − 预期释放时刻"","
+server/metric_zh.py	128	"""control.scheduling_delay_ms"": ""实际开始 − 预期释放，缺少释放时戳时不可测"","
+server/metric_zh.py	130	"""control.deadline_miss_rate"": ""截止期违约次数 / 已知截止期的周期数"","
+server/metric_zh.py	131	"""vision.inference_ms"": ""同步后端返回 − 调用开始，含驱动开销，不能单独代表 NPU 执行"","
+server/metric_zh.py	132	"""vision.frame_drop_rate"": ""本地已记录丢弃数 /（已处理数 + 已记录丢弃数）"","
+server/metric_zh.py	134	"""ros.jitter_ms"": ""最新到达间隔 − 最近连续间隔均值"","
+server/metric_zh.py	135	"""ros.publish_to_receive_ms"": ""同消息回调开始 − 发布开始，跨机仅允许双端校时后的估计"","
+server/metric_zh.py	136	"""ros.data_age_ms"": ""同一仿真时间域的最近时钟读数 − 消息源戳"","
+server/metric_zh.py	137	"""tracing.drop_rate"": ""生产端累计丢失数 /（收到的事件数 + 生产端累计丢失数）"","
+server/metric_zh.py	173	"if mid == ""ros.jitter_ms"":"
+server/metric_zh.py	175	"if mid == ""agent.jitter_ms"":"
+server/metric_zh.py	177	"if key == ""execution_ms"":"
+server/metric_zh.py	183	"elif key in (""runtime_ms"", ""runqueue_ms""):"
+server/metrics.py	23	"""stddev"","
+server/metrics.py	37	"duration = unit == ""ms"" and field not in (""jitter_ms"", ""offset_ms"")"
+server/metrics.py	40	"name=field.removesuffix(""_ms"").replace(""_"", "" ""),"
+server/metrics.py	49	budget_ms=None,
+server/metrics.py	59	"""%"": ""cpu_pct:cpu mem_pct:mem"","
+server/metrics.py	68	"{""%"": ""gpu_pct:gpu npu_pct:npu"", ""°C"": ""temperature:temp""},"
+server/metrics.py	76	"""%"": ""cpu_pct"","
+server/metrics.py	77	"""ms"": ""runqueue_ms runtime_ms"","
+server/metrics.py	87	"""ms"": ""collect_ms:collect jitter_ms"","
+server/metrics.py	89	"""%"": ""cpu_pct"","
+server/metrics.py	94	"""transport"", ""agent"", ""snapshot"", {""ms"": ""rtt_ms:rtt"", ""B/s"": ""rx_Bps:rx tx_Bps:tx""}"
+server/metrics.py	101	"""ms"": ""prepare_to_callback_ms callback_ms interval_ms jitter_ms data_age_ms callback_wait_ms publish_to_receive_ms"","
+server/metrics.py	111	"""ms"": ""sensor_wait_ms queue_wait_ms decode_ms preprocess_ms inference_ms postprocess_ms tracking_ms fusion_ms serialization_ms publish_ms local_e2e_ms jpeg_ms preview_publish_ms latest_age_ms"","
+server/metrics.py	112	"""ratio"": ""frame_drop_rate deadline_miss_rate preprocess_share inference_share postprocess_share"","
+server/metrics.py	122	"""ms"": ""worker_ms distance_field_ms execution_ms map_update_ms inflation_ms goal_selection_ms astar_ms path_generation_ms replan_wait_ms lock_wait_ms"","
+server/metrics.py	133	"""ms"": ""target_period_ms period_ms execution_ms scheduling_delay_ms jitter_ms lock_wait_ms sensor_age_ms response_ms max_observed_ms"","
+server/metrics.py	134	"""count"": ""period_overrun execution_overrun lock_busy sensor_stale deadline_miss deadline_miss_count consecutive_misses"","
+server/metrics.py	135	"""ratio"": ""deadline_miss_rate"","
+server/metrics.py	143	"""ms"": ""command_to_feedback_ms obstacle_to_stop_ms brake_decision_to_command_ms command_to_zero_velocity_ms"""
+server/metrics.py	150	"{""ms"": ""processing_ms write_ms"", ""count"": ""dropped depth"", ""ratio"": ""drop_rate""},"
+server/metrics.py	152	"REGISTRY[""vision.inference_ms""][""name""] = ""Inference API (RKNN / ONNX)"""
+server/metrics.py	153	"for key in (""data_age_ms"", ""publish_to_receive_ms"", ""callback_wait_ms""):"
+server/metrics.py	165	def quantiles(ordered, ps=(50, 90, 95, 99)):
+server/metrics.py	184	"state = {""mean"": None, ""min"": None, ""max"": None, ""stddev"": None, ""n"": 0}"
+server/metrics.py	198	"state[""stddev""] = math.sqrt(max(0, state.pop(""m2"") / n))"
+server/metrics.py	203	percentiles=quantiles(data, (50, 90, 95, 99, 99.9)),
+server/metrics.py	205	budget_ms=budget,
+server/metrics.py	206	deadline_miss_rate=sum((abs(v) if absolute else v) > budget for v in data) / n
+server/metrics.py	215	def __init__(self, width_ms, capacity=4096):
+server/metrics.py	216	if width_ms <= 0 or capacity <= 0:
+server/metrics.py	218	self.width = width_ms
+server/missions.py	15	last_scan_stamp semantic_start_ns semantic_cutoff_ns fixed_frame base_frame semantic_session_id
+server/missions.py	17	"SEMANTIC = """"""schema_version mission_id map_frame units navigation vision_status frames sensor_stamp_ns"
+server/missions.py	61	"modified_ms=(directory / ""summary.yaml"").stat().st_mtime_ns // 1000000,"
+server/missions.py	67	"return sorted(rows, key=lambda r: (r[""modified_ms""], r[""id""]), reverse=True)"
+server/missions.py	117	"""id class confidence mean_confidence map_xy_m method uncertainty_m observations first_seen_ns last_seen_ns"".split(),"
+server/missions.py	121	"row[""view""] = fields(view, [""stamp_ns"", ""confidence"", ""bbox_xyxy""])"
+server/missions.py	123	"if isinstance(row[""view""].get(""stamp_ns""), int):"
+server/missions.py	124	"row[""view""][""stamp_ns""] = str(row[""view""][""stamp_ns""])"
+server/missions.py	131	"for k in (""first_seen_ns"", ""last_seen_ns""):"
+server/missions.py	206	"fields(a, [""scan_stamp_s"", ""received_ms""])"
+server/missions.py	210	"and isinstance(a.get(""received_ms""), int)"
+server/missions.py	217	"source, received = anchor[""scan_stamp_s""], anchor[""received_ms""]"
+server/missions.py	225	dict(scan_stamp_s=source, received_ms=t)
+server/missions.py	252	"stamp_ns=scan.get(""stamp_ns""),"
+server/missions.py	305	"frame[""stamp_ns""] = ("
+server/missions.py	306	"str(row[""stamp_ns""]) if isinstance(row.get(""stamp_ns""), int) else None"
+server/missions.py	308	"frame[""box_count""] = len(row[""detections""])"
+server/motion.py	19	"periods = sorted(workers[key], key=lambda v: v[""start_ns""])"
+server/motion.py	21	"for cycle in sorted(cycles, key=lambda v: v[""start_ns""]):"
+server/motion.py	22	"while pos < len(periods) and periods[pos][""end_ns""] <= cycle[""start_ns""]:"
+server/motion.py	24	"if pos < len(periods) and periods[pos][""start_ns""] < cycle[""end_ns""]:"
+server/observations.py	7	PAGE_BYTES = 3 << 20
+server/observations.py	11	"def scope(session, args, alias=""r"", time_column=""received_ms""):"
+server/observations.py	38	"""id,device,instance,received_ms,seq"" if args.get(""index_only"") == ""1"" else ""payload"""
+server/observations.py	41	"AND (received_ms,id){op}(?,?) ORDER BY received_ms {order},id {order} LIMIT ?"""""""
+server/observations.py	45	if len(rows) == limit or (rows and used + size > PAGE_BYTES):
+server/observations.py	63	"""SELECT id,received_ms FROM records WHERE session=? AND id IN (?,?,?)"","
+server/observations.py	68	start_ms=times.get(ids[0]),
+server/observations.py	69	end_ms=times.get(ids[1]),
+server/observations.py	70	"last_trigger_ms=times.get(incident[""last_trigger_id""]),"
+server/observations.py	97	"for k in (""pid"", ""name"", ""start_ticks"", ""rss"", ""cpu_pct"", ""threads"")"
+server/observations.py	102	"mono_ms=d.get(""mono_ms""),"
+server/observations.py	107	"""interval_ms"","
+server/observations.py	108	"""rtt_ms"","
+server/observations.py	111	"""jitter_ms"","
+server/observations.py	112	"""collect_ms"","
+server/observations.py	117	"for k in (""cpu_pct"", ""mem_pct"", ""mem_available"")"
+server/observations.py	152	"""received_ms"","
+server/observations.py	162	"sql = """"""SELECT r.received_ms,r.seq,json_extract(r.payload,'$.receiver_mono_ms'),"
+server/observations.py	163	json_extract(r.payload,'$.data.agent.interval_ms') FROM incident_records m
+server/observations.py	181	start_ms=before,
+server/observations.py	182	end_ms=at,
+server/observations.py	184	receiver_span_ms=elapsed,
+server/observations.py	201	"""""""SELECT id,json_extract(payload,'$.receiver_mono_ms') FROM records"
+server/observations.py	221	"pre_ms=span(row[1], incident[""first_id""]),"
+server/observations.py	222	"post_ms=span(incident[""last_trigger_id""], row[2]),"
+server/observations.py	229	"f""""""SELECT min(received_ms),max(received_ms),count(*) FROM records r"
+server/observations.py	233	"session = con.execute(""SELECT started_ms,ended_ms FROM sessions WHERE id=?"", (sid,)).fetchone()"
+server/observations.py	240	"""SELECT max(received_ms) FROM records WHERE session=?"", (sid,)"
+server/observations.py	252	gap_count=0,
+server/observations.py	263	"(d, i): json.loads(m).get(""interval_ms"", 1000)"
+server/observations.py	270	"f""""""SELECT received_ms,device,instance,seq FROM records r"
+server/observations.py	271	"WHERE {where} AND kind='sample' ORDER BY received_ms,id"""""","
+server/observations.py	281	"result[""gap_count""] += 1"
+server/observations.py	286	"f""""""SELECT e.at_ms,e.level FROM events e JOIN records r"
+server/observations.py	288	"ORDER BY e.at_ms"""""","
+server/observations.py	294	"bucket.setdefault(k + ""_ms"", row[0])"
+server/observations.py	295	"iw, ip = scope(sid, args, ""i"", ""at_ms"")"
+server/observations.py	297	"f""SELECT * FROM incidents i WHERE {iw} ORDER BY at_ms DESC LIMIT 256"", ip"
+server/observations.py	302	"at=row[""at_ms""],"
+server/observations.py	321	"f""SELECT kind,received_ms FROM records r WHERE {w} ORDER BY received_ms DESC,id DESC LIMIT 1"","
+server/observations.py	325	"f""""""SELECT received_ms,seq,json_extract(payload,'$.data.system.cpu_pct'),"
+server/observations.py	326	json_extract(payload,'$.data.system.mem_pct'),json_extract(payload,'$.data.agent.interval_ms') FROM records r WHERE {w} AND kind='sample'
+server/observations.py	327	"ORDER BY received_ms DESC,id DESC LIMIT 1"""""","
+server/observations.py	336	interval_ms=(
+server/observations.py	337	"sample[4] if sample and sample[4] else json.loads(metadata).get(""interval_ms"")"
+server/observations.py	340	last_ms=tail[1] if tail else None,
+server/observations.py	341	sample_ms=sample[0] if sample else None,
+server/observations.py	354	"cpu=s.get(""cpu_pct""),"
+server/observations.py	355	"mem=s.get(""mem_pct""),"
+server/observations.py	357	"rtt=a.get(""rtt_ms""),"
+server/observations.py	358	"collect=a.get(""collect_ms""),"
+server/observations.py	364	"values[name] = (h.get(name) or {}).get(""load_pct"")"
+server/observations.py	374	"""input_fps"","
+server/observations.py	375	"""detection_fps"","
+server/observations.py	376	"""inference_ms"","
+server/observations.py	377	"""queue_wait_ms"","
+server/observations.py	378	"""local_arrival_to_result_ms"","
+server/observations.py	397	"f""""""SELECT r.received_ms,"
+server/observations.py	398	json_extract(p.value,'$.pid','$.start_ticks','$.name','$.cpu_pct','$.rss')
+server/observations.py	416	first_ms=at,
+server/observations.py	417	last_ms=at,
+server/observations.py	424	"g[""first_ms""] = min(at, g[""first_ms""])"
+server/observations.py	425	"g[""last_ms""] = max(at, g[""last_ms""])"
+server/observations.py	431	"groups.values(), key=lambda g: (-g[""last_ms""], g[""pid""] or 0, g[""start_ticks""])"
+server/observations.py	438	min(r.received_ms) first_ms,max(r.received_ms) last_ms, count(*) samples,
+server/observations.py	439	max(json_extract(p.value,'$.cpu_pct')) peak_cpu, max(json_extract(p.value,'$.rss')) peak_rss
+server/observations.py	442	"ORDER BY last_ms DESC,pid,start_ticks LIMIT 501"""""","
+server/observations.py	461	"f""""""SELECT device,instance,received_ms,seq,payload"
+server/observations.py	462	"FROM records r WHERE {w} AND kind='sample' ORDER BY received_ms,id"""""","
+server/observations.py	482	interval_ms = (
+server/observations.py	483	"(data.get(""agent"") or {}).get(""interval_ms"")"
+server/observations.py	484	"or (data.get(""metadata"") or {}).get(""interval_ms"")"
+server/observations.py	490	disconnected = at - old_at > 3 * interval_ms or (
+server/observations.py	513	"stat[""stddev""] = math.sqrt(max(0, stat.pop(""m2"") / stat[""n""]))"
+server/observations.py	524	"sid, dict(args, device=g[""device""], instance=g[""instance""]), ""i"", ""at_ms"""
+server/observations.py	532	"if bounds[""start_ms""] is not None and bounds[""end_ms""] is not None:"
+server/observations.py	534	"(max(g[""first""], bounds[""start_ms""]), min(g[""last""], bounds[""end_ms""]))"
+server/observations.py	540	"g[""window_span_ms""] = covered"
+server/profiler.py	23	"if not isinstance(data, dict) or not isinstance(data.get(""budgets_ms"", {}), dict):"
+server/profiler.py	27	"(""burst_ms"", 0, 600000),"
+server/profiler.py	32	"for k, v in data.get(""budgets_ms"", {}).items():"
+server/profiler.py	50	"(""vision"" if pipe in (""preview"", ""fusion"") else pipe) + ""."" + s[""stage""] + ""_ms"""
+server/profiler.py	57	"yield mid, s[""duration_ns""] / 1e6"
+server/profiler.py	87	"+ ""_ms"""
+server/profiler.py	90	"x for x, s in series.get(""control.target_period_ms"", []) if number(x) and x > 0"
+server/profiler.py	96	"if k in (""control.execution_ms"", ""control.period_ms"") and len(targets) == 1:"
+server/profiler.py	100	"k: summarize((x for x, s in lst), limit(k), absolute=k == ""control.jitter_ms"")"
+server/profiler.py	104	"if ""vision.local_e2e_ms"" in stats:"
+server/profiler.py	105	"rates[""vision.deadline_miss_rate""] = stats[""vision.local_e2e_ms""]["
+server/profiler.py	106	"""deadline_miss_rate"""
+server/profiler.py	109	"rates[""control.deadline_miss_rate""] = stats[""control.deadline_miss""][""mean""]"
+server/profiler.py	114	"else next((k for k in active if k.endswith(""_ms"")), None)"
+server/profiler.py	132	"t=s[""received_ms""],"
+server/profiler.py	156	"**(policy or {}).get(""budgets_ms"", {}),"
+server/profiler.py	157	"**(override or {}).get(""budgets_ms"", {}),"
+server/profiler.py	191	"window=[rows[-1][""received_ms""], rows[0][""received_ms""]] if rows else [],"
+server/profiler.py	192	"override=bool((override or {}).get(""budgets_ms"")),"
+server/profiler.py	218	"dict(t=s[""received_ms""], v=v)"
+server/profiler.py	233	"normal = next(p for p in ranked if p[""v""] == stat[""percentiles""][""50""])"
+server/profiler.py	236	"return abs(p[""v""]) if mid == ""control.jitter_ms"" else p[""v""]"
+server/profiler.py	242	"if p[""v""] >= stat[""percentiles""][""95""]"
+server/profiler.py	243	"or (stat[""budget_ms""] is not None and severity(p) > stat[""budget_ms""])"
+server/profiler.py	256	"({""t"": s[""received_ms""], ""v"": x} for x, s in items if number(x)),"
+server/query.py	30	"""""""SELECT id,json_extract(payload,'$.receiver_mono_ms') FROM records"
+server/query.py	40	return dict(records=count, pre_ms=span(first, trigger), post_ms=span(last_trigger, last))
+server/query.py	69	"(""from"", ""received_ms>=?""),"
+server/query.py	70	"(""to"", ""received_ms<=?""),"
+server/query.py	91	return dict(first=None, last=None, samples=0, bins=[], gaps=[], gap_count=0, windows=[])
+server/query.py	113	"if args.get(""before_ms"") and args.get(""before_id""):"
+server/query.py	114	"predicate = ""WHERE (started_ms,id)<(?,?)"""
+server/query.py	115	"params = [int(args[""before_ms""]), args[""before_id""]]"
+server/query.py	119	"f""SELECT * FROM sessions {predicate} ORDER BY started_ms DESC,id DESC LIMIT ?"","
+server/query.py	127	"""""""SELECT count(*), min(received_ms),max(received_ms)"
+server/query.py	148	"row = con.execute(""SELECT id FROM sessions ORDER BY started_ms DESC LIMIT 1"").fetchone()"
+server/query.py	195	"""SELECT json_extract(payload,'$.window_config_ms') FROM records WHERE session=? AND id=?"","
+server/query.py	199	configured_window_ms=json.loads(trigger[0]) if trigger and trigger[0] else None,
+server/query.py	237	"where += f"" AND (e.at_ms,e.id,e.ordinal){op}(?,?,?)"""
+server/query.py	238	"params.extend(int(args[k]) for k in (""cursor_ms"", ""cursor_id"", ""cursor_ordinal""))"
+server/query.py	240	"WHERE {where} ORDER BY e.at_ms {direction},e.id {direction},e.ordinal {direction} LIMIT ?"""""""
+server/query.py	245	"where, params = scope(sid, criteria, ""i"", ""at_ms"")"
+server/query.py	249	"sql = f""SELECT i.* FROM {endpoint} i WHERE {where} ORDER BY at_ms DESC LIMIT ?"""
+server/recorder.py	34	"now = record[""receiver_mono_ms""]"
+server/retention.py	11	workload TEXT,metric TEXT,n INTEGER,total_ns REAL,peak_ns INTEGER,
+server/retention.py	15	instance TEXT,begin_ms INTEGER,end_ms INTEGER);
+server/retention.py	16	CREATE INDEX IF NOT EXISTS trace_by_time ON spans(session,received_ms);
+server/retention.py	23	"self.burst = policy.get(""burst_ms"", 10000)"
+server/retention.py	43	"if now <= self.hot.get(key, -1) or int.from_bytes(digest, ""little"") % self.every == 0:"
+server/retention.py	63	"s[""received_ms""] // 60000,"
+server/retention.py	67	"v = s[""duration_ns""]"
+server/retention.py	72	ON CONFLICT DO UPDATE SET n=n+excluded.n,total_ns=total_ns+excluded.total_ns,
+server/retention.py	73	"peak_ns=max(peak_ns,excluded.peak_ns)"""""","
+server/retention.py	87	AND g.instance=s.instance AND s.received_ms BETWEEN g.begin_ms AND g.end_ms)
+server/retention.py	88	"ORDER BY received_ms LIMIT ?)"""""","
+server/retention.py	103	"sql = ""SELECT minute,workload,metric,n,total_ns/n/1000000.0,peak_ns/1000000.0 FROM trace_minutes WHERE session=? AND device=? AND instance=?"""
+server/retention.py	111	minute_ms=r[0] * 60000,
+server/retention.py	115	mean_ms=r[4],
+server/retention.py	116	max_ms=r[5],
+server/traces.py	9	process TEXT, trace TEXT, span TEXT, received_ms INTEGER, pipeline TEXT,
+server/traces.py	10	start_ns INTEGER, payload TEXT NOT NULL,
+server/traces.py	12	CREATE INDEX IF NOT EXISTS span_window ON spans(session,device,instance,received_ms);
+server/traces.py	47	"for k in (""start_ns"", ""end_ns"", ""duration_ns"", ""sequence"", ""thread_id"")"
+server/traces.py	49	"or row[""end_ns""] - row[""start_ns""] != row[""duration_ns""]"
+server/traces.py	71	"received_ms=record[""received_ms""],"
+server/traces.py	88	"s[""received_ms""],"
+server/traces.py	90	"s[""start_ns""],"
+server/traces.py	147	"ms = (item[""start_ns""] - peer[""start_ns""]) / 1e6"
+server/traces.py	150	"and number(attrs.get(""prepare_ns""))"
+server/traces.py	151	"and number(attrs.get(""prepare_to_callback_ms""))"
+server/traces.py	154	"attrs[""prepare_to_callback_ms""] - (peer[""start_ns""] - attrs[""prepare_ns""]) / 1e6"
+server/traces.py	156	"attrs[""publish_to_receive_ms""] = ms if ms is not None and ms >= 0 else None"
+server/traces.py	160	"starts[key] = min(starts.get(key, s[""start_ns""]), s[""start_ns""])"
+server/traces.py	163	"s[""offset_ms""] = (s[""start_ns""] - origin) / 1e6"
+server/traces.py	164	"s[""finish_ms""] = (s[""end_ns""] - origin) / 1e6"
+server/traces.py	172	"key=lambda s: (s[""device_id""], s[""agent_instance""], s[""start_ns""], -s[""duration_ns""]),"
+server/traces.py	186	"(""from"", ""received_ms>=""),"
+server/traces.py	187	"(""to"", ""received_ms<=""),"
+server/traces.py	205	"+ "" ORDER BY received_ms DESC,rowid DESC LIMIT ?"""
+src/collectors/network.cpp	52	"{""rx_bytes"", v[0]},"
+src/collectors/network.cpp	53	"{""tx_bytes"", v[8]},"
+src/collectors/network.cpp	65	"out[""rx_Bps""] = counter_rate(link.rx, old->second.rx, sec);"
+src/collectors/network.cpp	66	"out[""tx_Bps""] = counter_rate(link.tx, old->second.tx, sec);"
+src/collectors/process.cpp	66	"s[""runtime_ns""] = runtime;"
+src/collectors/process.cpp	67	"if (wait_enabled) s[""wait_ns""] = wait;"
+src/collectors/process.cpp	160	return *end || n < 1 || n > 3600 ? 0 : mono_ms()+n*1000;
+src/collectors/process.cpp	162	const bool deep = mono_ms() < deep_until;
+src/collectors/process.cpp	224	auto rate = counter_rate(st.ticks, prev.ticks, (now - prev.time) / 1000.0);
+src/collectors/process.cpp	240	"{""start_epoch_ms"","
+src/collectors/process.cpp	242	"{""cpu_pct"", update(*stat, state.main)},"
+src/collectors/process.cpp	248	"{""io"", counters(dir / ""io"", {""read_bytes"", ""write_bytes""})}};"
+src/collectors/process.cpp	262	"item[""fd""][""age_ms""] = now - state.fd_at;"
+src/collectors/process.cpp	309	"{""cpu_pct"", update(*t, prev)},"
+src/collectors/system.cpp	15	"result[""cpu_pct""] = nullptr;"
+src/collectors/system.cpp	27	"pct >= 0 && pct <= 100) pressure[type+""_avg10_pct""] = pct;"
+src/collectors/system.cpp	47	"result[""cpu_pct""] = percent;"
+src/collectors/system.cpp	56	"{""throttle_count"", number_file(cpu_path / ""thermal_throttle/core_throttle_count"")}});"
+src/collectors/system.cpp	75	"result[""mem_pct""] = nullptr;"
+src/collectors/system.cpp	77	"result[""mem_pct""] = 100.0 * (1 - double(values[""MemAvailable:""]) / values[""MemTotal:""]);"
+src/collectors/system.cpp	101	"{""read_bytes"", rs * 512},"
+src/collectors/system.cpp	102	"{""write_bytes"", ws * 512}});"
+src/collectors/system.cpp	132	"{""interval_ms"", cfg.interval_ms},"
+src/core/agent.cpp	33	"cfg[""interval_ms""] = std::stoi(value);"
+src/core/agent.cpp	47	"auto age = now - data.at(""mono_ms"").get<int64_t>();"
+src/core/agent.cpp	51	"data[""age_ms""] = age;"
+src/core/agent.cpp	68	auto now = mono_ms();
+src/core/agent.cpp	70	"{""mono_ms"", now}, {""wall_ms"", wall_ms()}, {""events"", Json::array()}};"
+src/core/agent.cpp	92	"hardware_cache[""age_ms""] = now - collected_at;"
+src/core/agent.cpp	97	"if (sys.is_object() && sys[""cpu_pct""].is_number() &&"
+src/core/agent.cpp	98	"sys[""cpu_pct""].get<double>() >= cfg.cpu_warn) {"
+src/core/agent.cpp	110	"if (cfg.adaptive && sys.is_object() && sys[""cpu_pct""].is_number()) {"
+src/core/agent.cpp	112	"sys[""cpu_pct""].get<double>() < std::max(1, cfg.cpu_warn - 10) &&"
+src/core/agent.cpp	127	slow ? std::min(60000, cfg.interval_ms * 2) : cfg.interval_ms;
+src/core/agent.cpp	131	"{""interval_ms"", interval},"
+src/core/agent.cpp	134	"{""jitter_ms"","
+src/core/agent.cpp	136	"{""collect_ms"","
+src/core/agent.cpp	139	"{""rtt_ms"", link.connected && link.rtt_ms >= 0 ? Json(link.rtt_ms.load())"
+src/core/agent.cpp	143	"{""recovery_ms"","
+src/core/agent.cpp	144	link.recovery_ms >= 0 ? Json(link.recovery_ms.load()) : Json(nullptr)},
+src/core/common.cpp	22	int64_t mono_ms() {
+src/core/common.cpp	25	int64_t wall_ms() {
+src/core/common.cpp	68	Json counter_rate(uint64_t cur, uint64_t prev, double sec) {
+src/core/common.cpp	104	"integer(""interval_ms"", c.interval_ms, 100, 60000);"
+src/transport/client.cpp	26	auto sent = mono_ms();
+src/transport/client.cpp	32	stats.rtt_ms = mono_ms() - sent;
+src/transport/client.cpp	39	stats.recovery_ms = mono_ms() - disconnected;
+src/transport/client.cpp	46	if (mono_ms() - last_ping >= 1000) heartbeat();
+src/transport/client.cpp	58	disconnected = mono_ms();
+src/transport/receiver.cpp	24	"record[""received_ms""] = wall_ms();"
+src/transport/receiver.cpp	25	"record[""receiver_mono_ms""] = mono_ms();"
+src/transport/receiver.cpp	48	auto heartbeat_at = mono_ms();
+src/transport/receiver.cpp	50	auto remaining = timeout - (mono_ms() - heartbeat_at);
+src/transport/receiver.cpp	58	heartbeat_at = mono_ms();
+src/transport/receiver.cpp	63	const auto wire_bytes = frame.body.size() + 20;
+src/transport/receiver.cpp	73	"{""wire_bytes"", wire_bytes}});"
+src/transport/receiver.cpp	79	"if (!data.is_object() || !data.at(""mono_ms"").is_number_integer() ||"
+src/transport/receiver.cpp	80	"!data.at(""wall_ms"").is_number_integer())"
+src/transport/receiver.cpp	87	"{""wire_bytes"", wire_bytes}});"
+src/transport/receiver.cpp	98	"throw std::invalid_argument(""robotscope-receiver PORT [timeout_ms]"");"
+src/transport/trace.cpp	39	auto now = mono_ms();
+src/transport/wire.cpp	36	auto left = deadline - mono_ms();
+src/transport/wire.cpp	49	wait_io(s.get(), POLLOUT, mono_ms() + 1200);
+src/transport/wire.cpp	80	void send_frame(int fd, const Frame& f, int timeout_ms) {
+src/transport/wire.cpp	86	auto until = mono_ms() + timeout_ms;
+src/transport/wire.cpp	90	Frame recv_frame(int fd, int timeout_ms) {
+src/transport/wire.cpp	92	auto until = mono_ms() + timeout_ms;

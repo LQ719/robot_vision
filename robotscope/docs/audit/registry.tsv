@@ -1,0 +1,108 @@
+ID	名称	采集端	量纲	公式	采样	时间基准
+system.cpu_pct	CPU 使用率	agent	%	100 × (总节拍增量 − 空闲增量) / 总节拍增量	snapshot	receiver
+system.mem_pct	内存使用率	agent	%	100 × (总量 − 可用量) / 总量	snapshot	receiver
+system.mem_available	可用内存	agent	B	读取来源的有效观测值，按窗口汇总，缺测不补零	snapshot	receiver
+system.mem_used	已用内存	agent	B	读取来源的有效观测值，按窗口汇总，缺测不补零	snapshot	receiver
+system.cpu_psi	CPU 压力	agent	% stall	读取来源的有效观测值，按窗口汇总，缺测不补零	snapshot	receiver
+system.memory_psi	内存压力	agent	% stall	读取来源的有效观测值，按窗口汇总，缺测不补零	snapshot	receiver
+system.io_psi	I/O 压力	agent	% stall	读取来源的有效观测值，按窗口汇总，缺测不补零	snapshot	receiver
+hardware.gpu_pct	GPU 负载	agent	%	读取来源的有效观测值，按窗口汇总，缺测不补零	snapshot	receiver
+hardware.npu_pct	NPU 负载	agent	%	读取来源的有效观测值，按窗口汇总，缺测不补零	snapshot	receiver
+hardware.temperature	最高温度	agent	°C	所有可读温区摄氏度的最大值	snapshot	receiver
+thread.cpu_pct	CPU 使用率	procfs	%	读取来源的有效观测值，按窗口汇总，缺测不补零	snapshot	receiver
+thread.runqueue_ms	累计运行队列等待	procfs	ms	内核累计纳秒数 / 10⁶，不能解释成单次唤醒时延	snapshot	monotonic
+thread.runtime_ms	累计线程执行时间	procfs	ms	内核累计纳秒数 / 10⁶，不能解释成单次唤醒时延	snapshot	monotonic
+thread.context_switches	上下文切换	procfs	count	读取来源的有效观测值，按窗口汇总，缺测不补零	snapshot	receiver
+thread.migrations	CPU 迁移	procfs	count	读取来源的有效观测值，按窗口汇总，缺测不补零	snapshot	receiver
+thread.faults	缺页	procfs	count	读取来源的有效观测值，按窗口汇总，缺测不补零	snapshot	receiver
+process.cpu_pct	CPU 使用率	procfs	%	进程消耗 CPU 时间增量 / 墙钟时间增量 × 100%，单核为 100%	snapshot	receiver
+process.runqueue_ms	累计运行队列等待	procfs	ms	内核累计纳秒数 / 10⁶，不能解释成单次唤醒时延	snapshot	monotonic
+process.runtime_ms	累计线程执行时间	procfs	ms	内核累计纳秒数 / 10⁶，不能解释成单次唤醒时延	snapshot	monotonic
+process.context_switches	上下文切换	procfs	count	读取来源的有效观测值，按窗口汇总，缺测不补零	snapshot	receiver
+process.migrations	CPU 迁移	procfs	count	读取来源的有效观测值，按窗口汇总，缺测不补零	snapshot	receiver
+process.faults	缺页	procfs	count	读取来源的有效观测值，按窗口汇总，缺测不补零	snapshot	receiver
+process.threads	线程总数	procfs	count	汇总当前监控进程可见的线程数	snapshot	receiver
+process.fd	文件描述符总数	procfs	count	汇总当前监控进程可读取的文件描述符数量	snapshot	receiver
+process.processes	监控进程数	procfs	count	统计当前快照中的监控进程实例	snapshot	receiver
+process.rss	常驻内存	procfs	B	读取来源的有效观测值，按窗口汇总，缺测不补零	snapshot	receiver
+agent.collect_ms	采集耗时	agent	ms	所有采集器返回时刻 − 本轮开始时刻	snapshot	monotonic
+agent.jitter_ms	采样唤醒偏差	agent	ms	采集线程实际唤醒时间与计划时刻的差值	snapshot	receiver
+agent.queue_dropped	队列丢弃	agent	count	读取来源的有效观测值，按窗口汇总，缺测不补零	snapshot	receiver
+agent.reconnects	遥测重连次数	agent	count	读取来源的有效观测值，按窗口汇总，缺测不补零	snapshot	receiver
+agent.cpu_pct	CPU 使用率	agent	%	采集进程消耗 CPU 时间增量 / 墙钟时间增量 × 100%，单核为 100%	snapshot	receiver
+agent.rss	常驻内存	agent	B	读取来源的有效观测值，按窗口汇总，缺测不补零	snapshot	receiver
+transport.rtt_ms	遥测心跳往返时间	agent	ms	收到 Pong − 发送 Ping，不能换算 DDS 单向时间	snapshot	monotonic
+transport.rx_Bps	非回环接收速率	agent	B/s	可见的非回环接口接收字节增量合计 / 采样秒数	snapshot	receiver
+transport.tx_Bps	非回环发送速率	agent	B/s	可见的非回环接口发送字节增量合计 / 采样秒数	snapshot	receiver
+ros.prepare_to_callback_ms	序列化前至回调	observer	ms	同一时钟域的结束时间减起始时间，纳秒换算为毫秒	per_message	monotonic
+ros.callback_ms	观察器回调耗时	observer	ms	同一时钟域的结束时间减起始时间，纳秒换算为毫秒	per_message	monotonic
+ros.interval_ms	消息到达间隔	observer	ms	本次回调到达时刻 − 上次同话题到达时刻	per_message	monotonic
+ros.jitter_ms	消息间隔抖动	observer	ms	最新到达间隔 − 最近连续间隔均值	per_message	monotonic
+ros.data_age_ms	消息数据龄期	observer	ms	同一仿真时间域的最近时钟读数 − 消息源戳	per_message	source_dependent
+ros.callback_wait_ms	回调等待	observer	ms	同一时钟域的结束时间减起始时间，纳秒换算为毫秒	per_message	source_dependent
+ros.publish_to_receive_ms	发布至回调	observer	ms	同消息回调开始 − 发布开始，跨机仅允许双端校时后的估计	per_message	source_dependent
+ros.sequence_gap	业务序列缺口	observer	count	读取来源的有效观测值，按窗口汇总，缺测不补零	per_message	monotonic
+ros.backlog	队列积压	observer	count	读取来源的有效观测值，按窗口汇总，缺测不补零	per_message	monotonic
+ros.hz	接收频率	observer	Hz	读取来源的有效观测值，按窗口汇总，缺测不补零	per_message	monotonic
+vision.sensor_wait_ms	传感器对齐等待	vision_node	ms	同一时钟域的结束时间减起始时间，纳秒换算为毫秒	per_frame	monotonic
+vision.queue_wait_ms	图像排队等待	vision_node	ms	本帧解码开始 − 本机回调到达，含工作线程限速	per_frame	monotonic
+vision.decode_ms	图像解码	vision_node	ms	同一时钟域的结束时间减起始时间，纳秒换算为毫秒	per_frame	monotonic
+vision.preprocess_ms	预处理	vision_node	ms	同一时钟域的结束时间减起始时间，纳秒换算为毫秒	per_frame	monotonic
+vision.inference_ms	模型推理调用	vision_node	ms	同步后端返回 − 调用开始，含驱动开销，不能单独代表 NPU 执行	per_frame	monotonic
+vision.postprocess_ms	后处理与非极大值抑制	vision_node	ms	同一时钟域的结束时间减起始时间，纳秒换算为毫秒	per_frame	monotonic
+vision.tracking_ms	目标跟踪	vision_node	ms	同一时钟域的结束时间减起始时间，纳秒换算为毫秒	per_frame	monotonic
+vision.fusion_ms	多帧语义融合	vision_node	ms	同一时钟域的结束时间减起始时间，纳秒换算为毫秒	per_frame	monotonic
+vision.serialization_ms	结果序列化	vision_node	ms	同一时钟域的结束时间减起始时间，纳秒换算为毫秒	per_frame	monotonic
+vision.publish_ms	发布调用	vision_node	ms	同一时钟域的结束时间减起始时间，纳秒换算为毫秒	per_frame	monotonic
+vision.local_e2e_ms	视觉端到端时延	vision_node	ms	本帧 ROS 发布返回 − 本机图像回调到达	per_frame	monotonic
+vision.jpeg_ms	JPEG 编码	vision_node	ms	同一时钟域的结束时间减起始时间，纳秒换算为毫秒	per_frame	monotonic
+vision.preview_publish_ms	预览消息发布	vision_node	ms	同一时钟域的结束时间减起始时间，纳秒换算为毫秒	per_frame	monotonic
+vision.latest_age_ms	发布完成时帧龄	vision_node	ms	同一时钟域的结束时间减起始时间，纳秒换算为毫秒	per_frame	monotonic
+vision.frame_drop_rate	本地丢帧率	vision_node	ratio	本地已记录丢弃数 /（已处理数 + 已记录丢弃数）	per_frame	monotonic
+vision.deadline_miss_rate	截止期违约率	vision_node	ratio	读取来源的有效观测值，按窗口汇总，缺测不补零	per_frame	monotonic
+vision.preprocess_share	预处理占比	vision_node	ratio	同帧该阶段耗时 / 本帧端到端耗时	per_frame	monotonic
+vision.inference_share	推理调用占比	vision_node	ratio	同帧该阶段耗时 / 本帧端到端耗时	per_frame	monotonic
+vision.postprocess_share	后处理占比	vision_node	ratio	同帧该阶段耗时 / 本帧端到端耗时	per_frame	monotonic
+vision.overwrites	图像覆盖数	vision_node	count	读取来源的有效观测值，按窗口汇总，缺测不补零	per_frame	monotonic
+vision.queue_length	等待队列长度	vision_node	count	读取来源的有效观测值，按窗口汇总，缺测不补零	per_frame	monotonic
+vision.fps	输出帧率	vision_node	Hz	(输出帧数 − 1) / 首尾完成时刻差（秒）	per_frame	monotonic
+planning.worker_ms	规划工作线程	exploration	ms	同一时钟域的结束时间减起始时间，纳秒换算为毫秒	per_plan	monotonic
+planning.distance_field_ms	距离场搜索	exploration	ms	同一时钟域的结束时间减起始时间，纳秒换算为毫秒	per_plan	monotonic
+planning.execution_ms	规划执行耗时	exploration	ms	同一时钟域的结束时间减起始时间，纳秒换算为毫秒	per_plan	monotonic
+planning.map_update_ms	地图更新	exploration	ms	同一时钟域的结束时间减起始时间，纳秒换算为毫秒	per_plan	monotonic
+planning.inflation_ms	栅格证据与足迹膨胀更新	exploration	ms	同一时钟域的结束时间减起始时间，纳秒换算为毫秒	per_plan	monotonic
+planning.goal_selection_ms	目标选择	exploration	ms	同一时钟域的结束时间减起始时间，纳秒换算为毫秒	per_plan	monotonic
+planning.astar_ms	A* 搜索	exploration	ms	同一时钟域的结束时间减起始时间，纳秒换算为毫秒	per_plan	monotonic
+planning.path_generation_ms	路径生成与简化	exploration	ms	同一时钟域的结束时间减起始时间，纳秒换算为毫秒	per_plan	monotonic
+planning.replan_wait_ms	重新规划等待	exploration	ms	同一时钟域的结束时间减起始时间，纳秒换算为毫秒	per_plan	monotonic
+planning.lock_wait_ms	获取锁耗时	exploration	ms	同一时钟域的结束时间减起始时间，纳秒换算为毫秒	per_plan	monotonic
+planning.success	规划成功率	exploration	ratio	成功规划次数 / 已观测规划次数	per_plan	monotonic
+planning.nodes	搜索展开节点	exploration	count	读取来源的有效观测值，按窗口汇总，缺测不补零	per_plan	monotonic
+planning.retries	重试次数	exploration	count	读取来源的有效观测值，按窗口汇总，缺测不补零	per_plan	monotonic
+planning.path_length	路径长度	exploration	m	读取来源的有效观测值，按窗口汇总，缺测不补零	per_plan	monotonic
+control.target_period_ms	目标周期	exploration	ms	1000 / 配置的控制频率（Hz）	per_cycle	monotonic
+control.period_ms	实际控制周期	exploration	ms	本回调开始 − 上次回调开始	per_cycle	monotonic
+control.execution_ms	控制执行耗时	exploration	ms	同一时钟域的结束时间减起始时间，纳秒换算为毫秒	per_cycle	monotonic
+control.scheduling_delay_ms	调度延迟	exploration	ms	实际开始 − 预期释放，缺少释放时戳时不可测	per_cycle	monotonic
+control.jitter_ms	周期误差	exploration	ms	实际控制周期 − 配置目标周期，保留正负号	per_cycle	monotonic
+control.lock_wait_ms	获取锁耗时	exploration	ms	同一时钟域的结束时间减起始时间，纳秒换算为毫秒	per_cycle	monotonic
+control.sensor_age_ms	扫描数据龄期	exploration	ms	同一时钟域的结束时间减起始时间，纳秒换算为毫秒	per_cycle	monotonic
+control.response_ms	响应时间	exploration	ms	完成时刻 − 预期释放时刻	per_cycle	monotonic
+control.max_observed_ms	最大观测执行时间	exploration	ms	同一时钟域的结束时间减起始时间，纳秒换算为毫秒	per_cycle	monotonic
+control.period_overrun	周期拉长	exploration	count	读取来源的有效观测值，按窗口汇总，缺测不补零	per_cycle	monotonic
+control.execution_overrun	执行超过周期预算	exploration	count	读取来源的有效观测值，按窗口汇总，缺测不补零	per_cycle	monotonic
+control.lock_busy	规划锁竞争	exploration	count	读取来源的有效观测值，按窗口汇总，缺测不补零	per_cycle	monotonic
+control.sensor_stale	传感器过期	exploration	count	读取来源的有效观测值，按窗口汇总，缺测不补零	per_cycle	monotonic
+control.deadline_miss	截止期违约	exploration	count	完成时刻严格晚于绝对截止时刻	per_cycle	monotonic
+control.deadline_miss_count	超期次数	exploration	count	读取来源的有效观测值，按窗口汇总，缺测不补零	per_cycle	monotonic
+control.consecutive_misses	连续超期次数	exploration	count	读取来源的有效观测值，按窗口汇总，缺测不补零	per_cycle	monotonic
+control.deadline_miss_rate	截止期违约率	exploration	ratio	截止期违约次数 / 已知截止期的周期数	per_cycle	monotonic
+actuation.command_to_feedback_ms	命令至首次反馈	feedback	ms	同一时钟域的结束时间减起始时间，纳秒换算为毫秒	per_command	monotonic
+actuation.obstacle_to_stop_ms	障碍事件至确认停车	feedback	ms	同一时钟域的结束时间减起始时间，纳秒换算为毫秒	per_command	monotonic
+actuation.brake_decision_to_command_ms	制动决策至发布返回	feedback	ms	同一时钟域的结束时间减起始时间，纳秒换算为毫秒	per_command	monotonic
+actuation.command_to_zero_velocity_ms	命令至持续零速确认	feedback	ms	同一时钟域的结束时间减起始时间，纳秒换算为毫秒	per_command	monotonic
+tracing.processing_ms	服务端处理耗时	server	ms	同一时钟域的结束时间减起始时间，纳秒换算为毫秒	snapshot	monotonic
+tracing.write_ms	数据库事务耗时	server	ms	同一时钟域的结束时间减起始时间，纳秒换算为毫秒	snapshot	monotonic
+tracing.dropped	追踪事件丢失	server	count	读取来源的有效观测值，按窗口汇总，缺测不补零	snapshot	receiver
+tracing.depth	追踪缓冲区占用	server	count	读取来源的有效观测值，按窗口汇总，缺测不补零	snapshot	receiver
+tracing.drop_rate	追踪事件丢失率	server	ratio	生产端累计丢失数 /（收到的事件数 + 生产端累计丢失数）	snapshot	receiver

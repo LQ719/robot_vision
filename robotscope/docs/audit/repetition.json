@@ -1,0 +1,20 @@
+{
+  "wire_payloads": 44,
+  "api_exact": 44,
+  "wire_data_exact": 0,
+  "changed_metadata": 44,
+  "matched_output_seq": 220,
+  "inference_rounded_ok": 220,
+  "queue_ns_ok": 220,
+  "drop_fraction_ok": 220,
+  "sample_count": 44,
+  "callback_count": 220,
+  "independent_outputs": 220,
+  "root_count": 220,
+  "warmup_ignored": 2,
+  "dom_100": 42,
+  "raw_devfreq100": 164,
+  "raw_total": 164,
+  "stale_temperature": 5,
+  "stale_net": 5
+}

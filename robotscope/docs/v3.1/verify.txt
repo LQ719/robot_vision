@@ -1,0 +1,7 @@
+PASS previous material 112 DB digests 5
+PASS original issues 16 extra A25,A26 Counter({'FIXED_VERIFIED': 19, 'LIMITATION': 6, 'BLOCKED': 1})
+PASS visible 645 entries 959 blocked 242
+PASS offline HTML legacy 75e08dc0a0e74f8a38e194251d3a2bcd9ec66d0637b5bcb69b501447fd1f31ae
+PASS offline HTML public 02bfd5bab596c3c61a96bb0535d11f4bec9abf55c1903d9ad49d766b72c446f7
+PASS capture hashes, ignored raw DB, wire chains, stats, plots and zoom
+PASS regression outcomes and local documentation links

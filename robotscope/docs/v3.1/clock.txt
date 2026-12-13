@@ -1,0 +1,11 @@
+motion planning planning.execution_ms all 5 drawn 5 single 1
+motion planning planning.execution_ms all 1 drawn 1 single 1
+motion planning planning.execution_ms all 1 drawn 1 single 1
+motion control control.execution_ms all 410 drawn 222 single 1
+motion control control.execution_ms all 53 drawn 53 single 1
+motion control control.execution_ms all 83 drawn 83 single 1
+PASS motion monotonic and receipt
+vision vision vision.local_e2e_ms all 50 drawn 50 single 1
+vision ros ros.callback_ms all 43 drawn 43 single 1
+vision ros ros.callback_ms all 3 drawn 3 single 1
+PASS vision monotonic and receipt

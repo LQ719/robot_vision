@@ -1,0 +1,7 @@
+来源	Agent名称	sysfs类型	近邻数	绝对差中位摄氏度	最大绝对差摄氏度
+thermal_zone0	soc-thermal	soc-thermal	44	0.0	0.923
+thermal_zone1	bigcore-thermal	bigcore-thermal	44	0.0	1.846
+thermal_zone2	little-core-thermal	little-core-thermal	44	0.0	2.769
+thermal_zone3	ddr-thermal	ddr-thermal	44	0.0	0.924
+thermal_zone4	npu-thermal	npu-thermal	44	0.0	0.924
+thermal_zone5	gpu-thermal	gpu-thermal	44	0.0	1.846

@@ -14,7 +14,7 @@ _PATHS = {
     "cpu": "system.cpu_pct",
     "mem": "system.mem_pct",
     "available": "system.mem_available",
-    "npu": "hardware.npu.load_pct",
+    # NPU requires coverage, source and age checks in measurements().
     "gpu": "hardware.gpu.load_pct",
     "rtt": "agent.rtt_ms",
     "collect": "agent.collect_ms",
@@ -89,14 +89,8 @@ def distribution(con, sid, args):
         bins = [0] * 16
         q = {}
         ranks = {p: rank(n, p) for p in (50, 95, 99)}
-        for i, (v,) in enumerate(
-            scratch.execute("SELECT value FROM v ORDER BY value"), 1
-        ):
-            j = (
-                0
-                if maximum == minimum
-                else min(15, int((v - minimum) * 16 / (maximum - minimum)))
-            )
+        for i, (v,) in enumerate(scratch.execute("SELECT value FROM v ORDER BY value"), 1):
+            j = 0 if maximum == minimum else min(15, int((v - minimum) * 16 / (maximum - minimum)))
             bins[j] += 1
             for p, idx in ranks.items():
                 if idx == i:

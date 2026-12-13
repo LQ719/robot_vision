@@ -8,16 +8,21 @@ from motion import overlap
 
 def snapshots(con, args):
     where, params = scope(args["session"], args)
+    event = args.get("axis") == "event"
     rows = con.execute(
         "SELECT payload FROM records r WHERE "
         + where
-        + " AND kind='sample' ORDER BY received_ms DESC,id DESC LIMIT 321",
+        + " AND kind='sample' ORDER BY "
+        + ("json_extract(payload,'$.data.mono_ms')" if event else "received_ms")
+        + " DESC,id DESC LIMIT 321",
         params,
     )
     out = []
     for (payload,) in rows:
         r = json.loads(payload)
         d = r["data"]
+        if event and not number(d.get("mono_ms")):
+            continue
         v = measurements(d)
         processes = d.get("processes") or []
         agent = next(
@@ -25,7 +30,9 @@ def snapshots(con, args):
         )
         out.append(
             dict(
-                t=r["received_ms"],
+                t=d["mono_ms"] if event else r["received_ms"],
+                received_ms=r["received_ms"],
+                device_wall_ms=d.get("wall_ms"),
                 mono=d.get("mono_ms"),
                 interval=(d.get("agent") or {}).get("interval_ms"),
                 cpu=v.get("cpu"),
@@ -60,6 +67,7 @@ def lanes(rows):
             start=(s["start_ns"] - origin) / 1e6,
             end=(s["end_ns"] - origin) / 1e6,
             t=s["received_ms"],
+            event_ms=s["start_ns"] / 1e6,
             trace=s["trace_id"],
             seq=s["sequence"],
         )
@@ -116,20 +124,19 @@ def evidence(con, args, spans):
     mono = target["start_ns"] / 1e6
     where, params = scope(args["session"], {k: args[k] for k in ("device", "instance")})
     candidates = []
-    for op, order in (("<=", "DESC"), (">", "ASC")):
-        records = con.execute(
-            f"SELECT payload FROM records r WHERE {where} AND kind='sample' AND received_ms{op}? ORDER BY received_ms {order} LIMIT 3",
-            [*params, at],
-        )
-        for row in records:
-            data = json.loads(row[0])["data"]
-            interval = (data.get("agent") or {}).get("interval_ms")
-            if (
-                number(interval)
-                and number(data.get("mono_ms"))
-                and abs(data["mono_ms"] - mono) <= interval
-            ):
-                candidates.append(data)
+    # Query by the same device/instance's monotonic clock. Delayed batches
+    # can arrive many samples after execution. Exclude snapshots lacking a clock.
+    records = con.execute(
+        f"""SELECT payload FROM records r WHERE {where} AND kind='sample'
+            AND json_type(payload,'$.data.mono_ms') IN ('integer','real')
+            ORDER BY abs(json_extract(payload,'$.data.mono_ms')-?), id LIMIT 3""",
+        [*params, mono],
+    )
+    for row in records:
+        data = json.loads(row[0])["data"]
+        interval = (data.get("agent") or {}).get("interval_ms")
+        if number(interval) and abs(data["mono_ms"] - mono) <= interval:
+            candidates.append(data)
     response = dict(received_ms=at)
     if candidates:
         nearest = min(candidates, key=lambda d: abs(d["mono_ms"] - mono))

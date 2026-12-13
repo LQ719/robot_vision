@@ -1,0 +1,17 @@
+PASS A01 missing source preserves frequency
+PASS GPU real zero
+PASS A01 idle
+PASS A01 arithmetic and real 100
+PASS A01 partial
+PASS A01 malformed
+PASS A01 malformed
+PASS A01 malformed
+PASS A01 malformed
+PASS A01 malformed
+PASS A01 permission denied
+PASS A03 strict syntax
+PASS A02 alias dedup
+PASS A02 distinct nodes not combined
+PASS A02 removal
+PASS A02 distinct thermals
+PASS A02 only alias with different basename

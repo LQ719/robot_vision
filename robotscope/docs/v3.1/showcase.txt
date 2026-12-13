@@ -1,0 +1,2 @@
+PASS 136 vision and ROS 2 profiles against SQLite
+PASS file:///home/cat/robot_vision/robotscope/build-showcase-v31/index.html 20 views, offline playback, pause, step, Trace, zoom, map, photo, detections, 11 experiments, download, mobile, no runtime requests

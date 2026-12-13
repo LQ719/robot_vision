@@ -1,0 +1,52 @@
+{
+  "motion.sqlite": {
+    "samples": 34,
+    "exact_payloads": 34,
+    "wrong_scope_queries": 21,
+    "unexpected": [],
+    "incidents": 0,
+    "gaps": 0,
+    "last_mem": 35.34605525491313,
+    "npu": 100
+  },
+  "vision-long.sqlite": {
+    "samples": 15,
+    "exact_payloads": 15,
+    "wrong_scope_queries": 21,
+    "unexpected": [],
+    "incidents": 0,
+    "gaps": 0,
+    "last_mem": 41.570556921706824,
+    "npu": 100
+  },
+  "vision.sqlite": {
+    "samples": 10,
+    "exact_payloads": 10,
+    "wrong_scope_queries": 21,
+    "unexpected": [],
+    "incidents": 0,
+    "gaps": 0,
+    "last_mem": 43.314071268969556,
+    "npu": 100
+  },
+  "field.sqlite": {
+    "samples": 18953,
+    "exact_payloads": 96,
+    "wrong_scope_queries": 21,
+    "unexpected": [],
+    "incidents": 6,
+    "gaps": 0,
+    "last_mem": 39.48315354960867,
+    "npu": 100
+  },
+  "selfcheck.sqlite": {
+    "samples": 1144,
+    "exact_payloads": 96,
+    "wrong_scope_queries": 21,
+    "unexpected": [],
+    "incidents": 1,
+    "gaps": 0,
+    "last_mem": 30.20567151126641,
+    "npu": 100
+  }
+}

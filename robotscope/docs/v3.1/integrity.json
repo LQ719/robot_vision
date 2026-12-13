@@ -1,0 +1,276 @@
+{
+  "motion.sqlite": {
+    "tables": {
+      "sessions": 1,
+      "devices": 1,
+      "records": 36,
+      "events": 7,
+      "incidents": 0,
+      "incident_records": 0,
+      "artifacts": 0,
+      "spans": 2396
+    },
+    "integrity": [
+      "ok",
+      0
+    ],
+    "counters": {
+      "samples": 34,
+      "interface_rate_checks": 264,
+      "seq_duplicates": 0,
+      "incident_member_wrong_scope": 0,
+      "last_trigger_before_first": 0,
+      "duplicate_span_id": 0
+    },
+    "identical_nonconstant": [
+      [
+        "cpu0.khz",
+        "cpu1.khz"
+      ],
+      [
+        "cpu0.khz",
+        "cpu2.khz"
+      ],
+      [
+        "cpu0.khz",
+        "cpu3.khz"
+      ],
+      [
+        "cpu1.khz",
+        "cpu2.khz"
+      ],
+      [
+        "cpu1.khz",
+        "cpu3.khz"
+      ],
+      [
+        "cpu2.khz",
+        "cpu3.khz"
+      ],
+      [
+        "cpu4.khz",
+        "cpu5.khz"
+      ],
+      [
+        "cpu4.khz",
+        "cpu6.khz"
+      ],
+      [
+        "cpu4.khz",
+        "cpu7.khz"
+      ],
+      [
+        "cpu5.khz",
+        "cpu6.khz"
+      ],
+      [
+        "cpu5.khz",
+        "cpu7.khz"
+      ],
+      [
+        "cpu6.khz",
+        "cpu7.khz"
+      ]
+    ]
+  },
+  "vision-long.sqlite": {
+    "tables": {
+      "profile_settings": 0,
+      "sessions": 1,
+      "devices": 1,
+      "records": 17,
+      "events": 40,
+      "incidents": 0,
+      "incident_records": 0,
+      "artifacts": 0,
+      "spans": 896,
+      "trace_minutes": 11,
+      "trace_guards": 0
+    },
+    "integrity": [
+      "ok",
+      0
+    ],
+    "counters": {
+      "samples": 15,
+      "process.gt_one_core_observations": 1,
+      "interface_rate_checks": 112,
+      "seq_duplicates": 0,
+      "incident_member_wrong_scope": 0,
+      "last_trigger_before_first": 0,
+      "duplicate_span_id": 0
+    },
+    "identical_nonconstant": [
+      [
+        "cpu0.khz",
+        "cpu1.khz"
+      ],
+      [
+        "cpu0.khz",
+        "cpu2.khz"
+      ],
+      [
+        "cpu0.khz",
+        "cpu3.khz"
+      ],
+      [
+        "cpu1.khz",
+        "cpu2.khz"
+      ],
+      [
+        "cpu1.khz",
+        "cpu3.khz"
+      ],
+      [
+        "cpu2.khz",
+        "cpu3.khz"
+      ],
+      [
+        "cpu4.khz",
+        "cpu5.khz"
+      ],
+      [
+        "cpu4.khz",
+        "cpu6.khz"
+      ],
+      [
+        "cpu4.khz",
+        "cpu7.khz"
+      ],
+      [
+        "cpu5.khz",
+        "cpu6.khz"
+      ],
+      [
+        "cpu5.khz",
+        "cpu7.khz"
+      ],
+      [
+        "cpu6.khz",
+        "cpu7.khz"
+      ]
+    ]
+  },
+  "vision.sqlite": {
+    "tables": {
+      "sessions": 1,
+      "devices": 1,
+      "records": 12,
+      "events": 40,
+      "incidents": 0,
+      "incident_records": 0,
+      "artifacts": 0,
+      "spans": 496
+    },
+    "integrity": [
+      "ok",
+      0
+    ],
+    "counters": {
+      "samples": 10,
+      "process.gt_one_core_observations": 1,
+      "interface_rate_checks": 72,
+      "seq_duplicates": 0,
+      "incident_member_wrong_scope": 0,
+      "last_trigger_before_first": 0,
+      "duplicate_span_id": 0
+    },
+    "identical_nonconstant": [
+      [
+        "cpu0.khz",
+        "cpu1.khz"
+      ],
+      [
+        "cpu0.khz",
+        "cpu2.khz"
+      ],
+      [
+        "cpu0.khz",
+        "cpu3.khz"
+      ],
+      [
+        "cpu1.khz",
+        "cpu2.khz"
+      ],
+      [
+        "cpu1.khz",
+        "cpu3.khz"
+      ],
+      [
+        "cpu2.khz",
+        "cpu3.khz"
+      ],
+      [
+        "cpu4.khz",
+        "cpu5.khz"
+      ],
+      [
+        "cpu4.khz",
+        "cpu6.khz"
+      ],
+      [
+        "cpu4.khz",
+        "cpu7.khz"
+      ],
+      [
+        "cpu5.khz",
+        "cpu6.khz"
+      ],
+      [
+        "cpu5.khz",
+        "cpu7.khz"
+      ],
+      [
+        "cpu6.khz",
+        "cpu7.khz"
+      ]
+    ]
+  },
+  "field.sqlite": {
+    "tables": {
+      "sessions": 1,
+      "devices": 1,
+      "records": 18954,
+      "events": 25,
+      "incidents": 6,
+      "incident_records": 584,
+      "artifacts": 0
+    },
+    "integrity": [
+      "ok",
+      0
+    ],
+    "counters": {
+      "samples": 18953,
+      "interface_rate_checks": 151616,
+      "memory_change_screen_25pp_s": 2,
+      "seq_duplicates": 0,
+      "incident_member_wrong_scope": 0,
+      "last_trigger_before_first": 0
+    },
+    "identical_nonconstant": []
+  },
+  "selfcheck.sqlite": {
+    "tables": {
+      "sessions": 1,
+      "devices": 1,
+      "records": 1146,
+      "events": 6,
+      "incidents": 1,
+      "incident_records": 91,
+      "artifacts": 0
+    },
+    "integrity": [
+      "ok",
+      0
+    ],
+    "counters": {
+      "samples": 1144,
+      "interface_rate_checks": 9144,
+      "seq_duplicates": 0,
+      "incident_member_wrong_scope": 0,
+      "last_trigger_before_first": 0
+    },
+    "identical_nonconstant": []
+  }
+}

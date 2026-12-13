@@ -80,15 +80,18 @@ class SystemStats:
                     ).stdout
                 except (OSError, subprocess.SubprocessError):
                     self.allow_sudo = False
-        cores = {name: int(val) for name, val in re.findall(r"(Core\d+)\s*:\s*(\d+)%", raw)}
-        load = np.mean(list(cores.values())) if cores else None
-        source = "rknpu/debugfs" if cores else None
-        if load is None:
-            try:
-                load = float(self.load.read_text().split("@")[0])
-                source = "devfreq/load"
-            except (ValueError, OSError):
-                pass
+        parts = re.findall(r"(Core\d+)\s*:\s*(\d+)%", raw)
+        cores = {name: int(val) for name, val in parts if len(val) <= 3 and int(val) <= 100}
+        try:
+            irq = (self.load.parent / "device/of_node/interrupt-names").read_bytes()
+            count = len(re.findall(rb"npu\d+_irq\x00", irq))
+        except OSError:
+            count = 0
+        complete = (count and count == len(parts) == len(cores)
+                    and set(cores) == {f"Core{i}" for i in range(count)}
+                    and re.fullmatch(r"\s*NPU load:\s*(?:Core\d+:\s*\d+%,\s*)+", raw))
+        load = np.mean(list(cores.values())) if complete else None
+        source = "rknpu/debugfs" if complete else None
         memory = psutil.virtual_memory()
         self.values = {
             "cpu_temp_c": temp("soc-thermal"),

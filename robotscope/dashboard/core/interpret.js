@@ -153,9 +153,9 @@ export function interpret(c) {
         " ms"
       : "未收到新鲜的视觉结果",
     accelerator: !valid(d.hardware?.npu?.load_pct)
-      ? "未取得 NPU 驱动负载"
+      ? "未取得可信 NPU 分核负载"
       : fmt(d.hardware.npu.load_pct) +
-        "% 驱动负载 · " +
+        "% 平均核心负载 · " +
         (source
           ? "同源推理 P95 " +
             fmt(v.inference_p95_ms) +

@@ -1,0 +1,53 @@
+{
+  "motion.sqlite": {
+    "sessions": "CREATE TABLE sessions (\n id TEXT PRIMARY KEY, started_ms INTEGER NOT NULL, ended_ms INTEGER, state TEXT NOT NULL, reason TEXT)",
+    "devices": "CREATE TABLE devices (\n session TEXT REFERENCES sessions ON DELETE CASCADE, device TEXT, instance TEXT, metadata TEXT,\n PRIMARY KEY(session,device,instance))",
+    "records": "CREATE TABLE records (\n session TEXT REFERENCES sessions ON DELETE CASCADE, id INTEGER, device TEXT, instance TEXT,\n received_ms INTEGER, kind TEXT, seq INTEGER, payload TEXT NOT NULL, PRIMARY KEY(session,id))",
+    "events": "CREATE TABLE events (\n session TEXT, id INTEGER, ordinal INTEGER, device TEXT, at_ms INTEGER, level TEXT, type TEXT, pid INTEGER,\n detail TEXT, PRIMARY KEY(session,id,ordinal), FOREIGN KEY(session,id) REFERENCES records ON DELETE CASCADE)",
+    "incidents": "CREATE TABLE incidents (\n incident_id TEXT PRIMARY KEY, session TEXT REFERENCES sessions ON DELETE CASCADE, device TEXT, instance TEXT,\n first_id INTEGER, last_trigger_id INTEGER, at_ms INTEGER, state TEXT, triggers TEXT)",
+    "incident_records": "CREATE TABLE incident_records (\n incident_id TEXT REFERENCES incidents ON DELETE CASCADE, session TEXT, id INTEGER, PRIMARY KEY(incident_id,id),\n FOREIGN KEY(session,id) REFERENCES records ON DELETE CASCADE)",
+    "artifacts": "CREATE TABLE artifacts (\n session TEXT REFERENCES sessions ON DELETE CASCADE, device TEXT, at_ms INTEGER, tool TEXT, path TEXT,\n incident_id TEXT REFERENCES incidents ON DELETE SET NULL)",
+    "spans": "CREATE TABLE spans(\n session TEXT REFERENCES sessions ON DELETE CASCADE, device TEXT, instance TEXT,\n process TEXT, trace TEXT, span TEXT, received_ms INTEGER, pipeline TEXT,\n start_ns INTEGER, payload TEXT NOT NULL,\n UNIQUE(session,device,instance,process,trace,span))"
+  },
+  "vision-long.sqlite": {
+    "profile_settings": "CREATE TABLE profile_settings(session TEXT PRIMARY KEY REFERENCES sessions ON DELETE CASCADE, settings TEXT NOT NULL)",
+    "sessions": "CREATE TABLE sessions (\n id TEXT PRIMARY KEY, started_ms INTEGER NOT NULL, ended_ms INTEGER, state TEXT NOT NULL, reason TEXT)",
+    "devices": "CREATE TABLE devices (\n session TEXT REFERENCES sessions ON DELETE CASCADE, device TEXT, instance TEXT, metadata TEXT,\n PRIMARY KEY(session,device,instance))",
+    "records": "CREATE TABLE records (\n session TEXT REFERENCES sessions ON DELETE CASCADE, id INTEGER, device TEXT, instance TEXT,\n received_ms INTEGER, kind TEXT, seq INTEGER, payload TEXT NOT NULL, PRIMARY KEY(session,id))",
+    "events": "CREATE TABLE events (\n session TEXT, id INTEGER, ordinal INTEGER, device TEXT, at_ms INTEGER, level TEXT, type TEXT, pid INTEGER,\n detail TEXT, PRIMARY KEY(session,id,ordinal), FOREIGN KEY(session,id) REFERENCES records ON DELETE CASCADE)",
+    "incidents": "CREATE TABLE incidents (\n incident_id TEXT PRIMARY KEY, session TEXT REFERENCES sessions ON DELETE CASCADE, device TEXT, instance TEXT,\n first_id INTEGER, last_trigger_id INTEGER, at_ms INTEGER, state TEXT, triggers TEXT)",
+    "incident_records": "CREATE TABLE incident_records (\n incident_id TEXT REFERENCES incidents ON DELETE CASCADE, session TEXT, id INTEGER, PRIMARY KEY(incident_id,id),\n FOREIGN KEY(session,id) REFERENCES records ON DELETE CASCADE)",
+    "artifacts": "CREATE TABLE artifacts (\n session TEXT REFERENCES sessions ON DELETE CASCADE, device TEXT, at_ms INTEGER, tool TEXT, path TEXT,\n incident_id TEXT REFERENCES incidents ON DELETE SET NULL)",
+    "spans": "CREATE TABLE spans(\n session TEXT REFERENCES sessions ON DELETE CASCADE, device TEXT, instance TEXT,\n process TEXT, trace TEXT, span TEXT, received_ms INTEGER, pipeline TEXT,\n start_ns INTEGER, payload TEXT NOT NULL,\n UNIQUE(session,device,instance,process,trace,span))",
+    "trace_minutes": "CREATE TABLE trace_minutes(\n session TEXT REFERENCES sessions ON DELETE CASCADE,device TEXT,instance TEXT,minute INTEGER,\n workload TEXT,metric TEXT,n INTEGER,total_ns REAL,peak_ns INTEGER,\n PRIMARY KEY(session,device,instance,minute,workload,metric))",
+    "trace_guards": "CREATE TABLE trace_guards(\n incident TEXT PRIMARY KEY REFERENCES incidents ON DELETE CASCADE,session TEXT,device TEXT,\n instance TEXT,begin_ms INTEGER,end_ms INTEGER)"
+  },
+  "vision.sqlite": {
+    "sessions": "CREATE TABLE sessions (\n id TEXT PRIMARY KEY, started_ms INTEGER NOT NULL, ended_ms INTEGER, state TEXT NOT NULL, reason TEXT)",
+    "devices": "CREATE TABLE devices (\n session TEXT REFERENCES sessions ON DELETE CASCADE, device TEXT, instance TEXT, metadata TEXT,\n PRIMARY KEY(session,device,instance))",
+    "records": "CREATE TABLE records (\n session TEXT REFERENCES sessions ON DELETE CASCADE, id INTEGER, device TEXT, instance TEXT,\n received_ms INTEGER, kind TEXT, seq INTEGER, payload TEXT NOT NULL, PRIMARY KEY(session,id))",
+    "events": "CREATE TABLE events (\n session TEXT, id INTEGER, ordinal INTEGER, device TEXT, at_ms INTEGER, level TEXT, type TEXT, pid INTEGER,\n detail TEXT, PRIMARY KEY(session,id,ordinal), FOREIGN KEY(session,id) REFERENCES records ON DELETE CASCADE)",
+    "incidents": "CREATE TABLE incidents (\n incident_id TEXT PRIMARY KEY, session TEXT REFERENCES sessions ON DELETE CASCADE, device TEXT, instance TEXT,\n first_id INTEGER, last_trigger_id INTEGER, at_ms INTEGER, state TEXT, triggers TEXT)",
+    "incident_records": "CREATE TABLE incident_records (\n incident_id TEXT REFERENCES incidents ON DELETE CASCADE, session TEXT, id INTEGER, PRIMARY KEY(incident_id,id),\n FOREIGN KEY(session,id) REFERENCES records ON DELETE CASCADE)",
+    "artifacts": "CREATE TABLE artifacts (\n session TEXT REFERENCES sessions ON DELETE CASCADE, device TEXT, at_ms INTEGER, tool TEXT, path TEXT,\n incident_id TEXT REFERENCES incidents ON DELETE SET NULL)",
+    "spans": "CREATE TABLE spans(\n session TEXT REFERENCES sessions ON DELETE CASCADE, device TEXT, instance TEXT,\n process TEXT, trace TEXT, span TEXT, received_ms INTEGER, pipeline TEXT,\n start_ns INTEGER, payload TEXT NOT NULL,\n UNIQUE(session,device,instance,process,trace,span))"
+  },
+  "field.sqlite": {
+    "sessions": "CREATE TABLE sessions (\n id TEXT PRIMARY KEY, started_ms INTEGER NOT NULL, ended_ms INTEGER, state TEXT NOT NULL, reason TEXT)",
+    "devices": "CREATE TABLE devices (\n session TEXT REFERENCES sessions ON DELETE CASCADE, device TEXT, instance TEXT, metadata TEXT,\n PRIMARY KEY(session,device,instance))",
+    "records": "CREATE TABLE records (\n session TEXT REFERENCES sessions ON DELETE CASCADE, id INTEGER, device TEXT, instance TEXT,\n received_ms INTEGER, kind TEXT, seq INTEGER, payload TEXT NOT NULL, PRIMARY KEY(session,id))",
+    "events": "CREATE TABLE events (\n session TEXT, id INTEGER, ordinal INTEGER, device TEXT, at_ms INTEGER, level TEXT, type TEXT, pid INTEGER,\n detail TEXT, PRIMARY KEY(session,id,ordinal), FOREIGN KEY(session,id) REFERENCES records ON DELETE CASCADE)",
+    "incidents": "CREATE TABLE incidents (\n incident_id TEXT PRIMARY KEY, session TEXT REFERENCES sessions ON DELETE CASCADE, device TEXT, instance TEXT,\n first_id INTEGER, last_trigger_id INTEGER, at_ms INTEGER, state TEXT, triggers TEXT)",
+    "incident_records": "CREATE TABLE incident_records (\n incident_id TEXT REFERENCES incidents ON DELETE CASCADE, session TEXT, id INTEGER, PRIMARY KEY(incident_id,id),\n FOREIGN KEY(session,id) REFERENCES records ON DELETE CASCADE)",
+    "artifacts": "CREATE TABLE artifacts (\n session TEXT REFERENCES sessions ON DELETE CASCADE, device TEXT, at_ms INTEGER, tool TEXT, path TEXT,\n incident_id TEXT REFERENCES incidents ON DELETE SET NULL)"
+  },
+  "selfcheck.sqlite": {
+    "sessions": "CREATE TABLE sessions (\n id TEXT PRIMARY KEY, started_ms INTEGER NOT NULL, ended_ms INTEGER, state TEXT NOT NULL, reason TEXT)",
+    "devices": "CREATE TABLE devices (\n session TEXT REFERENCES sessions ON DELETE CASCADE, device TEXT, instance TEXT, metadata TEXT,\n PRIMARY KEY(session,device,instance))",
+    "records": "CREATE TABLE records (\n session TEXT REFERENCES sessions ON DELETE CASCADE, id INTEGER, device TEXT, instance TEXT,\n received_ms INTEGER, kind TEXT, seq INTEGER, payload TEXT NOT NULL, PRIMARY KEY(session,id))",
+    "events": "CREATE TABLE events (\n session TEXT, id INTEGER, ordinal INTEGER, device TEXT, at_ms INTEGER, level TEXT, type TEXT, pid INTEGER,\n detail TEXT, PRIMARY KEY(session,id,ordinal), FOREIGN KEY(session,id) REFERENCES records ON DELETE CASCADE)",
+    "incidents": "CREATE TABLE incidents (\n incident_id TEXT PRIMARY KEY, session TEXT REFERENCES sessions ON DELETE CASCADE, device TEXT, instance TEXT,\n first_id INTEGER, last_trigger_id INTEGER, at_ms INTEGER, state TEXT, triggers TEXT)",
+    "incident_records": "CREATE TABLE incident_records (\n incident_id TEXT REFERENCES incidents ON DELETE CASCADE, session TEXT, id INTEGER, PRIMARY KEY(incident_id,id),\n FOREIGN KEY(session,id) REFERENCES records ON DELETE CASCADE)",
+    "artifacts": "CREATE TABLE artifacts (\n session TEXT REFERENCES sessions ON DELETE CASCADE, device TEXT, at_ms INTEGER, tool TEXT, path TEXT,\n incident_id TEXT REFERENCES incidents ON DELETE SET NULL)"
+  }
+}

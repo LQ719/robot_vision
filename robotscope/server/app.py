@@ -54,6 +54,8 @@ for asset in (
     "components/correlation.js",
     "core/store.js",
     "core/metrics.js",
+    "core/pairing.js",
+    "core/quality.js",
     "components/ui.js",
     "components/tables.js",
     "components/charts.js",
@@ -166,7 +168,7 @@ class Handler(BaseHTTPRequestHandler):
                     session=w.session if w else None,
                     mode="live" if w else "history",
                     server_ms=wall_ms(),
-                    version="3.0",
+                    version="3.1",
                     settings=getattr(self.server, "settings", {}),
                     db=str(self.server.path),
                     storage=w.status() if w else None,
@@ -255,7 +257,7 @@ class Handler(BaseHTTPRequestHandler):
                     )
                 }
                 report.update(
-                    product="RobotScope 3.0",
+                    product="RobotScope 3.1",
                     generated_ms=wall_ms(),
                     triggers=json.loads(data["triggers"]),
                     source="SQLite incident_records / records",
@@ -402,6 +404,7 @@ def run(options):
         post_s=None if options.history else options.post,
         max_mib=None if options.history else options.max_mib,
         wire_version=1,
+        stale_periods=getattr(options, "stale_periods", 3),
     )
     http.override = policy if options.history else None
     http.path, http.writer, http.hub = path, None, None
@@ -493,6 +496,7 @@ def main():
     p.add_argument("--db", type=Path, default=ROOT / "data/history.sqlite")
     p.add_argument("--lab-root", type=Path, default=ROOT / "data/lab")
     p.add_argument("--latency-config", type=Path)
+    p.add_argument("--stale-periods", type=int, choices=range(1, 31), default=3, help="实时值过期的采样周期数")
     p.add_argument("--history", action="store_true")
     p.add_argument("--mission-root", type=Path, default=ROOT.parent / "ros2_ws/exploration_runs")
     p.add_argument("--preview-root", type=Path)

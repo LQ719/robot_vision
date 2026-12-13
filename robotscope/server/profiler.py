@@ -46,9 +46,7 @@ def identity(s):
 
 def metric(s):
     pipe = s["pipeline"]
-    return (
-        ("vision" if pipe in ("preview", "fusion") else pipe) + "." + s["stage"] + "_ms"
-    )
+    return ("vision" if pipe in ("preview", "fusion") else pipe) + "." + s["stage"] + "_ms"
 
 
 def values(s):
@@ -71,8 +69,7 @@ def compact(points):
         ids = range(len(chunk))
         key = lambda i: chunk[i]["v"]
         result.extend(
-            chunk[i]
-            for i in sorted({0, len(chunk) - 1, min(ids, key=key), max(ids, key=key)})
+            chunk[i] for i in sorted({0, len(chunk) - 1, min(ids, key=key), max(ids, key=key)})
         )
     return result
 
@@ -86,9 +83,7 @@ def project(key, series, budgets):
         + PRIMARY.get(pipe, "execution")
         + "_ms"
     )
-    targets = {
-        x for x, s in series.get("control.target_period_ms", []) if number(x) and x > 0
-    }
+    targets = {x for x, s in series.get("control.target_period_ms", []) if number(x) and x > 0}
 
     def limit(k):
         if k in budgets:
@@ -102,16 +97,12 @@ def project(key, series, budgets):
     }
     rates = {}
     if "vision.local_e2e_ms" in stats:
-        rates["vision.deadline_miss_rate"] = stats["vision.local_e2e_ms"][
-            "deadline_miss_rate"
-        ]
+        rates["vision.deadline_miss_rate"] = stats["vision.local_e2e_ms"]["deadline_miss_rate"]
     if "control.deadline_miss" in stats:
         rates["control.deadline_miss_rate"] = stats["control.deadline_miss"]["mean"]
     active = [k for k, v in stats.items() if v["n"]]
     primary = (
-        preferred
-        if preferred in active
-        else next((k for k in active if k.endswith("_ms")), None)
+        preferred if preferred in active else next((k for k in active if k.endswith("_ms")), None)
     )
     return dict(
         id=group,
@@ -127,9 +118,19 @@ def project(key, series, budgets):
     )
 
 
+def event_time(s):
+    if s.get("clock_domain") == "monotonic" and type(s.get("start_ns")) is int:
+        return s["start_ns"] / 1e6
+    return None
+
+
 def point(s, v):
     return dict(
-        t=s["received_ms"],
+        t=s.get("_axis_ms", s["received_ms"]),
+        received_ms=s["received_ms"],
+        event_ms=event_time(s),
+        end_ms=s["end_ns"] / 1e6 if event_time(s) is not None and "end_ns" in s else None,
+        clock_domain=s.get("clock_domain"),
         v=v,
         trace=s["trace_id"],
         span=s["span_id"],
@@ -143,10 +144,19 @@ def profile(con, args, override=None):
     rows = traces.read(con, {**args, "limit": MAX_ROWS + 1})
     truncated = len(rows) > MAX_ROWS
     rows = rows[:MAX_ROWS]
+    event = args.get("axis") == "event"
+    if event and any(event_time(s) is None for s in rows):
+        return dict(
+            groups=[],
+            window=[],
+            truncated=truncated,
+            axis="unavailable",
+            reason="时钟域缺失，无法重建业务时间轴",
+        )
+    for s in rows:
+        s["_axis_ms"] = event_time(s) if event else s["received_ms"]
     policy = None
-    if con.execute(
-        "SELECT 1 FROM sqlite_master WHERE name='profile_settings'"
-    ).fetchone():
+    if con.execute("SELECT 1 FROM sqlite_master WHERE name='profile_settings'").fetchone():
         row = con.execute(
             "SELECT settings FROM profile_settings WHERE session=?", (args["session"],)
         ).fetchone()
@@ -180,28 +190,23 @@ def profile(con, args, override=None):
             lookup[g["id"]] = series
     groups.sort(
         key=lambda g: (
-            list(PRIMARY).index(g["pipeline"])
-            if g["pipeline"] in PRIMARY
-            else len(PRIMARY)
+            list(PRIMARY).index(g["pipeline"]) if g["pipeline"] in PRIMARY else len(PRIMARY)
         )
     )
     response = dict(
         groups=groups,
         truncated=truncated,
-        window=[rows[-1]["received_ms"], rows[0]["received_ms"]] if rows else [],
+        axis="event" if event else "received",
+        window=[rows[-1]["_axis_ms"], rows[0]["_axis_ms"]] if rows else [],
         override=bool((override or {}).get("budgets_ms")),
         detail_every=(policy or {}).get("detail_every", 1),
     )
     if args.get("context") in ("resource", "monitor", "ros", "control"):
-        response["resources"], response["sample_limit"] = correlation.snapshots(
-            con, args
-        )
+        response["resources"], response["sample_limit"] = correlation.snapshots(con, args)
     if args.get("context") == "resource":
         response["lanes"] = correlation.lanes(rows)
     available = [
-        g
-        for g in groups
-        if not args.get("view") or g["pipeline"] in args["view"].split(",")
+        g for g in groups if not args.get("view") or g["pipeline"] in args["view"].split(",")
     ]
     if not available:
         return response
@@ -215,7 +220,7 @@ def profile(con, args, override=None):
             for p in compact(
                 sorted(
                     [
-                        dict(t=s["received_ms"], v=v)
+                        dict(t=s["_axis_ms"], v=v)
                         for v, s in series.get("vision.queue_length", [])
                         if number(v)
                     ],
@@ -247,13 +252,9 @@ def profile(con, args, override=None):
     )[:50]
     response["lines"] = {}
     for k, items in series.items():
-        if (
-            k != mid
-            and REGISTRY[mid]["unit"] == REGISTRY[k]["unit"]
-            and focus["stats"][k]["n"]
-        ):
+        if k != mid and REGISTRY[mid]["unit"] == REGISTRY[k]["unit"] and focus["stats"][k]["n"]:
             pts = sorted(
-                ({"t": s["received_ms"], "v": x} for x, s in items if number(x)),
+                ({"t": s["_axis_ms"], "v": x} for x, s in items if number(x)),
                 key=lambda p: p["t"],
             )
             response["lines"][k] = [[p["t"], p["v"]] for p in compact(pts)]

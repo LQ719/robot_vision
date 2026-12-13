@@ -1,3 +1,4 @@
+import { effectiveData } from "./quality.js";
 import { instanceKey, interval } from "./metrics.js";
 
 export const S = {
@@ -36,6 +37,9 @@ export const S = {
   level: "",
   collection: null,
   loading: false,
+  stalePeriods: 3,
+  requestFailed: false,
+  streamFailed: false,
   error: "",
 };
 export const nowServer = () => S.syncWall + performance.now() - S.syncPerf;
@@ -133,6 +137,16 @@ export function context() {
     (r) => bounds.from == null || r.received_ms >= bounds.from,
   );
   const age = last ? time - last.received_ms : null;
+  const tail = S.paused ? S.frozenTail : b?.tail;
+  const disconnected = live && ["disconnected", "stopped"].includes(tail?.kind);
+  const failed = live && !S.paused && (S.requestFailed || S.streamFailed);
+  const stale =
+    !!last &&
+    (disconnected ||
+      failed ||
+      age < 0 ||
+      age > S.stalePeriods * interval(last));
+  const data = stale ? {} : effectiveData(last?.data, age ?? 0);
   return {
     last,
     rows,
@@ -141,12 +155,19 @@ export function context() {
     bounds,
     age,
     live,
-    tail: S.paused ? S.frozenTail : b?.tail,
-    stale: last && age > 3 * interval(last),
+    tail,
+    stale,
+    quality: failed
+      ? "request_failed"
+      : stale
+        ? "stale"
+        : last
+          ? "valid"
+          : "missing",
     events: S.events.filter(
       (e) => e.at_ms <= time && (!bounds.from || e.at_ms >= bounds.from),
     ),
     incidents: S.incidents.filter((i) => i.at_ms <= time),
-    data: last && age > 3 * interval(last) ? {} : last?.data || {},
+    data,
   };
 }

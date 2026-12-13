@@ -1,0 +1,14 @@
+库	业务字段	数量	相符	独算最小	独算最大
+motion	max_observed_ms	546	546	0.007006	2.70425
+motion	execution_overrun	546	546	0	0
+motion	period_overrun	543	543	0	1
+vision-long	inference_share	90	90	0.1403845084638257	0.5616285342448867
+vision-long	preprocess_share	90	90	0.045550041165177545	0.1488225589458991
+vision-long	postprocess_share	90	90	0.05460279108218012	0.2310356032544876
+vision-long	latest_age_ms	90	90	81.032405	197.448101
+vision-long	frame_drop_rate	90	90	0.0	0.4
+vision	inference_share	50	50	0.2060519101292117	0.5599684510128017
+vision	preprocess_share	50	50	0.05539544259252801	0.17415010063078737
+vision	postprocess_share	50	50	0.06684534137738984	0.22102502982048577
+vision	latest_age_ms	50	50	89.284118	231.000104
+vision	frame_drop_rate	50	50	0.0	0.4166666666666667

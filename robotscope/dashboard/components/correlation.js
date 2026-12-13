@@ -71,6 +71,7 @@ function timeline(root, lanes, inspect) {
         " · " +
         fmt(s.end - s.start, 4) +
         " ms · " +
+        "接收 " +
         clock(s.t);
     const node = shape(chart, "rect", {
       x: 165 + (s.start / limit) * 875,
@@ -151,7 +152,8 @@ export function correlations(root, tab, d, charts, inspect, cursor) {
     graph(items, {
       from,
       to,
-      cursor,
+      axis: d.axis,
+      cursor: d.axis === "event" ? null : cursor,
       digits: 4,
       seek: (t) => {
         if (d.points?.length)
@@ -174,7 +176,7 @@ export function correlations(root, tab, d, charts, inspect, cursor) {
       root,
       "监控自身开销",
       12,
-      last ? "采集快照 · " + clock(last.t) : "暂无有效样本",
+      last ? "采集快照 · " + clock(last.received_ms ?? last.t) : "暂无有效样本",
     );
     const cards = el("div", "scores");
     box.append(cards);

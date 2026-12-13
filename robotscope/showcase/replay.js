@@ -2,16 +2,88 @@
 const D = globalThis.robotScopeArchive;
 const inRange = (t, q) => t >= (q.from ?? -Infinity) && t <= (q.to ?? Infinity);
 const samples = (q) => D.samples.filter((r) => inRange(r.received_ms, q));
-const number = Number.isFinite;
+const number = (x) => Number.isFinite(x) && Math.abs(x) < 1e140;
+const severity = (k, v) => (k === "control.jitter_ms" ? Math.abs(v) : v);
+const byEvent = (q) => q.axis === "event";
+const selectedTime = (p, q) =>
+  inRange(p.received_ms ?? p.t, q) &&
+  (!byEvent(q) ||
+    (number(p.event_ms) &&
+      p.event_ms >= (q.event_from ?? -Infinity) &&
+      p.event_ms <= (q.event_to ?? Infinity)));
+
+function compact(items) {
+  if (items.length <= 320) return items;
+  const size = Math.ceil(items.length / 80),
+    out = [];
+  for (let i = 0; i < items.length; i += size) {
+    const batch = items.slice(i, i + size),
+      values = batch.map((p) => p.v);
+    const keep = new Set([
+      0,
+      batch.length - 1,
+      values.indexOf(Math.min(...values)),
+      values.indexOf(Math.max(...values)),
+    ]);
+    for (const j of [...keep].sort((a, b) => a - b)) out.push(batch[j]);
+  }
+  return out;
+}
+
+function validate(endpoint, q) {
+  const device = D.devices?.[0];
+  for (const k of ["session", "device", "instance"]) {
+    if (q[k] != null && q[k] !== "" && q[k] !== device?.[k])
+      throw new Error("所选设备或会话与公开归档不匹配");
+  }
+  for (const k of ["task", "task_id", "mission_id"]) {
+    if (
+      q[k] != null &&
+      q[k] !== "" &&
+      (!["mission", "detections"].includes(endpoint) || q[k] !== D.mission?.id)
+    )
+      throw new Error("当前遥测未收录该任务");
+  }
+  if (
+    ["mission", "detections"].includes(endpoint) &&
+    (q.id !== D.mission?.id || q.session || q.device || q.instance)
+  )
+    throw new Error("独立任务身份不匹配");
+  for (const [a, b] of [
+    ["from", "to"],
+    ["event_from", "event_to"],
+  ]) {
+    for (const k of [a, b])
+      if (q[k] != null && !number(q[k])) throw new Error("无效时间范围");
+    if (q[a] != null && q[b] != null && q[a] > q[b])
+      throw new Error("起始时间晚于结束时间");
+  }
+}
 const urls = new Map();
 
 export function publicAsset(endpoint, q) {
+  if (
+    !["experiment-asset", "mission-asset"].includes(endpoint) ||
+    (endpoint === "mission-asset" &&
+      (q.id !== D.mission?.id ||
+        !["map", "trajectory", "room", "photo"].includes(q.kind))) ||
+    (endpoint === "experiment-asset" &&
+      !D.experiments.some(
+        (g) => g.id === q.id && g.files.some((f) => f.name === q.file),
+      ))
+  )
+    throw new Error("附件未公开或任务不匹配");
   const key =
     endpoint === "experiment-asset"
       ? q.id + "/" + q.file
       : q.kind === "photo"
         ? "photo/" + q.object
         : q.kind;
+  if (
+    !Object.hasOwn(D.assets, key) ||
+    key.split("/").some((part) => [".", "..", ""].includes(part))
+  )
+    throw new Error("当前归档未公开该附件");
   if (!urls.has(key)) {
     const [, mime, bytes] = D.assets[key];
     const data = Uint8Array.from(atob(bytes), (c) => c.charCodeAt(0));
@@ -98,7 +170,7 @@ function events(q) {
 
 // The original server's full-window statistics are packaged unchanged. Recompute
 // only a custom zoom window using its nearest-rank and 16-bin conventions.
-function stats(points, base) {
+export function stats(points, base, mid) {
   const values = points
     .map((p) => p.v)
     .filter(number)
@@ -115,11 +187,11 @@ function stats(points, base) {
     const delta = x - mean;
     mean += delta / (i + 1);
     m2 += delta * (x - mean);
-    if (base.budget_ms != null && x > base.budget_ms) high++;
+    if (base.budget_ms != null && severity(mid, x) > base.budget_ms) high++;
     bins[Math.min(15, Math.floor(((x - min) * 16) / (max - min || 1)))]++;
   });
   if (n)
-    for (const p of [50, 90, 95, 99])
+    for (const p of n >= 1000 ? [50, 90, 95, 99, 99.9] : [50, 90, 95, 99])
       percentiles[p] = values[Math.ceil((n * p) / 100) - 1];
   return {
     ...base,
@@ -131,6 +203,7 @@ function stats(points, base) {
     missing: points.length - n,
     bins,
     percentiles,
+    violations: n && base.budget_ms != null ? high : null,
     deadline_miss_rate: n && base.budget_ms != null ? high / n : null,
   };
 }
@@ -142,7 +215,10 @@ for (const { spans } of Object.values(D.profile.chains)) {
   const parents = new Map(
     spans
       .filter((s) => s.pipeline === "vision" && s.stage === "publish")
-      .map((s) => [s.parent_span_id, s.received_ms]),
+      .map((s) => [
+        s.parent_span_id,
+        { received_ms: s.received_ms, event_ms: s.start_ns / 1e6 },
+      ]),
   );
   for (const s of spans)
     if (
@@ -154,7 +230,13 @@ for (const { spans } of Object.values(D.profile.chains)) {
 }
 function profile(q) {
   const { model, series } = D.profile;
-  const resources = model.resources.filter((r) => inRange(r.t, q));
+  const resources = model.resources
+    .filter(
+      (r) =>
+        inRange(r.received_ms ?? r.t, q) && (!byEvent(q) || number(r.mono)),
+    )
+    .map((r) => (byEvent(q) ? { ...r, t: r.mono } : r))
+    .sort((a, b) => a.t - b.t);
   if (q.context === "monitor") {
     const minutes = D.profile.minutes.filter(
       (r) =>
@@ -163,7 +245,7 @@ function profile(q) {
     );
     return { groups: [], resources, sample_limit: false, minutes };
   }
-  const all = q.from == null && q.to == null,
+  const all = q.from == null && q.to == null && !byEvent(q),
     groups = [],
     byId = {};
   let start = Infinity,
@@ -172,16 +254,17 @@ function profile(q) {
     const selected = {},
       summary = {};
     for (const [k, values] of Object.entries(series[g.id])) {
-      const points = all
-        ? values
-        : values.filter(
-            (p) =>
-              inRange(p.t, q) &&
-              (k !== "ros.publish_to_receive_ms" ||
-                inRange(published.get(p.span), q)),
-          );
+      const points = values
+        .filter(
+          (p) =>
+            selectedTime(p, q) &&
+            (k !== "ros.publish_to_receive_ms" ||
+              (published.has(p.span) &&
+                selectedTime(published.get(p.span), q))),
+        )
+        .map((p) => ({ ...p, t: byEvent(q) ? p.event_ms : p.t }));
       if (!points.length) continue;
-      const s = (summary[k] = all ? g.stats[k] : stats(points, g.stats[k]));
+      const s = (summary[k] = all ? g.stats[k] : stats(points, g.stats[k], k));
       if (s.n) {
         selected[k] = points
           .filter((p) => number(p.v))
@@ -195,11 +278,19 @@ function profile(q) {
       : Object.keys(selected).find((k) => k.endsWith("_ms"));
     if (!primary) continue;
     byId[g.id] = selected;
-    groups.push({ ...g, primary, stats: summary });
+    const rates = {};
+    if (summary["vision.local_e2e_ms"])
+      rates["vision.deadline_miss_rate"] =
+        summary["vision.local_e2e_ms"].deadline_miss_rate;
+    if (summary["control.deadline_miss"])
+      rates["control.deadline_miss_rate"] =
+        summary["control.deadline_miss"].mean;
+    groups.push({ ...g, primary, stats: summary, rates });
   }
   const result = {
     groups,
     resources,
+    axis: byEvent(q) ? "event" : "received",
     window: groups.length ? [start, end] : [],
     detail_every: model.detail_every,
     override: false,
@@ -207,7 +298,7 @@ function profile(q) {
     sample_limit: false,
   };
   if (q.context === "resource") {
-    result.lanes = model.lanes.filter((p) => inRange(p.t, q));
+    result.lanes = model.lanes.filter((p) => selectedTime(p, q));
     const offset = result.lanes[0]?.start ?? 0;
     result.lanes = result.lanes.map((p) => ({
       ...p,
@@ -230,12 +321,12 @@ function profile(q) {
     .filter(
       (p) =>
         p.v >= s.percentiles["95"] ||
-        (s.budget_ms != null && p.v > s.budget_ms),
+        (s.budget_ms != null && severity(metric, p.v) > s.budget_ms),
     )
-    .sort((a, b) => b.v - a.v)
+    .sort((a, b) => severity(metric, b.v) - severity(metric, a.v))
     .slice(0, 50);
   const lines = {};
-  const line = (items) => items.map((p) => [p.t, p.v]);
+  const line = (items) => compact(items).map((p) => [p.t, p.v]);
   for (const [k, values] of Object.entries(rows)) {
     if (
       k !== metric &&
@@ -247,7 +338,7 @@ function profile(q) {
     ...result,
     group: group.id,
     metric,
-    points,
+    points: compact(points),
     lines,
     normal,
     tail,
@@ -256,13 +347,15 @@ function profile(q) {
 }
 
 function lookup(endpoint, q) {
+  validate(endpoint, q);
   switch (endpoint) {
     case "status":
       return {
         mode: "history",
         session: null,
         server_ms: Date.now(),
-        version: "3.0",
+        version: "3.1",
+        public_archive: true,
         db: "vision.sqlite",
         settings: {
           wire_version: 1,
@@ -279,9 +372,9 @@ function lookup(endpoint, q) {
     case "experiments":
       return D.experiments;
     case "experiment":
-      return D.tables[q.id + "/" + q.file];
+      return D.tables[q.id + "/" + q.file] ?? null;
     case "lab":
-      return q.id ? D.runs[q.id] : D.lab;
+      return q.id ? (Object.hasOwn(D.runs, q.id) ? D.runs[q.id] : null) : D.lab;
     case "missions":
       return D.missions;
     case "mission":
@@ -315,7 +408,7 @@ function lookup(endpoint, q) {
     case "traces": {
       const { chains, evidence } = D.profile;
       const chain = Object.hasOwn(chains, q.trace) && chains[q.trace];
-      if (!chain)
+      if (!chain || !chain.spans.some((s) => inRange(s.received_ms, q)))
         return {
           complete: false,
           cycle: false,
@@ -326,7 +419,11 @@ function lookup(endpoint, q) {
       if (!q.evidence) return chain;
       return {
         ...chain,
-        evidence: evidence[q.span ?? chain.spans[0]?.span_id] || {},
+        evidence: chain.spans.some(
+          (x) => x.span_id === (q.span ?? chain.spans[0]?.span_id),
+        )
+          ? evidence[q.span ?? chain.spans[0]?.span_id] || {}
+          : {},
       };
     }
     case "summary":
@@ -349,6 +446,7 @@ function lookup(endpoint, q) {
           mean: null,
           stddev: null,
           time_mean: null,
+          weight_ms: 0,
           percentiles: {},
           bins: Array(16).fill(0),
           trend: Array(40).fill(null),

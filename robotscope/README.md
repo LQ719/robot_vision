@@ -1,4 +1,4 @@
-# RobotScope V3.0
+# RobotScope V3.1 · 工作区候选版
 
 **机器人全链路性能分析、实时性检测与故障诊断**
 
@@ -7,6 +7,22 @@
 从“性能分析 → 全链路时延分析”进入八个分析页签。可直接点击异常点，查看该帧的排队、推理、发布和回调，再跳到故障窗口或实验对比。五组导航保留 19 个旧视图的书签。旧库仍可回放，缺少逐帧记录时显示“暂无有效样本”。
 
 [操作与预算配置](docs/latency_profiler.md) · [部署、迁移与回滚](docs/v3_architecture.md) · [链路与 API](docs/trace_protocol.md) · [时钟可信度](docs/clock_sync.md) · [实验方法](docs/latency_benchmark.md) · [运行开销](docs/performance_optimization.md) · [验收报告](docs/v3_acceptance_report.md)
+
+## V3.1 数据准确性
+
+[修复与验收报告](docs/DATA_ACCURACY_REMEDIATION.md) · [指标字典](docs/v3.1/metrics_dictionary.md) · [运行手册](docs/v3.1/runbook.md) · [未验证项目](docs/v3.1/pending.tsv) · [变更记录](../CHANGELOG.md)
+
+本机已核对 RK3576 双核忙碌比例。未获授权时，频率可用而分核负载不可用。五份旧库中的 20,156 个历史 NPU 调频读数只作诊断留存。查看占用请打开「ROS 2 与通信 → ROS 2 与机器人 → NPU / GPU」。时延趋势使用同一实例的单调时间，全局回放游标仍按接收时间定位。
+
+本轮尚未更新线上页面。在本机工作区可直接双击 `robotscope/build-showcase-v31/index.html` 打开新回放，`legacy/index.html` 保留旧案例。也可在项目根目录运行以下命令，终端会打印本次服务的地址。
+
+```bash
+robotscope/scripts/run history --port 0 --db robotscope/data/v3.1-private/vision.sqlite --lab-root robotscope/docs/evidence/lab
+```
+
+新片段是固定图像本机推理，包含 11 个遥测样本和 58 个视觉根阶段。第 51 帧有 77.36 ms 尚未被直接子阶段覆盖，不能据此确定根因。独立任务的地图和其他实验使用各自的证据。
+
+![当前回放中的分核负载](docs/v3.1/public/npu.png)
 
 ## 回放一组已测链路
 
@@ -20,7 +36,7 @@ robotscope/scripts/run history --db robotscope/data/v3-acceptance-20261213/visio
 
 打开[全链路时延分析](http://127.0.0.1:9410/#latency)。归档为 RK3576 上使用固定输入进行的真实 NPU 推理。另有 `vision-long.sqlite` 和隔离域安全测试的 `motion.sqlite`。查看控制页时切换到后者。实时采集默认关闭逐帧探针，须在同机 Agent 和业务进程启动前设置相同的 `ROBOTSCOPE_TRACE`。浏览器只展示已经收到的测量。
 
-![视觉逐帧统计](docs/screenshots/stats.png)
+![旧片段的逐帧统计，使用 V3.1 界面](docs/v3.1/legacy/latency.png)
 
 ## 打开一次真实任务
 

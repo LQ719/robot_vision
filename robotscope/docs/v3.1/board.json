@@ -1,0 +1,17 @@
+{
+  "samples": 44,
+  "wire": 44,
+  "api": 44,
+  "dom_samples": 36,
+  "mismatch": [],
+  "stop_count": 10,
+  "stopped_clear": 10,
+  "roots": 225,
+  "spans": 2255,
+  "incidents": 1,
+  "published": 266,
+  "subscribed": 225,
+  "matched": 225,
+  "valid_outputs": 225,
+  "mean_collect_ms": 26.88737431818182
+}

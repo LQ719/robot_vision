@@ -84,13 +84,30 @@ void collect(const Config& cfg, BoundedQueue<Frame>& output,
     run("processes", [&] { return processes.sample(now, events); });
     run("network", [&] { return network.sample(now, events); });
     run("hardware", [&] {
-      if (cfg.hardware_every == 1) return hardware();
       if (hardware_cache.is_null() || (seq - 1) % cfg.hardware_every == 0) {
         hardware_cache = hardware();
-        collected_at = now;
+        collected_at = mono_ms();
       }
-      hardware_cache["age_ms"] = now - collected_at;
-      return hardware_cache;
+      auto fresh = hardware_cache;
+      const auto at = mono_ms();
+      fresh["age_ms"] = at - collected_at;
+      fresh["sample_mono_ms"] = collected_at;
+      fresh["interval_ms"] = int64_t(cfg.interval_ms) * cfg.hardware_every * (slow ? 2 : 1);
+      auto age = [at](Json& node) {
+        if (!node.contains("sample_mono_ms") || !node.at("sample_mono_ms").is_number_integer()) return;
+        auto elapsed = at - node.at("sample_mono_ms").get<int64_t>();
+        node["age_ms"] = elapsed;
+        if (node.contains("ttl_ms") && elapsed > node["ttl_ms"].get<int>()) {
+          node["load_pct"] = nullptr;
+          node["max_core_pct"] = nullptr;
+          node["quality"] = "stale";
+          node["reason"] = "分核快照已过期";
+        }
+      };
+      age(fresh["npu"]);
+      age(fresh["gpu"]);
+      for (auto& node : fresh["accelerators"]) age(node);
+      return fresh;
     });
     run("ros", [&] { return ros_snapshot(cfg.ros_file, now); });
     auto& sys = sample["system"];

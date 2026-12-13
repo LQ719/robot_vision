@@ -1,0 +1,282 @@
+编号	代码	行	种类	候选项	来源	表达式	状态	边界	本轮相同来源及名称
+candidate.001	dashboard/app.js	172	table	设备	shared	"""设备"""	BLOCKED	未在该来源隔离验证，可能含标题、选择器及重复列	candidate.001
+candidate.002	dashboard/app.js	174	table	最近接收	shared	"""最近接收"""	BLOCKED	未在该来源隔离验证，可能含标题、选择器及重复列	candidate.002
+candidate.003	dashboard/app.js	175	table	样本序号	shared	"""样本序号"""	BLOCKED	未在该来源隔离验证，可能含标题、选择器及重复列	candidate.003
+candidate.004	dashboard/app.js	177	table	内存	shared	"""内存"""	BLOCKED	未在该来源隔离验证，可能含标题、选择器及重复列	candidate.004
+candidate.005	dashboard/app.js	178	table	观测状态	shared	"""观测状态"""	BLOCKED	未在该来源隔离验证，可能含标题、选择器及重复列	candidate.005
+candidate.006	dashboard/collection.js	129	table	发现状态	collection	"""发现状态"""	BLOCKED	未在该来源隔离验证，可能含标题、选择器及重复列	candidate.006
+candidate.007	dashboard/collection.js	130	table	接收	collection	"""接收"""	BLOCKED	未在该来源隔离验证，可能含标题、选择器及重复列	candidate.007
+candidate.008	dashboard/collection.js	131	table	写入	collection	"""写入"""	BLOCKED	未在该来源隔离验证，可能含标题、选择器及重复列	candidate.008
+candidate.009	dashboard/collection.js	132	table	平均 Hz	collection	"""平均 Hz"""	BLOCKED	未在该来源隔离验证，可能含标题、选择器及重复列	candidate.009
+candidate.010	dashboard/collection.js	133	table	队列丢弃	collection	"""队列丢弃"""	BLOCKED	未在该来源隔离验证，可能含标题、选择器及重复列	candidate.010
+candidate.011	dashboard/collection.js	134	table	空间丢弃	collection	"""空间丢弃"""	BLOCKED	未在该来源隔离验证，可能含标题、选择器及重复列	candidate.011
+candidate.012	dashboard/collection.js	135	table	DDS 报告丢失	collection	"""DDS 报告丢失"""	BLOCKED	未在该来源隔离验证，可能含标题、选择器及重复列	candidate.012
+candidate.013	dashboard/collection.js	141	table	有效 / 总步数	collection	"""有效 / 总步数"""	BLOCKED	未在该来源隔离验证，可能含标题、选择器及重复列	candidate.013
+candidate.014	dashboard/collection.js	169	table	接收时间	collection	"""接收时间"""	BLOCKED	未在该来源隔离验证，可能含标题、选择器及重复列	candidate.014
+candidate.015	dashboard/collection.js	169	table	前 / 后秒数	collection	"""前 / 后秒数"""	BLOCKED	未在该来源隔离验证，可能含标题、选择器及重复列	candidate.015
+candidate.016	dashboard/collection.js	236	tuple	机器人 / 采集会话	collection	"[""机器人 / 采集会话"", m.robot + "" / "" + m.session]"	BLOCKED	未在该来源隔离验证，可能含标题、选择器及重复列	candidate.016
+candidate.017	dashboard/collection.js	237	tuple	遥测会话关联	collection	"[ ""遥测会话关联"", m.telemetry?.session || (m.session === S.session ? ""会话编号一致"" : ""独立选择的采集归档""), ]"	BLOCKED	未在该来源隔离验证，可能含标题、选择器及重复列	candidate.017
+candidate.018	dashboard/collection.js	244	tuple	录制时长	collection	"[""录制时长"", fmt(rec.elapsed_s) + "" 秒""]"	BLOCKED	未在该来源隔离验证，可能含标题、选择器及重复列	candidate.018
+candidate.019	dashboard/collection.js	245	tuple	文件大小 / 队列峰值	collection	"[ ""文件大小 / 队列峰值"", mib(rec.bytes) + "" MiB / "" + fmt( valid(rec.queue_peak_bytes) ? rec.queue_peak_bytes / 1024 : null, ) + "" KiB"", ]"	BLOCKED	未在该来源隔离验证，可能含标题、选择器及重复列	candidate.019
+candidate.020	dashboard/collection.js	254	tuple	最近更新	collection	"[""最近更新"", ts(valid(rec.updated_ns) ? rec.updated_ns / 1e6 : null)]"	BLOCKED	未在该来源隔离验证，可能含标题、选择器及重复列	candidate.020
+candidate.021	dashboard/collection.js	257	tuple	录制文件校验	collection	"[ ""录制文件校验"", integ.ok == null ? ""尚未校验"" : integ.ok ? ""已通过"" : ""失败 · "" + (integ.errors || []).join("", ""), ]"	BLOCKED	未在该来源隔离验证，可能含标题、选择器及重复列	candidate.021
+candidate.022	dashboard/collection.js	265	tuple	缺失角色	collection	"[ ""缺失角色"", integ.missing_roles?.join("", "") || (integ.missing_roles ? ""无"" : ""尚未核查""), ]"	BLOCKED	未在该来源隔离验证，可能含标题、选择器及重复列	candidate.022
+candidate.023	dashboard/collection.js	270	tuple	时钟段 / 近期时钟异常	collection	"[ ""时钟段 / 近期时钟异常"", fmt(rec.clock_epoch, 0) + "" / "" + (rec.events ?.filter((e) => e.kind?.includes(""clock"")) .map((e) => e.kind) .join("", "") || (rec.events ? ""未记录"" : ""未知"")), ]"	BLOCKED	未在该来源隔离验证，可能含标题、选择器及重复列	candidate.023
+candidate.024	dashboard/collection.js	279	tuple	补传链路	collection	"[""补传链路"", back.connection]"	BLOCKED	未在该来源隔离验证，可能含标题、选择器及重复列	candidate.024
+candidate.025	dashboard/collection.js	280	tuple	待传 / 已确认 / 重试	collection	"[ ""待传 / 已确认 / 重试"", [back.pending, back.acked, back.retries] .map((n) => fmt(n, 0)) .join("" / ""), ]"	BLOCKED	未在该来源隔离验证，可能含标题、选择器及重复列	candidate.025
+candidate.026	dashboard/collection.js	286	tuple	电脑已收补传	collection	"[ ""电脑已收补传"", s.backfill ? Object.values(s.backfill).reduce((a, b) => a + b, 0) : ""未采集"", ]"	BLOCKED	未在该来源隔离验证，可能含标题、选择器及重复列	candidate.026
+candidate.027	dashboard/collection.js	338	tuple	有效样本 / 总决策	collection	"[""有效样本 / 总决策"", fmt(ds.valid, 0) + "" / "" + fmt(ds.rows, 0)]"	BLOCKED	未在该来源隔离验证，可能含标题、选择器及重复列	candidate.027
+candidate.028	dashboard/collection.js	339	tuple	无效样本 / 有效率	collection	"[ ""无效样本 / 有效率"", fmt( valid(ds.valid) && valid(ds.rows) ? ds.rows - ds.valid : null, 0, ) + "" / "" + fmt(percent(ds.valid, ds.rows)) + ""%"", ]"	BLOCKED	未在该来源隔离验证，可能含标题、选择器及重复列	candidate.028
+candidate.029	dashboard/collection.js	349	tuple	雷达 / 其余状态 / 动作维度	collection	"[ ""雷达 / 其余状态 / 动作维度"", ds.inputs != null ? [ds.laser_bins, ds.inputs - ds.laser_bins, ds.outputs].join("" / "") : p.laser?.bins === 360 ? ""360 / 4 / 2（配置契约）"" : ""未记录"", ]"	BLOCKED	未在该来源隔离验证，可能含标题、选择器及重复列	candidate.029
+candidate.030	dashboard/collection.js	357	tuple	NPZ 形状校验	collection	"[""NPZ 形状校验"", ds.shape_checked ? ""导出时已核验"" : ""无形状校验记录""]"	BLOCKED	未在该来源隔离验证，可能含标题、选择器及重复列	candidate.030
+candidate.031	dashboard/collection.js	358	tuple	导出方法 / 路径	collection	"[""导出方法 / 路径"", ds.path ? ds.method + "" · "" + ds.path : ""尚未导出""]"	BLOCKED	未在该来源隔离验证，可能含标题、选择器及重复列	candidate.031
+candidate.032	dashboard/collection.js	370	tuple	本地回放控制	collection	"[ ""本地回放控制"", d.replay_enabled ? ""已启用"" : ""未启用 · run history --enable-replay"", ]"	BLOCKED	未在该来源隔离验证，可能含标题、选择器及重复列	candidate.032
+candidate.033	dashboard/collection.js	374	tuple	播放器	collection	"[ ""播放器"", d.playing ? v.paused ? ""已载入并暂停"" : ""播放中"" : d.replay_exit > 0 ? ""启动或回放失败 · 退出码 "" + d.replay_exit : ""已停止"", ]"	BLOCKED	未在该来源隔离验证，可能含标题、选择器及重复列	candidate.033
+candidate.034	dashboard/collection.js	384	tuple	目标 / 输入	collection	"[ ""目标 / 输入"", [v.session, v.kind].filter(Boolean).join("" / "") || ""未载入"", ]"	BLOCKED	未在该来源隔离验证，可能含标题、选择器及重复列	candidate.034
+candidate.035	dashboard/collection.js	388	tuple	隔离域 / 倍率 / 故障位置	collection	"[ ""隔离域 / 倍率 / 故障位置"", [v.domain, v.rate, v.fault || ""起点""] .map((v) => v ?? ""—"") .join("" / ""), ]"	BLOCKED	未在该来源隔离验证，可能含标题、选择器及重复列	candidate.035
+candidate.036	dashboard/components/business.js	25	tuple	当前任务与位置	observer	"[ ""当前任务与位置"", ""ROS 探索节点上报 state、current_motion；位姿由里程计 x、y、yaw 给出，单位 m、rad。检查源 frame 和接收时间后才可联读。"", ]"	BLOCKED	未在该来源隔离验证，可能含标题、选择器及重复列	candidate.036
+candidate.037	dashboard/components/business.js	31	tuple	CPU 与内存	observer	"[ ""CPU 与内存"", ""整机占用来自 /proc/stat。进程用时以一核为 100%；RSS、MemAvailable 分别反映进程驻留与系统可供分配的内存。"", ]"	BLOCKED	未在该来源隔离验证，可能含标题、选择器及重复列	candidate.037
+candidate.038	dashboard/components/business.js	35	tuple	NPU 与热区	observer	"[ ""NPU 与热区"", ""从驱动读取各引擎负载与热区。与同模型推理 P95、排队、可用频率和其他工作负载同时比较。"", ]"	BLOCKED	未在该来源隔离验证，可能含标题、选择器及重复列	candidate.038
+candidate.039	dashboard/components/business.js	41	tuple	实例和生命周期	observer	"[ ""实例和生命周期"", ""PID 与 /proc 启动 tick 共同标识一次运行。初见、末见、CPU、FD 都取自观测范围。末见时刻后的退出原因要从监督器或日志取得。"", ]"	BLOCKED	未在该来源隔离验证，可能含标题、选择器及重复列	candidate.039
+candidate.040	dashboard/components/business.js	47	tuple	业务传输	observer	"[ ""业务传输"", ""DDS 图给出端点数和已公开的 QoS。接收与源戳节奏属于当前观察点；跨机时延还需要双方标识和时钟误差。"", ]"	BLOCKED	未在该来源隔离验证，可能含标题、选择器及重复列	candidate.040
+candidate.041	dashboard/components/business.js	51	tuple	中间件丢失数	observer	"[ ""中间件丢失数"", ""订阅所用 RMW 支持 message_lost 时展示其累计报告数。即使记录为零也不能证明发布到所有订阅者的全链路无丢包。"", ]"	BLOCKED	未在该来源隔离验证，可能含标题、选择器及重复列	candidate.041
+candidate.042	dashboard/components/business.js	57	tuple	传感器与执行反馈	observer	"[ ""传感器与执行反馈"", ""IMU 来自 /imu 的三轴加速度 m/s²、角速度 rad/s；雷达是当前 LaserScan 距离与角度换算的平面点。控制请求与实测里程计各有源时刻。"", ]"	BLOCKED	未在该来源隔离验证，可能含标题、选择器及重复列	candidate.042
+candidate.043	dashboard/components/business.js	63	tuple	地图与定位	observer	"[ ""地图与定位"", ""map.yaml 的 resolution、origin、yaw 和占据阈值解释每个 PGM 像素。坐标按米显示，历史地图需要对应时刻的栅格。"", ]"	BLOCKED	未在该来源隔离验证，可能含标题、选择器及重复列	candidate.043
+candidate.044	dashboard/components/business.js	69	tuple	任务进展	observer	"[ ""任务进展"", ""距离是导航节点累计里程 m，时间为仿真秒。阶段由归档轨迹记录；覆盖率需要有定义的真值和可达区域分母。"", ]"	BLOCKED	未在该来源隔离验证，可能含标题、选择器及重复列	candidate.044
+candidate.045	dashboard/components/business.js	75	tuple	规划与实际执行	observer	"[ ""规划与实际执行"", ""规划事件取源时刻、目标和结果。DFS 存档中 length 单位 m，trajectory 是已走路径；实际运动与规划输出分别保留。"", ]"	BLOCKED	未在该来源隔离验证，可能含标题、选择器及重复列	candidate.045
+candidate.046	dashboard/components/business.js	81	tuple	语义物体与二维框	observer	"[ ""语义物体与二维框"", ""detections.jsonl 按源曝光时刻记录类别、置信度和像素框。objects.json 按融合后的空间实例去重并记录定位法及不确定度 m。"", ]"	BLOCKED	未在该来源隔离验证，可能含标题、选择器及重复列	candidate.046
+candidate.047	dashboard/components/business.js	87	tuple	巡检覆盖	observer	"[ ""巡检覆盖"", ""survey-summary.json 按归档区段计算有效帧、运动距离和停止反馈。odom 网格覆盖受漂移及场景边界影响。"", ]"	BLOCKED	未在该来源隔离验证，可能含标题、选择器及重复列	candidate.047
+candidate.048	dashboard/components/business.js	93	tuple	开关实验	observer	"[ ""开关实验"", ""输出 Hz 为接收端计数 / 观测跨度，执行耗时来自视觉埋点。设备、模型、图像、预热与限帧一致时才比较。"", ]"	BLOCKED	未在该来源隔离验证，可能含标题、选择器及重复列	candidate.048
+candidate.049	dashboard/components/business.js	99	tuple	A/B 与定位误差	observer	"[ ""A/B 与定位误差"", ""比较相同场景、相同终态的归档行，差值为 B−A，相对变化以非零 A 为分母。空间误差来自独立真值配准后的匹配。"", ]"	BLOCKED	未在该来源隔离验证，可能含标题、选择器及重复列	candidate.049
+candidate.050	dashboard/components/business.js	105	tuple	训练曲线	observer	"[ ""训练曲线"", ""Ultralytics results.csv 每行代表一个 Epoch。mAP50 取 IoU 0.50，mAP50–95 按一系列 IoU 求均值。PR 曲线与混淆矩阵需结合数据划分、类别和阈值。"", ]"	BLOCKED	未在该来源隔离验证，可能含标题、选择器及重复列	candidate.050
+candidate.051	dashboard/components/business.js	111	tuple	录制与训练有效性	observer	"[ ""录制与训练有效性"", ""消息条数来自源分片，训练样本还需时间、雷达、专家决策及反馈通过校验。缺失通道、丢弃和采集负载要按会话与角色查明。"", ]"	BLOCKED	未在该来源隔离验证，可能含标题、选择器及重复列	candidate.051
+candidate.052	dashboard/components/business.js	117	tuple	窗口统计	observer	"[ ""窗口统计"", ""单实例有效样本计算均值和最近秩分位数。时间加权仅纳入同一单调时钟的连续间隔；缺失与有效零单独计数。"", ]"	BLOCKED	未在该来源隔离验证，可能含标题、选择器及重复列	candidate.052
+candidate.053	dashboard/components/business.js	123	tuple	来源与生成时刻	observer	"[ ""来源与生成时刻"", ""文件更新时间属于主机文件系统，任务结果属于源归档。下载原图保留原文件字节，生成的 JSON 另带生成时间与来源。"", ]"	BLOCKED	未在该来源隔离验证，可能含标题、选择器及重复列	candidate.053
+candidate.054	dashboard/components/business.js	129	tuple	事件频度	observer	"[ ""事件频度"", ""时间线以 Server 接收时间归档，直方图对应已载筛选结果。观察到事件的时刻与设备根因发生时刻可能有偏差。"", ]"	BLOCKED	未在该来源隔离验证，可能含标题、选择器及重复列	candidate.054
+candidate.055	dashboard/components/business.js	135	tuple	窗口覆盖	observer	"[ ""窗口覆盖"", ""根据 Receiver 单调时钟统计触发前后实收样本和时长。窗口完整性、是否恢复与事件因果关系各自需要证据。"", ]"	BLOCKED	未在该来源隔离验证，可能含标题、选择器及重复列	candidate.055
+candidate.056	dashboard/components/business.js	141	tuple	实例配置	observer	"[ ""实例配置"", ""采样内 metadata.parameters 保存 Agent 启动设置；历史规则从所属观察器快照读取。服务端配额和权限属于当前打开的服务。"", ]"	BLOCKED	未在该来源隔离验证，可能含标题、选择器及重复列	candidate.056
+candidate.057	dashboard/components/business.js	225	tuple	同时段关联事件	observer	"[ ""同时段关联事件"", related.length ? related.map((e) => clock(e.at_ms) + "" "" + e.type).join("" · "") : ""已加载范围没有匹配的事件"", ]"	BLOCKED	未在该来源隔离验证，可能含标题、选择器及重复列	candidate.057
+candidate.058	dashboard/components/business.js	231	tuple	应核查的证据	observer	"[""应核查的证据"", next]"	BLOCKED	未在该来源隔离验证，可能含标题、选择器及重复列	candidate.058
+candidate.059	dashboard/components/business.js	232	tuple	降低怀疑优先级的条件	observer	"[""降低怀疑优先级的条件"", less]"	BLOCKED	未在该来源隔离验证，可能含标题、选择器及重复列	candidate.059
+candidate.060	dashboard/components/business.js	233	tuple	仍待确认	observer	"[""仍待确认"", unknown]"	BLOCKED	未在该来源隔离验证，可能含标题、选择器及重复列	candidate.060
+candidate.061	dashboard/components/business.js	234	tuple	观测范围	observer	"[ ""观测范围"", ctx.last ? ts(ctx.last.received_ms) + "" · "" + ctx.last.device + "" / "" + ctx.last.instance : ""所选范围缺少样本"", ]"	BLOCKED	未在该来源隔离验证，可能含标题、选择器及重复列	candidate.061
+candidate.062	dashboard/components/business.js	284	tuple	相机	observer	"[""相机"", ""视觉结果""]"	BLOCKED	未在该来源隔离验证，可能含标题、选择器及重复列	candidate.062
+candidate.063	dashboard/components/business.js	288	tuple	导航与探索	observer	"[""导航与探索"", ""里程计""]"	BLOCKED	未在该来源隔离验证，可能含标题、选择器及重复列	candidate.063
+candidate.064	dashboard/components/business.js	315	table	状态	observer	"""状态"""	BLOCKED	未在该来源隔离验证，可能含标题、选择器及重复列	candidate.064
+candidate.065	dashboard/components/business.js	320	table	距接收 s	observer	"""距接收 s"""	BLOCKED	未在该来源隔离验证，可能含标题、选择器及重复列	candidate.065
+candidate.066	dashboard/components/business.js	321	table	证据	observer	"""证据"""	BLOCKED	未在该来源隔离验证，可能含标题、选择器及重复列	candidate.066
+candidate.067	dashboard/components/business.js	340	tuple	观察器所在 DDS 域	observer	"[""观察器所在 DDS 域"", ctx.data.ros?.domain]"	BLOCKED	未在该来源隔离验证，可能含标题、选择器及重复列	candidate.067
+candidate.068	dashboard/components/business.js	341	tuple	源消息时间戳 ns	observer	"[""源消息时间戳 ns"", ch.r?.source_stamp_ns]"	BLOCKED	未在该来源隔离验证，可能含标题、选择器及重复列	candidate.068
+candidate.069	dashboard/components/business.js	342	tuple	间隔 / 相对近期均值抖动 ms	observer	"[""间隔 / 相对近期均值抖动 ms"",fmt(ch.r?.interval_ms)+"" / ""+fmt(ch.r?.jitter_ms)]"	BLOCKED	未在该来源隔离验证，可能含标题、选择器及重复列	candidate.069
+candidate.070	dashboard/components/business.js	343	tuple	观察器回调执行 ms	observer	"[""观察器回调执行 ms"",fmt(ch.r?.callback_ms,3)]"	BLOCKED	未在该来源隔离验证，可能含标题、选择器及重复列	candidate.070
+candidate.071	dashboard/components/business.js	344	tuple	回调排队 / 队列积压	observer	"[""回调排队 / 队列积压"",""当前 RMW 未提供""]"	BLOCKED	未在该来源隔离验证，可能含标题、选择器及重复列	candidate.071
+candidate.072	dashboard/components/business.js	345	tuple	Header 龄期 ms	observer	"[""Header 龄期 ms"",fmt(ch.r?.data_age_ms)]"	BLOCKED	未在该来源隔离验证，可能含标题、选择器及重复列	candidate.072
+candidate.073	dashboard/components/business.js	346	tuple	业务序列缺口	observer	"[""业务序列缺口"",ch.r?.sequence_gap]"	BLOCKED	未在该来源隔离验证，可能含标题、选择器及重复列	candidate.073
+candidate.074	dashboard/components/business.js	347	tuple	序列化前至回调 ms	observer	"[""序列化前至回调 ms"",fmt(ch.r?.prepare_to_callback_ms)+"" · ""+(ch.r?.delay_method||""不可测"")+"" · 估计误差 ""+fmt(ch.r?.error_ms)]"	BLOCKED	未在该来源隔离验证，可能含标题、选择器及重复列	candidate.074
+candidate.075	dashboard/components/business.js	348	tuple	源坐标系	observer	"[""源坐标系"", ch.r?.frame]"	BLOCKED	未在该来源隔离验证，可能含标题、选择器及重复列	candidate.075
+candidate.076	dashboard/components/business.js	349	tuple	实际接收数	observer	"[""实际接收数"", ch.r?.received]"	BLOCKED	未在该来源隔离验证，可能含标题、选择器及重复列	candidate.076
+candidate.077	dashboard/components/business.js	350	tuple	最近载荷解析错误	observer	"[""最近载荷解析错误"", ch.r?.decode_error ?? ""本次未报告""]"	BLOCKED	未在该来源隔离验证，可能含标题、选择器及重复列	candidate.077
+candidate.078	dashboard/components/business.js	351	tuple	发布端实测 Hz	observer	"[""发布端实测 Hz"", ""未单独埋点""]"	BLOCKED	未在该来源隔离验证，可能含标题、选择器及重复列	candidate.078
+candidate.079	dashboard/components/business.js	352	tuple	本地接收频率	observer	"[""本地接收频率"", measures.topic[3]]"	BLOCKED	未在该来源隔离验证，可能含标题、选择器及重复列	candidate.079
+candidate.080	dashboard/components/business.js	353	tuple	接收龄期	observer	"[""接收龄期"", measures.age[3]]"	BLOCKED	未在该来源隔离验证，可能含标题、选择器及重复列	candidate.080
+candidate.081	dashboard/components/business.js	354	tuple	超时配置	observer	"[""超时配置"", fmt(ctx.data.ros?.timeout_s) + "" 秒""]"	BLOCKED	未在该来源隔离验证，可能含标题、选择器及重复列	candidate.081
+candidate.082	dashboard/components/business.js	355	tuple	DDS 报告丢失	observer	"[""DDS 报告丢失"", ch.r?.dds_reported_lost ?? ""当前观测未取得""]"	BLOCKED	未在该来源隔离验证，可能含标题、选择器及重复列	candidate.082
+candidate.083	dashboard/components/business.js	356	tuple	端点策略冲突	observer	"[ ""端点策略冲突"", ch.conflicts.join("" / "") || ""所列端点未见可靠性或持久性冲突"", ]"	BLOCKED	未在该来源隔离验证，可能含标题、选择器及重复列	candidate.083
+candidate.084	dashboard/components/business.js	361	table	端点	observer	"""端点"""	BLOCKED	未在该来源隔离验证，可能含标题、选择器及重复列	candidate.084
+candidate.085	dashboard/components/business.js	361	table	节点	observer	"""节点"""	BLOCKED	未在该来源隔离验证，可能含标题、选择器及重复列	candidate.085
+candidate.086	dashboard/components/correlation.js	252	table	阶段	latency	"""阶段"""	BLOCKED	未在该来源隔离验证，可能含标题、选择器及重复列	candidate.086
+candidate.087	dashboard/components/distribution.js	103	table	标准差	history	"""标准差"""	BLOCKED	未在该来源隔离验证，可能含标题、选择器及重复列	candidate.087
+candidate.088	dashboard/components/spatial.js	5	tuple	探索	mission	"[""探索"", ""#da653b""]"	BLOCKED	未在该来源隔离验证，可能含标题、选择器及重复列	candidate.088
+candidate.089	dashboard/components/spatial.js	6	tuple	回溯	mission	"[""回溯"", ""#7057b5""]"	BLOCKED	未在该来源隔离验证，可能含标题、选择器及重复列	candidate.089
+candidate.090	dashboard/components/spatial.js	7	tuple	前沿补查	mission	"[""前沿补查"", ""#007e9a""]"	BLOCKED	未在该来源隔离验证，可能含标题、选择器及重复列	candidate.090
+candidate.091	dashboard/components/spatial.js	8	tuple	返航	mission	"[""返航"", ""#198166""]"	BLOCKED	未在该来源隔离验证，可能含标题、选择器及重复列	candidate.091
+candidate.092	dashboard/components/spatial.js	9	tuple	视觉补查	mission	"[""视觉补查"", ""#b48613""]"	BLOCKED	未在该来源隔离验证，可能含标题、选择器及重复列	candidate.092
+candidate.093	dashboard/components/spatial.js	10	tuple	未分阶段	mission	"[""未分阶段"", ""#4279ac""]"	BLOCKED	未在该来源隔离验证，可能含标题、选择器及重复列	candidate.093
+candidate.094	dashboard/components/ui.js	330	tuple	含义	shared	"[""含义"", c.meaning || def.source_zh + ""记录的"" + def.name_zh]"	BLOCKED	未在该来源隔离验证，可能含标题、选择器及重复列	candidate.094
+candidate.095	dashboard/components/ui.js	331	tuple	计算公式	shared	"[""计算公式"", c.formula || def.formula]"	BLOCKED	未在该来源隔离验证，可能含标题、选择器及重复列	candidate.095
+candidate.096	dashboard/components/ui.js	332	tuple	单位	shared	"[""单位"", unitName(c.unit || def.unit)]"	BLOCKED	未在该来源隔离验证，可能含标题、选择器及重复列	candidate.096
+candidate.097	dashboard/components/ui.js	333	tuple	数据来源	shared	"[ ""数据来源"", c.source || def.source_zh + "" · "" + { snapshot: ""周期快照"", per_frame: ""逐帧"", per_plan: ""规划任务"", per_cycle: ""控制周期"", per_message: ""逐消息"", per_command: ""逐命令"", }[def.sampling], ]"	BLOCKED	未在该来源隔离验证，可能含标题、选择器及重复列	candidate.097
+candidate.098	dashboard/components/ui.js	347	tuple	统计窗口	shared	"[ ""统计窗口"", c.window || (range.from ? ts(range.from) : ""会话开始"") + "" 至 "" + (range.to ? ts(range.to) : ""会话结束""), ]"	BLOCKED	未在该来源隔离验证，可能含标题、选择器及重复列	candidate.098
+candidate.099	dashboard/components/ui.js	354	tuple	有效样本数量	shared	"[""有效样本数量"", c.n ?? ""暂无有效样本""]"	BLOCKED	未在该来源隔离验证，可能含标题、选择器及重复列	candidate.099
+candidate.100	dashboard/components/ui.js	355	tuple	配置预算	shared	"[ ""配置预算"", c.budget != null ? fmt(c.budget, 3) + "" ms"" : ""未配置，不判断是否超限"", ]"	BLOCKED	未在该来源隔离验证，可能含标题、选择器及重复列	candidate.100
+candidate.101	dashboard/components/ui.js	361	tuple	可能原因	shared	"[""可能原因"", def.cause]"	BLOCKED	未在该来源隔离验证，可能含标题、选择器及重复列	candidate.101
+candidate.102	dashboard/components/ui.js	362	tuple	建议检查	shared	"[""建议检查"", def.module]"	BLOCKED	未在该来源隔离验证，可能含标题、选择器及重复列	candidate.102
+candidate.103	dashboard/components/ui.js	363	tuple	优化方向	shared	"[""优化方向"", def.advice]"	BLOCKED	未在该来源隔离验证，可能含标题、选择器及重复列	candidate.103
+candidate.104	dashboard/components/waterfall.js	22	tuple	起点偏移	latency	"[""起点偏移"", stamp(s.offset_ms) + "" ms""]"	BLOCKED	未在该来源隔离验证，可能含标题、选择器及重复列	candidate.104
+candidate.105	dashboard/components/waterfall.js	23	tuple	终点偏移	latency	"[""终点偏移"", stamp(s.finish_ms) + "" ms""]"	BLOCKED	未在该来源隔离验证，可能含标题、选择器及重复列	candidate.105
+candidate.106	dashboard/components/waterfall.js	24	tuple	持续时间	latency	"[""持续时间"", stamp(duration(s)) + "" ms""]"	BLOCKED	未在该来源隔离验证，可能含标题、选择器及重复列	candidate.106
+candidate.107	dashboard/components/waterfall.js	25	tuple	父阶段	latency	"[ ""父阶段"", owner ? label(owner) : s.parent_span_id ? ""链路不完整"" : ""根阶段"", ]"	BLOCKED	未在该来源隔离验证，可能含标题、选择器及重复列	candidate.107
+candidate.108	dashboard/components/waterfall.js	29	tuple	阶段标识	latency	"[""阶段标识"", s.span_id]"	BLOCKED	未在该来源隔离验证，可能含标题、选择器及重复列	candidate.108
+candidate.109	dashboard/components/waterfall.js	32	tuple	状态	latency	"[""状态"", s.status === ""ok"" ? ""完成"" : ""异常""]"	BLOCKED	未在该来源隔离验证，可能含标题、选择器及重复列	candidate.109
+candidate.110	dashboard/components/waterfall.js	105	table	阶段	latency	"""阶段"""	BLOCKED	未在该来源隔离验证，可能含标题、选择器及重复列	candidate.110
+candidate.111	dashboard/core/evidence.js	4	tuple	相机	incident	"[""相机"", ""/camera/image_raw"", ""/robot_vision/camera/compressed""]"	BLOCKED	未在该来源隔离验证，可能含标题、选择器及重复列	candidate.111
+candidate.112	dashboard/core/evidence.js	8	tuple	视觉结果	incident	"[ ""视觉结果"", ""/robot_vision/results"", ""/vision/performance"", ""/exploration/semantic_detections"", ]"	BLOCKED	未在该来源隔离验证，可能含标题、选择器及重复列	candidate.112
+candidate.113	dashboard/core/evidence.js	14	tuple	导航与探索	incident	"[ ""导航与探索"", ""/exploration/status"", ""/exploration/global_path"", ""/exploration/target"", ""/vision/status"", ]"	BLOCKED	未在该来源隔离验证，可能含标题、选择器及重复列	candidate.113
+candidate.114	dashboard/core/evidence.js	21	tuple	控制请求与反馈	incident	"[""控制请求与反馈"", ""/cmd_vel"", ""/sim/cmd_vel_safe""]"	BLOCKED	未在该来源隔离验证，可能含标题、选择器及重复列	candidate.114
+candidate.115	dashboard/core/evidence.js	106	tuple	视觉输出	incident	"[ ""视觉输出"", ""detection_fps"", ""FPS"", ""推理工作线程滚动完成数除以单调时间跨度。也受 max_fps 和输入节奏影响。"", ]"	BLOCKED	未在该来源隔离验证，可能含标题、选择器及重复列	candidate.115
+candidate.116	dashboard/core/evidence.js	112	tuple	模型推理	incident	"[ ""模型推理"", ""inference_ms"", ""ms"", ""检测器记录的本帧模型执行时长。对照同模型、分辨率、后端的基准。"", ]"	BLOCKED	未在该来源隔离验证，可能含标题、选择器及重复列	candidate.116
+candidate.117	dashboard/core/evidence.js	118	tuple	推理 P95	incident	"[ ""推理 P95"", ""inference_p95_ms"", ""ms"", ""观察器在同一结果话题最近至多 120 个有效耗时中取第 95 百分位。"", ]"	BLOCKED	未在该来源隔离验证，可能含标题、选择器及重复列	candidate.117
+candidate.118	dashboard/core/evidence.js	124	tuple	视觉待处理帧	incident	"[ ""视觉待处理帧"", ""queue_length"", ""帧"", ""业务进程最近帧槽的占用（0 或 1）。单次占用无法判定持续积压。"", ]"	BLOCKED	未在该来源隔离验证，可能含标题、选择器及重复列	candidate.118
+candidate.119	dashboard/core/evidence.js	130	tuple	入队至开始解码	incident	"[ ""入队至开始解码"", ""queue_wait_ms"", ""ms"", ""视觉节点同一单调时钟下，开始解码减去该帧本地到达时间。"", ]"	BLOCKED	未在该来源隔离验证，可能含标题、选择器及重复列	candidate.119
+candidate.120	dashboard/core/evidence.js	136	tuple	视觉累计跳帧	incident	"[ ""视觉累计跳帧"", ""local_dropped"", ""帧"", ""进程报告槽覆盖和过期跳帧的累计值。时间段增量需要同一业务会话和连续计数。"", ]"	BLOCKED	未在该来源隔离验证，可能含标题、选择器及重复列	candidate.120
+candidate.121	dashboard/core/evidence.js	142	tuple	本机输入至结果	incident	"[ ""本机输入至结果"", ""local_arrival_to_result_ms"", ""ms"", ""同一视觉进程从输入回调至结果准备好的单调时间。曝光、跨主机传输、执行器反馈未纳入。"", ]"	BLOCKED	未在该来源隔离验证，可能含标题、选择器及重复列	candidate.121
+candidate.122	dashboard/core/evidence.js	154	tuple	匹配进程最大 RSS	incident	"[ ""匹配进程最大 RSS"", ""rss"", ""MiB"", ""/proc/PID/stat 的驻留页数乘页大小。对照同一 start_ticks 的趋势、可用内存和任务阶段。"", ]"	BLOCKED	未在该来源隔离验证，可能含标题、选择器及重复列	candidate.122
+candidate.123	dashboard/core/evidence.js	160	tuple	匹配进程最高 CPU	incident	"[ ""匹配进程最高 CPU"", ""proc"", ""% 单核"", ""/proc/PID/stat 中用户态与内核态 CPU 时间增量除以同一实例的经过时间。100% 相当于占满一核，多线程可超过 100%。"", ]"	BLOCKED	未在该来源隔离验证，可能含标题、选择器及重复列	candidate.123
+candidate.124	dashboard/core/evidence.js	166	tuple	系统可用内存	incident	"[ ""系统可用内存"", ""mem"", ""MiB"", ""/proc/meminfo 的 MemAvailable 除以 2²⁰，包含可回收部分。结合 RSS 增量和业务负载判断资源压力。"", ]"	BLOCKED	未在该来源隔离验证，可能含标题、选择器及重复列	candidate.124
+candidate.125	dashboard/core/evidence.js	172	tuple	单进程最多线程	incident	"[ ""单进程最多线程"", ""thread"", ""条"", ""来自 /proc/PID/task 的实际 TID。线程采集有预算，使用同一 PID、start_ticks 与 TID 复查热点。"", ]"	BLOCKED	未在该来源隔离验证，可能含标题、选择器及重复列	candidate.125
+candidate.126	dashboard/core/evidence.js	178	tuple	单进程最多 FD	incident	"[ ""单进程最多 FD"", ""fd"", ""个"", ""定期读取 /proc/PID/fd，快照可能沿用最近一次分类。与同进程已有连接和增长趋势比较。"", ]"	BLOCKED	未在该来源隔离验证，可能含标题、选择器及重复列	candidate.126
+candidate.127	dashboard/core/evidence.js	184	tuple	温区最高读数	incident	"[ ""温区最高读数"", ""temp"", ""°C"", ""取采样到的驱动温区中最高的摄氏温度。控制策略、温区映射和频率变化决定是否存在降频。"", ]"	BLOCKED	未在该来源隔离验证，可能含标题、选择器及重复列	candidate.127
+candidate.128	dashboard/core/evidence.js	190	tuple	阶段与里程	incident	"[ ""阶段与里程"", ""progress"", ""m"", ""探索状态节点累计的行驶距离。需在同一任务、运动阶段和源时钟内看增量，等待或返航应分别判断。"", ]"	BLOCKED	未在该来源隔离验证，可能含标题、选择器及重复列	candidate.128
+candidate.129	dashboard/core/evidence.js	196	tuple	指令发布计数	incident	"[ ""指令发布计数"", ""cmd"", ""条"", ""探索状态中 commands_published 是发布循环计数。它不记录接收端执行情况，需对照 /cmd_vel、保护输出与独立反馈。"", ]"	BLOCKED	未在该来源隔离验证，可能含标题、选择器及重复列	candidate.129
+candidate.130	dashboard/core/evidence.js	202	tuple	NPU 驱动负载	incident	"[ ""NPU 驱动负载"", ""npu"", ""%"", ""平台驱动提供的负载采样。对照推理 P95、输入与队列后判断饱和与瓶颈。"", ]"	BLOCKED	未在该来源隔离验证，可能含标题、选择器及重复列	未命中，保留原候选
+candidate.131	dashboard/core/evidence.js	208	tuple	接口收发	incident	"[ ""接口收发"", ""rx"", ""B/s"", ""同名接口连续字节计数差除以设备单调时间。默认排除 lo，虚拟接口与桥接仍可能重复。"", ]"	BLOCKED	未在该来源隔离验证，可能含标题、选择器及重复列	candidate.130
+candidate.132	dashboard/core/evidence.js	214	tuple	遥测心跳往返	incident	"[ ""遥测心跳往返"", ""rtt_ms"", ""ms"", ""Agent 发送心跳至收到 Receiver 的 Pong。只反映该 TCP 连接的双向观测。"", ]"	BLOCKED	未在该来源隔离验证，可能含标题、选择器及重复列	candidate.131
+candidate.133	dashboard/core/evidence.js	220	tuple	采样调度抖动	incident	"[ ""采样调度抖动"", ""jitter_ms"", ""ms"", ""Agent 采样实际唤醒与计划唤醒的偏差。排查本机调度延迟需对照 CPU 和线程。"", ]"	BLOCKED	未在该来源隔离验证，可能含标题、选择器及重复列	candidate.132
+candidate.134	dashboard/core/evidence.js	226	tuple	Agent 遥测队列	incident	"[ ""Agent 遥测队列"", ""queue_depth"", ""条"", ""Agent 待发送的有界遥测记录数。分别检查本队列丢弃、DDS 报告及视觉单槽。"", ]"	BLOCKED	未在该来源隔离验证，可能含标题、选择器及重复列	candidate.133
+candidate.135	dashboard/core/evidence.js	232	tuple	Topic 接收频率	incident	"[ ""Topic 接收频率"", ""hz"", ""Hz"", ""观察器最近最多 32 次接收的 (N−1)/单调时间跨度。消息头频率属于源时钟，真实发布端频率需单独埋点。"", ]"	BLOCKED	未在该来源隔离验证，可能含标题、选择器及重复列	candidate.134
+candidate.136	dashboard/core/evidence.js	238	tuple	距最后接收	incident	"[ ""距最后接收"", ""age_s"", ""秒"", ""快照时刻减最后一次回调的本机单调时间。超时依据记录的观察器配置。"", ]"	BLOCKED	未在该来源隔离验证，可能含标题、选择器及重复列	candidate.135
+candidate.137	dashboard/core/evidence.js	247	tuple	视觉输入帧率下降	incident	"[ ""视觉输入帧率下降"", [""input"", ""output"", ""topic""], ""检查相机发布端、接收端点及视觉 input_fps。"", ""若相机头部节奏稳定且回调变慢，优先查传输和回调调度。"", ""相机自身降频、网络与解码线程竞争需要发布端独立测量。"", ""network"", ]"	BLOCKED	未在该来源隔离验证，可能含标题、选择器及重复列	candidate.136
+candidate.138	dashboard/core/evidence.js	255	tuple	视觉输出帧率下降	incident	"[ ""视觉输出帧率下降"", [""input"", ""output"", ""wait"", ""inference""], ""对齐同一结果话题的输入/输出 FPS、限帧配置与推理趋势。"", ""输入稳定可降低上游停发的优先级，先查限帧和本地排队。"", ""不同模型、场景与阶段的 FPS 无法直接归因。"", ""vision"", ]"	BLOCKED	未在该来源隔离验证，可能含标题、选择器及重复列	candidate.137
+candidate.139	dashboard/core/evidence.js	263	tuple	推理延迟升高	incident	"[ ""推理延迟升高"", [""inference"", ""p95"", ""npu"", ""cpu""], ""对照相同模型和输入尺寸的历史阶段、NPU 负载与进程竞争。"", ""推理时间平稳时，优先查解码、排队和发布。"", ""驱动负载单点无法确定模型瓶颈。"", ""vision"", ]"	BLOCKED	未在该来源隔离验证，可能含标题、选择器及重复列	candidate.138
+candidate.140	dashboard/core/evidence.js	271	tuple	相机数据中断	incident	"[ ""相机数据中断"", [""input"", ""age"", ""topic""], ""检查相机图端点、视觉最后输入和可选相机预览的曝光戳。"", ""已有同一相机的新曝光帧可降低完全停发的怀疑。"", ""只有图发现时无法确认相机在发帧。"", ""network"", ]"	BLOCKED	未在该来源隔离验证，可能含标题、选择器及重复列	candidate.139
+candidate.141	dashboard/core/evidence.js	279	tuple	激光雷达中断	incident	"[ ""激光雷达中断"", [""topic"", ""age""], ""检查 /scan 的接收时间、超时/恢复事件及实际扫描。"", ""已接收更新扫描可以排除该观察点在该时刻完全断流。"", ""物理雷达、桥接、QoS 与观察器停顿仍需独立检查。"", ""robot"", ]"	BLOCKED	未在该来源隔离验证，可能含标题、选择器及重复列	candidate.140
+candidate.142	dashboard/core/evidence.js	287	tuple	IMU 或里程计过期	incident	"[ ""IMU 或里程计过期"", [""topic"", ""age""], ""并列检查 /imu、/odom、融合里程计和 TF 的源戳与接收龄期。"", ""轮速仍更新而融合失新时，应先检查融合输入与变换。"", ""时钟重置、融合节点或传输原因尚需核实。"", ""robot"", ]"	BLOCKED	未在该来源隔离验证，可能含标题、选择器及重复列	candidate.141
+candidate.143	dashboard/core/evidence.js	295	tuple	节点发现与 QoS 配对	incident	"[ ""节点发现与 QoS 配对"", [""topic"", ""age""], ""核对每对端点的消息类型、可靠性和持久性，以及观察器所在 DDS 域。"", ""观察器收到了数据只证明到该观察器的路径可用。"", ""发现图不能证明所有订阅者交付，其他策略及 DDS 日志需另查。"", ""network"", ]"	BLOCKED	未在该来源隔离验证，可能含标题、选择器及重复列	candidate.142
+candidate.144	dashboard/core/evidence.js	303	tuple	PC 与板端断连	incident	"[ ""PC 与板端断连"", [""rtt"", ""transport"", ""rx""], ""按设备实例对照连接/断连事件、最后一次接收和非回环接口。"", ""同一时刻其他实例持续送达可降低整个 Server 停机的可能。"", ""单个 Agent 消失不能区分进程停止、无线中断或电源问题。"", ""network"", ]"	BLOCKED	未在该来源隔离验证，可能含标题、选择器及重复列	candidate.143
+candidate.145	dashboard/core/evidence.js	311	tuple	自主探索任务停滞	incident	"[ ""自主探索任务停滞"", [""progress"", ""age"", ""cpu"", ""topic""], ""检查探索状态、距离、规划次数、目标、里程计与制动反馈。"", ""等待、返航或任务完成可能符合状态机预期。"", ""判断无进展需要同阶段连续样本和任务配置。"", ""exploration"", ]"	BLOCKED	未在该来源隔离验证，可能含标题、选择器及重复列	candidate.144
+candidate.146	dashboard/core/evidence.js	319	tuple	控制指令通信中断	incident	"[ ""控制指令通信中断"", [""cmd"", ""topic"", ""age""], ""核对请求、保护输出端点以及 commands_published 的实际变化。"", ""发布计数连续增长可降低发布循环停滞的可能。"", ""指令送达、底盘执行与物理停车需要独立反馈。"", ""network"", ]"	BLOCKED	未在该来源隔离验证，可能含标题、选择器及重复列	candidate.145
+candidate.147	dashboard/core/evidence.js	327	tuple	系统资源竞争	incident	"[ ""系统资源竞争"", [""proc"", ""cpu"", ""rss"", ""mem"", ""thread"", ""fd"", ""temp"", ""npu"", ""p95""], ""按同一进程启动实例定位 CPU、RSS、线程与推理延迟的共同变化。"", ""若 CPU 有余量，仍要检查单核热点、等待与任务限帧。"", ""RSS 增长本身不能证实泄漏；需要堆或长期同负载证据。"", ""process"", ]"	BLOCKED	未在该来源隔离验证，可能含标题、选择器及重复列	candidate.146
+candidate.148	dashboard/core/evidence.js	335	tuple	推理队列积压	incident	"[ ""推理队列积压"", [""queue"", ""wait"", ""dropped"", ""input"", ""output""], ""比较同一视觉会话的槽占用、等待和累计跳帧增量。"", ""视觉槽空且等待平稳时，优先查输入、限帧和模型耗时。"", ""累计跳帧不代表当前仍在积压。"", ""vision"", ]"	BLOCKED	未在该来源隔离验证，可能含标题、选择器及重复列	candidate.147
+candidate.149	dashboard/core/evidence.js	343	tuple	机器人端到端响应延迟异常	incident	"[ ""机器人端到端响应延迟异常"", [""latency"", ""wait"", ""rtt""], ""优先检查同主机输入至结果，再查控制反馈与源时间基准。"", ""局部视觉处理正常只能降低该片段的怀疑。"", ""缺少端到端关联序号、同步误差及执行反馈时，全链路延迟未知。"", ""network"", ]"	BLOCKED	未在该来源隔离验证，可能含标题、选择器及重复列	candidate.148
+candidate.150	dashboard/pages/events.js	120	tuple	进程 PID	event	"[""进程 PID"", e.pid]"	BLOCKED	未在该来源隔离验证，可能含标题、选择器及重复列	candidate.155
+candidate.151	dashboard/pages/events.js	121	tuple	严重等级	event	"[""严重等级"", levelName(e.level)]"	BLOCKED	未在该来源隔离验证，可能含标题、选择器及重复列	candidate.156
+candidate.152	dashboard/pages/events.js	123	tuple	记录编号	event	"[""记录编号"", e.id + "" / "" + e.ordinal]"	BLOCKED	未在该来源隔离验证，可能含标题、选择器及重复列	candidate.157
+candidate.153	dashboard/pages/experiments.js	243	table	类别	lab	"""类别"""	BLOCKED	未在该来源隔离验证，可能含标题、选择器及重复列	candidate.158
+candidate.154	dashboard/pages/experiments.js	278	table	距离 m	lab	"""距离 m"""	BLOCKED	未在该来源隔离验证，可能含标题、选择器及重复列	candidate.159
+candidate.155	dashboard/pages/experiments.js	418	table	终态	lab	"""终态"""	BLOCKED	未在该来源隔离验证，可能含标题、选择器及重复列	candidate.160
+candidate.156	dashboard/pages/experiments.js	664	tuple	平均值	lab	"[""平均值"", ""ms"", (g) => g.stats.mean]"	BLOCKED	未在该来源隔离验证，可能含标题、选择器及重复列	candidate.161
+candidate.157	dashboard/pages/experiments.js	671	tuple	耗时标准差	lab	"[""耗时标准差"", ""ms"", (g) => g.stats.stddev]"	BLOCKED	未在该来源隔离验证，可能含标题、选择器及重复列	candidate.162
+candidate.158	dashboard/pages/experiments.js	672	tuple	截止期违约率	lab	"[ ""截止期违约率"", ""%"", (g) => valid(g.metrics.deadline_miss_rate) ? g.metrics.deadline_miss_rate * 100 : null, ]"	BLOCKED	未在该来源隔离验证，可能含标题、选择器及重复列	candidate.163
+candidate.159	dashboard/pages/experiments.js	680	tuple	丢帧率	lab	"[ ""丢帧率"", ""%"", (g) => valid(g.metrics.frame_drop_rate) ? g.metrics.frame_drop_rate * 100 : null, ]"	BLOCKED	未在该来源隔离验证，可能含标题、选择器及重复列	candidate.164
+candidate.160	dashboard/pages/experiments.js	688	tuple	输出帧率	lab	"[""输出帧率"", ""帧/秒"", (g) => g.metrics.fps]"	BLOCKED	未在该来源隔离验证，可能含标题、选择器及重复列	candidate.165
+candidate.161	dashboard/pages/experiments.js	696	tuple	峰值常驻内存	lab	"[""峰值常驻内存"", ""MiB"", (g) => g.metrics.peak_rss_mib]"	BLOCKED	未在该来源隔离验证，可能含标题、选择器及重复列	candidate.166
+candidate.162	dashboard/pages/experiments.js	697	tuple	遥测流量	lab	"[""遥测流量"", ""B/s"", (g) => g.metrics.telemetry_Bps]"	BLOCKED	未在该来源隔离验证，可能含标题、选择器及重复列	candidate.167
+candidate.163	dashboard/pages/experiments.js	698	tuple	任务成功率	lab	"[ ""任务成功率"", ""%"", (g) => valid(g.metrics.success_rate) ? 100 * g.metrics.success_rate : null, ]"	BLOCKED	未在该来源隔离验证，可能含标题、选择器及重复列	candidate.168
+candidate.164	dashboard/pages/history.js	189	tuple	内存使用率	history	"[""内存使用率"", ""%""]"	BLOCKED	未在该来源隔离验证，可能含标题、选择器及重复列	candidate.169
+candidate.165	dashboard/pages/history.js	190	tuple	已用内存	history	"[""已用内存"", ""GiB"", 2 ** 30]"	BLOCKED	未在该来源隔离验证，可能含标题、选择器及重复列	candidate.170
+candidate.166	dashboard/pages/history.js	191	tuple	可用内存	history	"[""可用内存"", ""GiB"", 2 ** 30]"	BLOCKED	未在该来源隔离验证，可能含标题、选择器及重复列	candidate.171
+candidate.167	dashboard/pages/history.js	192	tuple	最高温区	history	"[""最高温区"", ""°C""]"	BLOCKED	未在该来源隔离验证，可能含标题、选择器及重复列	candidate.172
+candidate.168	dashboard/pages/history.js	193	tuple	非回环接收	history	"[""非回环接收"", ""KiB/s"", 1024]"	BLOCKED	未在该来源隔离验证，可能含标题、选择器及重复列	candidate.173
+candidate.169	dashboard/pages/history.js	194	tuple	非回环发送	history	"[""非回环发送"", ""KiB/s"", 1024]"	BLOCKED	未在该来源隔离验证，可能含标题、选择器及重复列	candidate.174
+candidate.170	dashboard/pages/history.js	197	tuple	累计队列丢弃	history	"[""累计队列丢弃"", ""个""]"	BLOCKED	未在该来源隔离验证，可能含标题、选择器及重复列	candidate.175
+candidate.171	dashboard/pages/history.js	198	tuple	GPU 驱动	history	"[""GPU 驱动"", ""%""]"	BLOCKED	未在该来源隔离验证，可能含标题、选择器及重复列	candidate.176
+candidate.172	dashboard/pages/history.js	199	tuple	NPU 驱动	history	"[""NPU 驱动"", ""%""]"	BLOCKED	未在该来源隔离验证，可能含标题、选择器及重复列	未命中，保留原候选
+candidate.173	dashboard/pages/incidents.js	179	tuple	系统可用内存	incident	"[ ""系统可用内存"", ""MiB"", (r) => { const v = metric(r, ""available""); return valid(v) ? v / 1048576 : null; }, ]"	BLOCKED	未在该来源隔离验证，可能含标题、选择器及重复列	candidate.178
+candidate.174	dashboard/pages/incidents.js	187	tuple	遥测心跳 RTT	incident	"[""遥测心跳 RTT"", ""ms"", (r) => metric(r, ""rtt"")]"	BLOCKED	未在该来源隔离验证，可能含标题、选择器及重复列	candidate.179
+candidate.175	dashboard/pages/incidents.js	188	tuple	NPU 驱动负载	incident	"[""NPU 驱动负载"", ""%"", (r) => metric(r, ""npu"")]"	BLOCKED	未在该来源隔离验证，可能含标题、选择器及重复列	未命中，保留原候选
+candidate.176	dashboard/pages/incidents.js	189	tuple	最高温区	incident	"[""最高温区"", ""°C"", (r) => metric(r, ""temp"")]"	BLOCKED	未在该来源隔离验证，可能含标题、选择器及重复列	candidate.180
+candidate.177	dashboard/pages/incidents.js	190	tuple	非回环接收	incident	"[ ""非回环接收"", ""KiB/s"", (r) => { const n = metric(r, ""rx""); return valid(n) ? n / 1024 : null; }, ]"	BLOCKED	未在该来源隔离验证，可能含标题、选择器及重复列	candidate.181
+candidate.178	dashboard/pages/incidents.js	203	tuple	进程 RSS	incident	"[ ""进程 RSS"", ""MiB"", (r) => { const n = getP(r)?.rss; return valid(n) ? n / 2 ** 20 : null; }, ]"	BLOCKED	未在该来源隔离验证，可能含标题、选择器及重复列	candidate.182
+candidate.179	dashboard/pages/incidents.js	211	tuple	文件描述符	incident	"[""文件描述符"", ""个"", (r) => getP(r)?.fd?.count]"	BLOCKED	未在该来源隔离验证，可能含标题、选择器及重复列	candidate.183
+candidate.180	dashboard/pages/incidents.js	212	tuple	进程 CPU	incident	"[""进程 CPU"", ""%"", (r) => getP(r)?.cpu_pct]"	BLOCKED	未在该来源隔离验证，可能含标题、选择器及重复列	candidate.184
+candidate.181	dashboard/pages/incidents.js	213	tuple	线程数	incident	"[""线程数"", ""个"", (r) => getP(r)?.threads]"	BLOCKED	未在该来源隔离验证，可能含标题、选择器及重复列	candidate.185
+candidate.182	dashboard/pages/incidents.js	219	table	接收时间	incident	"""接收时间"""	BLOCKED	未在该来源隔离验证，可能含标题、选择器及重复列	candidate.186
+candidate.183	dashboard/pages/incidents.js	224	table	线程	incident	"""线程"""	BLOCKED	未在该来源隔离验证，可能含标题、选择器及重复列	candidate.187
+candidate.184	dashboard/pages/incidents.js	225	table	ROS 观察器	incident	"""ROS 观察器"""	BLOCKED	未在该来源隔离验证，可能含标题、选择器及重复列	candidate.188
+candidate.185	dashboard/pages/incidents.js	231	table	任务状态	incident	"""任务状态"""	BLOCKED	未在该来源隔离验证，可能含标题、选择器及重复列	candidate.189
+candidate.186	dashboard/pages/incidents.js	232	table	视觉结果话题	incident	"""视觉结果话题"""	BLOCKED	未在该来源隔离验证，可能含标题、选择器及重复列	candidate.190
+candidate.187	dashboard/pages/incidents.js	233	table	输出 FPS	incident	"""输出 FPS"""	BLOCKED	未在该来源隔离验证，可能含标题、选择器及重复列	candidate.191
+candidate.188	dashboard/pages/incidents.js	234	table	推理 ms	incident	"""推理 ms"""	BLOCKED	未在该来源隔离验证，可能含标题、选择器及重复列	candidate.192
+candidate.189	dashboard/pages/incidents.js	235	table	超时话题	incident	"""超时话题"""	BLOCKED	未在该来源隔离验证，可能含标题、选择器及重复列	candidate.193
+candidate.190	dashboard/pages/incidents.js	251	table	级别	incident	"""级别"""	BLOCKED	未在该来源隔离验证，可能含标题、选择器及重复列	candidate.194
+candidate.191	dashboard/pages/incidents.js	251	table	事件类型	incident	"""事件类型"""	BLOCKED	未在该来源隔离验证，可能含标题、选择器及重复列	candidate.195
+candidate.192	dashboard/pages/incidents.js	251	table	原始线索	incident	"""原始线索"""	BLOCKED	未在该来源隔离验证，可能含标题、选择器及重复列	candidate.196
+candidate.193	dashboard/pages/incidents.js	256	table	路径	incident	"""路径"""	BLOCKED	未在该来源隔离验证，可能含标题、选择器及重复列	candidate.197
+candidate.194	dashboard/pages/incidents.js	320	tuple	归档窗口配置 前 / 后	incident	"[ ""归档窗口配置 前 / 后"", i.configured_window_ms ? duration(i.configured_window_ms.pre) + "" / "" + duration(i.configured_window_ms.post) : ""旧档未记录配置"", ]"	BLOCKED	未在该来源隔离验证，可能含标题、选择器及重复列	candidate.198
+candidate.195	dashboard/pages/incidents.js	328	tuple	根因证据	incident	"[ ""根因证据"", ""触发表示观察到了条件；需以同一实例的故障前后样本和业务反馈核实原因。"", ]"	BLOCKED	未在该来源隔离验证，可能含标题、选择器及重复列	candidate.199
+candidate.196	dashboard/pages/incidents.js	332	tuple	采样内告警配置	incident	"[""采样内告警配置"", thresholds || ""此触发无已记录的数值阈值""]"	BLOCKED	未在该来源隔离验证，可能含标题、选择器及重复列	candidate.200
+candidate.197	dashboard/pages/incidents.js	333	tuple	触发条件	incident	"[ ""触发条件"", triggerEvents .map((e) => (names[e.type] || e.type) + "" · "" + e.detail) .join("" / ""), ]"	BLOCKED	未在该来源隔离验证，可能含标题、选择器及重复列	candidate.201
+candidate.198	dashboard/pages/incidents.js	340	tuple	窗口采样缺口	incident	"[ ""窗口采样缺口"", !i.gaps ? ""未统计"" : i.gaps.count ? i.gaps.count + "" 段 · "" + i.gaps.intervals .slice(0, 4) .map((g) => clock(g.start_ms) + ""–"" + clock(g.end_ms)) .join("" · "") : ""窗口内未见序号缺口或超长接收间隔"", ]"	BLOCKED	未在该来源隔离验证，可能含标题、选择器及重复列	candidate.202
+candidate.199	dashboard/pages/incidents.js	353	tuple	首次 / 最后触发	incident	"[""首次 / 最后触发"", ts(i.at_ms) + "" / "" + ts(i.last_trigger_ms)]"	BLOCKED	未在该来源隔离验证，可能含标题、选择器及重复列	candidate.203
+candidate.200	dashboard/pages/incidents.js	354	tuple	故障前 / 后实际覆盖	incident	"[ ""故障前 / 后实际覆盖"", duration(i.coverage?.pre_ms) + "" / "" + duration(i.coverage?.post_ms), ]"	BLOCKED	未在该来源隔离验证，可能含标题、选择器及重复列	candidate.204
+candidate.201	dashboard/pages/incidents.js	358	tuple	实际采样 / 触发前后样本	incident	"[ ""实际采样 / 触发前后样本"", fmt(i.sample_coverage?.samples, 0) + "" 个 · 前 "" + fmt(i.sample_coverage?.before, 0) + "" / 后 "" + fmt(i.sample_coverage?.after, 0), ]"	BLOCKED	未在该来源隔离验证，可能含标题、选择器及重复列	candidate.205
+candidate.202	dashboard/pages/incidents.js	366	tuple	采样实际覆盖（前 / 后）	incident	"[ ""采样实际覆盖（前 / 后）"", duration(i.sample_coverage?.pre_ms) + "" / "" + duration(i.sample_coverage?.post_ms), ]"	BLOCKED	未在该来源隔离验证，可能含标题、选择器及重复列	candidate.206
+candidate.203	dashboard/pages/incidents.js	372	tuple	保存记录 / 窗口状态	incident	"[ ""保存记录 / 窗口状态"", fmt(i.coverage?.records, 0) + "" 条 · "" + windowState(i.state), ]"	BLOCKED	未在该来源隔离验证，可能含标题、选择器及重复列	candidate.207
+candidate.204	dashboard/pages/incidents.js	376	tuple	关联进程实例	incident	"[ ""关联进程实例"", identity ? i.session + "" / "" + i.device + "" / "" + i.instance + "" / "" + identity : target ? ""仅有 PID "" + target.pid : ""未指定进程"", ]"	BLOCKED	未在该来源隔离验证，可能含标题、选择器及重复列	candidate.208
+candidate.205	dashboard/pages/incidents.js	396	tuple	前一采样	incident	"[""前一采样"", before]"	BLOCKED	未在该来源隔离验证，可能含标题、选择器及重复列	candidate.209
+candidate.206	dashboard/pages/incidents.js	397	tuple	触发采样	incident	"[""触发采样"", at]"	BLOCKED	未在该来源隔离验证，可能含标题、选择器及重复列	candidate.210
+candidate.207	dashboard/pages/incidents.js	398	tuple	后一采样	incident	"[""后一采样"", after]"	BLOCKED	未在该来源隔离验证，可能含标题、选择器及重复列	candidate.211
+candidate.208	dashboard/pages/incidents.js	436	tuple	已确认事实	incident	"[ ""已确认事实"", triggerEvents .map( (e) => facts[e.type] || ""观察器记录 "" + e.type + "" · "" + e.detail, ) .join("" ""), ]"	BLOCKED	未在该来源隔离验证，可能含标题、选择器及重复列	candidate.212
+candidate.209	dashboard/pages/incidents.js	444	tuple	相关观测	incident	"[ ""相关观测"", ""已载 "" + samples.length + "" 个资源样本，"" + evidenceRows.reduce((n, r) => n + (r.events?.length || 0), 0) + "" 条事件。"", ]"	BLOCKED	未在该来源隔离验证，可能含标题、选择器及重复列	candidate.213
+candidate.210	dashboard/pages/incidents.js	452	tuple	可能原因	incident	"[ ""可能原因"", target ? ""正常生命周期结束或进程重启均需与进程日志核对。"" : ""需结合窗口内的独立证据判断。"", ]"	BLOCKED	未在该来源隔离验证，可能含标题、选择器及重复列	candidate.214
+candidate.211	dashboard/pages/incidents.js	458	tuple	尚待验证	incident	"[ ""尚待验证"", target ? ""退出码、信号、OOM 或 core 记录；内存和 FD 增长原因。"" : ""触发源、业务影响及恢复时刻。"", ]"	BLOCKED	未在该来源隔离验证，可能含标题、选择器及重复列	candidate.215
+candidate.212	dashboard/pages/latency.js	20	tuple	时延总览	latency	"[ ""时延总览"", ""视觉推理时延"", ""ROS 2 通信时延"", ""运动规划时延"", ""控制实时性"", ""系统调度分析"", ""链路追踪"", ""监控自身开销"", ]"	BLOCKED	未在该来源隔离验证，可能含标题、选择器及重复列	candidate.216
+candidate.213	dashboard/pages/latency.js	185	table	"""观测值 · "" + unit(d.metric)"	latency	"""观测值 · "" + unit(d.metric)"	BLOCKED	未在该来源隔离验证，可能含标题、选择器及重复列	candidate.217
+candidate.214	dashboard/pages/missions.js	267	tuple	编号	mission	"[""编号"", ""类别"", ""位置 m"", ""置信度"", ""观测数"", ""定位方式"", ""识别证据""]"	BLOCKED	未在该来源隔离验证，可能含标题、选择器及重复列	candidate.218
+candidate.215	dashboard/pages/missions.js	272	table	类别	mission	"""类别"""	BLOCKED	未在该来源隔离验证，可能含标题、选择器及重复列	candidate.219
+candidate.216	dashboard/pages/missions.js	272	table	二维检测框	mission	"""二维检测框"""	BLOCKED	未在该来源隔离验证，可能含标题、选择器及重复列	candidate.220
+candidate.217	dashboard/pages/missions.js	272	table	定位实例	mission	"""定位实例"""	BLOCKED	未在该来源隔离验证，可能含标题、选择器及重复列	candidate.221
+candidate.218	dashboard/pages/missions.js	275	table	阶段	mission	"""阶段"""	BLOCKED	未在该来源隔离验证，可能含标题、选择器及重复列	candidate.222
+candidate.219	dashboard/pages/missions.js	276	table	距离 m	mission	"""距离 m"""	BLOCKED	未在该来源隔离验证，可能含标题、选择器及重复列	candidate.223
+candidate.220	dashboard/pages/missions.js	334	tuple	分段	mission	"[""分段"", f.segment]"	BLOCKED	未在该来源隔离验证，可能含标题、选择器及重复列	candidate.224
+candidate.221	dashboard/pages/missions.js	335	tuple	源任务	mission	"[""源任务"", f.mission_id]"	BLOCKED	未在该来源隔离验证，可能含标题、选择器及重复列	candidate.225
+candidate.222	dashboard/pages/missions.js	336	tuple	坐标系	mission	"[""坐标系"", f.map_frame]"	BLOCKED	未在该来源隔离验证，可能含标题、选择器及重复列	candidate.226
+candidate.223	dashboard/pages/missions.js	337	tuple	几何状态	mission	"[""几何状态"", f.geometry]"	BLOCKED	未在该来源隔离验证，可能含标题、选择器及重复列	candidate.227
+candidate.224	dashboard/pages/missions.js	341	table	置信度	mission	"""置信度"""	BLOCKED	未在该来源隔离验证，可能含标题、选择器及重复列	candidate.228
+candidate.225	dashboard/pages/missions.js	342	table	像素框 xyxy	mission	"""像素框 xyxy"""	BLOCKED	未在该来源隔离验证，可能含标题、选择器及重复列	candidate.229
+candidate.226	dashboard/pages/missions.js	343	table	轨迹编号	mission	"""轨迹编号"""	BLOCKED	未在该来源隔离验证，可能含标题、选择器及重复列	candidate.230
+candidate.227	dashboard/pages/missions.js	344	table	空间实例	mission	"""空间实例"""	BLOCKED	未在该来源隔离验证，可能含标题、选择器及重复列	candidate.231
+candidate.228	dashboard/pages/missions.js	459	tuple	观测阶段	mission	"[""观测阶段"", phases[point?.[2]]?.[0]]"	BLOCKED	未在该来源隔离验证，可能含标题、选择器及重复列	candidate.232
+candidate.229	dashboard/pages/missions.js	460	tuple	最后已记录位姿 x/y m	mission	"[ ""最后已记录位姿 x/y m"", point ? fmt(point[0], 2) + "", "" + fmt(point[1], 2) : ""—"", ]"	BLOCKED	未在该来源隔离验证，可能含标题、选择器及重复列	candidate.233
+candidate.230	dashboard/pages/missions.js	552	tuple	节点 / 父节点	mission	"[""节点 / 父节点"", v.id + "" / "" + v.parent]"	BLOCKED	未在该来源隔离验证，可能含标题、选择器及重复列	candidate.234
+candidate.231	dashboard/pages/missions.js	553	tuple	坐标 m	mission	"[""坐标 m"", v.pose?.join("", "")]"	BLOCKED	未在该来源隔离验证，可能含标题、选择器及重复列	candidate.235
+candidate.232	dashboard/pages/missions.js	554	tuple	邻居	mission	"[""邻居"", v.neighbors?.join("", "")]"	BLOCKED	未在该来源隔离验证，可能含标题、选择器及重复列	candidate.236
+candidate.233	dashboard/pages/missions.js	555	tuple	已访问 / 完成	mission	"[""已访问 / 完成"", v.visited + "" / "" + v.complete]"	BLOCKED	未在该来源隔离验证，可能含标题、选择器及重复列	candidate.237
+candidate.234	dashboard/pages/missions.js	556	tuple	建立时间 s	mission	"[""建立时间 s"", v.created]"	BLOCKED	未在该来源隔离验证，可能含标题、选择器及重复列	candidate.238
+candidate.235	dashboard/pages/missions.js	658	tuple	状态 / 阶段	mission	"[ ""状态 / 阶段"", [s.state, s.current_motion].filter(Boolean).join("" · ""), ]"	BLOCKED	未在该来源隔离验证，可能含标题、选择器及重复列	candidate.239
+candidate.236	dashboard/pages/missions.js	662	tuple	结束原因	mission	"[""结束原因"", s.reason]"	BLOCKED	未在该来源隔离验证，可能含标题、选择器及重复列	candidate.240
+candidate.237	dashboard/pages/missions.js	663	tuple	探索距离 / 仿真耗时	mission	"[ ""探索距离 / 仿真耗时"", fmt(s.distance_m, 2) + "" m / "" + fmt(s.elapsed_sim_s, 1) + "" s"", ]"	BLOCKED	未在该来源隔离验证，可能含标题、选择器及重复列	candidate.241
+candidate.238	dashboard/pages/missions.js	667	tuple	返航误差	mission	"[ ""返航误差"", valid(s.home_error_m) ? fmt(s.home_error_m, 3) + "" m"" : ""未记录"", ]"	BLOCKED	未在该来源隔离验证，可能含标题、选择器及重复列	candidate.242
+candidate.239	dashboard/pages/missions.js	671	tuple	可达自由覆盖率	mission	"[ ""可达自由覆盖率"", valid(s.reachable_free_coverage) ? fmt(100 * s.reachable_free_coverage) + ""%"" : ""缺少独立真值"", ]"	BLOCKED	未在该来源隔离验证，可能含标题、选择器及重复列	candidate.243
+candidate.240	dashboard/pages/missions.js	677	tuple	定位实例 / 类别	mission	"[ ""定位实例 / 类别"", fmt(o.confirmed_total, 0) + "" / "" + fmt(o.confirmed_classes, 0), ]"	BLOCKED	未在该来源隔离验证，可能含标题、选择器及重复列	candidate.244
+candidate.241	dashboard/pages/missions.js	681	tuple	二维框 / 待定位轨迹	mission	"[ ""二维框 / 待定位轨迹"", Object.keys(o.per_class || {}).length ? Object.values(o.per_class).reduce( (n, c) => n + c.detections_2d, 0, ) + "" / "" + fmt(m.pending, 0) : ""未采集"", ]"	BLOCKED	未在该来源隔离验证，可能含标题、选择器及重复列	candidate.245
+candidate.242	dashboard/pages/missions.js	692	tuple	相机处理帧 / 推理 P95	mission	"[ ""相机处理帧 / 推理 P95"", fmt(o.frames, 0) + "" / "" + fmt(o.performance?.inference_ms?.p95) + "" ms"", ]"	BLOCKED	未在该来源隔离验证，可能含标题、选择器及重复列	candidate.246
+candidate.243	dashboard/pages/missions.js	699	tuple	DFS 节点 / 路径	mission	"[ ""DFS 节点 / 路径"", m.topology.nodes.length + "" / "" + m.topology.edges.length, ]"	BLOCKED	未在该来源隔离验证，可能含标题、选择器及重复列	candidate.247
+candidate.244	dashboard/pages/missions.js	703	tuple	规划次数 / 失败	mission	"[ ""规划次数 / 失败"", fmt(s.plans, 0) + "" / "" + fmt(s.planning_failures, 0), ]"	BLOCKED	未在该来源隔离验证，可能含标题、选择器及重复列	candidate.248
+candidate.245	dashboard/pages/missions.js	757	tuple	失败记录	mission	"[""失败记录"", e.failure || ""无记录""]"	BLOCKED	未在该来源隔离验证，可能含标题、选择器及重复列	candidate.249
+candidate.246	dashboard/pages/missions.js	758	tuple	实测轨迹点	mission	"[""实测轨迹点"", e.trajectory.length]"	BLOCKED	未在该来源隔离验证，可能含标题、选择器及重复列	candidate.250
+candidate.247	dashboard/pages/missions.js	759	tuple	目标	mission	"[""目标"", e.goal?.join("", "")]"	BLOCKED	未在该来源隔离验证，可能含标题、选择器及重复列	candidate.251
+candidate.248	dashboard/pages/missions.js	760	tuple	长度 m	mission	"[""长度 m"", e.length]"	BLOCKED	未在该来源隔离验证，可能含标题、选择器及重复列	candidate.252
+candidate.249	dashboard/pages/process.js	217	tuple	会话 / 设备 / 实例	process	"[ ""会话 / 设备 / 实例"", S.session + "" / "" + S.device + "" / "" + S.instance, ]"	BLOCKED	未在该来源隔离验证，可能含标题、选择器及重复列	candidate.253
+candidate.250	dashboard/pages/process.js	223	tuple	主线程累计执行 ms	process	"[""主线程累计执行 ms"", fmt(scale(p.scheduler?.runtime_ns, 1e6), 3)]"	BLOCKED	未在该来源隔离验证，可能含标题、选择器及重复列	candidate.254
+candidate.251	dashboard/pages/process.js	224	tuple	主线程累计排队 ms	process	"[ ""主线程累计排队 ms"", p.sched_wait_enabled ? fmt(scale(p.scheduler?.wait_ns, 1e6), 3) : ""内核未启用或无权限"", ]"	BLOCKED	未在该来源隔离验证，可能含标题、选择器及重复列	candidate.255
+candidate.252	dashboard/pages/process.js	230	tuple	主线程 CPU 亲和性	process	"[""主线程 CPU 亲和性"", p.context?.affinity]"	BLOCKED	未在该来源隔离验证，可能含标题、选择器及重复列	candidate.256
+candidate.253	dashboard/pages/process.js	231	tuple	深度调度采集	process	"[""深度调度采集"", p.sched_deep ? ""已开启"" : ""未开启或已到期""]"	BLOCKED	未在该来源隔离验证，可能含标题、选择器及重复列	candidate.257
+candidate.254	dashboard/pages/process.js	232	tuple	命令行	process	"[""命令行"", p.cmdline ?? ""未开启采集或不可读""]"	BLOCKED	未在该来源隔离验证，可能含标题、选择器及重复列	candidate.258
+candidate.255	dashboard/pages/process.js	233	tuple	快照时刻	process	"[""快照时刻"", clock(c.last?.received_ms)]"	BLOCKED	未在该来源隔离验证，可能含标题、选择器及重复列	candidate.259
+candidate.256	dashboard/pages/process.js	234	tuple	线程采样覆盖	process	"[ ""线程采样覆盖"", p.tasks_partial ? ""部分线程"" : ""已返回 "" + (p.tasks?.length ?? ""—"") + "" 个线程"", ]"	BLOCKED	未在该来源隔离验证，可能含标题、选择器及重复列	candidate.260
+candidate.257	dashboard/pages/process.js	288	table	接收时间	process	"""接收时间"""	BLOCKED	未在该来源隔离验证，可能含标题、选择器及重复列	candidate.261
+candidate.258	dashboard/pages/process.js	288	table	类型	process	"""类型"""	BLOCKED	未在该来源隔离验证，可能含标题、选择器及重复列	candidate.262
+candidate.259	dashboard/pages/process.js	288	table	观测	process	"""观测"""	BLOCKED	未在该来源隔离验证，可能含标题、选择器及重复列	candidate.263
+candidate.260	dashboard/pages/process.js	293	table	故障编号	process	"""故障编号"""	BLOCKED	未在该来源隔离验证，可能含标题、选择器及重复列	candidate.264
+candidate.261	dashboard/pages/process.js	429	tuple	所属进程实例	process	"[""所属进程实例"", label(p) + "" / "" + p.start_ticks]"	BLOCKED	未在该来源隔离验证，可能含标题、选择器及重复列	candidate.265
+candidate.262	dashboard/pages/process.js	435	tuple	实时优先级	process	"[""实时优先级"", t.rt_priority]"	BLOCKED	未在该来源隔离验证，可能含标题、选择器及重复列	candidate.266
+candidate.263	dashboard/pages/process.js	436	tuple	累计 CPU 执行 ms	process	"[ ""累计 CPU 执行 ms"", fmt(scale(t.scheduler?.runtime_ns, 1e6), 3), ]"	BLOCKED	未在该来源隔离验证，可能含标题、选择器及重复列	candidate.267
+candidate.264	dashboard/pages/process.js	440	tuple	累计运行队列等待 ms	process	"[ ""累计运行队列等待 ms"", valid(t.scheduler?.wait_ns) ? fmt(scale(t.scheduler.wait_ns, 1e6), 3) : ""未提供"", ]"	BLOCKED	未在该来源隔离验证，可能含标题、选择器及重复列	candidate.268
+candidate.265	dashboard/pages/process.js	446	tuple	CPU 亲和性	process	"[""CPU 亲和性"", t.context?.affinity]"	BLOCKED	未在该来源隔离验证，可能含标题、选择器及重复列	candidate.269
+candidate.266	dashboard/pages/process.js	447	tuple	累计迁核次数	process	"[""累计迁核次数"", t.scheduler?.migrations]"	BLOCKED	未在该来源隔离验证，可能含标题、选择器及重复列	candidate.270
+candidate.267	dashboard/pages/process.js	448	tuple	次要 / 主要缺页	process	"[ ""次要 / 主要缺页"", fmt(t.minor_faults, 0) + "" / "" + fmt(t.major_faults, 0), ]"	BLOCKED	未在该来源隔离验证，可能含标题、选择器及重复列	candidate.271
+candidate.268	dashboard/pages/robot.js	439	tuple	解码	observer	"[""解码"", f.decode_ms]"	BLOCKED	未在该来源隔离验证，可能含标题、选择器及重复列	candidate.272
+candidate.269	dashboard/pages/robot.js	440	tuple	队列等待	observer	"[""队列等待"", f.queue_wait_ms]"	BLOCKED	未在该来源隔离验证，可能含标题、选择器及重复列	candidate.273
+candidate.270	dashboard/pages/robot.js	441	tuple	预处理	observer	"[""预处理"", f.preprocess_ms]"	BLOCKED	未在该来源隔离验证，可能含标题、选择器及重复列	candidate.274
+candidate.271	dashboard/pages/robot.js	442	tuple	推理调用	observer	"[""推理调用"", f.inference_ms]"	BLOCKED	未在该来源隔离验证，可能含标题、选择器及重复列	candidate.275
+candidate.272	dashboard/pages/robot.js	443	tuple	后处理	observer	"[""后处理"", f.postprocess_ms]"	BLOCKED	未在该来源隔离验证，可能含标题、选择器及重复列	candidate.276
+candidate.273	dashboard/pages/robot.js	656	tuple	观察器	observer	"[ ""观察器"", r.reason === ""adapter disabled"" ? ""未启用"" : reasonText(r.reason), ]"	BLOCKED	未在该来源隔离验证，可能含标题、选择器及重复列	candidate.277
+candidate.274	dashboard/pages/robot.js	660	tuple	原始原因	observer	"[""原始原因"", r.reason]"	BLOCKED	未在该来源隔离验证，可能含标题、选择器及重复列	candidate.278
+candidate.275	dashboard/pages/robot.js	661	tuple	已载最近有效样本	observer	"[""已载最近有效样本"", ts(good?.received_ms)]"	BLOCKED	未在该来源隔离验证，可能含标题、选择器及重复列	candidate.279
+candidate.276	dashboard/pages/workbench.js	19	tuple	实时观测	settings	"[ ""实时观测"", [ [""overview"", ""运行总览""], [""hardware"", ""系统资源""], [""network"", ""ROS 2 与通信""], ], ]"	BLOCKED	未在该来源隔离验证，可能含标题、选择器及重复列	candidate.280
+candidate.277	dashboard/pages/workbench.js	27	tuple	性能分析	settings	"[ ""性能分析"", [ [""latency"", ""全链路时延分析""], [""experiments"", ""实验与性能对比""], ], ]"	BLOCKED	未在该来源隔离验证，可能含标题、选择器及重复列	candidate.281
+candidate.278	dashboard/pages/workbench.js	34	tuple	机器人业务	settings	"[ ""机器人业务"", [ [""exploration"", ""导航与控制""], [""vision"", ""视觉与感知""], ], ]"	BLOCKED	未在该来源隔离验证，可能含标题、选择器及重复列	candidate.282
+candidate.279	dashboard/pages/workbench.js	41	tuple	故障诊断	settings	"[""故障诊断"", [[""incidents"", ""故障分析工作台""]]]"	BLOCKED	未在该来源隔离验证，可能含标题、选择器及重复列	candidate.283
+candidate.280	dashboard/pages/workbench.js	42	tuple	数据与管理	settings	"[ ""数据与管理"", [ [""history"", ""会话与数据管理""], [""settings"", ""设备与配置""], ], ]"	BLOCKED	未在该来源隔离验证，可能含标题、选择器及重复列	candidate.284
+candidate.281	dashboard/pages/workbench.js	206	table	线程	settings	"""线程"""	BLOCKED	未在该来源隔离验证，可能含标题、选择器及重复列	candidate.285

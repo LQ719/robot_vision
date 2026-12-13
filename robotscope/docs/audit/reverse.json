@@ -1,0 +1,58 @@
+{
+  "base": "1fcf564",
+  "sources": 199,
+  "pages": 20,
+  "js_sites": 8419,
+  "public_controls": 2329,
+  "metric_occurrences": 1657,
+  "unique_display_slots": 631,
+  "registered": 107,
+  "conditional": 281,
+  "ledger": 945,
+  "outstanding": 276,
+  "status": {
+    "PASS": 323,
+    "CONFIRMED_BUG": 34,
+    "BLOCKED": 276,
+    "SUSPICIOUS": 5,
+    "LIMITATION": 307
+  },
+  "visible_status": {
+    "PASS": 273,
+    "CONFIRMED_BUG": 20,
+    "BLOCKED": 212,
+    "SUSPICIOUS": 2,
+    "LIMITATION": 124
+  },
+  "raw_status": {
+    "LIMITATION": 160,
+    "BLOCKED": 25,
+    "PASS": 5,
+    "SUSPICIOUS": 1,
+    "CONFIRMED_BUG": 1
+  },
+  "issue_status": {
+    "CONFIRMED_BUG": 16,
+    "SUSPICIOUS": 2,
+    "LIMITATION": 6
+  },
+  "severity": {
+    "P0": 1,
+    "P1": 8,
+    "P2": 13,
+    "P3": 2
+  },
+  "bugs": {
+    "P0": 1,
+    "P1": 8,
+    "P2": 5,
+    "P3": 2
+  },
+  "coverage_errors": 0,
+  "database_hashes_unchanged": 5,
+  "independent_display": 154,
+  "compound_and_text": 60,
+  "curves": 44,
+  "curve_points": 508,
+  "split_vision_receipt": 1
+}

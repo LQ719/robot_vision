@@ -61,7 +61,11 @@ const label = (g) =>
 const context = (s, d) => ({
   n: s.n,
   budget: s.budget_ms,
-  window: d.window.map(ts).join(" 至 ") + " · 接收时间",
+  window:
+    d.axis === "event"
+      ? d.window.map((t) => fmt(t / 1000, 4) + " s").join(" 至 ") +
+        " · 设备单调时间"
+      : d.window.map(ts).join(" 至 ") + " · 接收时间",
 });
 function score(root, d, s) {
   const line = el("div", "span-12 scores"),
@@ -186,7 +190,7 @@ function slow(root, d, s, inspect) {
     { limit: 5, key: (r) => r[2].text + r[1] },
   )(
     d.tail.map((p) => [
-      clock(p.t),
+      clock(p.received_ms ?? p.t),
       p.seq,
       { text: p.trace.slice(-14), action: () => inspect(p) },
       fmt(p.v, 3),
@@ -311,7 +315,9 @@ export function latency(root, actions) {
       body,
       "时延趋势",
       12,
-      "接收时刻 · 点击标记查看关联链路 · Ctrl + 滚轮缩放",
+      d.axis === "event"
+        ? "业务起点 · 同实例单调时间（秒） · 仅在接收选区内缩放，未映射到跨设备墙钟"
+        : "接收时刻 · 无法重建业务时序",
     );
     box.classList.add("profile-trend");
     const tools = el("div", "profile-actions");
@@ -366,7 +372,13 @@ export function latency(root, actions) {
       button("放大", () => zoom((from + to) / 2, 0.5)),
       button("缩小", () => zoom((from + to) / 2, 2)),
       button("重置缩放", () => zoom(0, 1)),
-      el("span", "meta", ts(from) + " 至 " + clock(to)),
+      el(
+        "span",
+        "meta",
+        d.axis === "event"
+          ? fmt(from / 1000, 4) + " 至 " + fmt(to / 1000, 4) + " s"
+          : ts(from) + " 至 " + clock(to),
+      ),
     );
     function paint() {
       const lines = [
@@ -430,7 +442,8 @@ export function latency(root, actions) {
       graph(lines, {
         from,
         to,
-        cursor: latest.time,
+        axis: d.axis,
+        cursor: d.axis === "event" ? null : latest.time,
         highlights,
         zoom,
         digits: 3,
@@ -487,6 +500,10 @@ export function latency(root, actions) {
       return;
     }
     if (!s) {
+      if (d.axis === "unavailable") {
+        note(panel(body, tabs[tab], 12), d.reason + " · 跨设备时延不可用。");
+        return;
+      }
       if ([2, 5].includes(tab))
         correlations(body, tab, d, charts, inspect, latest.time);
       const box = panel(body, tabs[tab], 12);
@@ -623,10 +640,15 @@ export function latency(root, actions) {
       b.setAttribute("aria-selected", String(i === tab)),
     );
     const bounds = within();
-    if (zoomRange) Object.assign(bounds, zoomRange);
+    if (zoomRange)
+      Object.assign(bounds, {
+        event_from: zoomRange.from,
+        event_to: zoomRange.to,
+      });
     const args = {
       ...scope(),
       ...bounds,
+      axis: tab === 7 ? "received" : "event",
       group,
       metric,
       view: views[tab],
@@ -642,7 +664,8 @@ export function latency(root, actions) {
           tab,
         });
     if (lastKey === key) {
-      for (const c of charts) c.cursor(latest.time);
+      for (const c of charts)
+        c.cursor(data?.axis === "event" ? null : latest.time);
       return;
     }
     if (

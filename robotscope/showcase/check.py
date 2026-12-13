@@ -14,15 +14,17 @@ TABS = "overview hardware process network robot latency exploration map plans vi
 
 def verify_windows(page, db):
     """Compare all contiguous sample windows and a partial interval with the service."""
-    from build import SESSION, profiler, query
+    from build import review, profiler, query
 
-    with closing(sqlite3.connect(db.resolve().as_uri() + "?mode=ro", uri=True)) as con:
+    spec = review(db)
+
+    with closing(sqlite3.connect(db.resolve().as_uri() + "?mode=ro&immutable=1", uri=True)) as con:
         con.row_factory = sqlite3.Row
-        (device,) = query(con, "devices", {"session": SESSION})
+        (device,) = query(con, "devices", {"session": spec["session"]})
         keys = {k: device[k] for k in ("session", "device", "instance")}
         records = query(con, "window", keys)["records"]
         t = [r["received_ms"] for r in records]
-        assert len(t) == 10
+        assert len(t) == spec["samples"]
         intervals = [{}, {"from": t[3] + 10, "to": t[6] - 11}]
         intervals.extend({"from": a, "to": b} for a in t for b in t if a <= b)
         for interval in intervals:
@@ -58,9 +60,7 @@ def check(url, screenshot=None, db=None):
         page.on(
             "request",
             lambda req: (
-                requests.append(req.url)
-                if req.url.startswith(("https:", "http:"))
-                else None
+                requests.append(req.url) if req.url.startswith(("https:", "http:")) else None
             ),
         )
         response = page.goto(url, wait_until="domcontentloaded", timeout=45000)
@@ -71,7 +71,14 @@ def check(url, screenshot=None, db=None):
         expect(page.locator("#view")).to_contain_text("/robot_vision/results")
         expect(page.locator("#mode")).to_have_value("history")
         expect(page.locator("nav [data-tab]")).to_have_count(10)
-        expect(page.locator("#replay")).to_contain_text("10 个样本")
+        from build import REVIEWED, review
+
+        session = page.evaluate("robotScopeArchive.devices[0].session")
+        spec = next(x for x in REVIEWED.values() if x["session"] == session)
+        if db:
+            assert spec == review(db)
+        legacy = spec == REVIEWED["legacy"]
+        expect(page.locator("#replay")).to_contain_text(str(spec["samples"]) + " 个样本")
         if screenshot:
             page.screenshot(path=screenshot)
         # After the document arrives the entire demo must also work offline.
@@ -104,23 +111,32 @@ def check(url, screenshot=None, db=None):
         expect(slider).not_to_have_value(stopped)
         button("终点").click()
         page.locator(".portfolio-trace").click()
-        expect(page.locator(".diagnosis")).to_contain_text("优先检查图像队列和工作线程")
-        expect(page.locator(".trace-focus")).to_contain_text("参考序号 13")
+        if legacy:
+            expect(page.locator(".diagnosis")).to_contain_text("优先检查图像队列和工作线程")
+        else:
+            expect(page.locator(".diagnosis")).to_contain_text("已观测事实")
+        expect(page.locator(".trace-focus")).to_contain_text("参考序号 " + str(spec["reference"]))
+        expect(page.locator(".trace-focus")).to_contain_text("所选序号 " + str(spec["slow"]))
         expect(page.locator(".waterfall [data-span]")).to_have_count(10)
-        expect(page.locator(".diagnosis")).to_contain_text("120.7246 ms")
+        if legacy:
+            expect(page.locator(".diagnosis")).to_contain_text("120.7246 ms")
         page.locator(".latency-tabs button").first.click()
-        expect(page.locator(".score").last).to_contain_text("50")
-        expect(page.locator(".score").nth(3)).to_contain_text("178.958")
+        expect(page.locator(".score").last).to_contain_text(str(spec["frames"]))
+        if legacy:
+            expect(page.locator(".score").nth(3)).to_contain_text("178.958")
         button("放大").click()
         expect(page.locator(".histogram path[data-total]")).not_to_have_attribute(
-            "data-total", "50"
+            "data-total", str(spec["frames"])
         )
         button("重置缩放").click()
         expect(page.locator(".histogram path[data-total]")).to_have_attribute(
-            "data-total", "50"
+            "data-total", str(spec["frames"])
         )
         page.locator(".tail-dot").first.click()
-        expect(page.locator(".diagnosis")).to_contain_text("231.0001 ms")
+        if legacy:
+            expect(page.locator(".diagnosis")).to_contain_text("231.0001 ms")
+        else:
+            expect(page.locator(".diagnosis")).to_contain_text("已观测事实")
         page.locator(".portfolio-links").get_by_text("探索地图").click()
         expect(page.locator("figure.room-report img")).to_be_visible()
         assert page.locator("figure.room-report img").evaluate(
@@ -133,9 +149,7 @@ def check(url, screenshot=None, db=None):
         expect(page.locator("#view")).to_contain_text("本批 12 帧")
         page.locator(".portfolio-links").get_by_text("对比实验").click()
         expect(page.locator(".lab canvas")).to_be_visible()
-        expect(
-            page.get_by_label("实验归档", exact=True).locator("option")
-        ).to_have_count(11)
+        expect(page.get_by_label("实验归档", exact=True).locator("option")).to_have_count(11)
         with page.expect_download() as download:
             button("导出中文实验报告").click()
         assert download.value.path().stat().st_size > 0
@@ -150,18 +164,14 @@ def check(url, screenshot=None, db=None):
                 page.locator("#notice").inner_text(),
             )
             assert not re.search(
-                r"请求失败|无法读取|查询失败|未能载入|读取失败|未能加载|此查询需要",
+                r"undefined|NaN|not iterable|请求失败|无法读取|查询失败|未能载入|读取失败|未能加载|此查询需要",
                 page.locator("#view").inner_text(),
             ), tab
-            assert page.evaluate("document.documentElement.scrollWidth<=innerWidth"), (
-                tab
-            )
+            assert page.evaluate("document.documentElement.scrollWidth<=innerWidth"), tab
         page.set_viewport_size({"width": 390, "height": 844})
         for tab in ["network", "latency", "experiments"]:
             route(tab)
-            assert page.evaluate("document.documentElement.scrollWidth<=innerWidth"), (
-                tab
-            )
+            assert page.evaluate("document.documentElement.scrollWidth<=innerWidth"), tab
         assert not errors, errors
         assert len(requests) == (0 if url.startswith("file:") else 1), requests
         browser.close()

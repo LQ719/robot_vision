@@ -463,7 +463,7 @@ class Observer:
             adapter_id=self.adapter_id,
             mono_ms=int(now * 1000),
             rates=rates,
-            values=self.values,
+            values={k: v for k, v in self.values.items() if not rates.get(k, {}).get("timeout")},
             vision=self.vision,
             events=list(self.events),
         )

@@ -1,3 +1,4 @@
+import { npuDetails } from "../core/quality.js";
 import { S } from "../core/store.js";
 import {
   metric,
@@ -88,7 +89,7 @@ function matrixStatus(c) {
       "遥测连接",
       live
         ? tail?.kind === "disconnected"
-          ? "设备离线"
+          ? "Agent 已断开"
           : S.connection
         : "归档记录",
       live && S.connection === "SSE 已连接" ? "good" : "info",
@@ -205,7 +206,7 @@ export function overview(root, actions) {
       },
     ],
     [
-      "NPU 负载",
+      "NPU 平均核心负载",
       "robot",
       "teal",
       () => {
@@ -293,9 +294,10 @@ export function overview(root, actions) {
       }
       return p;
     };
-    const rx = metric(c.last, "rx"),
-      tx = metric(c.last, "tx"),
-      temp = metric(c.last, "temp");
+    const currentRecord = { data: d };
+    const rx = metric(currentRecord, "rx"),
+      tx = metric(currentRecord, "tx"),
+      temp = metric(currentRecord, "temp");
     card([
       [
         fmt(s.cpu_pct),
@@ -312,10 +314,16 @@ export function overview(root, actions) {
         stamp,
       ],
       [
-        fmt(h.npu?.load_pct),
-        "%",
+        valid(h.npu?.load_pct) ? fmt(h.npu.load_pct, 2) : "不可用",
+        valid(h.npu?.load_pct) ? "%" : "",
         valid(h.npu?.hz)
-          ? fmt(h.npu.hz / 1e6) + " MHz · 驱动"
+          ? fmt(h.npu.hz / 1e6) +
+            " MHz · " +
+            (valid(h.npu.load_pct)
+              ? "峰核 " + fmt(h.npu.max_core_pct) + "%"
+              : h.npu.quality === "legacy_unreliable"
+                ? "历史负载不可用"
+                : h.npu.reason || "未采集")
           : reasonText(h.npu?.reason),
         values("npu"),
         h.npu?.reason || stamp,
@@ -333,7 +341,7 @@ export function overview(root, actions) {
         valid(rx) && valid(tx) ? fmt((rx + tx) / 1024) : "—",
         "KiB/s",
         "RX " + rate(rx) + " · TX " + rate(tx),
-        values("rx"),
+        values("throughput").map((x) => (valid(x) ? x / 1024 : null)),
         stamp,
       ],
       [fmt(a.rtt_ms), "ms", "Agent 本地往返", values("rtt"), stamp],
@@ -370,7 +378,9 @@ export function overview(root, actions) {
         line(c.rows, v + " 分钟", (r) => r.data?.system?.load?.[i]),
       );
     else if (choice === "accelerator")
-      lines = ["npu", "gpu"].map((k) => trend(c, k, k.toUpperCase() + " 驱动"));
+      lines = ["npu", "gpu"].map((k) =>
+        trend(c, k, k === "npu" ? "NPU 平均核心" : "GPU 驱动"),
+      );
     else if (choice === "io") {
       const drives = (s.disks || []).map((v) => v.name);
       if (!drives.includes(disk)) disk = drives[0] || "";
@@ -452,6 +462,7 @@ export function overview(root, actions) {
     );
     hardware([
       ["设备 / 型号", m.model],
+      ...npuDetails(h.npu, c.live),
       ["系统 / 架构", [m.os, m.arch].filter(Boolean).join(" · ")],
       [
         "监控进程 / 已知故障窗口",

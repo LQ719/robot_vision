@@ -1,0 +1,2513 @@
+路由	控件	面板	名称	首行或当前值
+overview	card		系统 CPU	23.4 %
+overview	card		内存使用	42.5 %
+overview	card		NPU 平均核心负载	6 %
+overview	card		最高温度	42.5 °C
+overview	card		非回环吞吐	12.1 KiB/s
+overview	card		心跳 RTT	1 ms
+overview	kv	任务与感知	当前任务	缺少当前任务状态
+overview	kv	任务与感知	运动阶段	—
+overview	kv	任务与感知	当前位置	缺少同帧位姿
+overview	kv	任务与感知	探索距离	—
+overview	kv	任务与感知	视觉输入 / 输出	13.6 / 8 FPS
+overview	kv	任务与感知	推理 / 本地输入至结果	43.2 / 99.2 ms
+overview	kv	当前观测能说明什么	机器人正在做什么	未取得新鲜的任务状态
+overview	kv	当前观测能说明什么	感知是否更新	/robot_vision/results · 输入 / 输出 13.6 / 8 FPS，推理 43.2 ms
+overview	kv	硬件与采集	设备 / 型号	EmbedFire LubanCat-3
+overview	kv	硬件与采集	NPU 采样状态	历史 · 有效
+overview	kv	硬件与采集	NPU 平均 / 最繁忙核心	6% / 12%
+overview	kv	硬件与采集	NPU 分核覆盖	2 / 2 · Core0 12% · Core1 0%
+overview	kv	硬件与采集	NPU 当前 / 最高支持频率	950 MHz / 950 MHz
+overview	kv	硬件与采集	NPU 负载来源	RKNPU 分核统计 · 授权快照
+overview	kv	硬件与采集	驱动窗口 / 采样时龄	窗口未知 / 245 ms
+overview	kv	硬件与采集	系统 / 架构	Ubuntu 22.04.5 LTS · aarch64
+overview	kv	硬件与采集	监控进程 / 已知故障窗口	2 / 0
+overview	kv	硬件与采集	GPU 驱动负载 / 频率	0% / 300 MHz
+overview	kv	硬件与采集	磁盘可用 / 总量	14.22 / 28.69 GiB
+overview	kv	硬件与采集	Swap 可用 / 总量	0 / 0 MiB
+overview	kv	硬件与采集	采集耗时 / 采样周期	33.6 / 1,000 ms
+overview	kv	硬件与采集	队列积压 / 累计丢弃	0 / 0
+overview	kv	硬件与采集	冷却设备	cpufreq-cpu0 0/8 · cpufreq-cpu4 0/9 · devfreq-27800000.gpu 0/6 · devfreq-dmc 0/3 · devfreq-27700000.npu 0/7
+overview	table	最近异常	接收时间	
+overview	table	最近异常	等级	
+overview	table	最近异常	观测事件	
+overview	table	最近异常	PID	
+overview	table	磁盘与温区	块设备	zram0
+overview	table	磁盘与温区	累计读取 MiB	0
+overview	table	磁盘与温区	累计写入 MiB	0
+overview	table	磁盘与温区	温区	soc-thermal
+overview	table	磁盘与温区	温度 °C	41.6
+overview	legend	资源趋势	系统 CPU · %	
+overview	legend	资源趋势	内存使用率 · %	
+overview	state	CPU 核心	cpu0 24.5 %	1,608 MHz
+overview	state	CPU 核心	cpu1 36.4 %	1,608 MHz
+overview	state	CPU 核心	cpu2 29.6 %	1,608 MHz
+overview	state	CPU 核心	cpu3 30.9 %	1,608 MHz
+overview	state	CPU 核心	cpu4 7 %	1,008 MHz
+overview	state	CPU 核心	cpu5 30.3 %	1,008 MHz
+overview	state	CPU 核心	cpu6 18 %	1,416 MHz
+overview	state	CPU 核心	cpu7 9.9 %	1,416 MHz
+overview	state	机器人运行状态	Linux Agent	已记录样本
+overview	state	机器人运行状态	遥测连接	归档记录
+overview	state	机器人运行状态	SQLite 存储	读取历史
+overview	state	机器人运行状态	ROS 2 观察器	快照可用
+overview	state	机器人运行状态	相机输入	图像发布者已发现
+overview	state	机器人运行状态	视觉推理	已有结果
+overview	state	机器人运行状态	激光雷达	未发现发布者
+overview	state	机器人运行状态	IMU	未发现发布者
+overview	state	机器人运行状态	里程计	未发现发布者
+overview	state	机器人运行状态	自主探索	未收到任务状态
+overview	state	机器人运行状态	传感器录制	请查关联采集会话
+overview	help		CPU 使用率 指标说明	
+overview	help		内存使用率 指标说明	
+overview	help		NPU 平均核心负载 指标说明	
+overview	help		最高温度 指标说明	
+overview	help		非回环吞吐 指标说明	
+overview	help		遥测心跳往返时间 指标说明	
+overview	plot	机器人位置与任务	米制坐标地图，可拖动平移、滚轮缩放或点击查看实测要素	
+overview	plot	资源趋势	资源趋势 · %	
+overview	panel	机器人位置与任务	机器人位置与任务	
+overview	panel	任务与感知	任务与感知	
+overview	panel	当前观测能说明什么	当前观测能说明什么	
+overview	panel	资源趋势	资源趋势	
+overview	panel	CPU 核心	CPU 核心	
+overview	panel	机器人运行状态	机器人运行状态	
+overview	panel	最近异常	最近异常	
+overview	panel	硬件与采集	硬件与采集	
+overview	panel	磁盘与温区	磁盘与温区	
+overview.accelerator	card		系统 CPU	23.4 %
+overview.accelerator	card		内存使用	42.5 %
+overview.accelerator	card		NPU 平均核心负载	6 %
+overview.accelerator	card		最高温度	42.5 °C
+overview.accelerator	card		非回环吞吐	12.1 KiB/s
+overview.accelerator	card		心跳 RTT	1 ms
+overview.accelerator	kv	任务与感知	当前任务	缺少当前任务状态
+overview.accelerator	kv	任务与感知	运动阶段	—
+overview.accelerator	kv	任务与感知	当前位置	缺少同帧位姿
+overview.accelerator	kv	任务与感知	探索距离	—
+overview.accelerator	kv	任务与感知	视觉输入 / 输出	13.6 / 8 FPS
+overview.accelerator	kv	任务与感知	推理 / 本地输入至结果	43.2 / 99.2 ms
+overview.accelerator	kv	当前观测能说明什么	机器人正在做什么	未取得新鲜的任务状态
+overview.accelerator	kv	当前观测能说明什么	感知是否更新	/robot_vision/results · 输入 / 输出 13.6 / 8 FPS，推理 43.2 ms
+overview.accelerator	kv	硬件与采集	设备 / 型号	EmbedFire LubanCat-3
+overview.accelerator	kv	硬件与采集	NPU 采样状态	历史 · 有效
+overview.accelerator	kv	硬件与采集	NPU 平均 / 最繁忙核心	6% / 12%
+overview.accelerator	kv	硬件与采集	NPU 分核覆盖	2 / 2 · Core0 12% · Core1 0%
+overview.accelerator	kv	硬件与采集	NPU 当前 / 最高支持频率	950 MHz / 950 MHz
+overview.accelerator	kv	硬件与采集	NPU 负载来源	RKNPU 分核统计 · 授权快照
+overview.accelerator	kv	硬件与采集	驱动窗口 / 采样时龄	窗口未知 / 245 ms
+overview.accelerator	kv	硬件与采集	系统 / 架构	Ubuntu 22.04.5 LTS · aarch64
+overview.accelerator	kv	硬件与采集	监控进程 / 已知故障窗口	2 / 0
+overview.accelerator	kv	硬件与采集	GPU 驱动负载 / 频率	0% / 300 MHz
+overview.accelerator	kv	硬件与采集	磁盘可用 / 总量	14.22 / 28.69 GiB
+overview.accelerator	kv	硬件与采集	Swap 可用 / 总量	0 / 0 MiB
+overview.accelerator	kv	硬件与采集	采集耗时 / 采样周期	33.6 / 1,000 ms
+overview.accelerator	kv	硬件与采集	队列积压 / 累计丢弃	0 / 0
+overview.accelerator	kv	硬件与采集	冷却设备	cpufreq-cpu0 0/8 · cpufreq-cpu4 0/9 · devfreq-27800000.gpu 0/6 · devfreq-dmc 0/3 · devfreq-27700000.npu 0/7
+overview.accelerator	table	最近异常	接收时间	
+overview.accelerator	table	最近异常	等级	
+overview.accelerator	table	最近异常	观测事件	
+overview.accelerator	table	最近异常	PID	
+overview.accelerator	table	磁盘与温区	块设备	zram0
+overview.accelerator	table	磁盘与温区	累计读取 MiB	0
+overview.accelerator	table	磁盘与温区	累计写入 MiB	0
+overview.accelerator	table	磁盘与温区	温区	soc-thermal
+overview.accelerator	table	磁盘与温区	温度 °C	41.6
+overview.accelerator	legend	资源趋势	NPU 平均核心 · %	
+overview.accelerator	legend	资源趋势	GPU 驱动 · %	
+overview.accelerator	state	CPU 核心	cpu0 24.5 %	1,608 MHz
+overview.accelerator	state	CPU 核心	cpu1 36.4 %	1,608 MHz
+overview.accelerator	state	CPU 核心	cpu2 29.6 %	1,608 MHz
+overview.accelerator	state	CPU 核心	cpu3 30.9 %	1,608 MHz
+overview.accelerator	state	CPU 核心	cpu4 7 %	1,008 MHz
+overview.accelerator	state	CPU 核心	cpu5 30.3 %	1,008 MHz
+overview.accelerator	state	CPU 核心	cpu6 18 %	1,416 MHz
+overview.accelerator	state	CPU 核心	cpu7 9.9 %	1,416 MHz
+overview.accelerator	state	机器人运行状态	Linux Agent	已记录样本
+overview.accelerator	state	机器人运行状态	遥测连接	归档记录
+overview.accelerator	state	机器人运行状态	SQLite 存储	读取历史
+overview.accelerator	state	机器人运行状态	ROS 2 观察器	快照可用
+overview.accelerator	state	机器人运行状态	相机输入	图像发布者已发现
+overview.accelerator	state	机器人运行状态	视觉推理	已有结果
+overview.accelerator	state	机器人运行状态	激光雷达	未发现发布者
+overview.accelerator	state	机器人运行状态	IMU	未发现发布者
+overview.accelerator	state	机器人运行状态	里程计	未发现发布者
+overview.accelerator	state	机器人运行状态	自主探索	未收到任务状态
+overview.accelerator	state	机器人运行状态	传感器录制	请查关联采集会话
+overview.accelerator	help		CPU 使用率 指标说明	
+overview.accelerator	help		内存使用率 指标说明	
+overview.accelerator	help		NPU 平均核心负载 指标说明	
+overview.accelerator	help		最高温度 指标说明	
+overview.accelerator	help		非回环吞吐 指标说明	
+overview.accelerator	help		遥测心跳往返时间 指标说明	
+overview.accelerator	plot	机器人位置与任务	米制坐标地图，可拖动平移、滚轮缩放或点击查看实测要素	
+overview.accelerator	plot	资源趋势	资源趋势 · %	
+overview.accelerator	panel	机器人位置与任务	机器人位置与任务	
+overview.accelerator	panel	任务与感知	任务与感知	
+overview.accelerator	panel	当前观测能说明什么	当前观测能说明什么	
+overview.accelerator	panel	资源趋势	资源趋势	
+overview.accelerator	panel	CPU 核心	CPU 核心	
+overview.accelerator	panel	机器人运行状态	机器人运行状态	
+overview.accelerator	panel	最近异常	最近异常	
+overview.accelerator	panel	硬件与采集	硬件与采集	
+overview.accelerator	panel	磁盘与温区	磁盘与温区	
+overview.freq	card		系统 CPU	23.4 %
+overview.freq	card		内存使用	42.5 %
+overview.freq	card		NPU 平均核心负载	6 %
+overview.freq	card		最高温度	42.5 °C
+overview.freq	card		非回环吞吐	12.1 KiB/s
+overview.freq	card		心跳 RTT	1 ms
+overview.freq	kv	任务与感知	当前任务	缺少当前任务状态
+overview.freq	kv	任务与感知	运动阶段	—
+overview.freq	kv	任务与感知	当前位置	缺少同帧位姿
+overview.freq	kv	任务与感知	探索距离	—
+overview.freq	kv	任务与感知	视觉输入 / 输出	13.6 / 8 FPS
+overview.freq	kv	任务与感知	推理 / 本地输入至结果	43.2 / 99.2 ms
+overview.freq	kv	当前观测能说明什么	机器人正在做什么	未取得新鲜的任务状态
+overview.freq	kv	当前观测能说明什么	感知是否更新	/robot_vision/results · 输入 / 输出 13.6 / 8 FPS，推理 43.2 ms
+overview.freq	kv	硬件与采集	设备 / 型号	EmbedFire LubanCat-3
+overview.freq	kv	硬件与采集	NPU 采样状态	历史 · 有效
+overview.freq	kv	硬件与采集	NPU 平均 / 最繁忙核心	6% / 12%
+overview.freq	kv	硬件与采集	NPU 分核覆盖	2 / 2 · Core0 12% · Core1 0%
+overview.freq	kv	硬件与采集	NPU 当前 / 最高支持频率	950 MHz / 950 MHz
+overview.freq	kv	硬件与采集	NPU 负载来源	RKNPU 分核统计 · 授权快照
+overview.freq	kv	硬件与采集	驱动窗口 / 采样时龄	窗口未知 / 245 ms
+overview.freq	kv	硬件与采集	系统 / 架构	Ubuntu 22.04.5 LTS · aarch64
+overview.freq	kv	硬件与采集	监控进程 / 已知故障窗口	2 / 0
+overview.freq	kv	硬件与采集	GPU 驱动负载 / 频率	0% / 300 MHz
+overview.freq	kv	硬件与采集	磁盘可用 / 总量	14.22 / 28.69 GiB
+overview.freq	kv	硬件与采集	Swap 可用 / 总量	0 / 0 MiB
+overview.freq	kv	硬件与采集	采集耗时 / 采样周期	33.6 / 1,000 ms
+overview.freq	kv	硬件与采集	队列积压 / 累计丢弃	0 / 0
+overview.freq	kv	硬件与采集	冷却设备	cpufreq-cpu0 0/8 · cpufreq-cpu4 0/9 · devfreq-27800000.gpu 0/6 · devfreq-dmc 0/3 · devfreq-27700000.npu 0/7
+overview.freq	table	最近异常	接收时间	
+overview.freq	table	最近异常	等级	
+overview.freq	table	最近异常	观测事件	
+overview.freq	table	最近异常	PID	
+overview.freq	table	磁盘与温区	块设备	zram0
+overview.freq	table	磁盘与温区	累计读取 MiB	0
+overview.freq	table	磁盘与温区	累计写入 MiB	0
+overview.freq	table	磁盘与温区	温区	soc-thermal
+overview.freq	table	磁盘与温区	温度 °C	41.6
+overview.freq	legend	资源趋势	cpu0 · MHz	
+overview.freq	legend	资源趋势	cpu1 · MHz	
+overview.freq	legend	资源趋势	cpu2 · MHz	
+overview.freq	legend	资源趋势	cpu3 · MHz	
+overview.freq	legend	资源趋势	cpu4 · MHz	
+overview.freq	legend	资源趋势	cpu5 · MHz	
+overview.freq	legend	资源趋势	cpu6 · MHz	
+overview.freq	legend	资源趋势	cpu7 · MHz	
+overview.freq	state	CPU 核心	cpu0 24.5 %	1,608 MHz
+overview.freq	state	CPU 核心	cpu1 36.4 %	1,608 MHz
+overview.freq	state	CPU 核心	cpu2 29.6 %	1,608 MHz
+overview.freq	state	CPU 核心	cpu3 30.9 %	1,608 MHz
+overview.freq	state	CPU 核心	cpu4 7 %	1,008 MHz
+overview.freq	state	CPU 核心	cpu5 30.3 %	1,008 MHz
+overview.freq	state	CPU 核心	cpu6 18 %	1,416 MHz
+overview.freq	state	CPU 核心	cpu7 9.9 %	1,416 MHz
+overview.freq	state	机器人运行状态	Linux Agent	已记录样本
+overview.freq	state	机器人运行状态	遥测连接	归档记录
+overview.freq	state	机器人运行状态	SQLite 存储	读取历史
+overview.freq	state	机器人运行状态	ROS 2 观察器	快照可用
+overview.freq	state	机器人运行状态	相机输入	图像发布者已发现
+overview.freq	state	机器人运行状态	视觉推理	已有结果
+overview.freq	state	机器人运行状态	激光雷达	未发现发布者
+overview.freq	state	机器人运行状态	IMU	未发现发布者
+overview.freq	state	机器人运行状态	里程计	未发现发布者
+overview.freq	state	机器人运行状态	自主探索	未收到任务状态
+overview.freq	state	机器人运行状态	传感器录制	请查关联采集会话
+overview.freq	help		CPU 使用率 指标说明	
+overview.freq	help		内存使用率 指标说明	
+overview.freq	help		NPU 平均核心负载 指标说明	
+overview.freq	help		最高温度 指标说明	
+overview.freq	help		非回环吞吐 指标说明	
+overview.freq	help		遥测心跳往返时间 指标说明	
+overview.freq	plot	机器人位置与任务	米制坐标地图，可拖动平移、滚轮缩放或点击查看实测要素	
+overview.freq	plot	资源趋势	资源趋势 · MHz	
+overview.freq	panel	机器人位置与任务	机器人位置与任务	
+overview.freq	panel	任务与感知	任务与感知	
+overview.freq	panel	当前观测能说明什么	当前观测能说明什么	
+overview.freq	panel	资源趋势	资源趋势	
+overview.freq	panel	CPU 核心	CPU 核心	
+overview.freq	panel	机器人运行状态	机器人运行状态	
+overview.freq	panel	最近异常	最近异常	
+overview.freq	panel	硬件与采集	硬件与采集	
+overview.freq	panel	磁盘与温区	磁盘与温区	
+overview.memory	card		系统 CPU	23.4 %
+overview.memory	card		内存使用	42.5 %
+overview.memory	card		NPU 平均核心负载	6 %
+overview.memory	card		最高温度	42.5 °C
+overview.memory	card		非回环吞吐	12.1 KiB/s
+overview.memory	card		心跳 RTT	1 ms
+overview.memory	kv	任务与感知	当前任务	缺少当前任务状态
+overview.memory	kv	任务与感知	运动阶段	—
+overview.memory	kv	任务与感知	当前位置	缺少同帧位姿
+overview.memory	kv	任务与感知	探索距离	—
+overview.memory	kv	任务与感知	视觉输入 / 输出	13.6 / 8 FPS
+overview.memory	kv	任务与感知	推理 / 本地输入至结果	43.2 / 99.2 ms
+overview.memory	kv	当前观测能说明什么	机器人正在做什么	未取得新鲜的任务状态
+overview.memory	kv	当前观测能说明什么	感知是否更新	/robot_vision/results · 输入 / 输出 13.6 / 8 FPS，推理 43.2 ms
+overview.memory	kv	硬件与采集	设备 / 型号	EmbedFire LubanCat-3
+overview.memory	kv	硬件与采集	NPU 采样状态	历史 · 有效
+overview.memory	kv	硬件与采集	NPU 平均 / 最繁忙核心	6% / 12%
+overview.memory	kv	硬件与采集	NPU 分核覆盖	2 / 2 · Core0 12% · Core1 0%
+overview.memory	kv	硬件与采集	NPU 当前 / 最高支持频率	950 MHz / 950 MHz
+overview.memory	kv	硬件与采集	NPU 负载来源	RKNPU 分核统计 · 授权快照
+overview.memory	kv	硬件与采集	驱动窗口 / 采样时龄	窗口未知 / 245 ms
+overview.memory	kv	硬件与采集	系统 / 架构	Ubuntu 22.04.5 LTS · aarch64
+overview.memory	kv	硬件与采集	监控进程 / 已知故障窗口	2 / 0
+overview.memory	kv	硬件与采集	GPU 驱动负载 / 频率	0% / 300 MHz
+overview.memory	kv	硬件与采集	磁盘可用 / 总量	14.22 / 28.69 GiB
+overview.memory	kv	硬件与采集	Swap 可用 / 总量	0 / 0 MiB
+overview.memory	kv	硬件与采集	采集耗时 / 采样周期	33.6 / 1,000 ms
+overview.memory	kv	硬件与采集	队列积压 / 累计丢弃	0 / 0
+overview.memory	kv	硬件与采集	冷却设备	cpufreq-cpu0 0/8 · cpufreq-cpu4 0/9 · devfreq-27800000.gpu 0/6 · devfreq-dmc 0/3 · devfreq-27700000.npu 0/7
+overview.memory	table	最近异常	接收时间	
+overview.memory	table	最近异常	等级	
+overview.memory	table	最近异常	观测事件	
+overview.memory	table	最近异常	PID	
+overview.memory	table	磁盘与温区	块设备	zram0
+overview.memory	table	磁盘与温区	累计读取 MiB	0
+overview.memory	table	磁盘与温区	累计写入 MiB	0
+overview.memory	table	磁盘与温区	温区	soc-thermal
+overview.memory	table	磁盘与温区	温度 °C	41.6
+overview.memory	legend	资源趋势	已用 · GiB	
+overview.memory	legend	资源趋势	可用 · GiB	
+overview.memory	state	CPU 核心	cpu0 24.5 %	1,608 MHz
+overview.memory	state	CPU 核心	cpu1 36.4 %	1,608 MHz
+overview.memory	state	CPU 核心	cpu2 29.6 %	1,608 MHz
+overview.memory	state	CPU 核心	cpu3 30.9 %	1,608 MHz
+overview.memory	state	CPU 核心	cpu4 7 %	1,008 MHz
+overview.memory	state	CPU 核心	cpu5 30.3 %	1,008 MHz
+overview.memory	state	CPU 核心	cpu6 18 %	1,416 MHz
+overview.memory	state	CPU 核心	cpu7 9.9 %	1,416 MHz
+overview.memory	state	机器人运行状态	Linux Agent	已记录样本
+overview.memory	state	机器人运行状态	遥测连接	归档记录
+overview.memory	state	机器人运行状态	SQLite 存储	读取历史
+overview.memory	state	机器人运行状态	ROS 2 观察器	快照可用
+overview.memory	state	机器人运行状态	相机输入	图像发布者已发现
+overview.memory	state	机器人运行状态	视觉推理	已有结果
+overview.memory	state	机器人运行状态	激光雷达	未发现发布者
+overview.memory	state	机器人运行状态	IMU	未发现发布者
+overview.memory	state	机器人运行状态	里程计	未发现发布者
+overview.memory	state	机器人运行状态	自主探索	未收到任务状态
+overview.memory	state	机器人运行状态	传感器录制	请查关联采集会话
+overview.memory	help		CPU 使用率 指标说明	
+overview.memory	help		内存使用率 指标说明	
+overview.memory	help		NPU 平均核心负载 指标说明	
+overview.memory	help		最高温度 指标说明	
+overview.memory	help		非回环吞吐 指标说明	
+overview.memory	help		遥测心跳往返时间 指标说明	
+overview.memory	plot	机器人位置与任务	米制坐标地图，可拖动平移、滚轮缩放或点击查看实测要素	
+overview.memory	plot	资源趋势	资源趋势 · GiB	
+overview.memory	panel	机器人位置与任务	机器人位置与任务	
+overview.memory	panel	任务与感知	任务与感知	
+overview.memory	panel	当前观测能说明什么	当前观测能说明什么	
+overview.memory	panel	资源趋势	资源趋势	
+overview.memory	panel	CPU 核心	CPU 核心	
+overview.memory	panel	机器人运行状态	机器人运行状态	
+overview.memory	panel	最近异常	最近异常	
+overview.memory	panel	硬件与采集	硬件与采集	
+overview.memory	panel	磁盘与温区	磁盘与温区	
+overview.load	card		系统 CPU	23.4 %
+overview.load	card		内存使用	42.5 %
+overview.load	card		NPU 平均核心负载	6 %
+overview.load	card		最高温度	42.5 °C
+overview.load	card		非回环吞吐	12.1 KiB/s
+overview.load	card		心跳 RTT	1 ms
+overview.load	kv	任务与感知	当前任务	缺少当前任务状态
+overview.load	kv	任务与感知	运动阶段	—
+overview.load	kv	任务与感知	当前位置	缺少同帧位姿
+overview.load	kv	任务与感知	探索距离	—
+overview.load	kv	任务与感知	视觉输入 / 输出	13.6 / 8 FPS
+overview.load	kv	任务与感知	推理 / 本地输入至结果	43.2 / 99.2 ms
+overview.load	kv	当前观测能说明什么	机器人正在做什么	未取得新鲜的任务状态
+overview.load	kv	当前观测能说明什么	感知是否更新	/robot_vision/results · 输入 / 输出 13.6 / 8 FPS，推理 43.2 ms
+overview.load	kv	硬件与采集	设备 / 型号	EmbedFire LubanCat-3
+overview.load	kv	硬件与采集	NPU 采样状态	历史 · 有效
+overview.load	kv	硬件与采集	NPU 平均 / 最繁忙核心	6% / 12%
+overview.load	kv	硬件与采集	NPU 分核覆盖	2 / 2 · Core0 12% · Core1 0%
+overview.load	kv	硬件与采集	NPU 当前 / 最高支持频率	950 MHz / 950 MHz
+overview.load	kv	硬件与采集	NPU 负载来源	RKNPU 分核统计 · 授权快照
+overview.load	kv	硬件与采集	驱动窗口 / 采样时龄	窗口未知 / 245 ms
+overview.load	kv	硬件与采集	系统 / 架构	Ubuntu 22.04.5 LTS · aarch64
+overview.load	kv	硬件与采集	监控进程 / 已知故障窗口	2 / 0
+overview.load	kv	硬件与采集	GPU 驱动负载 / 频率	0% / 300 MHz
+overview.load	kv	硬件与采集	磁盘可用 / 总量	14.22 / 28.69 GiB
+overview.load	kv	硬件与采集	Swap 可用 / 总量	0 / 0 MiB
+overview.load	kv	硬件与采集	采集耗时 / 采样周期	33.6 / 1,000 ms
+overview.load	kv	硬件与采集	队列积压 / 累计丢弃	0 / 0
+overview.load	kv	硬件与采集	冷却设备	cpufreq-cpu0 0/8 · cpufreq-cpu4 0/9 · devfreq-27800000.gpu 0/6 · devfreq-dmc 0/3 · devfreq-27700000.npu 0/7
+overview.load	table	最近异常	接收时间	
+overview.load	table	最近异常	等级	
+overview.load	table	最近异常	观测事件	
+overview.load	table	最近异常	PID	
+overview.load	table	磁盘与温区	块设备	zram0
+overview.load	table	磁盘与温区	累计读取 MiB	0
+overview.load	table	磁盘与温区	累计写入 MiB	0
+overview.load	table	磁盘与温区	温区	soc-thermal
+overview.load	table	磁盘与温区	温度 °C	41.6
+overview.load	legend	资源趋势	1 分钟 · 负载	
+overview.load	legend	资源趋势	5 分钟 · 负载	
+overview.load	legend	资源趋势	15 分钟 · 负载	
+overview.load	state	CPU 核心	cpu0 24.5 %	1,608 MHz
+overview.load	state	CPU 核心	cpu1 36.4 %	1,608 MHz
+overview.load	state	CPU 核心	cpu2 29.6 %	1,608 MHz
+overview.load	state	CPU 核心	cpu3 30.9 %	1,608 MHz
+overview.load	state	CPU 核心	cpu4 7 %	1,008 MHz
+overview.load	state	CPU 核心	cpu5 30.3 %	1,008 MHz
+overview.load	state	CPU 核心	cpu6 18 %	1,416 MHz
+overview.load	state	CPU 核心	cpu7 9.9 %	1,416 MHz
+overview.load	state	机器人运行状态	Linux Agent	已记录样本
+overview.load	state	机器人运行状态	遥测连接	归档记录
+overview.load	state	机器人运行状态	SQLite 存储	读取历史
+overview.load	state	机器人运行状态	ROS 2 观察器	快照可用
+overview.load	state	机器人运行状态	相机输入	图像发布者已发现
+overview.load	state	机器人运行状态	视觉推理	已有结果
+overview.load	state	机器人运行状态	激光雷达	未发现发布者
+overview.load	state	机器人运行状态	IMU	未发现发布者
+overview.load	state	机器人运行状态	里程计	未发现发布者
+overview.load	state	机器人运行状态	自主探索	未收到任务状态
+overview.load	state	机器人运行状态	传感器录制	请查关联采集会话
+overview.load	help		CPU 使用率 指标说明	
+overview.load	help		内存使用率 指标说明	
+overview.load	help		NPU 平均核心负载 指标说明	
+overview.load	help		最高温度 指标说明	
+overview.load	help		非回环吞吐 指标说明	
+overview.load	help		遥测心跳往返时间 指标说明	
+overview.load	plot	机器人位置与任务	米制坐标地图，可拖动平移、滚轮缩放或点击查看实测要素	
+overview.load	plot	资源趋势	资源趋势 · 负载	
+overview.load	panel	机器人位置与任务	机器人位置与任务	
+overview.load	panel	任务与感知	任务与感知	
+overview.load	panel	当前观测能说明什么	当前观测能说明什么	
+overview.load	panel	资源趋势	资源趋势	
+overview.load	panel	CPU 核心	CPU 核心	
+overview.load	panel	机器人运行状态	机器人运行状态	
+overview.load	panel	最近异常	最近异常	
+overview.load	panel	硬件与采集	硬件与采集	
+overview.load	panel	磁盘与温区	磁盘与温区	
+overview.io	card		系统 CPU	23.4 %
+overview.io	card		内存使用	42.5 %
+overview.io	card		NPU 平均核心负载	6 %
+overview.io	card		最高温度	42.5 °C
+overview.io	card		非回环吞吐	12.1 KiB/s
+overview.io	card		心跳 RTT	1 ms
+overview.io	kv	任务与感知	当前任务	缺少当前任务状态
+overview.io	kv	任务与感知	运动阶段	—
+overview.io	kv	任务与感知	当前位置	缺少同帧位姿
+overview.io	kv	任务与感知	探索距离	—
+overview.io	kv	任务与感知	视觉输入 / 输出	13.6 / 8 FPS
+overview.io	kv	任务与感知	推理 / 本地输入至结果	43.2 / 99.2 ms
+overview.io	kv	当前观测能说明什么	机器人正在做什么	未取得新鲜的任务状态
+overview.io	kv	当前观测能说明什么	感知是否更新	/robot_vision/results · 输入 / 输出 13.6 / 8 FPS，推理 43.2 ms
+overview.io	kv	硬件与采集	设备 / 型号	EmbedFire LubanCat-3
+overview.io	kv	硬件与采集	NPU 采样状态	历史 · 有效
+overview.io	kv	硬件与采集	NPU 平均 / 最繁忙核心	6% / 12%
+overview.io	kv	硬件与采集	NPU 分核覆盖	2 / 2 · Core0 12% · Core1 0%
+overview.io	kv	硬件与采集	NPU 当前 / 最高支持频率	950 MHz / 950 MHz
+overview.io	kv	硬件与采集	NPU 负载来源	RKNPU 分核统计 · 授权快照
+overview.io	kv	硬件与采集	驱动窗口 / 采样时龄	窗口未知 / 245 ms
+overview.io	kv	硬件与采集	系统 / 架构	Ubuntu 22.04.5 LTS · aarch64
+overview.io	kv	硬件与采集	监控进程 / 已知故障窗口	2 / 0
+overview.io	kv	硬件与采集	GPU 驱动负载 / 频率	0% / 300 MHz
+overview.io	kv	硬件与采集	磁盘可用 / 总量	14.22 / 28.69 GiB
+overview.io	kv	硬件与采集	Swap 可用 / 总量	0 / 0 MiB
+overview.io	kv	硬件与采集	采集耗时 / 采样周期	33.6 / 1,000 ms
+overview.io	kv	硬件与采集	队列积压 / 累计丢弃	0 / 0
+overview.io	kv	硬件与采集	冷却设备	cpufreq-cpu0 0/8 · cpufreq-cpu4 0/9 · devfreq-27800000.gpu 0/6 · devfreq-dmc 0/3 · devfreq-27700000.npu 0/7
+overview.io	table	最近异常	接收时间	
+overview.io	table	最近异常	等级	
+overview.io	table	最近异常	观测事件	
+overview.io	table	最近异常	PID	
+overview.io	table	磁盘与温区	块设备	zram0
+overview.io	table	磁盘与温区	累计读取 MiB	0
+overview.io	table	磁盘与温区	累计写入 MiB	0
+overview.io	table	磁盘与温区	温区	soc-thermal
+overview.io	table	磁盘与温区	温度 °C	41.6
+overview.io	legend	资源趋势	读取 · MiB/s	
+overview.io	legend	资源趋势	写入 · MiB/s	
+overview.io	state	CPU 核心	cpu0 24.5 %	1,608 MHz
+overview.io	state	CPU 核心	cpu1 36.4 %	1,608 MHz
+overview.io	state	CPU 核心	cpu2 29.6 %	1,608 MHz
+overview.io	state	CPU 核心	cpu3 30.9 %	1,608 MHz
+overview.io	state	CPU 核心	cpu4 7 %	1,008 MHz
+overview.io	state	CPU 核心	cpu5 30.3 %	1,008 MHz
+overview.io	state	CPU 核心	cpu6 18 %	1,416 MHz
+overview.io	state	CPU 核心	cpu7 9.9 %	1,416 MHz
+overview.io	state	机器人运行状态	Linux Agent	已记录样本
+overview.io	state	机器人运行状态	遥测连接	归档记录
+overview.io	state	机器人运行状态	SQLite 存储	读取历史
+overview.io	state	机器人运行状态	ROS 2 观察器	快照可用
+overview.io	state	机器人运行状态	相机输入	图像发布者已发现
+overview.io	state	机器人运行状态	视觉推理	已有结果
+overview.io	state	机器人运行状态	激光雷达	未发现发布者
+overview.io	state	机器人运行状态	IMU	未发现发布者
+overview.io	state	机器人运行状态	里程计	未发现发布者
+overview.io	state	机器人运行状态	自主探索	未收到任务状态
+overview.io	state	机器人运行状态	传感器录制	请查关联采集会话
+overview.io	help		CPU 使用率 指标说明	
+overview.io	help		内存使用率 指标说明	
+overview.io	help		NPU 平均核心负载 指标说明	
+overview.io	help		最高温度 指标说明	
+overview.io	help		非回环吞吐 指标说明	
+overview.io	help		遥测心跳往返时间 指标说明	
+overview.io	plot	机器人位置与任务	米制坐标地图，可拖动平移、滚轮缩放或点击查看实测要素	
+overview.io	plot	资源趋势	资源趋势 · MiB/s	
+overview.io	panel	机器人位置与任务	机器人位置与任务	
+overview.io	panel	任务与感知	任务与感知	
+overview.io	panel	当前观测能说明什么	当前观测能说明什么	
+overview.io	panel	资源趋势	资源趋势	
+overview.io	panel	CPU 核心	CPU 核心	
+overview.io	panel	机器人运行状态	机器人运行状态	
+overview.io	panel	最近异常	最近异常	
+overview.io	panel	硬件与采集	硬件与采集	
+overview.io	panel	磁盘与温区	磁盘与温区	
+overview.resource	card		系统 CPU	23.4 %
+overview.resource	card		内存使用	42.5 %
+overview.resource	card		NPU 平均核心负载	6 %
+overview.resource	card		最高温度	42.5 °C
+overview.resource	card		非回环吞吐	12.1 KiB/s
+overview.resource	card		心跳 RTT	1 ms
+overview.resource	kv	任务与感知	当前任务	缺少当前任务状态
+overview.resource	kv	任务与感知	运动阶段	—
+overview.resource	kv	任务与感知	当前位置	缺少同帧位姿
+overview.resource	kv	任务与感知	探索距离	—
+overview.resource	kv	任务与感知	视觉输入 / 输出	13.6 / 8 FPS
+overview.resource	kv	任务与感知	推理 / 本地输入至结果	43.2 / 99.2 ms
+overview.resource	kv	当前观测能说明什么	机器人正在做什么	未取得新鲜的任务状态
+overview.resource	kv	当前观测能说明什么	感知是否更新	/robot_vision/results · 输入 / 输出 13.6 / 8 FPS，推理 43.2 ms
+overview.resource	kv	硬件与采集	设备 / 型号	EmbedFire LubanCat-3
+overview.resource	kv	硬件与采集	NPU 采样状态	历史 · 有效
+overview.resource	kv	硬件与采集	NPU 平均 / 最繁忙核心	6% / 12%
+overview.resource	kv	硬件与采集	NPU 分核覆盖	2 / 2 · Core0 12% · Core1 0%
+overview.resource	kv	硬件与采集	NPU 当前 / 最高支持频率	950 MHz / 950 MHz
+overview.resource	kv	硬件与采集	NPU 负载来源	RKNPU 分核统计 · 授权快照
+overview.resource	kv	硬件与采集	驱动窗口 / 采样时龄	窗口未知 / 245 ms
+overview.resource	kv	硬件与采集	系统 / 架构	Ubuntu 22.04.5 LTS · aarch64
+overview.resource	kv	硬件与采集	监控进程 / 已知故障窗口	2 / 0
+overview.resource	kv	硬件与采集	GPU 驱动负载 / 频率	0% / 300 MHz
+overview.resource	kv	硬件与采集	磁盘可用 / 总量	14.22 / 28.69 GiB
+overview.resource	kv	硬件与采集	Swap 可用 / 总量	0 / 0 MiB
+overview.resource	kv	硬件与采集	采集耗时 / 采样周期	33.6 / 1,000 ms
+overview.resource	kv	硬件与采集	队列积压 / 累计丢弃	0 / 0
+overview.resource	kv	硬件与采集	冷却设备	cpufreq-cpu0 0/8 · cpufreq-cpu4 0/9 · devfreq-27800000.gpu 0/6 · devfreq-dmc 0/3 · devfreq-27700000.npu 0/7
+overview.resource	table	最近异常	接收时间	
+overview.resource	table	最近异常	等级	
+overview.resource	table	最近异常	观测事件	
+overview.resource	table	最近异常	PID	
+overview.resource	table	磁盘与温区	块设备	zram0
+overview.resource	table	磁盘与温区	累计读取 MiB	0
+overview.resource	table	磁盘与温区	累计写入 MiB	0
+overview.resource	table	磁盘与温区	温区	soc-thermal
+overview.resource	table	磁盘与温区	温度 °C	41.6
+overview.resource	legend	资源趋势	系统 CPU · %	
+overview.resource	legend	资源趋势	内存使用率 · %	
+overview.resource	state	CPU 核心	cpu0 24.5 %	1,608 MHz
+overview.resource	state	CPU 核心	cpu1 36.4 %	1,608 MHz
+overview.resource	state	CPU 核心	cpu2 29.6 %	1,608 MHz
+overview.resource	state	CPU 核心	cpu3 30.9 %	1,608 MHz
+overview.resource	state	CPU 核心	cpu4 7 %	1,008 MHz
+overview.resource	state	CPU 核心	cpu5 30.3 %	1,008 MHz
+overview.resource	state	CPU 核心	cpu6 18 %	1,416 MHz
+overview.resource	state	CPU 核心	cpu7 9.9 %	1,416 MHz
+overview.resource	state	机器人运行状态	Linux Agent	已记录样本
+overview.resource	state	机器人运行状态	遥测连接	归档记录
+overview.resource	state	机器人运行状态	SQLite 存储	读取历史
+overview.resource	state	机器人运行状态	ROS 2 观察器	快照可用
+overview.resource	state	机器人运行状态	相机输入	图像发布者已发现
+overview.resource	state	机器人运行状态	视觉推理	已有结果
+overview.resource	state	机器人运行状态	激光雷达	未发现发布者
+overview.resource	state	机器人运行状态	IMU	未发现发布者
+overview.resource	state	机器人运行状态	里程计	未发现发布者
+overview.resource	state	机器人运行状态	自主探索	未收到任务状态
+overview.resource	state	机器人运行状态	传感器录制	请查关联采集会话
+overview.resource	help		CPU 使用率 指标说明	
+overview.resource	help		内存使用率 指标说明	
+overview.resource	help		NPU 平均核心负载 指标说明	
+overview.resource	help		最高温度 指标说明	
+overview.resource	help		非回环吞吐 指标说明	
+overview.resource	help		遥测心跳往返时间 指标说明	
+overview.resource	plot	机器人位置与任务	米制坐标地图，可拖动平移、滚轮缩放或点击查看实测要素	
+overview.resource	plot	资源趋势	资源趋势 · %	
+overview.resource	panel	机器人位置与任务	机器人位置与任务	
+overview.resource	panel	任务与感知	任务与感知	
+overview.resource	panel	当前观测能说明什么	当前观测能说明什么	
+overview.resource	panel	资源趋势	资源趋势	
+overview.resource	panel	CPU 核心	CPU 核心	
+overview.resource	panel	机器人运行状态	机器人运行状态	
+overview.resource	panel	最近异常	最近异常	
+overview.resource	panel	硬件与采集	硬件与采集	
+overview.resource	panel	磁盘与温区	磁盘与温区	
+hardware	kv	当前观测能说明什么	哪个匹配进程占用单核最多	python (PID 40437) · 81.9% 单核，当前匹配进程中最高
+hardware	kv	当前观测能说明什么	内存是否在增长	python · 11 次观测 RSS +170.28 MiB；系统可用 2,239.1 MiB
+hardware	kv	当前观测能说明什么	NPU 是否伴随推理变慢	6% 平均核心负载 · 同源推理 P95 58.7 ms，排队 1.6 ms
+hardware	kv	内存与加速器	系统内存可用 / 总量	2.19 / 3.8 GiB
+hardware	kv	内存与加速器	缓存 / 缓冲	1,832 / 80.7 MiB
+hardware	kv	内存与加速器	NPU / GPU	6 / 0%
+hardware	kv	内存与加速器	采样开销	33.6 ms
+hardware	kv	内存与加速器	CPU / 内存 / I/O 压力（10 秒）	未提供 / 未提供 / 未提供
+hardware	kv	内存与加速器	热节流计数	驱动未提供
+hardware	table	资源竞争与业务进程	受监控进程	python
+hardware	table	资源竞争与业务进程	CPU 单核 %	81.9
+hardware	table	资源竞争与业务进程	RSS MiB	170.8
+hardware	table	资源竞争与业务进程	线程	29
+hardware	table	资源竞争与业务进程	启动标识	505816
+hardware	table	各核运行条件	核心	cpu0
+hardware	table	各核运行条件	负载 %	24.5
+hardware	table	各核运行条件	频率 MHz	1,608
+hardware	table	各核运行条件	调频策略	schedutil
+hardware	table	各核运行条件	在线观测	本次在线
+hardware	panel	当前观测能说明什么	当前观测能说明什么	
+hardware	panel	资源竞争与业务进程	资源竞争与业务进程	
+hardware	panel	内存与加速器	内存与加速器	
+hardware	panel	各核运行条件	各核运行条件	
+process	card		监控进程	2 个
+process	card		线程总数	32 个
+process	card		CPU 最高	81.9 %
+process	card		RSS 最大	170.8 MiB
+process	card		FD 总数	38 个
+process	kv	当前观测能说明什么	当前匹配进程的主要负载	python (PID 40437) · 81.9% 单核，当前匹配进程中最高
+process	kv	当前观测能说明什么	同启动实例的 RSS 变化	python · 11 次观测 RSS +170.28 MiB；系统可用 2,239.1 MiB
+process	table	历史进程生命周期	PID / 启动标识	
+process	table	历史进程生命周期	进程	
+process	table	历史进程生命周期	首末观测	
+process	table	历史进程生命周期	采样数	
+process	table	历史进程生命周期	峰值 CPU	
+process	table	历史进程生命周期	峰值 RSS	
+process	table	历史进程生命周期	跳转	
+process	table	被监控的进程	PID / PPID	40437 / 40341
+process	table	被监控的进程	名称	python
+process	table	被监控的进程	状态	S · 可中断睡眠
+process	table	被监控的进程	CPU %	81.9
+process	table	被监控的进程	RSS MiB	170.8
+process	table	被监控的进程	VmSize MiB	1,701.7
+process	table	被监控的进程	线程	29
+process	table	被监控的进程	FD	32
+process	table	被监控的进程	读取 / 写入 MiB	— / —
+process	table	被监控的进程	小 / 大缺页	62,624 / 0
+process	table	线程采样分析	PID	40437
+process	table	线程采样分析	TID	40437
+process	table	线程采样分析	线程名	python
+process	table	线程采样分析	状态	S · 可中断睡眠
+process	table	线程采样分析	CPU %	9
+process	table	线程采样分析	调度策略 / 优先级	0 / 1
+process	table	线程采样分析	主动 / 被动切换	444 / 45
+process	legend	进程 CPU 趋势	40437 · python · %	
+process	legend	进程 CPU 趋势	40440 · robotscope-agen · %	
+process	legend	进程 RSS 趋势	40437 · python · MiB	
+process	legend	进程 RSS 趋势	40440 · robotscope-agen · MiB	
+process	legend	FD 总量趋势	监控进程 FD · 个	
+process	help		监控进程数 指标说明	
+process	help		线程总数 指标说明	
+process	help		CPU 使用率 指标说明	
+process	help		常驻内存 指标说明	
+process	help		文件描述符总数 指标说明	
+process	plot	进程 CPU 趋势	进程 CPU 趋势 · %	
+process	plot	进程 RSS 趋势	进程 RSS 趋势 · MiB	
+process	plot	FD 总量趋势	FD 总量趋势 · 个	
+process	panel	当前观测能说明什么	当前观测能说明什么	
+process	panel	CPU 使用排行	CPU 使用排行	
+process	panel	常驻内存排行	常驻内存排行	
+process	panel	文件描述符排行	文件描述符排行	
+process	panel	历史进程生命周期	历史进程生命周期	
+process	panel	进程 CPU 趋势	进程 CPU 趋势	
+process	panel	进程 RSS 趋势	进程 RSS 趋势	
+process	panel	被监控的进程	被监控的进程	
+process	panel	线程采样分析	线程采样分析	
+process	panel	线程 CPU 热力图	线程 CPU 热力图	
+process	panel	描述符分类	描述符分类	
+process	panel	FD 总量趋势	FD 总量趋势	
+process.instances	card		监控进程	2 个
+process.instances	card		线程总数	32 个
+process.instances	card		CPU 最高	81.9 %
+process.instances	card		RSS 最大	170.8 MiB
+process.instances	card		FD 总数	38 个
+process.instances	kv	当前观测能说明什么	当前匹配进程的主要负载	python (PID 40437) · 81.9% 单核，当前匹配进程中最高
+process.instances	kv	当前观测能说明什么	同启动实例的 RSS 变化	python · 11 次观测 RSS +170.28 MiB；系统可用 2,239.1 MiB
+process.instances	table	历史进程生命周期	PID / 启动标识	40437 / 505816
+process.instances	table	历史进程生命周期	进程	python
+process.instances	table	历史进程生命周期	首末观测	16:12:06 – 16:12:16
+process.instances	table	历史进程生命周期	采样数	11
+process.instances	table	历史进程生命周期	峰值 CPU	132.9%
+process.instances	table	历史进程生命周期	峰值 RSS	179.1 MiB
+process.instances	table	历史进程生命周期	跳转	查看末次观测
+process.instances	table	被监控的进程	PID / PPID	40437 / 40341
+process.instances	table	被监控的进程	名称	python
+process.instances	table	被监控的进程	状态	S · 可中断睡眠
+process.instances	table	被监控的进程	CPU %	81.9
+process.instances	table	被监控的进程	RSS MiB	170.8
+process.instances	table	被监控的进程	VmSize MiB	1,701.7
+process.instances	table	被监控的进程	线程	29
+process.instances	table	被监控的进程	FD	32
+process.instances	table	被监控的进程	读取 / 写入 MiB	— / —
+process.instances	table	被监控的进程	小 / 大缺页	62,624 / 0
+process.instances	table	线程采样分析	PID	40437
+process.instances	table	线程采样分析	TID	40437
+process.instances	table	线程采样分析	线程名	python
+process.instances	table	线程采样分析	状态	S · 可中断睡眠
+process.instances	table	线程采样分析	CPU %	9
+process.instances	table	线程采样分析	调度策略 / 优先级	0 / 1
+process.instances	table	线程采样分析	主动 / 被动切换	444 / 45
+process.instances	legend	进程 CPU 趋势	40437 · python · %	
+process.instances	legend	进程 CPU 趋势	40440 · robotscope-agen · %	
+process.instances	legend	进程 RSS 趋势	40437 · python · MiB	
+process.instances	legend	进程 RSS 趋势	40440 · robotscope-agen · MiB	
+process.instances	legend	FD 总量趋势	监控进程 FD · 个	
+process.instances	help		监控进程数 指标说明	
+process.instances	help		线程总数 指标说明	
+process.instances	help		CPU 使用率 指标说明	
+process.instances	help		常驻内存 指标说明	
+process.instances	help		文件描述符总数 指标说明	
+process.instances	plot	进程 CPU 趋势	进程 CPU 趋势 · %	
+process.instances	plot	进程 RSS 趋势	进程 RSS 趋势 · MiB	
+process.instances	plot	FD 总量趋势	FD 总量趋势 · 个	
+process.instances	panel	当前观测能说明什么	当前观测能说明什么	
+process.instances	panel	CPU 使用排行	CPU 使用排行	
+process.instances	panel	常驻内存排行	常驻内存排行	
+process.instances	panel	文件描述符排行	文件描述符排行	
+process.instances	panel	历史进程生命周期	历史进程生命周期	
+process.instances	panel	进程 CPU 趋势	进程 CPU 趋势	
+process.instances	panel	进程 RSS 趋势	进程 RSS 趋势	
+process.instances	panel	被监控的进程	被监控的进程	
+process.instances	panel	线程采样分析	线程采样分析	
+process.instances	panel	线程 CPU 热力图	线程 CPU 热力图	
+process.instances	panel	描述符分类	描述符分类	
+process.instances	panel	FD 总量趋势	FD 总量趋势	
+network	card		接口 RX	7.5 KiB/s
+network	card		接口 TX	4.6 KiB/s
+network	card		遥测 RTT	1 ms
+network	card		采样抖动	1.7 ms
+network	card		重连 / 发送错误	0 / 3 
+network	card		队列 / 丢弃	0 / 0 
+network	kv	业务链路延迟分析	结果话题	/robot_vision/results
+network	kv	业务链路延迟分析	输入至结果就绪	99.19 ms
+network	kv	业务链路延迟分析	队列等待 / 模型推理	1.61 ms / 43.24 ms
+network	kv	业务链路延迟分析	时钟质量	ntpq root distance
+network	kv	业务链路延迟分析	执行器响应	需请求与独立反馈的同一因果标识
+network	kv	遥测链路	遥测负载接收率	5.3 KiB/s
+network	kv	遥测链路	采样间隔 / 抖动	1,000 / 1.7 ms
+network	kv	遥测链路	最后恢复耗时	— ms
+network	kv	遥测链路	接收时间	2026/12/13 16:12:16
+network	kv	遥测链路	逐跳单向延迟	未采集
+network	kv	遥测链路	存储	归档读取
+network	kv	遥测链路	超大样本丢弃	0
+network	table	ROS 2 Topic 通信状态	业务	相机
+network	table	ROS 2 Topic 通信状态	Topic	/robot_vision/preview/compressed
+network	table	ROS 2 Topic 通信状态	状态	仅发现端点
+network	table	ROS 2 Topic 通信状态	发布 / 订阅端点	1 / 0
+network	table	ROS 2 Topic 通信状态	观察接收 Hz	—
+network	table	ROS 2 Topic 通信状态	业务端埋点 Hz	—
+network	table	ROS 2 Topic 通信状态	源戳节奏 Hz	—
+network	table	ROS 2 Topic 通信状态	距接收 s	—
+network	table	ROS 2 Topic 通信状态	证据	查看
+network	table	通信事件与故障关联	时间	16:12:14
+network	table	通信事件与故障关联	事件	endpoints_changed
+network	table	通信事件与故障关联	定位	/robot_vision/results
+network	table	通信事件与故障关联	关联故障窗口	
+network	table	通信事件与故障关联	触发类型	
+network	table	通信事件与故障关联	查看证据	
+network	table	接口明细	接口	lo
+network	table	接口明细	类型	回环
+network	table	接口明细	IP 地址	无已报告地址
+network	table	接口明细	链路	unknown
+network	table	接口明细	RX 速率	34.2 KiB/s
+network	table	接口明细	TX 速率	34.2 KiB/s
+network	table	接口明细	累计 RX / TX MiB	139.1 / 139.1
+network	table	接口明细	收 / 发包	227,150 / 227,150
+network	table	接口明细	RX / TX 错误	0 / 0
+network	table	接口明细	RX / TX 丢弃	0 / 0
+network	table	TCP / UDP 明细	协议	tcp
+network	table	TCP / UDP 明细	原始状态	01
+network	table	TCP / UDP 明细	状态解释	ESTABLISHED
+network	table	TCP / UDP 明细	数量	23
+network	table	TCP / UDP 明细	扫描状态	已扫描
+network	legend	网络接口吞吐	RX · KiB/s	
+network	legend	网络接口吞吐	TX · KiB/s	
+network	legend	遥测心跳与采样抖动	RTT · ms	
+network	legend	遥测心跳与采样抖动	调度抖动 · ms	
+network	help		接口 RX 指标说明	
+network	help		接口 TX 指标说明	
+network	help		遥测心跳往返时间 指标说明	
+network	help		采样唤醒偏差 指标说明	
+network	help		遥测重连次数 指标说明	
+network	help		队列丢弃 指标说明	
+network	plot	网络接口吞吐	网络接口吞吐 · KiB/s	
+network	plot	遥测心跳与采样抖动	遥测心跳与采样抖动 · ms	
+network	panel	设备与业务通信总览	设备与业务通信总览	
+network	panel	此刻需要核查	此刻需要核查	
+network	panel	ROS 2 Topic 通信状态	ROS 2 Topic 通信状态	
+network	panel	业务链路延迟分析	业务链路延迟分析	
+network	panel	通信事件与故障关联	通信事件与故障关联	
+network	panel	网络接口吞吐	网络接口吞吐	
+network	panel	接口明细	接口明细	
+network	panel	Socket 状态分布	Socket 状态分布	
+network	panel	TCP / UDP 明细	TCP / UDP 明细	
+network	panel	遥测心跳与采样抖动	遥测心跳与采样抖动	
+network	panel	遥测链路	遥测链路	
+network.lo	card		接口 RX	34.2 KiB/s
+network.lo	card		接口 TX	34.2 KiB/s
+network.lo	card		遥测 RTT	1 ms
+network.lo	card		采样抖动	1.7 ms
+network.lo	card		重连 / 发送错误	0 / 3 
+network.lo	card		队列 / 丢弃	0 / 0 
+network.lo	kv	业务链路延迟分析	结果话题	/robot_vision/results
+network.lo	kv	业务链路延迟分析	输入至结果就绪	99.19 ms
+network.lo	kv	业务链路延迟分析	队列等待 / 模型推理	1.61 ms / 43.24 ms
+network.lo	kv	业务链路延迟分析	时钟质量	ntpq root distance
+network.lo	kv	业务链路延迟分析	执行器响应	需请求与独立反馈的同一因果标识
+network.lo	kv	遥测链路	遥测负载接收率	5.3 KiB/s
+network.lo	kv	遥测链路	采样间隔 / 抖动	1,000 / 1.7 ms
+network.lo	kv	遥测链路	最后恢复耗时	— ms
+network.lo	kv	遥测链路	接收时间	2026/12/13 16:12:16
+network.lo	kv	遥测链路	逐跳单向延迟	未采集
+network.lo	kv	遥测链路	存储	归档读取
+network.lo	kv	遥测链路	超大样本丢弃	0
+network.lo	table	ROS 2 Topic 通信状态	业务	相机
+network.lo	table	ROS 2 Topic 通信状态	Topic	/robot_vision/preview/compressed
+network.lo	table	ROS 2 Topic 通信状态	状态	仅发现端点
+network.lo	table	ROS 2 Topic 通信状态	发布 / 订阅端点	1 / 0
+network.lo	table	ROS 2 Topic 通信状态	观察接收 Hz	—
+network.lo	table	ROS 2 Topic 通信状态	业务端埋点 Hz	—
+network.lo	table	ROS 2 Topic 通信状态	源戳节奏 Hz	—
+network.lo	table	ROS 2 Topic 通信状态	距接收 s	—
+network.lo	table	ROS 2 Topic 通信状态	证据	查看
+network.lo	table	通信事件与故障关联	时间	16:12:14
+network.lo	table	通信事件与故障关联	事件	endpoints_changed
+network.lo	table	通信事件与故障关联	定位	/robot_vision/results
+network.lo	table	通信事件与故障关联	关联故障窗口	
+network.lo	table	通信事件与故障关联	触发类型	
+network.lo	table	通信事件与故障关联	查看证据	
+network.lo	table	接口明细	接口	lo
+network.lo	table	接口明细	类型	回环
+network.lo	table	接口明细	IP 地址	无已报告地址
+network.lo	table	接口明细	链路	unknown
+network.lo	table	接口明细	RX 速率	34.2 KiB/s
+network.lo	table	接口明细	TX 速率	34.2 KiB/s
+network.lo	table	接口明细	累计 RX / TX MiB	139.1 / 139.1
+network.lo	table	接口明细	收 / 发包	227,150 / 227,150
+network.lo	table	接口明细	RX / TX 错误	0 / 0
+network.lo	table	接口明细	RX / TX 丢弃	0 / 0
+network.lo	table	TCP / UDP 明细	协议	tcp
+network.lo	table	TCP / UDP 明细	原始状态	01
+network.lo	table	TCP / UDP 明细	状态解释	ESTABLISHED
+network.lo	table	TCP / UDP 明细	数量	23
+network.lo	table	TCP / UDP 明细	扫描状态	已扫描
+network.lo	legend	网络接口吞吐	RX · KiB/s	
+network.lo	legend	网络接口吞吐	TX · KiB/s	
+network.lo	legend	遥测心跳与采样抖动	RTT · ms	
+network.lo	legend	遥测心跳与采样抖动	调度抖动 · ms	
+network.lo	help		接口 RX 指标说明	
+network.lo	help		接口 TX 指标说明	
+network.lo	help		遥测心跳往返时间 指标说明	
+network.lo	help		采样唤醒偏差 指标说明	
+network.lo	help		遥测重连次数 指标说明	
+network.lo	help		队列丢弃 指标说明	
+network.lo	plot	网络接口吞吐	网络接口吞吐 · KiB/s	
+network.lo	plot	遥测心跳与采样抖动	遥测心跳与采样抖动 · ms	
+network.lo	panel	设备与业务通信总览	设备与业务通信总览	
+network.lo	panel	此刻需要核查	此刻需要核查	
+network.lo	panel	ROS 2 Topic 通信状态	ROS 2 Topic 通信状态	
+network.lo	panel	业务链路延迟分析	业务链路延迟分析	
+network.lo	panel	通信事件与故障关联	通信事件与故障关联	
+network.lo	panel	网络接口吞吐	网络接口吞吐	
+network.lo	panel	接口明细	接口明细	
+network.lo	panel	Socket 状态分布	Socket 状态分布	
+network.lo	panel	TCP / UDP 明细	TCP / UDP 明细	
+network.lo	panel	遥测心跳与采样抖动	遥测心跳与采样抖动	
+network.lo	panel	遥测链路	遥测链路	
+robot	kv	当前观测能说明什么	业务话题更新情况	未见已订阅业务话题超时 · 0 个话题存在端点策略冲突
+robot	kv	当前观测能说明什么	当前任务进展	未取得新鲜的任务状态
+robot	table	选中实体的端点	方向	发布
+robot	table	选中实体的端点	Node	/robotscope_benchmark_camera
+robot	table	选中实体的端点	Topic	/parameter_events
+robot	table	Service 与 Action	类别	Service
+robot	table	Service 与 Action	名称	/robot_vision_detector/describe_parameters
+robot	table	Service 与 Action	类型	rcl_interfaces/srv/DescribeParameters
+robot	plot	节点与话题	所选拓扑实体的实际端点	
+robot	panel	当前观测能说明什么	当前观测能说明什么	
+robot	panel	节点与话题	节点与话题	
+robot	panel	选中实体的端点	选中实体的端点	
+robot	panel	Service 与 Action	Service 与 Action	
+robot.sensor	kv	当前观测能说明什么	业务话题更新情况	未见已订阅业务话题超时 · 0 个话题存在端点策略冲突
+robot.sensor	kv	当前观测能说明什么	当前任务进展	未取得新鲜的任务状态
+robot.sensor	table	传感器与接收质量	话题	/robot_vision/results
+robot.sensor	table	传感器与接收质量	类型	std_msgs/msg/String
+robot.sensor	table	传感器与接收质量	接收 Hz	7.9
+robot.sensor	table	传感器与接收质量	最近间隔 ms	150.4
+robot.sensor	table	传感器与接收质量	距接收 s	0.5
+robot.sensor	table	传感器与接收质量	接收端单调时间 ms	5,067,674
+robot.sensor	table	传感器与接收质量	发布者	1
+robot.sensor	table	传感器与接收质量	QoS	RELIABLE · VOLATILE
+robot.sensor	table	传感器与接收质量	DDS 丢失	0
+robot.sensor	table	传感器与接收质量	状态	收到数据
+robot.sensor	table	关节状态与测量反馈	关节	
+robot.sensor	table	关节状态与测量反馈	位置	
+robot.sensor	table	关节状态与测量反馈	速度	
+robot.sensor	legend	IMU 加速度与角速度	X · m/s²	
+robot.sensor	legend	IMU 加速度与角速度	Y · m/s²	
+robot.sensor	legend	IMU 加速度与角速度	Z · m/s²	
+robot.sensor	legend	IMU 加速度与角速度	X · rad/s	
+robot.sensor	legend	IMU 加速度与角速度	Y · rad/s	
+robot.sensor	legend	IMU 加速度与角速度	Z · rad/s	
+robot.sensor	plot	LaserScan 平面采样	雷达平面采样	
+robot.sensor	plot	里程计轨迹	平面里程计轨迹	
+robot.sensor	plot	IMU 加速度与角速度	IMU 加速度与角速度 · m/s²	
+robot.sensor	plot	IMU 加速度与角速度	IMU 加速度与角速度 · rad/s	
+robot.sensor	panel	当前观测能说明什么	当前观测能说明什么	
+robot.sensor	panel	传感器与接收质量	传感器与接收质量	
+robot.sensor	panel	LaserScan 平面采样	LaserScan 平面采样	
+robot.sensor	panel	里程计轨迹	里程计轨迹	
+robot.sensor	panel	IMU 加速度与角速度	IMU 加速度与角速度	
+robot.sensor	panel	关节状态与测量反馈	关节状态与测量反馈	
+robot.vision	kv	当前观测能说明什么	业务话题更新情况	未见已订阅业务话题超时 · 0 个话题存在端点策略冲突
+robot.vision	kv	当前观测能说明什么	当前任务进展	未取得新鲜的任务状态
+robot.vision	kv	视觉结果流	最近结果	/robot_vision/results
+robot.vision	kv	视觉结果流	结果采样新鲜度	0.5 秒前收到
+robot.vision	kv	视觉结果流	滚动分位数观测数	42 / 120
+robot.vision	kv	视觉结果流	待处理帧 / 本地丢弃	0 / 32
+robot.vision	kv	视觉结果流	本帧检测数量	18
+robot.vision	kv	视觉结果流	已载推理错误事件	0
+robot.vision	kv	视觉结果流	图像来源	可在视觉与语义感知查看归档证据
+robot.vision	kv	发布与编码	上一输出序号	48
+robot.vision	kv	发布与编码	发布耗时	0.2 ms
+robot.vision	kv	发布与编码	预览编码耗时	— ms
+robot.vision	legend	输入与检测输出	输入 · FPS	
+robot.vision	legend	输入与检测输出	输出 · FPS	
+robot.vision	legend	推理延迟	本帧 · ms	
+robot.vision	legend	推理延迟	P50 · ms	
+robot.vision	legend	推理延迟	P95 · ms	
+robot.vision	legend	推理延迟	P99 · ms	
+robot.vision	plot	输入与检测输出	输入与检测输出 · FPS	
+robot.vision	plot	推理延迟	推理延迟 · ms	
+robot.vision	panel	当前观测能说明什么	当前观测能说明什么	
+robot.vision	panel	视觉结果流	视觉结果流	
+robot.vision	panel	输入与检测输出	输入与检测输出	
+robot.vision	panel	推理延迟	推理延迟	
+robot.vision	panel	本帧阶段耗时	本帧阶段耗时	
+robot.vision	panel	发布与编码	发布与编码	
+robot.nav	kv	当前观测能说明什么	业务话题更新情况	未见已订阅业务话题超时 · 0 个话题存在端点策略冲突
+robot.nav	kv	当前观测能说明什么	当前任务进展	未取得新鲜的任务状态
+robot.nav	kv	探索与巡检状态	探索任务 / Episode	—
+robot.nav	kv	探索与巡检状态	当前 / 前一状态	— / —
+robot.nav	kv	探索与巡检状态	当前拓扑节点 / 路径	— / —
+robot.nav	kv	探索与巡检状态	目标坐标	状态快照未提供目标坐标
+robot.nav	kv	探索与巡检状态	规划尝试 / 成功	— / —
+robot.nav	kv	探索与巡检状态	最近规划耗时	— ms
+robot.nav	kv	探索与巡检状态	任务状态原因	—
+robot.nav	kv	探索与巡检状态	最近错误	无已报告错误
+robot.nav	kv	探索与巡检状态	巡检状态	—
+robot.nav	kv	探索与巡检状态	传感器有效性	未知
+robot.nav	kv	里程计与停车反馈	里程计状态	未采集
+robot.nav	kv	里程计与停车反馈	位置 x / y	— / — m
+robot.nav	kv	里程计与停车反馈	线速度	— m/s
+robot.nav	kv	里程计与停车反馈	角速度	— rad/s
+robot.nav	kv	里程计与停车反馈	零速请求	未采集
+robot.nav	kv	里程计与停车反馈	保护输出	未采集
+robot.nav	kv	里程计与停车反馈	停车反馈	未收到反馈
+robot.nav	kv	里程计与停车反馈	里程计静止核验	未知
+robot.nav	kv	里程计与停车反馈	物理停车反馈	未接入独立反馈
+robot.nav	table	状态转换时间线	接收时间	
+robot.nav	table	状态转换时间线	类型	
+robot.nav	table	状态转换时间线	状态与原始线索	
+robot.nav	panel	当前观测能说明什么	当前观测能说明什么	
+robot.nav	panel	探索与巡检状态	探索与巡检状态	
+robot.nav	panel	里程计与停车反馈	里程计与停车反馈	
+robot.nav	panel	状态转换时间线	状态转换时间线	
+robot.tf	kv	当前观测能说明什么	业务话题更新情况	未见已订阅业务话题超时 · 0 个话题存在端点策略冲突
+robot.tf	kv	当前观测能说明什么	当前任务进展	未取得新鲜的任务状态
+robot.tf	table	TF 坐标关系	来源	
+robot.tf	table	TF 坐标关系	父帧	
+robot.tf	table	TF 坐标关系	子帧	
+robot.tf	table	端点 QoS	话题	/parameter_events
+robot.tf	table	端点 QoS	角色	publishers
+robot.tf	table	端点 QoS	Node	/robotscope_benchmark_camera
+robot.tf	table	端点 QoS	可靠性	RELIABLE
+robot.tf	table	端点 QoS	持久性	VOLATILE
+robot.tf	table	端点 QoS	History	UNKNOWN
+robot.tf	table	端点 QoS	Depth	0
+robot.tf	panel	当前观测能说明什么	当前观测能说明什么	
+robot.tf	panel	TF 坐标关系	TF 坐标关系	
+robot.tf	panel	端点 QoS	端点 QoS	
+robot.hw	kv	当前观测能说明什么	业务话题更新情况	未见已订阅业务话题超时 · 0 个话题存在端点策略冲突
+robot.hw	kv	当前观测能说明什么	当前任务进展	未取得新鲜的任务状态
+robot.hw	kv	厂商逐核与驱动日志	NPU 采样状态	历史 · 有效
+robot.hw	kv	厂商逐核与驱动日志	NPU 平均 / 最繁忙核心	6% / 12%
+robot.hw	kv	厂商逐核与驱动日志	NPU 分核覆盖	2 / 2 · Core0 12% · Core1 0%
+robot.hw	kv	厂商逐核与驱动日志	NPU 当前 / 最高支持频率	950 MHz / 950 MHz
+robot.hw	kv	厂商逐核与驱动日志	NPU 负载来源	RKNPU 分核统计 · 授权快照
+robot.hw	kv	厂商逐核与驱动日志	驱动窗口 / 采样时龄	窗口未知 / 245 ms
+robot.hw	kv	厂商逐核与驱动日志	调频原文（仅诊断）	100@950000000Hz
+robot.hw	kv	厂商逐核与驱动日志	NPU 厂商逐核原始读数	NPU load: Core0: 12%, Core1: 0%,
+robot.hw	kv	厂商逐核与驱动日志	驱动日志	内核日志需单独授权读取
+robot.hw	table	加速器驱动	设备	NPU
+robot.hw	table	加速器驱动	名称	27700000.npu
+robot.hw	table	加速器驱动	驱动负载 %	6
+robot.hw	table	加速器驱动	当前 MHz	950
+robot.hw	table	加速器驱动	数据来源	rknpu/debugfs
+robot.hw	table	加速器驱动	状态 / 原因	已读取
+robot.hw	legend	驱动负载趋势	NPU · %	
+robot.hw	legend	驱动负载趋势	GPU · %	
+robot.hw	plot	驱动负载趋势	驱动负载趋势 · %	
+robot.hw	panel	当前观测能说明什么	当前观测能说明什么	
+robot.hw	panel	加速器驱动	加速器驱动	
+robot.hw	panel	厂商逐核与驱动日志	厂商逐核与驱动日志	
+robot.hw	panel	驱动负载趋势	驱动负载趋势	
+robot.graph	kv	当前观测能说明什么	业务话题更新情况	未见已订阅业务话题超时 · 0 个话题存在端点策略冲突
+robot.graph	kv	当前观测能说明什么	当前任务进展	未取得新鲜的任务状态
+robot.graph	table	选中实体的端点	方向	发布
+robot.graph	table	选中实体的端点	Node	/robotscope_benchmark_camera
+robot.graph	table	选中实体的端点	Topic	/parameter_events
+robot.graph	table	Service 与 Action	类别	Service
+robot.graph	table	Service 与 Action	名称	/robot_vision_detector/describe_parameters
+robot.graph	table	Service 与 Action	类型	rcl_interfaces/srv/DescribeParameters
+robot.graph	plot	节点与话题	所选拓扑实体的实际端点	
+robot.graph	panel	当前观测能说明什么	当前观测能说明什么	
+robot.graph	panel	节点与话题	节点与话题	
+robot.graph	panel	选中实体的端点	选中实体的端点	
+robot.graph	panel	Service 与 Action	Service 与 Action	
+latency	table	慢帧与异常任务	接收时刻	16:12:15
+latency	table	慢帧与异常任务	序号	51
+latency	table	慢帧与异常任务	Trace ID	c3e927b1502961
+latency	table	慢帧与异常任务	观测值 · ms	245.787
+latency	table	慢帧与异常任务	判据	分布尾部
+latency	table	各链路健康状态	链路 / 实例	视觉 · /robotscope_bench/camera · NPU · dcd13f14 · e133c871d · 1/1
+latency	table	各链路健康状态	核心指标 · ms	视觉端到端时延?
+latency	table	各链路健康状态	样本	58
+latency	table	各链路健康状态	P50	121.863
+latency	table	各链路健康状态	P95	195.311
+latency	table	各链路健康状态	P99	245.787
+latency	table	各链路健康状态	最大观测值	245.787
+latency	table	各链路健康状态	预算	—
+latency	table	各链路健康状态	超限率	—
+latency	table	各链路健康状态	状态	预算未配置
+latency	score		均值	126.168
+latency	score		时延预算	未配置
+latency	score		P50	121.863
+latency	score		P95	195.311
+latency	score		P99	245.787
+latency	score		最大观测值	245.787
+latency	score		超限率	—
+latency	score		有效样本	58
+latency	legend	时延趋势	视觉端到端时延 · ms?	
+latency	legend	时延趋势	模型推理调用 · ms?	
+latency	help		视觉端到端时延 指标说明	
+latency	help		均值 指标说明	
+latency	help		时延预算 指标说明	
+latency	help		P50 指标说明	
+latency	help		P95 指标说明	
+latency	help		P99 指标说明	
+latency	help		最大观测值 指标说明	
+latency	help		超限率 指标说明	
+latency	help		有效样本 指标说明	
+latency	help	时延趋势	视觉端到端时延 指标说明	
+latency	help	时延趋势	模型推理调用 指标说明	
+latency	help	各链路健康状态	视觉端到端时延 指标说明	
+latency	help	各链路健康状态	观察器回调耗时 指标说明	
+latency	help	各链路健康状态	观察器回调耗时 指标说明	
+latency	plot	时延趋势	时延趋势 · ms	
+latency	plot	直方图与累积分布	时延直方图及累积分布图	
+latency	panel	时延趋势	时延趋势	
+latency	panel	直方图与累积分布	直方图与累积分布	
+latency	panel	慢帧与异常任务	慢帧与异常任务	
+latency	panel	各链路健康状态	各链路健康状态	
+latency.trace	table	正常帧与异常帧对比	阶段	视觉端到端时延
+latency.trace	table	正常帧与异常帧对比	参考耗时	121.8631
+latency.trace	table	正常帧与异常帧对比	所选耗时	245.7865
+latency.trace	table	正常帧与异常帧对比	变化量	123.9234
+latency.trace	table	正常帧与异常帧对比	变化比例	101.69%
+latency.trace	table	慢帧与异常任务	接收时刻	16:12:15
+latency.trace	table	慢帧与异常任务	序号	51
+latency.trace	table	慢帧与异常任务	Trace ID	c3e927b1502961
+latency.trace	table	慢帧与异常任务	观测值 · ms	245.787
+latency.trace	table	慢帧与异常任务	判据	分布尾部
+latency.trace	table	视觉指标明细	指标	发布调用?
+latency.trace	table	视觉指标明细	单位	ms
+latency.trace	table	视觉指标明细	有效样本	58
+latency.trace	table	视觉指标明细	缺失	0
+latency.trace	table	视觉指标明细	均值	0.234
+latency.trace	table	视觉指标明细	标准差	0.045
+latency.trace	table	视觉指标明细	P50	0.225
+latency.trace	table	视觉指标明细	P95	0.298
+latency.trace	table	视觉指标明细	P99	0.452
+latency.trace	table	视觉指标明细	最大观测值	0.452
+latency.trace	score		均值	126.168
+latency.trace	score		时延预算	未配置
+latency.trace	score		P50	121.863
+latency.trace	score		P95	195.311
+latency.trace	score		P99	245.787
+latency.trace	score		最大观测值	245.787
+latency.trace	score		超限率	—
+latency.trace	score		有效样本	58
+latency.trace	legend	时延趋势	视觉端到端时延 · ms?	
+latency.trace	legend	时延趋势	模型推理调用 · ms?	
+latency.trace	help		视觉端到端时延 指标说明	
+latency.trace	help		均值 指标说明	
+latency.trace	help		时延预算 指标说明	
+latency.trace	help		P50 指标说明	
+latency.trace	help		P95 指标说明	
+latency.trace	help		P99 指标说明	
+latency.trace	help		最大观测值 指标说明	
+latency.trace	help		超限率 指标说明	
+latency.trace	help		有效样本 指标说明	
+latency.trace	help	时延趋势	视觉端到端时延 指标说明	
+latency.trace	help	时延趋势	模型推理调用 指标说明	
+latency.trace	help	逐帧 Trace 瀑布图	视觉端到端时延 指标说明	
+latency.trace	help	逐帧 Trace 瀑布图	图像排队等待 指标说明	
+latency.trace	help	逐帧 Trace 瀑布图	图像解码 指标说明	
+latency.trace	help	逐帧 Trace 瀑布图	预处理 指标说明	
+latency.trace	help	逐帧 Trace 瀑布图	模型推理调用 指标说明	
+latency.trace	help	逐帧 Trace 瀑布图	后处理与非极大值抑制 指标说明	
+latency.trace	help	逐帧 Trace 瀑布图	目标跟踪 指标说明	
+latency.trace	help	逐帧 Trace 瀑布图	结果序列化 指标说明	
+latency.trace	help	逐帧 Trace 瀑布图	发布调用 指标说明	
+latency.trace	help	逐帧 Trace 瀑布图	观察器回调耗时 指标说明	
+latency.trace	help	视觉指标明细	发布调用 指标说明	
+latency.trace	help	视觉指标明细	视觉端到端时延 指标说明	
+latency.trace	help	视觉指标明细	输出帧率 指标说明	
+latency.trace	help	视觉指标明细	本地丢帧率 指标说明	
+latency.trace	help	视觉指标明细	推理调用占比 指标说明	
+latency.trace	help	视觉指标明细	发布完成时帧龄 指标说明	
+latency.trace	help	视觉指标明细	图像覆盖数 指标说明	
+latency.trace	help	视觉指标明细	后处理占比 指标说明	
+latency.trace	help	视觉指标明细	预处理占比 指标说明	
+latency.trace	help	视觉指标明细	等待队列长度 指标说明	
+latency.trace	plot	时延趋势	时延趋势 · ms	
+latency.trace	plot	直方图与累积分布	时延直方图及累积分布图	
+latency.trace	panel	时延趋势	时延趋势	
+latency.trace	panel	逐帧 Trace 瀑布图	逐帧 Trace 瀑布图	
+latency.trace	panel	正常帧与异常帧对比	正常帧与异常帧对比	
+latency.trace	panel	瓶颈诊断与优化建议	瓶颈诊断与优化建议	
+latency.trace	panel	直方图与累积分布	直方图与累积分布	
+latency.trace	panel	慢帧与异常任务	慢帧与异常任务	
+latency.trace	panel	视觉指标明细	视觉指标明细	
+latency.0	table	慢帧与异常任务	接收时刻	16:12:15
+latency.0	table	慢帧与异常任务	序号	51
+latency.0	table	慢帧与异常任务	Trace ID	c3e927b1502961
+latency.0	table	慢帧与异常任务	观测值 · ms	245.787
+latency.0	table	慢帧与异常任务	判据	分布尾部
+latency.0	table	各链路健康状态	链路 / 实例	视觉 · /robotscope_bench/camera · NPU · dcd13f14 · e133c871d · 1/1
+latency.0	table	各链路健康状态	核心指标 · ms	视觉端到端时延?
+latency.0	table	各链路健康状态	样本	58
+latency.0	table	各链路健康状态	P50	121.863
+latency.0	table	各链路健康状态	P95	195.311
+latency.0	table	各链路健康状态	P99	245.787
+latency.0	table	各链路健康状态	最大观测值	245.787
+latency.0	table	各链路健康状态	预算	—
+latency.0	table	各链路健康状态	超限率	—
+latency.0	table	各链路健康状态	状态	预算未配置
+latency.0	score		均值	126.168
+latency.0	score		时延预算	未配置
+latency.0	score		P50	121.863
+latency.0	score		P95	195.311
+latency.0	score		P99	245.787
+latency.0	score		最大观测值	245.787
+latency.0	score		超限率	—
+latency.0	score		有效样本	58
+latency.0	legend	时延趋势	视觉端到端时延 · ms?	
+latency.0	legend	时延趋势	模型推理调用 · ms?	
+latency.0	help		视觉端到端时延 指标说明	
+latency.0	help		均值 指标说明	
+latency.0	help		时延预算 指标说明	
+latency.0	help		P50 指标说明	
+latency.0	help		P95 指标说明	
+latency.0	help		P99 指标说明	
+latency.0	help		最大观测值 指标说明	
+latency.0	help		超限率 指标说明	
+latency.0	help		有效样本 指标说明	
+latency.0	help	时延趋势	视觉端到端时延 指标说明	
+latency.0	help	时延趋势	模型推理调用 指标说明	
+latency.0	help	各链路健康状态	视觉端到端时延 指标说明	
+latency.0	help	各链路健康状态	观察器回调耗时 指标说明	
+latency.0	help	各链路健康状态	观察器回调耗时 指标说明	
+latency.0	plot	时延趋势	时延趋势 · ms	
+latency.0	plot	直方图与累积分布	时延直方图及累积分布图	
+latency.0	panel	时延趋势	时延趋势	
+latency.0	panel	直方图与累积分布	直方图与累积分布	
+latency.0	panel	慢帧与异常任务	慢帧与异常任务	
+latency.0	panel	各链路健康状态	各链路健康状态	
+latency.1	table	慢帧与异常任务	接收时刻	16:12:15
+latency.1	table	慢帧与异常任务	序号	51
+latency.1	table	慢帧与异常任务	Trace ID	c3e927b1502961
+latency.1	table	慢帧与异常任务	观测值 · ms	245.787
+latency.1	table	慢帧与异常任务	判据	分布尾部
+latency.1	table	视觉指标明细	指标	发布调用?
+latency.1	table	视觉指标明细	单位	ms
+latency.1	table	视觉指标明细	有效样本	58
+latency.1	table	视觉指标明细	缺失	0
+latency.1	table	视觉指标明细	均值	0.234
+latency.1	table	视觉指标明细	标准差	0.045
+latency.1	table	视觉指标明细	P50	0.225
+latency.1	table	视觉指标明细	P95	0.298
+latency.1	table	视觉指标明细	P99	0.452
+latency.1	table	视觉指标明细	最大观测值	0.452
+latency.1	score		均值	126.168
+latency.1	score		时延预算	未配置
+latency.1	score		P50	121.863
+latency.1	score		P95	195.311
+latency.1	score		P99	245.787
+latency.1	score		最大观测值	245.787
+latency.1	score		超限率	—
+latency.1	score		有效样本	58
+latency.1	legend	时延趋势	视觉端到端时延 · ms?	
+latency.1	legend	时延趋势	模型推理调用 · ms?	
+latency.1	help		视觉端到端时延 指标说明	
+latency.1	help		均值 指标说明	
+latency.1	help		时延预算 指标说明	
+latency.1	help		P50 指标说明	
+latency.1	help		P95 指标说明	
+latency.1	help		P99 指标说明	
+latency.1	help		最大观测值 指标说明	
+latency.1	help		超限率 指标说明	
+latency.1	help		有效样本 指标说明	
+latency.1	help	时延趋势	视觉端到端时延 指标说明	
+latency.1	help	时延趋势	模型推理调用 指标说明	
+latency.1	help	视觉指标明细	发布调用 指标说明	
+latency.1	help	视觉指标明细	视觉端到端时延 指标说明	
+latency.1	help	视觉指标明细	输出帧率 指标说明	
+latency.1	help	视觉指标明细	本地丢帧率 指标说明	
+latency.1	help	视觉指标明细	推理调用占比 指标说明	
+latency.1	help	视觉指标明细	发布完成时帧龄 指标说明	
+latency.1	help	视觉指标明细	图像覆盖数 指标说明	
+latency.1	help	视觉指标明细	后处理占比 指标说明	
+latency.1	help	视觉指标明细	预处理占比 指标说明	
+latency.1	help	视觉指标明细	等待队列长度 指标说明	
+latency.1	plot	时延趋势	时延趋势 · ms	
+latency.1	plot	直方图与累积分布	时延直方图及累积分布图	
+latency.1	panel	时延趋势	时延趋势	
+latency.1	panel	直方图与累积分布	直方图与累积分布	
+latency.1	panel	慢帧与异常任务	慢帧与异常任务	
+latency.1	panel	视觉指标明细	视觉指标明细	
+latency.2	table	慢帧与异常任务	接收时刻	16:12:12
+latency.2	table	慢帧与异常任务	序号	18
+latency.2	table	慢帧与异常任务	Trace ID	2ebbc028346468
+latency.2	table	慢帧与异常任务	观测值 · ms	1.665
+latency.2	table	慢帧与异常任务	判据	分布尾部
+latency.2	table	ROS 2指标明细	指标	观察器回调耗时?
+latency.2	table	ROS 2指标明细	单位	ms
+latency.2	table	ROS 2指标明细	有效样本	51
+latency.2	table	ROS 2指标明细	缺失	0
+latency.2	table	ROS 2指标明细	均值	0.785
+latency.2	table	ROS 2指标明细	标准差	0.226
+latency.2	table	ROS 2指标明细	P50	0.789
+latency.2	table	ROS 2指标明细	P95	1.041
+latency.2	table	ROS 2指标明细	P99	1.665
+latency.2	table	ROS 2指标明细	最大观测值	1.665
+latency.2	score		均值	0.785
+latency.2	score		时延预算	未配置
+latency.2	score		P50	0.789
+latency.2	score		P95	1.041
+latency.2	score		P99	1.665
+latency.2	score		最大观测值	1.665
+latency.2	score		超限率	—
+latency.2	score		有效样本	51
+latency.2	legend	时延趋势	观察器回调耗时 · ms?	
+latency.2	help		观察器回调耗时 指标说明	
+latency.2	help		均值 指标说明	
+latency.2	help		时延预算 指标说明	
+latency.2	help		P50 指标说明	
+latency.2	help		P95 指标说明	
+latency.2	help		P99 指标说明	
+latency.2	help		最大观测值 指标说明	
+latency.2	help		超限率 指标说明	
+latency.2	help		有效样本 指标说明	
+latency.2	help	时延趋势	观察器回调耗时 指标说明	
+latency.2	help	ROS 2指标明细	观察器回调耗时 指标说明	
+latency.2	help	ROS 2指标明细	队列积压 指标说明	
+latency.2	help	ROS 2指标明细	回调等待 指标说明	
+latency.2	help	ROS 2指标明细	消息数据龄期 指标说明	
+latency.2	help	ROS 2指标明细	消息到达间隔 指标说明	
+latency.2	help	ROS 2指标明细	消息间隔抖动 指标说明	
+latency.2	help	ROS 2指标明细	序列化前至回调 指标说明	
+latency.2	help	ROS 2指标明细	业务序列缺口 指标说明	
+latency.2	help	ROS 2指标明细	发布至回调 指标说明	
+latency.2	plot	时延趋势	时延趋势 · ms	
+latency.2	plot	直方图与累积分布	时延直方图及累积分布图	
+latency.2	panel	时延趋势	时延趋势	
+latency.2	panel	时钟质量与测量边界	时钟质量与测量边界	
+latency.2	panel	直方图与累积分布	直方图与累积分布	
+latency.2	panel	慢帧与异常任务	慢帧与异常任务	
+latency.2	panel	ROS 2指标明细	ROS 2指标明细	
+latency.3	panel	运动规划时延	运动规划时延	
+latency.4	panel	控制实时性	控制实时性	
+latency.5	table	慢帧与异常任务	接收时刻	16:12:15
+latency.5	table	慢帧与异常任务	序号	51
+latency.5	table	慢帧与异常任务	Trace ID	c3e927b1502961
+latency.5	table	慢帧与异常任务	观测值 · ms	245.787
+latency.5	table	慢帧与异常任务	判据	分布尾部
+latency.5	table	视觉指标明细	指标	发布调用?
+latency.5	table	视觉指标明细	单位	ms
+latency.5	table	视觉指标明细	有效样本	58
+latency.5	table	视觉指标明细	缺失	0
+latency.5	table	视觉指标明细	均值	0.234
+latency.5	table	视觉指标明细	标准差	0.045
+latency.5	table	视觉指标明细	P50	0.225
+latency.5	table	视觉指标明细	P95	0.298
+latency.5	table	视觉指标明细	P99	0.452
+latency.5	table	视觉指标明细	最大观测值	0.452
+latency.5	score		均值	126.168
+latency.5	score		时延预算	未配置
+latency.5	score		P50	121.863
+latency.5	score		P95	195.311
+latency.5	score		P99	245.787
+latency.5	score		最大观测值	245.787
+latency.5	score		超限率	—
+latency.5	score		有效样本	58
+latency.5	legend	时延趋势	视觉端到端时延 · ms?	
+latency.5	legend	CPU、NPU 与时延关联	CPU 使用率 · %?	
+latency.5	legend	CPU、NPU 与时延关联	NPU 平均核心负载 · %?	
+latency.5	legend	网络吞吐与时延关联	非回环接收速率 · KiB/s?	
+latency.5	legend	网络吞吐与时延关联	非回环发送速率 · KiB/s?	
+latency.5	legend	同帧队列长度	等待队列长度 · 帧?	
+latency.5	help		视觉端到端时延 指标说明	
+latency.5	help		均值 指标说明	
+latency.5	help		时延预算 指标说明	
+latency.5	help		P50 指标说明	
+latency.5	help		P95 指标说明	
+latency.5	help		P99 指标说明	
+latency.5	help		最大观测值 指标说明	
+latency.5	help		超限率 指标说明	
+latency.5	help		有效样本 指标说明	
+latency.5	help	时延趋势	视觉端到端时延 指标说明	
+latency.5	help	CPU、NPU 与时延关联	CPU 使用率 指标说明	
+latency.5	help	CPU、NPU 与时延关联	NPU 平均核心负载 指标说明	
+latency.5	help	网络吞吐与时延关联	非回环接收速率 指标说明	
+latency.5	help	网络吞吐与时延关联	非回环发送速率 指标说明	
+latency.5	help	同帧队列长度	等待队列长度 指标说明	
+latency.5	help	视觉指标明细	发布调用 指标说明	
+latency.5	help	视觉指标明细	视觉端到端时延 指标说明	
+latency.5	help	视觉指标明细	输出帧率 指标说明	
+latency.5	help	视觉指标明细	本地丢帧率 指标说明	
+latency.5	help	视觉指标明细	推理调用占比 指标说明	
+latency.5	help	视觉指标明细	发布完成时帧龄 指标说明	
+latency.5	help	视觉指标明细	图像覆盖数 指标说明	
+latency.5	help	视觉指标明细	后处理占比 指标说明	
+latency.5	help	视觉指标明细	预处理占比 指标说明	
+latency.5	help	视觉指标明细	等待队列长度 指标说明	
+latency.5	plot	时延趋势	时延趋势 · ms	
+latency.5	plot	CPU、NPU 与时延关联	CPU、NPU 与时延关联 · %	
+latency.5	plot	网络吞吐与时延关联	网络吞吐与时延关联 · KiB/s	
+latency.5	plot	同帧队列长度	同帧队列长度 · 帧	
+latency.5	plot	多线程执行时间线	线程活动与重叠	
+latency.5	plot	直方图与累积分布	时延直方图及累积分布图	
+latency.5	panel	时延趋势	时延趋势	
+latency.5	panel	时钟质量与测量边界	时钟质量与测量边界	
+latency.5	panel	CPU、NPU 与时延关联	CPU、NPU 与时延关联	
+latency.5	panel	网络吞吐与时延关联	网络吞吐与时延关联	
+latency.5	panel	同帧队列长度	同帧队列长度	
+latency.5	panel	多线程执行时间线	多线程执行时间线	
+latency.5	panel	直方图与累积分布	直方图与累积分布	
+latency.5	panel	慢帧与异常任务	慢帧与异常任务	
+latency.5	panel	视觉指标明细	视觉指标明细	
+latency.6	table	正常帧与异常帧对比	阶段	视觉端到端时延
+latency.6	table	正常帧与异常帧对比	参考耗时	121.8631
+latency.6	table	正常帧与异常帧对比	所选耗时	245.7865
+latency.6	table	正常帧与异常帧对比	变化量	123.9234
+latency.6	table	正常帧与异常帧对比	变化比例	101.69%
+latency.6	table	慢帧与异常任务	接收时刻	16:12:15
+latency.6	table	慢帧与异常任务	序号	51
+latency.6	table	慢帧与异常任务	Trace ID	c3e927b1502961
+latency.6	table	慢帧与异常任务	观测值 · ms	245.787
+latency.6	table	慢帧与异常任务	判据	分布尾部
+latency.6	table	视觉指标明细	指标	发布调用?
+latency.6	table	视觉指标明细	单位	ms
+latency.6	table	视觉指标明细	有效样本	58
+latency.6	table	视觉指标明细	缺失	0
+latency.6	table	视觉指标明细	均值	0.234
+latency.6	table	视觉指标明细	标准差	0.045
+latency.6	table	视觉指标明细	P50	0.225
+latency.6	table	视觉指标明细	P95	0.298
+latency.6	table	视觉指标明细	P99	0.452
+latency.6	table	视觉指标明细	最大观测值	0.452
+latency.6	score		均值	126.168
+latency.6	score		时延预算	未配置
+latency.6	score		P50	121.863
+latency.6	score		P95	195.311
+latency.6	score		P99	245.787
+latency.6	score		最大观测值	245.787
+latency.6	score		超限率	—
+latency.6	score		有效样本	58
+latency.6	legend	时延趋势	视觉端到端时延 · ms?	
+latency.6	help		视觉端到端时延 指标说明	
+latency.6	help		均值 指标说明	
+latency.6	help		时延预算 指标说明	
+latency.6	help		P50 指标说明	
+latency.6	help		P95 指标说明	
+latency.6	help		P99 指标说明	
+latency.6	help		最大观测值 指标说明	
+latency.6	help		超限率 指标说明	
+latency.6	help		有效样本 指标说明	
+latency.6	help	时延趋势	视觉端到端时延 指标说明	
+latency.6	help	逐帧 Trace 瀑布图	视觉端到端时延 指标说明	
+latency.6	help	逐帧 Trace 瀑布图	图像排队等待 指标说明	
+latency.6	help	逐帧 Trace 瀑布图	图像解码 指标说明	
+latency.6	help	逐帧 Trace 瀑布图	预处理 指标说明	
+latency.6	help	逐帧 Trace 瀑布图	模型推理调用 指标说明	
+latency.6	help	逐帧 Trace 瀑布图	后处理与非极大值抑制 指标说明	
+latency.6	help	逐帧 Trace 瀑布图	目标跟踪 指标说明	
+latency.6	help	逐帧 Trace 瀑布图	结果序列化 指标说明	
+latency.6	help	逐帧 Trace 瀑布图	发布调用 指标说明	
+latency.6	help	逐帧 Trace 瀑布图	观察器回调耗时 指标说明	
+latency.6	help	视觉指标明细	发布调用 指标说明	
+latency.6	help	视觉指标明细	视觉端到端时延 指标说明	
+latency.6	help	视觉指标明细	输出帧率 指标说明	
+latency.6	help	视觉指标明细	本地丢帧率 指标说明	
+latency.6	help	视觉指标明细	推理调用占比 指标说明	
+latency.6	help	视觉指标明细	发布完成时帧龄 指标说明	
+latency.6	help	视觉指标明细	图像覆盖数 指标说明	
+latency.6	help	视觉指标明细	后处理占比 指标说明	
+latency.6	help	视觉指标明细	预处理占比 指标说明	
+latency.6	help	视觉指标明细	等待队列长度 指标说明	
+latency.6	plot	时延趋势	时延趋势 · ms	
+latency.6	plot	直方图与累积分布	时延直方图及累积分布图	
+latency.6	panel	时延趋势	时延趋势	
+latency.6	panel	逐帧 Trace 瀑布图	逐帧 Trace 瀑布图	
+latency.6	panel	正常帧与异常帧对比	正常帧与异常帧对比	
+latency.6	panel	瓶颈诊断与优化建议	瓶颈诊断与优化建议	
+latency.6	panel	直方图与累积分布	直方图与累积分布	
+latency.6	panel	慢帧与异常任务	慢帧与异常任务	
+latency.6	panel	视觉指标明细	视觉指标明细	
+latency.7	table	追踪缓冲与丢失	进程实例	ced7e10e621c4eccb17ddcce133c871d
+latency.7	table	追踪缓冲与丢失	已接收	468
+latency.7	table	追踪缓冲与丢失	缓冲区占用 / 容量	0 / 2,048
+latency.7	table	追踪缓冲与丢失	生产端丢失	0
+latency.7	table	追踪缓冲与丢失	丢失率	0%
+latency.7	table	追踪缓冲与丢失	接收端丢弃	0
+latency.7	table	追踪缓冲与丢失	服务端处理 ms	1.515
+latency.7	table	按分钟聚合的已接收阶段	分钟起点	16:12:00
+latency.7	table	按分钟聚合的已接收阶段	阶段	目标跟踪?
+latency.7	table	按分钟聚合的已接收阶段	进程 / 话题 / 模型 / 批次	ce133c871d / /robotscope_bench/camera / dcd13f14 / 20261213T081208Z-ab937b82/1/1
+latency.7	table	按分钟聚合的已接收阶段	样本	58
+latency.7	table	按分钟聚合的已接收阶段	均值 ms	19.0234
+latency.7	table	按分钟聚合的已接收阶段	最大观测值 ms	27.3222
+latency.7	score	监控自身开销	CPU 使用率	3.996 %
+latency.7	score	监控自身开销	常驻内存	4,632,576 B
+latency.7	score	监控自身开销	采集耗时	33.625 ms
+latency.7	score	监控自身开销	遥测心跳往返时间	1 ms
+latency.7	score	监控自身开销	数据库事务耗时	31.706 ms
+latency.7	legend	采集与遥测往返	采集耗时 · ms?	
+latency.7	legend	采集与遥测往返	遥测心跳往返时间 · ms?	
+latency.7	legend	采集端 CPU	CPU 使用率 · %?	
+latency.7	help	监控自身开销	CPU 使用率 指标说明	
+latency.7	help	监控自身开销	常驻内存 指标说明	
+latency.7	help	监控自身开销	采集耗时 指标说明	
+latency.7	help	监控自身开销	遥测心跳往返时间 指标说明	
+latency.7	help	监控自身开销	数据库事务耗时 指标说明	
+latency.7	help	追踪缓冲与丢失	追踪缓冲区占用 指标说明	
+latency.7	help	追踪缓冲与丢失	追踪事件丢失 指标说明	
+latency.7	help	追踪缓冲与丢失	追踪事件丢失率 指标说明	
+latency.7	help	追踪缓冲与丢失	服务端处理耗时 指标说明	
+latency.7	help	采集与遥测往返	采集耗时 指标说明	
+latency.7	help	采集与遥测往返	遥测心跳往返时间 指标说明	
+latency.7	help	采集端 CPU	CPU 使用率 指标说明	
+latency.7	help	按分钟聚合的已接收阶段	目标跟踪 指标说明	
+latency.7	help	按分钟聚合的已接收阶段	结果序列化 指标说明	
+latency.7	help	按分钟聚合的已接收阶段	图像排队等待 指标说明	
+latency.7	help	按分钟聚合的已接收阶段	发布调用 指标说明	
+latency.7	help	按分钟聚合的已接收阶段	预处理 指标说明	
+latency.7	help	按分钟聚合的已接收阶段	后处理与非极大值抑制 指标说明	
+latency.7	plot	采集与遥测往返	采集与遥测往返 · ms	
+latency.7	plot	采集端 CPU	采集端 CPU · %	
+latency.7	panel	监控自身开销	监控自身开销	
+latency.7	panel	追踪缓冲与丢失	追踪缓冲与丢失	
+latency.7	panel	采集与遥测往返	采集与遥测往返	
+latency.7	panel	采集端 CPU	采集端 CPU	
+latency.7	panel	按分钟聚合的已接收阶段	按分钟聚合的已接收阶段	
+exploration	kv	任务归档摘要	状态 / 阶段	COMPLETED · NONE
+exploration	kv	任务归档摘要	结束原因	所有可达分支和有效前沿已处理，已到达返航位姿
+exploration	kv	任务归档摘要	探索距离 / 仿真耗时	118.73 m / 1,563.5 s
+exploration	kv	任务归档摘要	返航误差	0.031 m
+exploration	kv	任务归档摘要	可达自由覆盖率	缺少独立真值
+exploration	kv	任务归档摘要	定位实例 / 类别	11 / 5
+exploration	kv	任务归档摘要	二维框 / 待定位轨迹	4343 / 111
+exploration	kv	任务归档摘要	相机处理帧 / 推理 P95	7,025 / 118.1 ms
+exploration	kv	任务归档摘要	DFS 节点 / 路径	15 / 24
+exploration	kv	任务归档摘要	规划次数 / 失败	73 / 5
+exploration	table	已定位物体	编号	OBJ-0003
+exploration	table	已定位物体	类别	纸箱
+exploration	table	已定位物体	位置 m	6.22, -0.64
+exploration	table	已定位物体	置信度	0.99
+exploration	table	已定位物体	观测数	517
+exploration	table	已定位物体	定位方式	multiview_bearings
+exploration	table	已定位物体	识别证据	查看同帧照片
+exploration	table	分类统计	类别	桌子
+exploration	table	分类统计	二维检测框	1217
+exploration	table	分类统计	定位实例	2
+exploration	table	分阶段行驶距离	阶段	探索
+exploration	table	分阶段行驶距离	距离 m	17.72
+exploration	plot	房间探索与物体统计	米制坐标地图，可拖动平移、滚轮缩放或点击查看实测要素	
+exploration	panel	当前遥测位姿与路径	当前遥测位姿与路径	
+exploration	panel	房间探索与物体统计	房间探索与物体统计	
+exploration	panel	任务归档摘要	任务归档摘要	
+exploration	panel	已定位物体	已定位物体	
+exploration	panel	分类统计	分类统计	
+exploration	panel	分阶段行驶距离	分阶段行驶距离	
+map	kv	任务归档摘要	状态 / 阶段	COMPLETED · NONE
+map	kv	任务归档摘要	结束原因	所有可达分支和有效前沿已处理，已到达返航位姿
+map	kv	任务归档摘要	探索距离 / 仿真耗时	118.73 m / 1,563.5 s
+map	kv	任务归档摘要	返航误差	0.031 m
+map	kv	任务归档摘要	可达自由覆盖率	缺少独立真值
+map	kv	任务归档摘要	定位实例 / 类别	11 / 5
+map	kv	任务归档摘要	二维框 / 待定位轨迹	4343 / 111
+map	kv	任务归档摘要	相机处理帧 / 推理 P95	7,025 / 118.1 ms
+map	kv	任务归档摘要	DFS 节点 / 路径	15 / 24
+map	kv	任务归档摘要	规划次数 / 失败	73 / 5
+map	table	已定位物体	编号	OBJ-0003
+map	table	已定位物体	类别	纸箱
+map	table	已定位物体	位置 m	6.22, -0.64
+map	table	已定位物体	置信度	0.99
+map	table	已定位物体	观测数	517
+map	table	已定位物体	定位方式	multiview_bearings
+map	table	已定位物体	识别证据	查看同帧照片
+map	table	分类统计	类别	桌子
+map	table	分类统计	二维检测框	1217
+map	table	分类统计	定位实例	2
+map	table	分阶段行驶距离	阶段	探索
+map	table	分阶段行驶距离	距离 m	17.72
+map	plot	地图与定位	米制坐标地图，可拖动平移、滚轮缩放或点击查看实测要素	
+map	panel	当前遥测位姿与路径	当前遥测位姿与路径	
+map	panel	地图与定位	地图与定位	
+map	panel	任务归档摘要	任务归档摘要	
+map	panel	已定位物体	已定位物体	
+map	panel	分类统计	分类统计	
+map	panel	分阶段行驶距离	分阶段行驶距离	
+plans	kv	任务归档摘要	状态 / 阶段	COMPLETED · NONE
+plans	kv	任务归档摘要	结束原因	所有可达分支和有效前沿已处理，已到达返航位姿
+plans	kv	任务归档摘要	探索距离 / 仿真耗时	118.73 m / 1,563.5 s
+plans	kv	任务归档摘要	返航误差	0.031 m
+plans	kv	任务归档摘要	可达自由覆盖率	缺少独立真值
+plans	kv	任务归档摘要	定位实例 / 类别	11 / 5
+plans	kv	任务归档摘要	二维框 / 待定位轨迹	4343 / 111
+plans	kv	任务归档摘要	相机处理帧 / 推理 P95	7,025 / 118.1 ms
+plans	kv	任务归档摘要	DFS 节点 / 路径	15 / 24
+plans	kv	任务归档摘要	规划次数 / 失败	73 / 5
+plans	table	规划请求与结果	源时间 s	349.079802
+plans	table	规划请求与结果	运动	BRANCH
+plans	table	规划请求与结果	目标 x / y	0.2 / 2.5
+plans	table	规划请求与结果	结果	规划通过
+plans	table	规划请求与结果	原因	—
+plans	table	分类统计	类别	桌子
+plans	table	分类统计	二维检测框	1217
+plans	table	分类统计	定位实例	2
+plans	table	分阶段行驶距离	阶段	探索
+plans	table	分阶段行驶距离	距离 m	17.72
+plans	table	DFS 已保存路径	路径编号	0
+plans	table	DFS 已保存路径	起点 → 终点	0 → 1
+plans	table	DFS 已保存路径	实际长度 m	2.43
+plans	table	DFS 已保存路径	状态	EXPLORED
+plans	table	DFS 已保存路径	尝试 / 遍历	1 / true
+plans	table	DFS 已保存路径	详情	查看路径
+plans	plot	规划记录与 DFS 拓扑	米制坐标地图，可拖动平移、滚轮缩放或点击查看实测要素	
+plans	panel	当前遥测位姿与路径	当前遥测位姿与路径	
+plans	panel	规划记录与 DFS 拓扑	规划记录与 DFS 拓扑	
+plans	panel	任务归档摘要	任务归档摘要	
+plans	panel	规划请求与结果	规划请求与结果	
+plans	panel	分类统计	分类统计	
+plans	panel	分阶段行驶距离	分阶段行驶距离	
+plans	panel	DFS 已保存路径	DFS 已保存路径	
+vision	kv	任务归档摘要	状态 / 阶段	COMPLETED · NONE
+vision	kv	任务归档摘要	结束原因	所有可达分支和有效前沿已处理，已到达返航位姿
+vision	kv	任务归档摘要	探索距离 / 仿真耗时	118.73 m / 1,563.5 s
+vision	kv	任务归档摘要	返航误差	0.031 m
+vision	kv	任务归档摘要	可达自由覆盖率	缺少独立真值
+vision	kv	任务归档摘要	定位实例 / 类别	11 / 5
+vision	kv	任务归档摘要	二维框 / 待定位轨迹	4343 / 111
+vision	kv	任务归档摘要	相机处理帧 / 推理 P95	7,025 / 118.1 ms
+vision	kv	任务归档摘要	DFS 节点 / 路径	15 / 24
+vision	kv	任务归档摘要	规划次数 / 失败	73 / 5
+vision	kv	当前观测能说明什么	当前视觉输出	/robot_vision/results · 输入 / 输出 12.8 / 8 FPS，推理 26.4 ms
+vision	kv	当前观测能说明什么	同源阶段耗时变化	与此前 4 次遥测快照中位数比较 · 输出 -0.01 FPS，推理 -3.48 ms，排队 -5.1 ms
+vision	kv	当前观测能说明什么	推理队列	视觉槽 0 帧 · 等待 50.4 ms · 累计业务跳帧 25
+vision	table	已定位物体	编号	OBJ-0003
+vision	table	已定位物体	类别	纸箱
+vision	table	已定位物体	位置 m	6.22, -0.64
+vision	table	已定位物体	置信度	0.99
+vision	table	已定位物体	观测数	517
+vision	table	已定位物体	定位方式	multiview_bearings
+vision	table	已定位物体	识别证据	查看同帧照片
+vision	table	分类统计	类别	桌子
+vision	table	分类统计	二维检测框	1217
+vision	table	分类统计	定位实例	2
+vision	table	分阶段行驶距离	阶段	探索
+vision	table	分阶段行驶距离	距离 m	17.72
+vision	table	逐帧检测记录	曝光时间 ns	
+vision	table	逐帧检测记录	光学坐标系	
+vision	table	逐帧检测记录	图像像素	
+vision	table	逐帧检测记录	二维框数	
+vision	table	逐帧检测记录	证据	
+vision	plot	视觉证据与空间定位	米制坐标地图，可拖动平移、滚轮缩放或点击查看实测要素	
+vision	panel	实时相机预览	实时相机预览	
+vision	panel	同帧识别图像	同帧识别图像	
+vision	panel	任务归档摘要	任务归档摘要	
+vision	panel	当前观测能说明什么	当前观测能说明什么	
+vision	panel	视觉证据与空间定位	视觉证据与空间定位	
+vision	panel	已定位物体	已定位物体	
+vision	panel	分类统计	分类统计	
+vision	panel	分阶段行驶距离	分阶段行驶距离	
+vision	panel	逐帧检测记录	逐帧检测记录	
+vision.frames	kv	任务归档摘要	状态 / 阶段	COMPLETED · NONE
+vision.frames	kv	任务归档摘要	结束原因	所有可达分支和有效前沿已处理，已到达返航位姿
+vision.frames	kv	任务归档摘要	探索距离 / 仿真耗时	118.73 m / 1,563.5 s
+vision.frames	kv	任务归档摘要	返航误差	0.031 m
+vision.frames	kv	任务归档摘要	可达自由覆盖率	缺少独立真值
+vision.frames	kv	任务归档摘要	定位实例 / 类别	11 / 5
+vision.frames	kv	任务归档摘要	二维框 / 待定位轨迹	4343 / 111
+vision.frames	kv	任务归档摘要	相机处理帧 / 推理 P95	7,025 / 118.1 ms
+vision.frames	kv	任务归档摘要	DFS 节点 / 路径	15 / 24
+vision.frames	kv	任务归档摘要	规划次数 / 失败	73 / 5
+vision.frames	kv	当前观测能说明什么	当前视觉输出	/robot_vision/results · 输入 / 输出 12.8 / 8 FPS，推理 26.4 ms
+vision.frames	kv	当前观测能说明什么	同源阶段耗时变化	与此前 4 次遥测快照中位数比较 · 输出 -0.01 FPS，推理 -3.48 ms，排队 -5.1 ms
+vision.frames	kv	当前观测能说明什么	推理队列	视觉槽 0 帧 · 等待 50.4 ms · 累计业务跳帧 25
+vision.frames	table	已定位物体	编号	OBJ-0003
+vision.frames	table	已定位物体	类别	纸箱
+vision.frames	table	已定位物体	位置 m	6.22, -0.64
+vision.frames	table	已定位物体	置信度	0.99
+vision.frames	table	已定位物体	观测数	517
+vision.frames	table	已定位物体	定位方式	multiview_bearings
+vision.frames	table	已定位物体	识别证据	查看同帧照片
+vision.frames	table	分类统计	类别	桌子
+vision.frames	table	分类统计	二维检测框	1217
+vision.frames	table	分类统计	定位实例	2
+vision.frames	table	分阶段行驶距离	阶段	探索
+vision.frames	table	分阶段行驶距离	距离 m	17.72
+vision.frames	table	逐帧检测记录	曝光时间 ns	348202960000
+vision.frames	table	逐帧检测记录	光学坐标系	camera_optical_frame
+vision.frames	table	逐帧检测记录	图像像素	640 × 480
+vision.frames	table	逐帧检测记录	二维框数	2
+vision.frames	table	逐帧检测记录	证据	查看检测框
+vision.frames	plot	视觉证据与空间定位	米制坐标地图，可拖动平移、滚轮缩放或点击查看实测要素	
+vision.frames	panel	实时相机预览	实时相机预览	
+vision.frames	panel	同帧识别图像	同帧识别图像	
+vision.frames	panel	任务归档摘要	任务归档摘要	
+vision.frames	panel	当前观测能说明什么	当前观测能说明什么	
+vision.frames	panel	视觉证据与空间定位	视觉证据与空间定位	
+vision.frames	panel	已定位物体	已定位物体	
+vision.frames	panel	分类统计	分类统计	
+vision.frames	panel	分阶段行驶距离	分阶段行驶距离	
+vision.frames	panel	逐帧检测记录	逐帧检测记录	
+patrol	kv	巡检汇总	有效区段	3
+patrol	kv	巡检汇总	实测距离 m	74.178
+patrol	kv	巡检汇总	处理帧	10195
+patrol	kv	巡检汇总	二维检测框	9017
+patrol	kv	巡检汇总	有效 FPS	7.141
+patrol	kv	巡检汇总	参考坐标系	odom
+patrol	kv	有依据的覆盖指标	grid_m	0.16
+patrol	kv	有依据的覆盖指标	laser_known_free_m2	335.258
+patrol	kv	有依据的覆盖指标	camera_seen_free_m2	278.144
+patrol	kv	有依据的覆盖指标	known_free_not_seen_m2	57.114
+patrol	kv	有依据的覆盖指标	unknown_in_sampled_rectangle_m2	344.371
+patrol	kv	有依据的覆盖指标	visited_center_cells	459
+patrol	kv	有依据的覆盖指标	laser_projected_camera_frames	1310
+patrol	table	巡检区段与完成情况	运行号	20261203T215425+0800-450ce839
+patrol	table	巡检区段与完成情况	停止原因	guard_or_odometry_no_motion_feedback
+patrol	table	巡检区段与完成情况	仿真外墙钟 s	125.3
+patrol	table	巡检区段与完成情况	距离 m	5.9
+patrol	table	巡检区段与完成情况	确认静止	有反馈
+patrol	panel	巡检区段与完成情况	巡检区段与完成情况	
+patrol	panel	巡检汇总	巡检汇总	
+patrol	panel	巡检覆盖与定位	巡检覆盖与定位	
+patrol	panel	有依据的覆盖指标	有依据的覆盖指标	
+experiments	kv	定位误差与独立真值	任务	1796552079800043595-22312
+experiments	kv	定位误差与独立真值	坐标配准 x/y/yaw	-3.849720487754931, -2.8097685340250154, 0.005954116831409597
+experiments	kv	定位误差与独立真值	匹配门限 m	0.65
+experiments	kv	定位误差与独立真值	逐件匹配	10
+experiments	kv	定位误差与独立真值	漏报 / 误报	0 / 0
+experiments	kv	定位误差与独立真值	参考	同一 Fortress 房间，独立逐件匹配。仿真提供实际 RGB、激光和里程计，真实 RK3576 执行导航、NPU 推理和报告导出。
+experiments	table	时延实验室	指标	有效样本?
+experiments	table	时延实验室	单位	个
+experiments	table	时延实验室	CPU	9
+experiments	table	时延实验室	NPU	47
+experiments	table	时延实验室	变化量（后组 − 前组）	38
+experiments	table	同场景运行 A/B 对比	指标	distance_m
+experiments	table	同场景运行 A/B 对比	A	90.676
+experiments	table	同场景运行 A/B 对比	B	54.817
+experiments	table	同场景运行 A/B 对比	B − A	条件不同
+experiments	table	同场景运行 A/B 对比	相对变化	—
+experiments	table	已匹配物体的实测误差	编号	OBJ-0006
+experiments	table	已匹配物体的实测误差	类别	bottle
+experiments	table	已匹配物体的实测误差	误差 m	0.051
+experiments	table	已匹配物体的实测误差	观测帧	427
+experiments	table	场景规划与可观测覆盖	场景	room
+experiments	table	场景规划与可观测覆盖	版本	Baseline
+experiments	table	场景规划与可观测覆盖	终态	COMPLETED
+experiments	table	场景规划与可观测覆盖	规划轮数	1
+experiments	table	场景规划与可观测覆盖	障碍停车	0
+experiments	table	场景规划与可观测覆盖	实走 m	0
+experiments	table	场景规划与可观测覆盖	已测 / 可观测自由格	5120 / 5120
+experiments	table	场景规划与可观测覆盖	覆盖 %	100
+experiments	table	制动规划检验	版本	Baseline
+experiments	table	制动规划检验	地图龄期 s	0.05
+experiments	table	制动规划检验	拒绝	1
+experiments	table	制动规划检验	限速步数	0
+experiments	table	制动规划检验	实走 m	7.61186
+experiments	table	制动规划检验	父节点误差 m	0.094951
+experiments	table	实验参数差异	参数	map_resolution
+experiments	table	实验参数差异	基线	0.05
+experiments	table	实验参数差异	修订	0.05
+experiments	help	时延实验室	有效样本 指标说明	
+experiments	help	时延实验室	平均值 指标说明	
+experiments	help	时延实验室	P50 指标说明	
+experiments	help	时延实验室	P95 指标说明	
+experiments	help	时延实验室	P99 指标说明	
+experiments	help	时延实验室	最大观测值 指标说明	
+experiments	help	时延实验室	耗时标准差 指标说明	
+experiments	help	时延实验室	丢帧率 指标说明	
+experiments	help	时延实验室	输出帧率 指标说明	
+experiments	help	时延实验室	视觉 CPU 中位数 指标说明	
+experiments	help	时延实验室	峰值常驻内存 指标说明	
+experiments	plot	时延实验室	耗时 · ms · 归档数据趋势	
+experiments	panel	时延实验室	时延实验室	
+experiments	panel	同场景运行 A/B 对比	同场景运行 A/B 对比	
+experiments	panel	定位误差与独立真值	定位误差与独立真值	
+experiments	panel	已匹配物体的实测误差	已匹配物体的实测误差	
+experiments	panel	场景规划与可观测覆盖	场景规划与可观测覆盖	
+experiments	panel	制动规划检验	制动规划检验	
+experiments	panel	实验参数差异	实验参数差异	
+experiments.0	kv	定位误差与独立真值	任务	1796552079800043595-22312
+experiments.0	kv	定位误差与独立真值	坐标配准 x/y/yaw	-3.849720487754931, -2.8097685340250154, 0.005954116831409597
+experiments.0	kv	定位误差与独立真值	匹配门限 m	0.65
+experiments.0	kv	定位误差与独立真值	逐件匹配	10
+experiments.0	kv	定位误差与独立真值	漏报 / 误报	0 / 0
+experiments.0	kv	定位误差与独立真值	参考	同一 Fortress 房间，独立逐件匹配。仿真提供实际 RGB、激光和里程计，真实 RK3576 执行导航、NPU 推理和报告导出。
+experiments.0	table	时延实验室	指标	有效样本?
+experiments.0	table	时延实验室	单位	个
+experiments.0	table	时延实验室	CPU	9
+experiments.0	table	时延实验室	NPU	47
+experiments.0	table	时延实验室	变化量（后组 − 前组）	38
+experiments.0	table	同场景运行 A/B 对比	指标	distance_m
+experiments.0	table	同场景运行 A/B 对比	A	90.676
+experiments.0	table	同场景运行 A/B 对比	B	54.817
+experiments.0	table	同场景运行 A/B 对比	B − A	条件不同
+experiments.0	table	同场景运行 A/B 对比	相对变化	—
+experiments.0	table	已匹配物体的实测误差	编号	OBJ-0006
+experiments.0	table	已匹配物体的实测误差	类别	bottle
+experiments.0	table	已匹配物体的实测误差	误差 m	0.051
+experiments.0	table	已匹配物体的实测误差	观测帧	427
+experiments.0	table	场景规划与可观测覆盖	场景	room
+experiments.0	table	场景规划与可观测覆盖	版本	Baseline
+experiments.0	table	场景规划与可观测覆盖	终态	COMPLETED
+experiments.0	table	场景规划与可观测覆盖	规划轮数	1
+experiments.0	table	场景规划与可观测覆盖	障碍停车	0
+experiments.0	table	场景规划与可观测覆盖	实走 m	0
+experiments.0	table	场景规划与可观测覆盖	已测 / 可观测自由格	5120 / 5120
+experiments.0	table	场景规划与可观测覆盖	覆盖 %	100
+experiments.0	table	制动规划检验	版本	Baseline
+experiments.0	table	制动规划检验	地图龄期 s	0.05
+experiments.0	table	制动规划检验	拒绝	1
+experiments.0	table	制动规划检验	限速步数	0
+experiments.0	table	制动规划检验	实走 m	7.61186
+experiments.0	table	制动规划检验	父节点误差 m	0.094951
+experiments.0	table	实验参数差异	参数	map_resolution
+experiments.0	table	实验参数差异	基线	0.05
+experiments.0	table	实验参数差异	修订	0.05
+experiments.0	help	时延实验室	有效样本 指标说明	
+experiments.0	help	时延实验室	平均值 指标说明	
+experiments.0	help	时延实验室	P50 指标说明	
+experiments.0	help	时延实验室	P95 指标说明	
+experiments.0	help	时延实验室	P99 指标说明	
+experiments.0	help	时延实验室	最大观测值 指标说明	
+experiments.0	help	时延实验室	耗时标准差 指标说明	
+experiments.0	help	时延实验室	丢帧率 指标说明	
+experiments.0	help	时延实验室	输出帧率 指标说明	
+experiments.0	help	时延实验室	视觉 CPU 中位数 指标说明	
+experiments.0	help	时延实验室	峰值常驻内存 指标说明	
+experiments.0	plot	时延实验室	耗时 · ms · 归档数据趋势	
+experiments.0	panel	时延实验室	时延实验室	
+experiments.0	panel	同场景运行 A/B 对比	同场景运行 A/B 对比	
+experiments.0	panel	定位误差与独立真值	定位误差与独立真值	
+experiments.0	panel	已匹配物体的实测误差	已匹配物体的实测误差	
+experiments.0	panel	场景规划与可观测覆盖	场景规划与可观测覆盖	
+experiments.0	panel	制动规划检验	制动规划检验	
+experiments.0	panel	实验参数差异	实验参数差异	
+experiments.1	kv	定位误差与独立真值	任务	1796552079800043595-22312
+experiments.1	kv	定位误差与独立真值	坐标配准 x/y/yaw	-3.849720487754931, -2.8097685340250154, 0.005954116831409597
+experiments.1	kv	定位误差与独立真值	匹配门限 m	0.65
+experiments.1	kv	定位误差与独立真值	逐件匹配	10
+experiments.1	kv	定位误差与独立真值	漏报 / 误报	0 / 0
+experiments.1	kv	定位误差与独立真值	参考	同一 Fortress 房间，独立逐件匹配。仿真提供实际 RGB、激光和里程计，真实 RK3576 执行导航、NPU 推理和报告导出。
+experiments.1	table	时延实验室	指标	有效样本?
+experiments.1	table	时延实验室	单位	个
+experiments.1	table	时延实验室	关闭监控	47
+experiments.1	table	时延实验室	开启监控	47
+experiments.1	table	时延实验室	变化量（后组 − 前组）	0
+experiments.1	table	同场景运行 A/B 对比	指标	distance_m
+experiments.1	table	同场景运行 A/B 对比	A	90.676
+experiments.1	table	同场景运行 A/B 对比	B	54.817
+experiments.1	table	同场景运行 A/B 对比	B − A	条件不同
+experiments.1	table	同场景运行 A/B 对比	相对变化	—
+experiments.1	table	已匹配物体的实测误差	编号	OBJ-0006
+experiments.1	table	已匹配物体的实测误差	类别	bottle
+experiments.1	table	已匹配物体的实测误差	误差 m	0.051
+experiments.1	table	已匹配物体的实测误差	观测帧	427
+experiments.1	table	场景规划与可观测覆盖	场景	room
+experiments.1	table	场景规划与可观测覆盖	版本	Baseline
+experiments.1	table	场景规划与可观测覆盖	终态	COMPLETED
+experiments.1	table	场景规划与可观测覆盖	规划轮数	1
+experiments.1	table	场景规划与可观测覆盖	障碍停车	0
+experiments.1	table	场景规划与可观测覆盖	实走 m	0
+experiments.1	table	场景规划与可观测覆盖	已测 / 可观测自由格	5120 / 5120
+experiments.1	table	场景规划与可观测覆盖	覆盖 %	100
+experiments.1	table	制动规划检验	版本	Baseline
+experiments.1	table	制动规划检验	地图龄期 s	0.05
+experiments.1	table	制动规划检验	拒绝	1
+experiments.1	table	制动规划检验	限速步数	0
+experiments.1	table	制动规划检验	实走 m	7.61186
+experiments.1	table	制动规划检验	父节点误差 m	0.094951
+experiments.1	table	实验参数差异	参数	map_resolution
+experiments.1	table	实验参数差异	基线	0.05
+experiments.1	table	实验参数差异	修订	0.05
+experiments.1	help	时延实验室	有效样本 指标说明	
+experiments.1	help	时延实验室	平均值 指标说明	
+experiments.1	help	时延实验室	P50 指标说明	
+experiments.1	help	时延实验室	P95 指标说明	
+experiments.1	help	时延实验室	P99 指标说明	
+experiments.1	help	时延实验室	最大观测值 指标说明	
+experiments.1	help	时延实验室	耗时标准差 指标说明	
+experiments.1	help	时延实验室	丢帧率 指标说明	
+experiments.1	help	时延实验室	输出帧率 指标说明	
+experiments.1	help	时延实验室	视觉 CPU 中位数 指标说明	
+experiments.1	help	时延实验室	峰值常驻内存 指标说明	
+experiments.1	help	时延实验室	遥测流量 指标说明	
+experiments.1	plot	时延实验室	耗时 · ms · 归档数据趋势	
+experiments.1	panel	时延实验室	时延实验室	
+experiments.1	panel	同场景运行 A/B 对比	同场景运行 A/B 对比	
+experiments.1	panel	定位误差与独立真值	定位误差与独立真值	
+experiments.1	panel	已匹配物体的实测误差	已匹配物体的实测误差	
+experiments.1	panel	场景规划与可观测覆盖	场景规划与可观测覆盖	
+experiments.1	panel	制动规划检验	制动规划检验	
+experiments.1	panel	实验参数差异	实验参数差异	
+experiments.2	kv	定位误差与独立真值	任务	1796552079800043595-22312
+experiments.2	kv	定位误差与独立真值	坐标配准 x/y/yaw	-3.849720487754931, -2.8097685340250154, 0.005954116831409597
+experiments.2	kv	定位误差与独立真值	匹配门限 m	0.65
+experiments.2	kv	定位误差与独立真值	逐件匹配	10
+experiments.2	kv	定位误差与独立真值	漏报 / 误报	0 / 0
+experiments.2	kv	定位误差与独立真值	参考	同一 Fortress 房间，独立逐件匹配。仿真提供实际 RGB、激光和里程计，真实 RK3576 执行导航、NPU 推理和报告导出。
+experiments.2	table	时延实验室	指标	有效样本?
+experiments.2	table	时延实验室	单位	个
+experiments.2	table	时延实验室	常规周期	12
+experiments.2	table	时延实验室	短周期	23
+experiments.2	table	时延实验室	变化量（后组 − 前组）	11
+experiments.2	table	同场景运行 A/B 对比	指标	distance_m
+experiments.2	table	同场景运行 A/B 对比	A	90.676
+experiments.2	table	同场景运行 A/B 对比	B	54.817
+experiments.2	table	同场景运行 A/B 对比	B − A	条件不同
+experiments.2	table	同场景运行 A/B 对比	相对变化	—
+experiments.2	table	已匹配物体的实测误差	编号	OBJ-0006
+experiments.2	table	已匹配物体的实测误差	类别	bottle
+experiments.2	table	已匹配物体的实测误差	误差 m	0.051
+experiments.2	table	已匹配物体的实测误差	观测帧	427
+experiments.2	table	场景规划与可观测覆盖	场景	room
+experiments.2	table	场景规划与可观测覆盖	版本	Baseline
+experiments.2	table	场景规划与可观测覆盖	终态	COMPLETED
+experiments.2	table	场景规划与可观测覆盖	规划轮数	1
+experiments.2	table	场景规划与可观测覆盖	障碍停车	0
+experiments.2	table	场景规划与可观测覆盖	实走 m	0
+experiments.2	table	场景规划与可观测覆盖	已测 / 可观测自由格	5120 / 5120
+experiments.2	table	场景规划与可观测覆盖	覆盖 %	100
+experiments.2	table	制动规划检验	版本	Baseline
+experiments.2	table	制动规划检验	地图龄期 s	0.05
+experiments.2	table	制动规划检验	拒绝	1
+experiments.2	table	制动规划检验	限速步数	0
+experiments.2	table	制动规划检验	实走 m	7.61186
+experiments.2	table	制动规划检验	父节点误差 m	0.094951
+experiments.2	table	实验参数差异	参数	map_resolution
+experiments.2	table	实验参数差异	基线	0.05
+experiments.2	table	实验参数差异	修订	0.05
+experiments.2	help	时延实验室	有效样本 指标说明	
+experiments.2	help	时延实验室	平均值 指标说明	
+experiments.2	help	时延实验室	P50 指标说明	
+experiments.2	help	时延实验室	P95 指标说明	
+experiments.2	help	时延实验室	P99 指标说明	
+experiments.2	help	时延实验室	最大观测值 指标说明	
+experiments.2	help	时延实验室	耗时标准差 指标说明	
+experiments.2	help	时延实验室	遥测流量 指标说明	
+experiments.2	plot	时延实验室	耗时 · ms · 归档数据趋势	
+experiments.2	panel	时延实验室	时延实验室	
+experiments.2	panel	同场景运行 A/B 对比	同场景运行 A/B 对比	
+experiments.2	panel	定位误差与独立真值	定位误差与独立真值	
+experiments.2	panel	已匹配物体的实测误差	已匹配物体的实测误差	
+experiments.2	panel	场景规划与可观测覆盖	场景规划与可观测覆盖	
+experiments.2	panel	制动规划检验	制动规划检验	
+experiments.2	panel	实验参数差异	实验参数差异	
+experiments.3	kv	定位误差与独立真值	任务	1796552079800043595-22312
+experiments.3	kv	定位误差与独立真值	坐标配准 x/y/yaw	-3.849720487754931, -2.8097685340250154, 0.005954116831409597
+experiments.3	kv	定位误差与独立真值	匹配门限 m	0.65
+experiments.3	kv	定位误差与独立真值	逐件匹配	10
+experiments.3	kv	定位误差与独立真值	漏报 / 误报	0 / 0
+experiments.3	kv	定位误差与独立真值	参考	同一 Fortress 房间，独立逐件匹配。仿真提供实际 RGB、激光和里程计，真实 RK3576 执行导航、NPU 推理和报告导出。
+experiments.3	table	时延实验室	指标	有效样本?
+experiments.3	table	时延实验室	单位	个
+experiments.3	table	时延实验室	空载	120
+experiments.3	table	时延实验室	同进程网格搜索	120
+experiments.3	table	时延实验室	变化量（后组 − 前组）	0
+experiments.3	table	同场景运行 A/B 对比	指标	distance_m
+experiments.3	table	同场景运行 A/B 对比	A	90.676
+experiments.3	table	同场景运行 A/B 对比	B	54.817
+experiments.3	table	同场景运行 A/B 对比	B − A	条件不同
+experiments.3	table	同场景运行 A/B 对比	相对变化	—
+experiments.3	table	已匹配物体的实测误差	编号	OBJ-0006
+experiments.3	table	已匹配物体的实测误差	类别	bottle
+experiments.3	table	已匹配物体的实测误差	误差 m	0.051
+experiments.3	table	已匹配物体的实测误差	观测帧	427
+experiments.3	table	场景规划与可观测覆盖	场景	room
+experiments.3	table	场景规划与可观测覆盖	版本	Baseline
+experiments.3	table	场景规划与可观测覆盖	终态	COMPLETED
+experiments.3	table	场景规划与可观测覆盖	规划轮数	1
+experiments.3	table	场景规划与可观测覆盖	障碍停车	0
+experiments.3	table	场景规划与可观测覆盖	实走 m	0
+experiments.3	table	场景规划与可观测覆盖	已测 / 可观测自由格	5120 / 5120
+experiments.3	table	场景规划与可观测覆盖	覆盖 %	100
+experiments.3	table	制动规划检验	版本	Baseline
+experiments.3	table	制动规划检验	地图龄期 s	0.05
+experiments.3	table	制动规划检验	拒绝	1
+experiments.3	table	制动规划检验	限速步数	0
+experiments.3	table	制动规划检验	实走 m	7.61186
+experiments.3	table	制动规划检验	父节点误差 m	0.094951
+experiments.3	table	实验参数差异	参数	map_resolution
+experiments.3	table	实验参数差异	基线	0.05
+experiments.3	table	实验参数差异	修订	0.05
+experiments.3	help	时延实验室	有效样本 指标说明	
+experiments.3	help	时延实验室	平均值 指标说明	
+experiments.3	help	时延实验室	P50 指标说明	
+experiments.3	help	时延实验室	P95 指标说明	
+experiments.3	help	时延实验室	P99 指标说明	
+experiments.3	help	时延实验室	最大观测值 指标说明	
+experiments.3	help	时延实验室	耗时标准差 指标说明	
+experiments.3	help	时延实验室	截止期违约率 指标说明	
+experiments.3	help	时延实验室	单核 CPU 占用 指标说明	
+experiments.3	help	时延实验室	峰值常驻内存 指标说明	
+experiments.3	plot	时延实验室	耗时 · ms · 归档数据趋势	
+experiments.3	panel	时延实验室	时延实验室	
+experiments.3	panel	同场景运行 A/B 对比	同场景运行 A/B 对比	
+experiments.3	panel	定位误差与独立真值	定位误差与独立真值	
+experiments.3	panel	已匹配物体的实测误差	已匹配物体的实测误差	
+experiments.3	panel	场景规划与可观测覆盖	场景规划与可观测覆盖	
+experiments.3	panel	制动规划检验	制动规划检验	
+experiments.3	panel	实验参数差异	实验参数差异	
+experiments.4	kv	定位误差与独立真值	任务	1796552079800043595-22312
+experiments.4	kv	定位误差与独立真值	坐标配准 x/y/yaw	-3.849720487754931, -2.8097685340250154, 0.005954116831409597
+experiments.4	kv	定位误差与独立真值	匹配门限 m	0.65
+experiments.4	kv	定位误差与独立真值	逐件匹配	10
+experiments.4	kv	定位误差与独立真值	漏报 / 误报	0 / 0
+experiments.4	kv	定位误差与独立真值	参考	同一 Fortress 房间，独立逐件匹配。仿真提供实际 RGB、激光和里程计，真实 RK3576 执行导航、NPU 推理和报告导出。
+experiments.4	table	时延实验室	指标	有效样本?
+experiments.4	table	时延实验室	单位	个
+experiments.4	table	时延实验室	空载	120
+experiments.4	table	时延实验室	同核计算竞争	120
+experiments.4	table	时延实验室	变化量（后组 − 前组）	0
+experiments.4	table	同场景运行 A/B 对比	指标	distance_m
+experiments.4	table	同场景运行 A/B 对比	A	90.676
+experiments.4	table	同场景运行 A/B 对比	B	54.817
+experiments.4	table	同场景运行 A/B 对比	B − A	条件不同
+experiments.4	table	同场景运行 A/B 对比	相对变化	—
+experiments.4	table	已匹配物体的实测误差	编号	OBJ-0006
+experiments.4	table	已匹配物体的实测误差	类别	bottle
+experiments.4	table	已匹配物体的实测误差	误差 m	0.051
+experiments.4	table	已匹配物体的实测误差	观测帧	427
+experiments.4	table	场景规划与可观测覆盖	场景	room
+experiments.4	table	场景规划与可观测覆盖	版本	Baseline
+experiments.4	table	场景规划与可观测覆盖	终态	COMPLETED
+experiments.4	table	场景规划与可观测覆盖	规划轮数	1
+experiments.4	table	场景规划与可观测覆盖	障碍停车	0
+experiments.4	table	场景规划与可观测覆盖	实走 m	0
+experiments.4	table	场景规划与可观测覆盖	已测 / 可观测自由格	5120 / 5120
+experiments.4	table	场景规划与可观测覆盖	覆盖 %	100
+experiments.4	table	制动规划检验	版本	Baseline
+experiments.4	table	制动规划检验	地图龄期 s	0.05
+experiments.4	table	制动规划检验	拒绝	1
+experiments.4	table	制动规划检验	限速步数	0
+experiments.4	table	制动规划检验	实走 m	7.61186
+experiments.4	table	制动规划检验	父节点误差 m	0.094951
+experiments.4	table	实验参数差异	参数	map_resolution
+experiments.4	table	实验参数差异	基线	0.05
+experiments.4	table	实验参数差异	修订	0.05
+experiments.4	help	时延实验室	有效样本 指标说明	
+experiments.4	help	时延实验室	平均值 指标说明	
+experiments.4	help	时延实验室	P50 指标说明	
+experiments.4	help	时延实验室	P95 指标说明	
+experiments.4	help	时延实验室	P99 指标说明	
+experiments.4	help	时延实验室	最大观测值 指标说明	
+experiments.4	help	时延实验室	耗时标准差 指标说明	
+experiments.4	help	时延实验室	截止期违约率 指标说明	
+experiments.4	help	时延实验室	单核 CPU 占用 指标说明	
+experiments.4	help	时延实验室	峰值常驻内存 指标说明	
+experiments.4	plot	时延实验室	耗时 · ms · 归档数据趋势	
+experiments.4	panel	时延实验室	时延实验室	
+experiments.4	panel	同场景运行 A/B 对比	同场景运行 A/B 对比	
+experiments.4	panel	定位误差与独立真值	定位误差与独立真值	
+experiments.4	panel	已匹配物体的实测误差	已匹配物体的实测误差	
+experiments.4	panel	场景规划与可观测覆盖	场景规划与可观测覆盖	
+experiments.4	panel	制动规划检验	制动规划检验	
+experiments.4	panel	实验参数差异	实验参数差异	
+experiments.5	kv	定位误差与独立真值	任务	1796552079800043595-22312
+experiments.5	kv	定位误差与独立真值	坐标配准 x/y/yaw	-3.849720487754931, -2.8097685340250154, 0.005954116831409597
+experiments.5	kv	定位误差与独立真值	匹配门限 m	0.65
+experiments.5	kv	定位误差与独立真值	逐件匹配	10
+experiments.5	kv	定位误差与独立真值	漏报 / 误报	0 / 0
+experiments.5	kv	定位误差与独立真值	参考	同一 Fortress 房间，独立逐件匹配。仿真提供实际 RGB、激光和里程计，真实 RK3576 执行导航、NPU 推理和报告导出。
+experiments.5	table	时延实验室	指标	有效样本?
+experiments.5	table	时延实验室	单位	个
+experiments.5	table	时延实验室	基准减速度	120
+experiments.5	table	时延实验室	对照减速度	120
+experiments.5	table	时延实验室	变化量（后组 − 前组）	0
+experiments.5	table	同场景运行 A/B 对比	指标	distance_m
+experiments.5	table	同场景运行 A/B 对比	A	90.676
+experiments.5	table	同场景运行 A/B 对比	B	54.817
+experiments.5	table	同场景运行 A/B 对比	B − A	条件不同
+experiments.5	table	同场景运行 A/B 对比	相对变化	—
+experiments.5	table	已匹配物体的实测误差	编号	OBJ-0006
+experiments.5	table	已匹配物体的实测误差	类别	bottle
+experiments.5	table	已匹配物体的实测误差	误差 m	0.051
+experiments.5	table	已匹配物体的实测误差	观测帧	427
+experiments.5	table	场景规划与可观测覆盖	场景	room
+experiments.5	table	场景规划与可观测覆盖	版本	Baseline
+experiments.5	table	场景规划与可观测覆盖	终态	COMPLETED
+experiments.5	table	场景规划与可观测覆盖	规划轮数	1
+experiments.5	table	场景规划与可观测覆盖	障碍停车	0
+experiments.5	table	场景规划与可观测覆盖	实走 m	0
+experiments.5	table	场景规划与可观测覆盖	已测 / 可观测自由格	5120 / 5120
+experiments.5	table	场景规划与可观测覆盖	覆盖 %	100
+experiments.5	table	制动规划检验	版本	Baseline
+experiments.5	table	制动规划检验	地图龄期 s	0.05
+experiments.5	table	制动规划检验	拒绝	1
+experiments.5	table	制动规划检验	限速步数	0
+experiments.5	table	制动规划检验	实走 m	7.61186
+experiments.5	table	制动规划检验	父节点误差 m	0.094951
+experiments.5	table	实验参数差异	参数	map_resolution
+experiments.5	table	实验参数差异	基线	0.05
+experiments.5	table	实验参数差异	修订	0.05
+experiments.5	help	时延实验室	有效样本 指标说明	
+experiments.5	help	时延实验室	平均值 指标说明	
+experiments.5	help	时延实验室	P50 指标说明	
+experiments.5	help	时延实验室	P95 指标说明	
+experiments.5	help	时延实验室	P99 指标说明	
+experiments.5	help	时延实验室	最大观测值 指标说明	
+experiments.5	help	时延实验室	耗时标准差 指标说明	
+experiments.5	help	时延实验室	单核 CPU 占用 指标说明	
+experiments.5	help	时延实验室	峰值常驻内存 指标说明	
+experiments.5	help	时延实验室	任务成功率 指标说明	
+experiments.5	plot	时延实验室	耗时 · ms · 归档数据趋势	
+experiments.5	panel	时延实验室	时延实验室	
+experiments.5	panel	同场景运行 A/B 对比	同场景运行 A/B 对比	
+experiments.5	panel	定位误差与独立真值	定位误差与独立真值	
+experiments.5	panel	已匹配物体的实测误差	已匹配物体的实测误差	
+experiments.5	panel	场景规划与可观测覆盖	场景规划与可观测覆盖	
+experiments.5	panel	制动规划检验	制动规划检验	
+experiments.5	panel	实验参数差异	实验参数差异	
+experiments.6	kv	定位误差与独立真值	任务	1796552079800043595-22312
+experiments.6	kv	定位误差与独立真值	坐标配准 x/y/yaw	-3.849720487754931, -2.8097685340250154, 0.005954116831409597
+experiments.6	kv	定位误差与独立真值	匹配门限 m	0.65
+experiments.6	kv	定位误差与独立真值	逐件匹配	10
+experiments.6	kv	定位误差与独立真值	漏报 / 误报	0 / 0
+experiments.6	kv	定位误差与独立真值	参考	同一 Fortress 房间，独立逐件匹配。仿真提供实际 RGB、激光和里程计，真实 RK3576 执行导航、NPU 推理和报告导出。
+experiments.6	table	时延实验室	指标	有效样本?
+experiments.6	table	时延实验室	单位	个
+experiments.6	table	时延实验室	继承亲和性	120
+experiments.6	table	时延实验室	单核绑定	120
+experiments.6	table	时延实验室	变化量（后组 − 前组）	0
+experiments.6	table	同场景运行 A/B 对比	指标	distance_m
+experiments.6	table	同场景运行 A/B 对比	A	90.676
+experiments.6	table	同场景运行 A/B 对比	B	54.817
+experiments.6	table	同场景运行 A/B 对比	B − A	条件不同
+experiments.6	table	同场景运行 A/B 对比	相对变化	—
+experiments.6	table	已匹配物体的实测误差	编号	OBJ-0006
+experiments.6	table	已匹配物体的实测误差	类别	bottle
+experiments.6	table	已匹配物体的实测误差	误差 m	0.051
+experiments.6	table	已匹配物体的实测误差	观测帧	427
+experiments.6	table	场景规划与可观测覆盖	场景	room
+experiments.6	table	场景规划与可观测覆盖	版本	Baseline
+experiments.6	table	场景规划与可观测覆盖	终态	COMPLETED
+experiments.6	table	场景规划与可观测覆盖	规划轮数	1
+experiments.6	table	场景规划与可观测覆盖	障碍停车	0
+experiments.6	table	场景规划与可观测覆盖	实走 m	0
+experiments.6	table	场景规划与可观测覆盖	已测 / 可观测自由格	5120 / 5120
+experiments.6	table	场景规划与可观测覆盖	覆盖 %	100
+experiments.6	table	制动规划检验	版本	Baseline
+experiments.6	table	制动规划检验	地图龄期 s	0.05
+experiments.6	table	制动规划检验	拒绝	1
+experiments.6	table	制动规划检验	限速步数	0
+experiments.6	table	制动规划检验	实走 m	7.61186
+experiments.6	table	制动规划检验	父节点误差 m	0.094951
+experiments.6	table	实验参数差异	参数	map_resolution
+experiments.6	table	实验参数差异	基线	0.05
+experiments.6	table	实验参数差异	修订	0.05
+experiments.6	help	时延实验室	有效样本 指标说明	
+experiments.6	help	时延实验室	平均值 指标说明	
+experiments.6	help	时延实验室	P50 指标说明	
+experiments.6	help	时延实验室	P95 指标说明	
+experiments.6	help	时延实验室	P99 指标说明	
+experiments.6	help	时延实验室	最大观测值 指标说明	
+experiments.6	help	时延实验室	耗时标准差 指标说明	
+experiments.6	help	时延实验室	单核 CPU 占用 指标说明	
+experiments.6	help	时延实验室	峰值常驻内存 指标说明	
+experiments.6	plot	时延实验室	耗时 · ms · 归档数据趋势	
+experiments.6	panel	时延实验室	时延实验室	
+experiments.6	panel	同场景运行 A/B 对比	同场景运行 A/B 对比	
+experiments.6	panel	定位误差与独立真值	定位误差与独立真值	
+experiments.6	panel	已匹配物体的实测误差	已匹配物体的实测误差	
+experiments.6	panel	场景规划与可观测覆盖	场景规划与可观测覆盖	
+experiments.6	panel	制动规划检验	制动规划检验	
+experiments.6	panel	实验参数差异	实验参数差异	
+experiments.7	kv	定位误差与独立真值	任务	1796552079800043595-22312
+experiments.7	kv	定位误差与独立真值	坐标配准 x/y/yaw	-3.849720487754931, -2.8097685340250154, 0.005954116831409597
+experiments.7	kv	定位误差与独立真值	匹配门限 m	0.65
+experiments.7	kv	定位误差与独立真值	逐件匹配	10
+experiments.7	kv	定位误差与独立真值	漏报 / 误报	0 / 0
+experiments.7	kv	定位误差与独立真值	参考	同一 Fortress 房间，独立逐件匹配。仿真提供实际 RGB、激光和里程计，真实 RK3576 执行导航、NPU 推理和报告导出。
+experiments.7	table	时延实验室	指标	有效样本?
+experiments.7	table	时延实验室	单位	个
+experiments.7	table	时延实验室	直接收发	120
+experiments.7	table	时延实验室	接收前延迟	120
+experiments.7	table	时延实验室	变化量（后组 − 前组）	0
+experiments.7	table	同场景运行 A/B 对比	指标	distance_m
+experiments.7	table	同场景运行 A/B 对比	A	90.676
+experiments.7	table	同场景运行 A/B 对比	B	54.817
+experiments.7	table	同场景运行 A/B 对比	B − A	条件不同
+experiments.7	table	同场景运行 A/B 对比	相对变化	—
+experiments.7	table	已匹配物体的实测误差	编号	OBJ-0006
+experiments.7	table	已匹配物体的实测误差	类别	bottle
+experiments.7	table	已匹配物体的实测误差	误差 m	0.051
+experiments.7	table	已匹配物体的实测误差	观测帧	427
+experiments.7	table	场景规划与可观测覆盖	场景	room
+experiments.7	table	场景规划与可观测覆盖	版本	Baseline
+experiments.7	table	场景规划与可观测覆盖	终态	COMPLETED
+experiments.7	table	场景规划与可观测覆盖	规划轮数	1
+experiments.7	table	场景规划与可观测覆盖	障碍停车	0
+experiments.7	table	场景规划与可观测覆盖	实走 m	0
+experiments.7	table	场景规划与可观测覆盖	已测 / 可观测自由格	5120 / 5120
+experiments.7	table	场景规划与可观测覆盖	覆盖 %	100
+experiments.7	table	制动规划检验	版本	Baseline
+experiments.7	table	制动规划检验	地图龄期 s	0.05
+experiments.7	table	制动规划检验	拒绝	1
+experiments.7	table	制动规划检验	限速步数	0
+experiments.7	table	制动规划检验	实走 m	7.61186
+experiments.7	table	制动规划检验	父节点误差 m	0.094951
+experiments.7	table	实验参数差异	参数	map_resolution
+experiments.7	table	实验参数差异	基线	0.05
+experiments.7	table	实验参数差异	修订	0.05
+experiments.7	help	时延实验室	有效样本 指标说明	
+experiments.7	help	时延实验室	平均值 指标说明	
+experiments.7	help	时延实验室	P50 指标说明	
+experiments.7	help	时延实验室	P95 指标说明	
+experiments.7	help	时延实验室	P99 指标说明	
+experiments.7	help	时延实验室	最大观测值 指标说明	
+experiments.7	help	时延实验室	耗时标准差 指标说明	
+experiments.7	help	时延实验室	单核 CPU 占用 指标说明	
+experiments.7	help	时延实验室	峰值常驻内存 指标说明	
+experiments.7	plot	时延实验室	耗时 · ms · 归档数据趋势	
+experiments.7	panel	时延实验室	时延实验室	
+experiments.7	panel	同场景运行 A/B 对比	同场景运行 A/B 对比	
+experiments.7	panel	定位误差与独立真值	定位误差与独立真值	
+experiments.7	panel	已匹配物体的实测误差	已匹配物体的实测误差	
+experiments.7	panel	场景规划与可观测覆盖	场景规划与可观测覆盖	
+experiments.7	panel	制动规划检验	制动规划检验	
+experiments.7	panel	实验参数差异	实验参数差异	
+experiments.8	kv	定位误差与独立真值	任务	1796552079800043595-22312
+experiments.8	kv	定位误差与独立真值	坐标配准 x/y/yaw	-3.849720487754931, -2.8097685340250154, 0.005954116831409597
+experiments.8	kv	定位误差与独立真值	匹配门限 m	0.65
+experiments.8	kv	定位误差与独立真值	逐件匹配	10
+experiments.8	kv	定位误差与独立真值	漏报 / 误报	0 / 0
+experiments.8	kv	定位误差与独立真值	参考	同一 Fortress 房间，独立逐件匹配。仿真提供实际 RGB、激光和里程计，真实 RK3576 执行导航、NPU 推理和报告导出。
+experiments.8	table	时延实验室	指标	有效样本?
+experiments.8	table	时延实验室	单位	个
+experiments.8	table	时延实验室	复制	120
+experiments.8	table	时延实验室	共享只读视图	120
+experiments.8	table	时延实验室	变化量（后组 − 前组）	0
+experiments.8	table	同场景运行 A/B 对比	指标	distance_m
+experiments.8	table	同场景运行 A/B 对比	A	90.676
+experiments.8	table	同场景运行 A/B 对比	B	54.817
+experiments.8	table	同场景运行 A/B 对比	B − A	条件不同
+experiments.8	table	同场景运行 A/B 对比	相对变化	—
+experiments.8	table	已匹配物体的实测误差	编号	OBJ-0006
+experiments.8	table	已匹配物体的实测误差	类别	bottle
+experiments.8	table	已匹配物体的实测误差	误差 m	0.051
+experiments.8	table	已匹配物体的实测误差	观测帧	427
+experiments.8	table	场景规划与可观测覆盖	场景	room
+experiments.8	table	场景规划与可观测覆盖	版本	Baseline
+experiments.8	table	场景规划与可观测覆盖	终态	COMPLETED
+experiments.8	table	场景规划与可观测覆盖	规划轮数	1
+experiments.8	table	场景规划与可观测覆盖	障碍停车	0
+experiments.8	table	场景规划与可观测覆盖	实走 m	0
+experiments.8	table	场景规划与可观测覆盖	已测 / 可观测自由格	5120 / 5120
+experiments.8	table	场景规划与可观测覆盖	覆盖 %	100
+experiments.8	table	制动规划检验	版本	Baseline
+experiments.8	table	制动规划检验	地图龄期 s	0.05
+experiments.8	table	制动规划检验	拒绝	1
+experiments.8	table	制动规划检验	限速步数	0
+experiments.8	table	制动规划检验	实走 m	7.61186
+experiments.8	table	制动规划检验	父节点误差 m	0.094951
+experiments.8	table	实验参数差异	参数	map_resolution
+experiments.8	table	实验参数差异	基线	0.05
+experiments.8	table	实验参数差异	修订	0.05
+experiments.8	help	时延实验室	有效样本 指标说明	
+experiments.8	help	时延实验室	平均值 指标说明	
+experiments.8	help	时延实验室	P50 指标说明	
+experiments.8	help	时延实验室	P95 指标说明	
+experiments.8	help	时延实验室	P99 指标说明	
+experiments.8	help	时延实验室	最大观测值 指标说明	
+experiments.8	help	时延实验室	耗时标准差 指标说明	
+experiments.8	help	时延实验室	单核 CPU 占用 指标说明	
+experiments.8	help	时延实验室	峰值常驻内存 指标说明	
+experiments.8	plot	时延实验室	耗时 · ms · 归档数据趋势	
+experiments.8	panel	时延实验室	时延实验室	
+experiments.8	panel	同场景运行 A/B 对比	同场景运行 A/B 对比	
+experiments.8	panel	定位误差与独立真值	定位误差与独立真值	
+experiments.8	panel	已匹配物体的实测误差	已匹配物体的实测误差	
+experiments.8	panel	场景规划与可观测覆盖	场景规划与可观测覆盖	
+experiments.8	panel	制动规划检验	制动规划检验	
+experiments.8	panel	实验参数差异	实验参数差异	
+experiments.9	kv	定位误差与独立真值	任务	1796552079800043595-22312
+experiments.9	kv	定位误差与独立真值	坐标配准 x/y/yaw	-3.849720487754931, -2.8097685340250154, 0.005954116831409597
+experiments.9	kv	定位误差与独立真值	匹配门限 m	0.65
+experiments.9	kv	定位误差与独立真值	逐件匹配	10
+experiments.9	kv	定位误差与独立真值	漏报 / 误报	0 / 0
+experiments.9	kv	定位误差与独立真值	参考	同一 Fortress 房间，独立逐件匹配。仿真提供实际 RGB、激光和里程计，真实 RK3576 执行导航、NPU 推理和报告导出。
+experiments.9	table	时延实验室	指标	有效样本?
+experiments.9	table	时延实验室	单位	个
+experiments.9	table	时延实验室	同步	120
+experiments.9	table	时延实验室	单工作线程	120
+experiments.9	table	时延实验室	变化量（后组 − 前组）	0
+experiments.9	table	同场景运行 A/B 对比	指标	distance_m
+experiments.9	table	同场景运行 A/B 对比	A	90.676
+experiments.9	table	同场景运行 A/B 对比	B	54.817
+experiments.9	table	同场景运行 A/B 对比	B − A	条件不同
+experiments.9	table	同场景运行 A/B 对比	相对变化	—
+experiments.9	table	已匹配物体的实测误差	编号	OBJ-0006
+experiments.9	table	已匹配物体的实测误差	类别	bottle
+experiments.9	table	已匹配物体的实测误差	误差 m	0.051
+experiments.9	table	已匹配物体的实测误差	观测帧	427
+experiments.9	table	场景规划与可观测覆盖	场景	room
+experiments.9	table	场景规划与可观测覆盖	版本	Baseline
+experiments.9	table	场景规划与可观测覆盖	终态	COMPLETED
+experiments.9	table	场景规划与可观测覆盖	规划轮数	1
+experiments.9	table	场景规划与可观测覆盖	障碍停车	0
+experiments.9	table	场景规划与可观测覆盖	实走 m	0
+experiments.9	table	场景规划与可观测覆盖	已测 / 可观测自由格	5120 / 5120
+experiments.9	table	场景规划与可观测覆盖	覆盖 %	100
+experiments.9	table	制动规划检验	版本	Baseline
+experiments.9	table	制动规划检验	地图龄期 s	0.05
+experiments.9	table	制动规划检验	拒绝	1
+experiments.9	table	制动规划检验	限速步数	0
+experiments.9	table	制动规划检验	实走 m	7.61186
+experiments.9	table	制动规划检验	父节点误差 m	0.094951
+experiments.9	table	实验参数差异	参数	map_resolution
+experiments.9	table	实验参数差异	基线	0.05
+experiments.9	table	实验参数差异	修订	0.05
+experiments.9	help	时延实验室	有效样本 指标说明	
+experiments.9	help	时延实验室	平均值 指标说明	
+experiments.9	help	时延实验室	P50 指标说明	
+experiments.9	help	时延实验室	P95 指标说明	
+experiments.9	help	时延实验室	P99 指标说明	
+experiments.9	help	时延实验室	最大观测值 指标说明	
+experiments.9	help	时延实验室	耗时标准差 指标说明	
+experiments.9	help	时延实验室	输出帧率 指标说明	
+experiments.9	help	时延实验室	单核 CPU 占用 指标说明	
+experiments.9	help	时延实验室	峰值常驻内存 指标说明	
+experiments.9	plot	时延实验室	耗时 · ms · 归档数据趋势	
+experiments.9	panel	时延实验室	时延实验室	
+experiments.9	panel	同场景运行 A/B 对比	同场景运行 A/B 对比	
+experiments.9	panel	定位误差与独立真值	定位误差与独立真值	
+experiments.9	panel	已匹配物体的实测误差	已匹配物体的实测误差	
+experiments.9	panel	场景规划与可观测覆盖	场景规划与可观测覆盖	
+experiments.9	panel	制动规划检验	制动规划检验	
+experiments.9	panel	实验参数差异	实验参数差异	
+experiments.10	kv	定位误差与独立真值	任务	1796552079800043595-22312
+experiments.10	kv	定位误差与独立真值	坐标配准 x/y/yaw	-3.849720487754931, -2.8097685340250154, 0.005954116831409597
+experiments.10	kv	定位误差与独立真值	匹配门限 m	0.65
+experiments.10	kv	定位误差与独立真值	逐件匹配	10
+experiments.10	kv	定位误差与独立真值	漏报 / 误报	0 / 0
+experiments.10	kv	定位误差与独立真值	参考	同一 Fortress 房间，独立逐件匹配。仿真提供实际 RGB、激光和里程计，真实 RK3576 执行导航、NPU 推理和报告导出。
+experiments.10	table	时延实验室	指标	有效样本?
+experiments.10	table	时延实验室	单位	个
+experiments.10	table	时延实验室	有界 FIFO	82
+experiments.10	table	时延实验室	仅最新帧	78
+experiments.10	table	时延实验室	变化量（后组 − 前组）	-4
+experiments.10	table	同场景运行 A/B 对比	指标	distance_m
+experiments.10	table	同场景运行 A/B 对比	A	90.676
+experiments.10	table	同场景运行 A/B 对比	B	54.817
+experiments.10	table	同场景运行 A/B 对比	B − A	条件不同
+experiments.10	table	同场景运行 A/B 对比	相对变化	—
+experiments.10	table	已匹配物体的实测误差	编号	OBJ-0006
+experiments.10	table	已匹配物体的实测误差	类别	bottle
+experiments.10	table	已匹配物体的实测误差	误差 m	0.051
+experiments.10	table	已匹配物体的实测误差	观测帧	427
+experiments.10	table	场景规划与可观测覆盖	场景	room
+experiments.10	table	场景规划与可观测覆盖	版本	Baseline
+experiments.10	table	场景规划与可观测覆盖	终态	COMPLETED
+experiments.10	table	场景规划与可观测覆盖	规划轮数	1
+experiments.10	table	场景规划与可观测覆盖	障碍停车	0
+experiments.10	table	场景规划与可观测覆盖	实走 m	0
+experiments.10	table	场景规划与可观测覆盖	已测 / 可观测自由格	5120 / 5120
+experiments.10	table	场景规划与可观测覆盖	覆盖 %	100
+experiments.10	table	制动规划检验	版本	Baseline
+experiments.10	table	制动规划检验	地图龄期 s	0.05
+experiments.10	table	制动规划检验	拒绝	1
+experiments.10	table	制动规划检验	限速步数	0
+experiments.10	table	制动规划检验	实走 m	7.61186
+experiments.10	table	制动规划检验	父节点误差 m	0.094951
+experiments.10	table	实验参数差异	参数	map_resolution
+experiments.10	table	实验参数差异	基线	0.05
+experiments.10	table	实验参数差异	修订	0.05
+experiments.10	help	时延实验室	有效样本 指标说明	
+experiments.10	help	时延实验室	平均值 指标说明	
+experiments.10	help	时延实验室	P50 指标说明	
+experiments.10	help	时延实验室	P95 指标说明	
+experiments.10	help	时延实验室	P99 指标说明	
+experiments.10	help	时延实验室	最大观测值 指标说明	
+experiments.10	help	时延实验室	耗时标准差 指标说明	
+experiments.10	help	时延实验室	丢帧率 指标说明	
+experiments.10	help	时延实验室	输出帧率 指标说明	
+experiments.10	help	时延实验室	单核 CPU 占用 指标说明	
+experiments.10	help	时延实验室	峰值常驻内存 指标说明	
+experiments.10	plot	时延实验室	耗时 · ms · 归档数据趋势	
+experiments.10	panel	时延实验室	时延实验室	
+experiments.10	panel	同场景运行 A/B 对比	同场景运行 A/B 对比	
+experiments.10	panel	定位误差与独立真值	定位误差与独立真值	
+experiments.10	panel	已匹配物体的实测误差	已匹配物体的实测误差	
+experiments.10	panel	场景规划与可观测覆盖	场景规划与可观测覆盖	
+experiments.10	panel	制动规划检验	制动规划检验	
+experiments.10	panel	实验参数差异	实验参数差异	
+training	kv	独立测试集	Epoch 数	1
+training	kv	独立测试集	数据划分	test
+training	kv	独立测试集	mAP50	0.0607
+training	kv	独立测试集	mAP50–95	0.0285
+training	kv	独立测试集	权重	〔已隐去〕
+training	table	独立测试集逐类结果	类别	bottle
+training	table	独立测试集逐类结果	精确率 Precision	0.003
+training	table	独立测试集逐类结果	召回率 Recall	1
+training	table	独立测试集逐类结果	AP50	0.016
+training	table	独立测试集逐类结果	AP50–95	0.0144
+training	plot	模型训练曲线	Epoch 1 – 1 · 归档数据趋势	
+training	panel	模型训练曲线	模型训练曲线	
+training	panel	独立测试集	独立测试集	
+training	panel	独立测试集逐类结果	独立测试集逐类结果	
+training	panel	BoxPR_curve.png	BoxPR_curve.png	
+training	panel	confusion_matrix.png	confusion_matrix.png	
+performance	kv	实验条件	设备	EmbedFire LubanCat-3
+performance	kv	实验条件	系统	Ubuntu 22.04.5 LTS
+performance	kv	实验条件	Git	ad1777b80253813ce78b1261aee7a596aae35e34
+performance	kv	实验条件	预热输出数	10
+performance	kv	实验条件	遥测周期 ms	1000
+performance	table	视觉工作负载与监控开销	批次	first
+performance	table	视觉工作负载与监控开销	监控	off
+performance	table	视觉工作负载与监控开销	输入 Hz	15
+performance	table	视觉工作负载与监控开销	输出 Hz	7.945
+performance	table	视觉工作负载与监控开销	推理 P50/P95/P99 ms	46.32 / 57.304 / 60.982
+performance	table	视觉工作负载与监控开销	遥测 B/s	—
+performance	table	视觉工作负载与监控开销	样本数	158
+performance	table	本次 V2.1 板端复测	模式	off
+performance	table	本次 V2.1 板端复测	窗口 s	15
+performance	table	本次 V2.1 板端复测	实收数 / Hz	119 / 7.963
+performance	table	本次 V2.1 板端复测	推理 P50 / P95 / P99 ms	29.15 / 45.157 / 53.667
+performance	table	本次 V2.1 板端复测	本机响应 P95 ms	151.3
+performance	table	本次 V2.1 板端复测	遥测 B/s	—
+performance	table	本次 V2.1 板端复测	Agent 单核 %	—
+performance	table	探索离线开关对照	轮次 / 监控	1 / off
+performance	table	探索离线开关对照	耗墙钟 s	5.005
+performance	table	探索离线开关对照	进程 CPU s	4.9959
+performance	table	探索离线开关对照	峰值 RSS KiB	18132
+performance	table	探索离线开关对照	规划 / 失败	25 / 0
+performance	table	探索离线开关对照	距离 m	56.19
+performance	table	探索离线开关对照	终态	COMPLETED
+performance	table	录制配置实测	模式	off
+performance	table	录制配置实测	轮数	2
+performance	table	录制配置实测	板端采集单核 %	0
+performance	table	录制配置实测	PC 采集单核 %	0
+performance	table	录制配置实测	视觉 Hz	8
+performance	table	录制配置实测	控制回调工作 P99 ms	2.6
+performance	panel	视觉工作负载与监控开销	视觉工作负载与监控开销	
+performance	panel	实验条件	实验条件	
+performance	panel	本次 V2.1 板端复测	本次 V2.1 板端复测	
+performance	panel	探索离线开关对照	探索离线开关对照	
+performance	panel	录制配置实测	录制配置实测	
+history	table	运行会话	会话	5531e125f41f40c6bc4379cb83eeffdb
+history	table	运行会话	开始 / 结束	2026/12/13 16:12:06 / 2026/12/13 16:12:17
+history	table	运行会话	时长	10.6 秒
+history	table	运行会话	设备数	1
+history	table	运行会话	样本数	11
+history	table	运行会话	状态	已停止
+history	table	运行会话	结束原因	SIGTERM
+history	table	运行会话	警告 / 故障	0 / 0
+history	table	运行会话	采样覆盖	2026/12/13 16:12:06 – 2026/12/13 16:12:16
+history	table	会话分析与对比	会话	
+history	table	会话分析与对比	设备 / 实例	
+history	table	会话分析与对比	观测起止	
+history	table	会话分析与对比	样本数	
+history	table	会话分析与对比	指标	
+history	table	会话分析与对比	均值	
+history	table	会话分析与对比	峰值	
+history	table	会话分析与对比	有效读数	
+history	table	实例分布与 A/B 趋势	实例	
+history	table	实例分布与 A/B 趋势	有效 / 缺失	
+history	table	实例分布与 A/B 趋势	最小 / 最大	
+history	table	实例分布与 A/B 趋势	样本均值	
+history	table	实例分布与 A/B 趋势	时间加权均值	
+history	table	实例分布与 A/B 趋势	标准差	
+history	table	实例分布与 A/B 趋势	P50 / P95 / P99	
+history	table	实例分布与 A/B 趋势	接收范围	
+history	panel	运行会话	运行会话	
+history	panel	会话分析与对比	会话分析与对比	
+history	panel	离线导出	离线导出	
+history	panel	实例分布与 A/B 趋势	实例分布与 A/B 趋势	
+history.summary	table	运行会话	会话	5531e125f41f40c6bc4379cb83eeffdb
+history.summary	table	运行会话	开始 / 结束	2026/12/13 16:12:06 / 2026/12/13 16:12:17
+history.summary	table	运行会话	时长	10.6 秒
+history.summary	table	运行会话	设备数	1
+history.summary	table	运行会话	样本数	11
+history.summary	table	运行会话	状态	已停止
+history.summary	table	运行会话	结束原因	SIGTERM
+history.summary	table	运行会话	警告 / 故障	0 / 0
+history.summary	table	运行会话	采样覆盖	2026/12/13 16:12:06 – 2026/12/13 16:12:16
+history.summary	table	会话分析与对比	会话	5531e125f41f40c6bc4379cb83eeffdb
+history.summary	table	会话分析与对比	设备 / 实例	RK3576-benchmark / 4fd879e8-0ae3-402f-8117-d05308c0dfa4
+history.summary	table	会话分析与对比	观测起止	2026/12/13 16:12:06 – 2026/12/13 16:12:16
+history.summary	table	会话分析与对比	样本数	11
+history.summary	table	会话分析与对比	指标	内存使用率 (%)
+history.summary	table	会话分析与对比	均值	41.33
+history.summary	table	会话分析与对比	峰值	42.69
+history.summary	table	会话分析与对比	有效读数	11
+history.summary	table	实例分布与 A/B 趋势	实例	
+history.summary	table	实例分布与 A/B 趋势	有效 / 缺失	
+history.summary	table	实例分布与 A/B 趋势	最小 / 最大	
+history.summary	table	实例分布与 A/B 趋势	样本均值	
+history.summary	table	实例分布与 A/B 趋势	时间加权均值	
+history.summary	table	实例分布与 A/B 趋势	标准差	
+history.summary	table	实例分布与 A/B 趋势	P50 / P95 / P99	
+history.summary	table	实例分布与 A/B 趋势	接收范围	
+history.summary	panel	运行会话	运行会话	
+history.summary	panel	会话分析与对比	会话分析与对比	
+history.summary	panel	离线导出	离线导出	
+history.summary	panel	实例分布与 A/B 趋势	实例分布与 A/B 趋势	
+history.next	table	运行会话	会话	5531e125f41f40c6bc4379cb83eeffdb
+history.next	table	运行会话	开始 / 结束	2026/12/13 16:12:06 / 2026/12/13 16:12:17
+history.next	table	运行会话	时长	10.6 秒
+history.next	table	运行会话	设备数	1
+history.next	table	运行会话	样本数	11
+history.next	table	运行会话	状态	已停止
+history.next	table	运行会话	结束原因	SIGTERM
+history.next	table	运行会话	警告 / 故障	0 / 0
+history.next	table	运行会话	采样覆盖	2026/12/13 16:12:06 – 2026/12/13 16:12:16
+history.next	table	会话分析与对比	会话	5531e125f41f40c6bc4379cb83eeffdb
+history.next	table	会话分析与对比	设备 / 实例	RK3576-benchmark / 4fd879e8-0ae3-402f-8117-d05308c0dfa4
+history.next	table	会话分析与对比	观测起止	2026/12/13 16:12:06 – 2026/12/13 16:12:16
+history.next	table	会话分析与对比	样本数	11
+history.next	table	会话分析与对比	指标	/robot_vision/results local_arrival_to_result_ms (ms)
+history.next	table	会话分析与对比	均值	117.98
+history.next	table	会话分析与对比	峰值	176.92
+history.next	table	会话分析与对比	有效读数	6
+history.next	table	实例分布与 A/B 趋势	实例	
+history.next	table	实例分布与 A/B 趋势	有效 / 缺失	
+history.next	table	实例分布与 A/B 趋势	最小 / 最大	
+history.next	table	实例分布与 A/B 趋势	样本均值	
+history.next	table	实例分布与 A/B 趋势	时间加权均值	
+history.next	table	实例分布与 A/B 趋势	标准差	
+history.next	table	实例分布与 A/B 趋势	P50 / P95 / P99	
+history.next	table	实例分布与 A/B 趋势	接收范围	
+history.next	panel	运行会话	运行会话	
+history.next	panel	会话分析与对比	会话分析与对比	
+history.next	panel	离线导出	离线导出	
+history.next	panel	实例分布与 A/B 趋势	实例分布与 A/B 趋势	
+history.distribution	table	运行会话	会话	5531e125f41f40c6bc4379cb83eeffdb
+history.distribution	table	运行会话	开始 / 结束	2026/12/13 16:12:06 / 2026/12/13 16:12:17
+history.distribution	table	运行会话	时长	10.6 秒
+history.distribution	table	运行会话	设备数	1
+history.distribution	table	运行会话	样本数	11
+history.distribution	table	运行会话	状态	已停止
+history.distribution	table	运行会话	结束原因	SIGTERM
+history.distribution	table	运行会话	警告 / 故障	0 / 0
+history.distribution	table	运行会话	采样覆盖	2026/12/13 16:12:06 – 2026/12/13 16:12:16
+history.distribution	table	会话分析与对比	会话	5531e125f41f40c6bc4379cb83eeffdb
+history.distribution	table	会话分析与对比	设备 / 实例	RK3576-benchmark / 4fd879e8-0ae3-402f-8117-d05308c0dfa4
+history.distribution	table	会话分析与对比	观测起止	2026/12/13 16:12:06 – 2026/12/13 16:12:16
+history.distribution	table	会话分析与对比	样本数	11
+history.distribution	table	会话分析与对比	指标	/robot_vision/results local_arrival_to_result_ms (ms)
+history.distribution	table	会话分析与对比	均值	117.98
+history.distribution	table	会话分析与对比	峰值	176.92
+history.distribution	table	会话分析与对比	有效读数	6
+history.distribution	table	实例分布与 A/B 趋势	实例	A · RK3576-benchmark / 4fd879e8-0
+history.distribution	table	实例分布与 A/B 趋势	有效 / 缺失	10 / 1
+history.distribution	table	实例分布与 A/B 趋势	最小 / 最大	14.5 / 45.7
+history.distribution	table	实例分布与 A/B 趋势	样本均值	25.9
+history.distribution	table	实例分布与 A/B 趋势	时间加权均值	26.1
+history.distribution	table	实例分布与 A/B 趋势	标准差	7.8
+history.distribution	table	实例分布与 A/B 趋势	P50 / P95 / P99	23.9 / 45.7 / 45.7
+history.distribution	table	实例分布与 A/B 趋势	接收范围	2026/12/13 16:12:06 – 2026/12/13 16:12:16
+history.distribution	plot	实例分布与 A/B 趋势	各自接收时间范围 0–100% · 每桶实测最大值 · 归档数据趋势	
+history.distribution	plot	实例分布与 A/B 趋势	16 个等宽数值区间 · 14.5 至 45.7 · 归档数据趋势	
+history.distribution	panel	运行会话	运行会话	
+history.distribution	panel	会话分析与对比	会话分析与对比	
+history.distribution	panel	离线导出	离线导出	
+history.distribution	panel	实例分布与 A/B 趋势	实例分布与 A/B 趋势	
+collection	kv	采集配置	环境 / 模式	未收录录制会话，环境与模式未知
+collection	kv	采集配置	配置的采集角色	clock, status, vision_status, scan, wheel, fused, imu, joints, tf, tf_static, description, goal, decision, decision
+collection	kv	采集配置	配置入口	robotscope/config/collection.json
+collection	kv	采集配置	本次录制开销	未选择录制记录
+collection	table	采集会话	机器人	
+collection	table	采集会话	会话	
+collection	table	采集会话	环境	
+collection	table	采集会话	模式	
+collection	table	采集会话	数据来源	
+collection	table	采集会话	状态	
+collection	panel	传感器录制	传感器录制	
+collection	panel	采集配置	采集配置	
+collection	panel	采集会话	采集会话	
+collection	panel	采集质量与训练数据	采集质量与训练数据	
+reports	table	报告目录	来源	模型训练与评估
+reports	table	报告目录	类型	csv
+reports	table	报告目录	文件	validation/public-train/train/results.csv
+reports	table	报告目录	大小 KiB	0.3
+reports	table	报告目录	更新时间	2026/12/3 12:19:59
+reports	table	报告目录	下载	下载公开版
+reports	panel	报告目录	报告目录	
+reports	panel	任务与诊断报告	任务与诊断报告	
+incidents	kv	当前观测能说明什么	光标处的资源证据	python (PID 40437) · 81% 单核，当前匹配进程中最高
+incidents	kv	当前观测能说明什么	光标处的通信证据	未见已订阅业务话题超时 · 0 个话题存在端点策略冲突
+incidents	table	故障记录	触发时间	
+incidents	table	故障记录	严重度	
+incidents	table	故障记录	触发事件	
+incidents	table	故障记录	设备 / 实例	
+incidents	table	故障记录	关联 PID	
+incidents	table	故障记录	窗口状态	
+incidents	table	故障记录	前 / 后覆盖	
+incidents	table	故障记录	归档	
+incidents	table	故障记录	事件编号	
+incidents	table	诊断归档	记录时间	
+incidents	table	诊断归档	设备	
+incidents	table	诊断归档	工具	
+incidents	table	诊断归档	归档路径	
+incidents	panel	当前观测能说明什么	当前观测能说明什么	
+incidents	panel	故障记录	故障记录	
+incidents	panel	诊断归档	诊断归档	
+events	table	运行事件	接收时间	2026/12/13 16:12:14
+events	table	运行事件	设备 / 实例	RK3576-benchmark / 4fd879e8
+events	table	运行事件	等级	信息
+events	table	运行事件	中文名称	ROS 端点变化
+events	table	运行事件	原始事件类型	endpoints_changed
+events	table	运行事件	PID	—
+events	table	运行事件	次数	1
+events	table	运行事件	观测详情	/robot_vision/results
+events	plot	事件时间分布	各等级事件时间分布	
+events	panel	事件时间分布	事件时间分布	
+events	panel	运行事件	运行事件	
+settings	kv	设备与实例	设备	RK3576-benchmark
+settings	kv	设备与实例	Agent 实例	4fd879e8-0ae3-402f-8117-d05308c0dfa4
+settings	kv	设备与实例	遥测会话	5531e125f41f40c6bc4379cb83eeffdb
+settings	kv	设备与实例	版本 / Git	3.1 / 1fcf564eff91-dirty
+settings	kv	设备与实例	操作系统 / 内核	Ubuntu 22.04.5 LTS / 6.1.99-rk3576
+settings	kv	观测服务与存储	当前服务版本	3.1
+settings	kv	观测服务与存储	数据库 / 当前服务状态	vision.sqlite · 只读
+settings	kv	观测服务与存储	任务 / 录制根目录	未公开 · 未公开
+settings	kv	观测服务与存储	当前服务录制 / 回放权限	关闭 / 关闭
+settings	kv	观测服务与存储	预览服务配置	关闭
+settings	kv	观测服务与存储	当前服务窗口 前 / 后	— / — s
+settings	kv	观测服务与存储	当前服务数据库配额	— MiB
+settings	kv	采集与告警配置	采样周期	1,000 ms
+settings	kv	采集与告警配置	匹配进程名	未记录名称
+settings	kv	采集与告警配置	显式 PID	40437
+settings	kv	采集与告警配置	常驻进程策略	"{""names"":[],""pids"":[]}"
+settings	kv	采集与告警配置	遥测协议版本	1
+settings	kv	采集与告警配置	观察器业务告警配置	本快照未启用业务数值规则
+settings	kv	采集与告警配置	观察器 / DDS 域	快照可用 / 187
+settings	kv	采集与告警配置	采样内阈值	未登记阈值
+settings	panel	设备与实例	设备与实例	
+settings	panel	观测服务与存储	观测服务与存储	
+settings	panel	采集与告警配置	采集与告警配置	

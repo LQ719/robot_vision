@@ -1,0 +1,277 @@
+ID	模块	指标	链路	状态	缺口	展示或边界	已有线索	该链路所需证据
+ui.overview.75db758de	运行总览	当前任务	observer	BLOCKED	有显示，缺同口径独立判断	缺少当前任务状态	render.tsv#8	隔离域同时记录端点、订阅回调和源信息，覆盖断流与恢复。涉及实车状态须有独立反馈。
+ui.overview.3a9e40129	运行总览	运动阶段	observer	BLOCKED	有显示，缺同口径独立判断	—	render.tsv#9	隔离域同时记录端点、订阅回调和源信息，覆盖断流与恢复。涉及实车状态须有独立反馈。
+ui.overview.6be6c8248	运行总览	当前位置	observer	BLOCKED	有显示，缺同口径独立判断	缺少同帧位姿	render.tsv#10	隔离域同时记录端点、订阅回调和源信息，覆盖断流与恢复。涉及实车状态须有独立反馈。
+ui.overview.b571c54d8	运行总览	探索距离	observer	BLOCKED	有显示，缺同口径独立判断	—	render.tsv#11	隔离域同时记录端点、订阅回调和源信息，覆盖断流与恢复。涉及实车状态须有独立反馈。
+ui.overview.53599e9d9	运行总览	机器人正在做什么	system	BLOCKED	有显示，缺同口径独立判断	未取得新鲜的任务状态	render.tsv#14	同步读取 /proc/stat、meminfo、相应 sysfs 及在线核心集合，区分首读和缺项。
+ui.overview.c3d367287	运行总览	感知是否更新	observer	BLOCKED	有显示，缺同口径独立判断	/robot_vision/results · 输入 / 输出 13 / 7.9 FPS，推理 52.3 ms	render.tsv#15	隔离域同时记录端点、订阅回调和源信息，覆盖断流与恢复。涉及实车状态须有独立反馈。
+ui.overview.33869a6e8	运行总览	冷却设备	hardware	BLOCKED	有显示，缺同口径独立判断	cpufreq-cpu4 0/9 · devfreq-27700000.npu 0/7 · devfreq-27800000.gpu 0/6 · cpufreq-cpu0 0/8 · devfreq-dmc 0/3	render.tsv#24	同时保存驱动原始值与采样权限，分别核对忙闲、热区和缺失路径。
+ui.overview.3d05ce660	运行总览	接收时间	system	BLOCKED	无首行或图形未核	无首行或图形	render.tsv#25	同步读取 /proc/stat、meminfo、相应 sysfs 及在线核心集合，区分首读和缺项。
+ui.overview.337717173	运行总览	等级	system	BLOCKED	无首行或图形未核	无首行或图形	render.tsv#26	同步读取 /proc/stat、meminfo、相应 sysfs 及在线核心集合，区分首读和缺项。
+ui.overview.8cf35d9f0	运行总览	观测事件	system	BLOCKED	无首行或图形未核	无首行或图形	render.tsv#27	同步读取 /proc/stat、meminfo、相应 sysfs 及在线核心集合，区分首读和缺项。
+ui.overview.3f302a2a7	运行总览	PID	system	BLOCKED	无首行或图形未核	无首行或图形	render.tsv#28	同步读取 /proc/stat、meminfo、相应 sysfs 及在线核心集合，区分首读和缺项。
+ui.overview.ccc3f4eb2	运行总览	Linux Agent	agent	BLOCKED	有显示，缺同口径独立判断	已记录样本	render.tsv#44	用独立接收日志、Agent 自身进程和状态变化核对操作时间与缺测处理。
+ui.overview.2bf273f78	运行总览	遥测连接	agent	BLOCKED	有显示，缺同口径独立判断	归档记录	render.tsv#45	用独立接收日志、Agent 自身进程和状态变化核对操作时间与缺测处理。
+ui.overview.5ee1089a0	运行总览	SQLite 存储	system	BLOCKED	有显示，缺同口径独立判断	读取历史	render.tsv#46	同步读取 /proc/stat、meminfo、相应 sysfs 及在线核心集合，区分首读和缺项。
+ui.overview.b0876052e	运行总览	ROS 2 观察器	observer	BLOCKED	有显示，缺同口径独立判断	快照可用	render.tsv#47	隔离域同时记录端点、订阅回调和源信息，覆盖断流与恢复。涉及实车状态须有独立反馈。
+ui.overview.30b4d3b87	运行总览	相机输入	observer	BLOCKED	有显示，缺同口径独立判断	图像发布者已发现	render.tsv#48	隔离域同时记录端点、订阅回调和源信息，覆盖断流与恢复。涉及实车状态须有独立反馈。
+ui.overview.4df91b0ad	运行总览	视觉推理	observer	BLOCKED	有显示，缺同口径独立判断	已有结果	render.tsv#49	隔离域同时记录端点、订阅回调和源信息，覆盖断流与恢复。涉及实车状态须有独立反馈。
+ui.overview.2054efadd	运行总览	激光雷达	observer	BLOCKED	有显示，缺同口径独立判断	未发现发布者	render.tsv#50	隔离域同时记录端点、订阅回调和源信息，覆盖断流与恢复。涉及实车状态须有独立反馈。
+ui.overview.c74b0a481	运行总览	IMU	observer	BLOCKED	有显示，缺同口径独立判断	未发现发布者	render.tsv#51	隔离域同时记录端点、订阅回调和源信息，覆盖断流与恢复。涉及实车状态须有独立反馈。
+ui.overview.0b3f5bee4	运行总览	里程计	observer	BLOCKED	有显示，缺同口径独立判断	未发现发布者	render.tsv#52	隔离域同时记录端点、订阅回调和源信息，覆盖断流与恢复。涉及实车状态须有独立反馈。
+ui.overview.de2246e5c	运行总览	自主探索	observer	BLOCKED	有显示，缺同口径独立判断	未收到任务状态	render.tsv#53	隔离域同时记录端点、订阅回调和源信息，覆盖断流与恢复。涉及实车状态须有独立反馈。
+ui.overview.84ff32a27	运行总览	传感器录制	system	BLOCKED	有显示，缺同口径独立判断	请查关联采集会话	render.tsv#54	同步读取 /proc/stat、meminfo、相应 sysfs 及在线核心集合，区分首读和缺项。
+ui.overview.98535abe8	运行总览	米制坐标地图，可拖动平移、滚轮缩放或点击查看实测要素	system	BLOCKED	无首行或图形未核	无首行或图形	render.tsv#61	同步读取 /proc/stat、meminfo、相应 sysfs 及在线核心集合，区分首读和缺项。
+ui.hardware.115a917be	系统资源	CPU / 内存 / I/O 压力（10 秒）	system	BLOCKED	有显示，缺同口径独立判断	未提供 / 未提供 / 未提供	render.tsv#506	同步读取 /proc/stat、meminfo、相应 sysfs 及在线核心集合，区分首读和缺项。
+ui.hardware.6bd8f0f47	系统资源	热节流计数	system	BLOCKED	有显示，缺同口径独立判断	驱动未提供	render.tsv#507	同步读取 /proc/stat、meminfo、相应 sysfs 及在线核心集合，区分首读和缺项。
+ui.hardware.cd60b30f1	系统资源	在线观测	system	BLOCKED	有显示，缺同口径独立判断	本次在线	render.tsv#517	同步读取 /proc/stat、meminfo、相应 sysfs 及在线核心集合，区分首读和缺项。
+ui.process.867a236f8	进程与线程	PID / 启动标识	process	BLOCKED	无首行或图形未核	无首行或图形	render.tsv#529	封存相同 PID、start_ticks 的 procfs 快照及实际采样间隔，复核进程选区与生命周期。
+ui.process.9bfb43ada	进程与线程	进程	process	BLOCKED	无首行或图形未核	无首行或图形	render.tsv#530	封存相同 PID、start_ticks 的 procfs 快照及实际采样间隔，复核进程选区与生命周期。
+ui.process.ce2da970f	进程与线程	首末观测	process	BLOCKED	无首行或图形未核	无首行或图形	render.tsv#531	封存相同 PID、start_ticks 的 procfs 快照及实际采样间隔，复核进程选区与生命周期。
+ui.process.c0b62ecc5	进程与线程	采样数	process	BLOCKED	无首行或图形未核	无首行或图形	render.tsv#532	封存相同 PID、start_ticks 的 procfs 快照及实际采样间隔，复核进程选区与生命周期。
+ui.process.5266a8fcb	进程与线程	峰值 CPU	process	BLOCKED	无首行或图形未核	无首行或图形	render.tsv#533	封存相同 PID、start_ticks 的 procfs 快照及实际采样间隔，复核进程选区与生命周期。
+ui.process.41089b8ea	进程与线程	峰值 RSS	process	BLOCKED	无首行或图形未核	无首行或图形	render.tsv#534	封存相同 PID、start_ticks 的 procfs 快照及实际采样间隔，复核进程选区与生命周期。
+ui.process.afd0b9482	进程与线程	跳转	process	BLOCKED	无首行或图形未核	无首行或图形	render.tsv#535	封存相同 PID、start_ticks 的 procfs 快照及实际采样间隔，复核进程选区与生命周期。
+ui.process.6320b4a87	进程与线程	状态	process	BLOCKED	有显示，缺同口径独立判断	S · 可中断睡眠	render.tsv#538	封存相同 PID、start_ticks 的 procfs 快照及实际采样间隔，复核进程选区与生命周期。
+ui.process.40b54dbf7	进程与线程	读取 / 写入 MiB	process	BLOCKED	有显示，缺同口径独立判断	— / —	render.tsv#544	封存相同 PID、start_ticks 的 procfs 快照及实际采样间隔，复核进程选区与生命周期。
+ui.network.5c36be6fd	网络通信	执行器响应	transport	BLOCKED	有显示，缺同口径独立判断	需请求与独立反馈的同一因果标识	render.tsv#588	同接口比对 /proc/net/dev 计数、单调间隔、回环选择和收发记录。
+ui.network.6809752fe	网络通信	最后恢复耗时	transport	BLOCKED	有显示，缺同口径独立判断	— ms	render.tsv#591	同接口比对 /proc/net/dev 计数、单调间隔、回环选择和收发记录。
+ui.network.dc2b32310	网络通信	逐跳单向延迟	transport	BLOCKED	有显示，缺同口径独立判断	未采集	render.tsv#593	同接口比对 /proc/net/dev 计数、单调间隔、回环选择和收发记录。
+ui.network.a3434acdd	网络通信	存储	transport	BLOCKED	有显示，缺同口径独立判断	归档读取	render.tsv#594	同接口比对 /proc/net/dev 计数、单调间隔、回环选择和收发记录。
+ui.network.9bd023a61	网络通信	业务	transport	BLOCKED	有显示，缺同口径独立判断	相机	render.tsv#596	同接口比对 /proc/net/dev 计数、单调间隔、回环选择和收发记录。
+ui.network.6320b4a87	网络通信	状态	transport	BLOCKED	有显示，缺同口径独立判断	仅发现端点	render.tsv#598	同接口比对 /proc/net/dev 计数、单调间隔、回环选择和收发记录。
+ui.network.803cdbda8	网络通信	观察接收 Hz	observer	BLOCKED	有显示，缺同口径独立判断	—	render.tsv#600	隔离域同时记录端点、订阅回调和源信息，覆盖断流与恢复。涉及实车状态须有独立反馈。
+ui.network.7ed993046	网络通信	业务端埋点 Hz	observer	BLOCKED	有显示，缺同口径独立判断	—	render.tsv#601	隔离域同时记录端点、订阅回调和源信息，覆盖断流与恢复。涉及实车状态须有独立反馈。
+ui.network.58cc384a6	网络通信	源戳节奏 Hz	observer	BLOCKED	有显示，缺同口径独立判断	—	render.tsv#602	隔离域同时记录端点、订阅回调和源信息，覆盖断流与恢复。涉及实车状态须有独立反馈。
+ui.network.98a3a3a54	网络通信	距接收 s	observer	BLOCKED	有显示，缺同口径独立判断	—	render.tsv#603	隔离域同时记录端点、订阅回调和源信息，覆盖断流与恢复。涉及实车状态须有独立反馈。
+ui.network.d883c636d	网络通信	证据	transport	BLOCKED	有显示，缺同口径独立判断	查看	render.tsv#604	同接口比对 /proc/net/dev 计数、单调间隔、回环选择和收发记录。
+ui.network.8b6ff4985	网络通信	时间	transport	BLOCKED	有显示，缺同口径独立判断	11:09:37	render.tsv#605	同接口比对 /proc/net/dev 计数、单调间隔、回环选择和收发记录。
+ui.network.c560201b3	网络通信	事件	transport	BLOCKED	有显示，缺同口径独立判断	endpoints_changed	render.tsv#606	同接口比对 /proc/net/dev 计数、单调间隔、回环选择和收发记录。
+ui.network.49726f09c	网络通信	定位	transport	BLOCKED	有显示，缺同口径独立判断	/robot_vision/results	render.tsv#607	同接口比对 /proc/net/dev 计数、单调间隔、回环选择和收发记录。
+ui.network.bce7ac503	网络通信	关联故障窗口	transport	BLOCKED	无首行或图形未核	无首行或图形	render.tsv#608	同接口比对 /proc/net/dev 计数、单调间隔、回环选择和收发记录。
+ui.network.97577ce7f	网络通信	触发类型	transport	BLOCKED	无首行或图形未核	无首行或图形	render.tsv#609	同接口比对 /proc/net/dev 计数、单调间隔、回环选择和收发记录。
+ui.network.c031ba6c2	网络通信	查看证据	transport	BLOCKED	无首行或图形未核	无首行或图形	render.tsv#610	同接口比对 /proc/net/dev 计数、单调间隔、回环选择和收发记录。
+ui.network.572c01ee2	网络通信	IP 地址	transport	BLOCKED	有显示，缺同口径独立判断	无已报告地址	render.tsv#613	同接口比对 /proc/net/dev 计数、单调间隔、回环选择和收发记录。
+ui.network.6b2c5ab8e	网络通信	状态解释	transport	BLOCKED	有显示，缺同口径独立判断	ESTABLISHED	render.tsv#623	同接口比对 /proc/net/dev 计数、单调间隔、回环选择和收发记录。
+ui.network.ef8386084	网络通信	扫描状态	transport	BLOCKED	有显示，缺同口径独立判断	已扫描	render.tsv#625	同接口比对 /proc/net/dev 计数、单调间隔、回环选择和收发记录。
+ui.robot.21a3f74e2	ROS2与机器人	业务话题更新情况	observer	BLOCKED	有显示，缺同口径独立判断	未见已订阅业务话题超时 · 0 个话题存在端点策略冲突	render.tsv#649	隔离域同时记录端点、订阅回调和源信息，覆盖断流与恢复。涉及实车状态须有独立反馈。
+ui.robot.0d1744236	ROS2与机器人	当前任务进展	observer	BLOCKED	有显示，缺同口径独立判断	未取得新鲜的任务状态	render.tsv#650	隔离域同时记录端点、订阅回调和源信息，覆盖断流与恢复。涉及实车状态须有独立反馈。
+ui.robot.1121471a0	ROS2与机器人	方向	observer	BLOCKED	有显示，缺同口径独立判断	发布	render.tsv#651	隔离域同时记录端点、订阅回调和源信息，覆盖断流与恢复。涉及实车状态须有独立反馈。
+ui.robot.0d12cbd65	ROS2与机器人	类别	observer	BLOCKED	有显示，缺同口径独立判断	Service	render.tsv#654	隔离域同时记录端点、订阅回调和源信息，覆盖断流与恢复。涉及实车状态须有独立反馈。
+ui.robot.2815754bc	ROS2与机器人	所选拓扑实体的实际端点	observer	BLOCKED	无首行或图形未核	无首行或图形	render.tsv#657	隔离域同时记录端点、订阅回调和源信息，覆盖断流与恢复。涉及实车状态须有独立反馈。
+ui.robot.a2c81c5a9	ROS2与机器人	话题	observer	BLOCKED	有显示，缺同口径独立判断	/robot_vision/results	render.tsv#664	隔离域同时记录端点、订阅回调和源信息，覆盖断流与恢复。涉及实车状态须有独立反馈。
+ui.robot.440712bdc	ROS2与机器人	发布者	observer	BLOCKED	有显示，缺同口径独立判断	1	render.tsv#670	隔离域同时记录端点、订阅回调和源信息，覆盖断流与恢复。涉及实车状态须有独立反馈。
+ui.robot.e761cb546	ROS2与机器人	QoS	observer	BLOCKED	有显示，缺同口径独立判断	RELIABLE · VOLATILE	render.tsv#671	隔离域同时记录端点、订阅回调和源信息，覆盖断流与恢复。涉及实车状态须有独立反馈。
+ui.robot.6320b4a87	ROS2与机器人	状态	observer	BLOCKED	有显示，缺同口径独立判断	收到数据	render.tsv#673	隔离域同时记录端点、订阅回调和源信息，覆盖断流与恢复。涉及实车状态须有独立反馈。
+ui.robot.630e5531e	ROS2与机器人	关节	observer	BLOCKED	无首行或图形未核	无首行或图形	render.tsv#674	隔离域同时记录端点、订阅回调和源信息，覆盖断流与恢复。涉及实车状态须有独立反馈。
+ui.robot.1fb4d574d	ROS2与机器人	位置	observer	BLOCKED	无首行或图形未核	无首行或图形	render.tsv#675	隔离域同时记录端点、订阅回调和源信息，覆盖断流与恢复。涉及实车状态须有独立反馈。
+ui.robot.0e14d148b	ROS2与机器人	速度	observer	BLOCKED	无首行或图形未核	无首行或图形	render.tsv#676	隔离域同时记录端点、订阅回调和源信息，覆盖断流与恢复。涉及实车状态须有独立反馈。
+ui.robot.7300ccce5	ROS2与机器人	X · m/s²	observer	BLOCKED	无首行或图形未核	无首行或图形	render.tsv#677	隔离域同时记录端点、订阅回调和源信息，覆盖断流与恢复。涉及实车状态须有独立反馈。
+ui.robot.212030f9a	ROS2与机器人	Y · m/s²	observer	BLOCKED	无首行或图形未核	无首行或图形	render.tsv#678	隔离域同时记录端点、订阅回调和源信息，覆盖断流与恢复。涉及实车状态须有独立反馈。
+ui.robot.7d1da0524	ROS2与机器人	Z · m/s²	observer	BLOCKED	无首行或图形未核	无首行或图形	render.tsv#679	隔离域同时记录端点、订阅回调和源信息，覆盖断流与恢复。涉及实车状态须有独立反馈。
+ui.robot.eb0007480	ROS2与机器人	X · rad/s	observer	BLOCKED	无首行或图形未核	无首行或图形	render.tsv#680	隔离域同时记录端点、订阅回调和源信息，覆盖断流与恢复。涉及实车状态须有独立反馈。
+ui.robot.9c3e5a864	ROS2与机器人	Y · rad/s	observer	BLOCKED	无首行或图形未核	无首行或图形	render.tsv#681	隔离域同时记录端点、订阅回调和源信息，覆盖断流与恢复。涉及实车状态须有独立反馈。
+ui.robot.132194e05	ROS2与机器人	Z · rad/s	observer	BLOCKED	无首行或图形未核	无首行或图形	render.tsv#682	隔离域同时记录端点、订阅回调和源信息，覆盖断流与恢复。涉及实车状态须有独立反馈。
+ui.robot.398487c21	ROS2与机器人	雷达平面采样	agent	BLOCKED	无首行或图形未核	无首行或图形	render.tsv#683	用独立接收日志、Agent 自身进程和状态变化核对操作时间与缺测处理。
+ui.robot.165546215	ROS2与机器人	平面里程计轨迹	observer	BLOCKED	无首行或图形未核	无首行或图形	render.tsv#684	隔离域同时记录端点、订阅回调和源信息，覆盖断流与恢复。涉及实车状态须有独立反馈。
+ui.robot.3b75dc49d	ROS2与机器人	IMU 加速度与角速度 · m/s²	observer	BLOCKED	无首行或图形未核	无首行或图形	render.tsv#685	隔离域同时记录端点、订阅回调和源信息，覆盖断流与恢复。涉及实车状态须有独立反馈。
+ui.robot.19a0051c2	ROS2与机器人	IMU 加速度与角速度 · rad/s	observer	BLOCKED	无首行或图形未核	无首行或图形	render.tsv#686	隔离域同时记录端点、订阅回调和源信息，覆盖断流与恢复。涉及实车状态须有独立反馈。
+ui.robot.a5b7b6717	ROS2与机器人	结果采样新鲜度	agent	BLOCKED	有显示，缺同口径独立判断	0 秒前收到	render.tsv#696	用独立接收日志、Agent 自身进程和状态变化核对操作时间与缺测处理。
+ui.robot.9c2d17f2e	ROS2与机器人	已载推理错误事件	observer	BLOCKED	有显示，缺同口径独立判断	0	render.tsv#700	隔离域同时记录端点、订阅回调和源信息，覆盖断流与恢复。涉及实车状态须有独立反馈。
+ui.robot.948e2b310	ROS2与机器人	图像来源	observer	BLOCKED	有显示，缺同口径独立判断	可在视觉与语义感知查看归档证据	render.tsv#701	隔离域同时记录端点、订阅回调和源信息，覆盖断流与恢复。涉及实车状态须有独立反馈。
+ui.robot.aed5a680a	ROS2与机器人	预览编码耗时	observer	BLOCKED	有显示，缺同口径独立判断	— ms	render.tsv#704	隔离域同时记录端点、订阅回调和源信息，覆盖断流与恢复。涉及实车状态须有独立反馈。
+ui.robot.8f81181ad	ROS2与机器人	探索任务 / Episode	observer	BLOCKED	有显示，缺同口径独立判断	—	render.tsv#721	隔离域同时记录端点、订阅回调和源信息，覆盖断流与恢复。涉及实车状态须有独立反馈。
+ui.robot.bdb9a9b92	ROS2与机器人	当前 / 前一状态	observer	BLOCKED	有显示，缺同口径独立判断	— / —	render.tsv#722	隔离域同时记录端点、订阅回调和源信息，覆盖断流与恢复。涉及实车状态须有独立反馈。
+ui.robot.569967171	ROS2与机器人	当前拓扑节点 / 路径	observer	BLOCKED	有显示，缺同口径独立判断	— / —	render.tsv#723	隔离域同时记录端点、订阅回调和源信息，覆盖断流与恢复。涉及实车状态须有独立反馈。
+ui.robot.c5a1b4970	ROS2与机器人	目标坐标	observer	BLOCKED	有显示，缺同口径独立判断	状态快照未提供目标坐标	render.tsv#724	隔离域同时记录端点、订阅回调和源信息，覆盖断流与恢复。涉及实车状态须有独立反馈。
+ui.robot.6031f8253	ROS2与机器人	规划尝试 / 成功	observer	BLOCKED	有显示，缺同口径独立判断	— / —	render.tsv#725	隔离域同时记录端点、订阅回调和源信息，覆盖断流与恢复。涉及实车状态须有独立反馈。
+ui.robot.c42607190	ROS2与机器人	最近规划耗时	observer	BLOCKED	有显示，缺同口径独立判断	— ms	render.tsv#726	隔离域同时记录端点、订阅回调和源信息，覆盖断流与恢复。涉及实车状态须有独立反馈。
+ui.robot.7c642b7d5	ROS2与机器人	任务状态原因	observer	BLOCKED	有显示，缺同口径独立判断	—	render.tsv#727	隔离域同时记录端点、订阅回调和源信息，覆盖断流与恢复。涉及实车状态须有独立反馈。
+ui.robot.1c6c23d43	ROS2与机器人	最近错误	observer	BLOCKED	有显示，缺同口径独立判断	无已报告错误	render.tsv#728	隔离域同时记录端点、订阅回调和源信息，覆盖断流与恢复。涉及实车状态须有独立反馈。
+ui.robot.a6728e2f5	ROS2与机器人	巡检状态	observer	BLOCKED	有显示，缺同口径独立判断	—	render.tsv#729	隔离域同时记录端点、订阅回调和源信息，覆盖断流与恢复。涉及实车状态须有独立反馈。
+ui.robot.8ded21852	ROS2与机器人	传感器有效性	observer	BLOCKED	有显示，缺同口径独立判断	未知	render.tsv#730	隔离域同时记录端点、订阅回调和源信息，覆盖断流与恢复。涉及实车状态须有独立反馈。
+ui.robot.accdd1d37	ROS2与机器人	零速请求	observer	BLOCKED	有显示，缺同口径独立判断	未采集	render.tsv#734	隔离域同时记录端点、订阅回调和源信息，覆盖断流与恢复。涉及实车状态须有独立反馈。
+ui.robot.6efa46ef7	ROS2与机器人	保护输出	observer	BLOCKED	有显示，缺同口径独立判断	未采集	render.tsv#735	隔离域同时记录端点、订阅回调和源信息，覆盖断流与恢复。涉及实车状态须有独立反馈。
+ui.robot.74fb26211	ROS2与机器人	停车反馈	observer	BLOCKED	有显示，缺同口径独立判断	未收到反馈	render.tsv#736	隔离域同时记录端点、订阅回调和源信息，覆盖断流与恢复。涉及实车状态须有独立反馈。
+ui.robot.14c85c874	ROS2与机器人	里程计静止核验	observer	BLOCKED	有显示，缺同口径独立判断	未知	render.tsv#737	隔离域同时记录端点、订阅回调和源信息，覆盖断流与恢复。涉及实车状态须有独立反馈。
+ui.robot.2c9ea1099	ROS2与机器人	物理停车反馈	observer	BLOCKED	有显示，缺同口径独立判断	未接入独立反馈	render.tsv#738	隔离域同时记录端点、订阅回调和源信息，覆盖断流与恢复。涉及实车状态须有独立反馈。
+ui.robot.3d05ce660	ROS2与机器人	接收时间	observer	BLOCKED	无首行或图形未核	无首行或图形	render.tsv#739	隔离域同时记录端点、订阅回调和源信息，覆盖断流与恢复。涉及实车状态须有独立反馈。
+ui.robot.f33daaf6d	ROS2与机器人	状态与原始线索	observer	BLOCKED	无首行或图形未核	无首行或图形	render.tsv#741	隔离域同时记录端点、订阅回调和源信息，覆盖断流与恢复。涉及实车状态须有独立反馈。
+ui.robot.a488e93d6	ROS2与机器人	来源	observer	BLOCKED	无首行或图形未核	无首行或图形	render.tsv#748	隔离域同时记录端点、订阅回调和源信息，覆盖断流与恢复。涉及实车状态须有独立反馈。
+ui.robot.6f0afac1c	ROS2与机器人	父帧	observer	BLOCKED	无首行或图形未核	无首行或图形	render.tsv#749	隔离域同时记录端点、订阅回调和源信息，覆盖断流与恢复。涉及实车状态须有独立反馈。
+ui.robot.846394037	ROS2与机器人	子帧	observer	BLOCKED	无首行或图形未核	无首行或图形	render.tsv#750	隔离域同时记录端点、订阅回调和源信息，覆盖断流与恢复。涉及实车状态须有独立反馈。
+ui.robot.c47b54e84	ROS2与机器人	角色	observer	BLOCKED	有显示，缺同口径独立判断	publishers	render.tsv#752	隔离域同时记录端点、订阅回调和源信息，覆盖断流与恢复。涉及实车状态须有独立反馈。
+ui.robot.b260b013c	ROS2与机器人	可靠性	observer	BLOCKED	有显示，缺同口径独立判断	RELIABLE	render.tsv#754	隔离域同时记录端点、订阅回调和源信息，覆盖断流与恢复。涉及实车状态须有独立反馈。
+ui.robot.1b14f92d8	ROS2与机器人	持久性	observer	BLOCKED	有显示，缺同口径独立判断	VOLATILE	render.tsv#755	隔离域同时记录端点、订阅回调和源信息，覆盖断流与恢复。涉及实车状态须有独立反馈。
+ui.robot.0e7696009	ROS2与机器人	History	observer	BLOCKED	有显示，缺同口径独立判断	UNKNOWN	render.tsv#756	隔离域同时记录端点、订阅回调和源信息，覆盖断流与恢复。涉及实车状态须有独立反馈。
+ui.robot.f1dbc3397	ROS2与机器人	Depth	observer	BLOCKED	有显示，缺同口径独立判断	0	render.tsv#757	隔离域同时记录端点、订阅回调和源信息，覆盖断流与恢复。涉及实车状态须有独立反馈。
+ui.robot.bc0c17c31	ROS2与机器人	驱动日志	hardware	BLOCKED	有显示，缺同口径独立判断	kernel log requires on-demand access	render.tsv#764	同时保存驱动原始值与采样权限，分别核对忙闲、热区和缺失路径。
+ui.robot.e1506406a	ROS2与机器人	设备	observer	BLOCKED	有显示，缺同口径独立判断	NPU	render.tsv#765	隔离域同时记录端点、订阅回调和源信息，覆盖断流与恢复。涉及实车状态须有独立反馈。
+ui.robot.75c71a9a9	ROS2与机器人	状态 / 原因	observer	BLOCKED	有显示，缺同口径独立判断	已读取	render.tsv#770	隔离域同时记录端点、订阅回调和源信息，覆盖断流与恢复。涉及实车状态须有独立反馈。
+ui.robot.64332679d	ROS2与机器人	GPU · %	hardware	BLOCKED	无首行或图形未核	无首行或图形	render.tsv#772	同时保存驱动原始值与采样权限，分别核对忙闲、热区和缺失路径。
+ui.robot.90e5cbd26	ROS2与机器人	驱动负载趋势 · %	hardware	BLOCKED	无首行或图形未核	无首行或图形	render.tsv#773	同时保存驱动原始值与采样权限，分别核对忙闲、热区和缺失路径。
+ui.latency.851d2e436	全链路时延	判据	latency	BLOCKED	有显示，缺同口径独立判断	分布尾部	render.tsv#795	用具备所需阶段和预算的同一会话，将原始跨度、监控计数、单调时间和页面选区逐项对齐。
+ui.latency.cdc9b3a86	全链路时延	链路 / 实例	latency	BLOCKED	有显示，缺同口径独立判断	视觉 · /robotscope_bench/camera · NPU · dcd13f14 · d7c14e411 · 1/1	render.tsv#796	用具备所需阶段和预算的同一会话，将原始跨度、监控计数、单调时间和页面选区逐项对齐。
+ui.latency.008417fdd	全链路时延	核心指标 · ms	latency	BLOCKED	有显示，缺同口径独立判断	视觉端到端时延?	render.tsv#797	用具备所需阶段和预算的同一会话，将原始跨度、监控计数、单调时间和页面选区逐项对齐。
+ui.latency.6320b4a87	全链路时延	状态	latency	BLOCKED	有显示，缺同口径独立判断	预算未配置	render.tsv#805	用具备所需阶段和预算的同一会话，将原始跨度、监控计数、单调时间和页面选区逐项对齐。
+ui.latency.59eb8d03e	全链路时延	阶段	latency	BLOCKED	有显示，缺同口径独立判断	视觉端到端时延	render.tsv#836	用具备所需阶段和预算的同一会话，将原始跨度、监控计数、单调时间和页面选区逐项对齐。
+ui.latency.b87e67c7d	全链路时延	指标	latency	BLOCKED	有显示，缺同口径独立判断	发布调用?	render.tsv#846	用具备所需阶段和预算的同一会话，将原始跨度、监控计数、单调时间和页面选区逐项对齐。
+ui.latency.80b19d68b	全链路时延	单位	latency	BLOCKED	有显示，缺同口径独立判断	ms	render.tsv#847	用具备所需阶段和预算的同一会话，将原始跨度、监控计数、单调时间和页面选区逐项对齐。
+ui.latency.7e434810f	全链路时延	观察器回调耗时 · ms	latency	BLOCKED	无首行或图形未核	无首行或图形	render.tsv#1026	用具备所需阶段和预算的同一会话，将原始跨度、监控计数、单调时间和页面选区逐项对齐。
+ui.latency.25c730d04	全链路时延	线程活动与重叠	latency	BLOCKED	无首行或图形未核	无首行或图形	render.tsv#1113	用具备所需阶段和预算的同一会话，将原始跨度、监控计数、单调时间和页面选区逐项对齐。
+ui.latency.3144d167b	全链路时延	进程实例	latency	BLOCKED	无首行或图形未核	无首行或图形	render.tsv#1192	用具备所需阶段和预算的同一会话，将原始跨度、监控计数、单调时间和页面选区逐项对齐。
+ui.latency.92f20b9fa	全链路时延	已接收	latency	BLOCKED	无首行或图形未核	无首行或图形	render.tsv#1193	用具备所需阶段和预算的同一会话，将原始跨度、监控计数、单调时间和页面选区逐项对齐。
+ui.latency.9c59d7b04	全链路时延	缓冲区占用 / 容量	latency	BLOCKED	无首行或图形未核	无首行或图形	render.tsv#1194	用具备所需阶段和预算的同一会话，将原始跨度、监控计数、单调时间和页面选区逐项对齐。
+ui.latency.0286dc4eb	全链路时延	生产端丢失	latency	BLOCKED	无首行或图形未核	无首行或图形	render.tsv#1195	用具备所需阶段和预算的同一会话，将原始跨度、监控计数、单调时间和页面选区逐项对齐。
+ui.latency.7985b80bf	全链路时延	丢失率	latency	BLOCKED	无首行或图形未核	无首行或图形	render.tsv#1196	用具备所需阶段和预算的同一会话，将原始跨度、监控计数、单调时间和页面选区逐项对齐。
+ui.latency.21ef30c41	全链路时延	接收端丢弃	latency	BLOCKED	无首行或图形未核	无首行或图形	render.tsv#1197	用具备所需阶段和预算的同一会话，将原始跨度、监控计数、单调时间和页面选区逐项对齐。
+ui.latency.a92031cbe	全链路时延	服务端处理 ms	latency	BLOCKED	无首行或图形未核	无首行或图形	render.tsv#1198	用具备所需阶段和预算的同一会话，将原始跨度、监控计数、单调时间和页面选区逐项对齐。
+ui.latency.3a3a1b927	全链路时延	分钟起点	latency	BLOCKED	无首行或图形未核	无首行或图形	render.tsv#1199	用具备所需阶段和预算的同一会话，将原始跨度、监控计数、单调时间和页面选区逐项对齐。
+ui.latency.75da75f48	全链路时延	进程 / 话题 / 模型 / 批次	latency	BLOCKED	无首行或图形未核	无首行或图形	render.tsv#1201	用具备所需阶段和预算的同一会话，将原始跨度、监控计数、单调时间和页面选区逐项对齐。
+ui.latency.5f8ba36fd	全链路时延	均值 ms	latency	BLOCKED	无首行或图形未核	无首行或图形	render.tsv#1203	用具备所需阶段和预算的同一会话，将原始跨度、监控计数、单调时间和页面选区逐项对齐。
+ui.latency.2b0e4b4dd	全链路时延	最大观测值 ms	latency	BLOCKED	无首行或图形未核	无首行或图形	render.tsv#1204	用具备所需阶段和预算的同一会话，将原始跨度、监控计数、单调时间和页面选区逐项对齐。
+ui.latency.199a452cd	全链路时延	数据库事务耗时	latency	BLOCKED	有显示，缺同口径独立判断	暂无有效样本	render.tsv#1209	用具备所需阶段和预算的同一会话，将原始跨度、监控计数、单调时间和页面选区逐项对齐。
+ui.exploration.e0c64ca51	探索	识别证据	mission	BLOCKED	有显示，缺同口径独立判断	查看同帧照片	render.tsv#1248	对照同任务的原图、语义时间戳、拓扑和原始轨迹。计入空间准确性还需独立真值。
+ui.exploration.59eb8d03e	探索	阶段	mission	BLOCKED	有显示，缺同口径独立判断	探索	render.tsv#1252	对照同任务的原图、语义时间戳、拓扑和原始轨迹。计入空间准确性还需独立真值。
+ui.exploration.98535abe8	探索	米制坐标地图，可拖动平移、滚轮缩放或点击查看实测要素	mission	BLOCKED	无首行或图形未核	无首行或图形	render.tsv#1254	对照同任务的原图、语义时间戳、拓扑和原始轨迹。计入空间准确性还需独立真值。
+ui.map.e0c64ca51	地图	识别证据	mission	BLOCKED	有显示，缺同口径独立判断	查看同帧照片	render.tsv#1277	对照同任务的原图、语义时间戳、拓扑和原始轨迹。计入空间准确性还需独立真值。
+ui.map.59eb8d03e	地图	阶段	mission	BLOCKED	有显示，缺同口径独立判断	探索	render.tsv#1281	对照同任务的原图、语义时间戳、拓扑和原始轨迹。计入空间准确性还需独立真值。
+ui.map.98535abe8	地图	米制坐标地图，可拖动平移、滚轮缩放或点击查看实测要素	mission	BLOCKED	无首行或图形未核	无首行或图形	render.tsv#1283	对照同任务的原图、语义时间戳、拓扑和原始轨迹。计入空间准确性还需独立真值。
+ui.plans.a9d130d79	规划	运动	mission	BLOCKED	有显示，缺同口径独立判断	BRANCH	render.tsv#1301	对照同任务的原图、语义时间戳、拓扑和原始轨迹。计入空间准确性还需独立真值。
+ui.plans.bb7ef7349	规划	结果	mission	BLOCKED	有显示，缺同口径独立判断	规划通过	render.tsv#1303	对照同任务的原图、语义时间戳、拓扑和原始轨迹。计入空间准确性还需独立真值。
+ui.plans.f029d9cb4	规划	原因	mission	BLOCKED	有显示，缺同口径独立判断	—	render.tsv#1304	对照同任务的原图、语义时间戳、拓扑和原始轨迹。计入空间准确性还需独立真值。
+ui.plans.0d12cbd65	规划	类别	mission	BLOCKED	有显示，缺同口径独立判断	桌子	render.tsv#1305	对照同任务的原图、语义时间戳、拓扑和原始轨迹。计入空间准确性还需独立真值。
+ui.plans.59eb8d03e	规划	阶段	mission	BLOCKED	有显示，缺同口径独立判断	探索	render.tsv#1308	对照同任务的原图、语义时间戳、拓扑和原始轨迹。计入空间准确性还需独立真值。
+ui.plans.979a33295	规划	详情	mission	BLOCKED	有显示，缺同口径独立判断	查看路径	render.tsv#1315	对照同任务的原图、语义时间戳、拓扑和原始轨迹。计入空间准确性还需独立真值。
+ui.plans.98535abe8	规划	米制坐标地图，可拖动平移、滚轮缩放或点击查看实测要素	mission	BLOCKED	无首行或图形未核	无首行或图形	render.tsv#1316	对照同任务的原图、语义时间戳、拓扑和原始轨迹。计入空间准确性还需独立真值。
+ui.vision.8c131083f	视觉与感知	当前视觉输出	observer	BLOCKED	有显示，缺同口径独立判断	/robot_vision/results · 输入 / 输出 13.8 / 8 FPS，推理 56.3 ms	render.tsv#1334	隔离域同时记录端点、订阅回调和源信息，覆盖断流与恢复。涉及实车状态须有独立反馈。
+ui.vision.e0c64ca51	视觉与感知	识别证据	mission	BLOCKED	有显示，缺同口径独立判断	查看同帧照片	render.tsv#1343	对照同任务的原图、语义时间戳、拓扑和原始轨迹。计入空间准确性还需独立真值。
+ui.vision.59eb8d03e	视觉与感知	阶段	mission	BLOCKED	有显示，缺同口径独立判断	探索	render.tsv#1347	对照同任务的原图、语义时间戳、拓扑和原始轨迹。计入空间准确性还需独立真值。
+ui.vision.0abc50d2c	视觉与感知	光学坐标系	mission	BLOCKED	有显示，缺同口径独立判断	camera_optical_frame	render.tsv#1390	对照同任务的原图、语义时间戳、拓扑和原始轨迹。计入空间准确性还需独立真值。
+ui.vision.d883c636d	视觉与感知	证据	mission	BLOCKED	有显示，缺同口径独立判断	查看检测框	render.tsv#1393	对照同任务的原图、语义时间戳、拓扑和原始轨迹。计入空间准确性还需独立真值。
+ui.vision.98535abe8	视觉与感知	米制坐标地图，可拖动平移、滚轮缩放或点击查看实测要素	mission	BLOCKED	无首行或图形未核	无首行或图形	render.tsv#1354	对照同任务的原图、语义时间戳、拓扑和原始轨迹。计入空间准确性还需独立真值。
+ui.experiments.150727bc1	实验对比	耗时 · ms · 归档数据趋势	lab	BLOCKED	无首行或图形未核	无首行或图形	render.tsv#1474	提供同实验两侧原始记录、运行配置和重复次数，重新计算分母与选区。
+ui.history.a63280253	历史	会话	history	BLOCKED	有显示，缺同口径独立判断	40abd67214374c36993065b7ced37d2d	render.tsv#2139	用已封存样本按设备、会话、范围和翻页独立查询，与每个可见值或图元对照。
+ui.history.7a6c415b9	历史	开始 / 结束	history	BLOCKED	有显示，缺同口径独立判断	2026/12/13 11:09:29 / 2026/12/13 11:09:39	render.tsv#2140	用已封存样本按设备、会话、范围和翻页独立查询，与每个可见值或图元对照。
+ui.history.6320b4a87	历史	状态	history	BLOCKED	有显示，缺同口径独立判断	已停止	render.tsv#2144	用已封存样本按设备、会话、范围和翻页独立查询，与每个可见值或图元对照。
+ui.history.cdf04d177	历史	结束原因	history	BLOCKED	有显示，缺同口径独立判断	SIGTERM	render.tsv#2145	用已封存样本按设备、会话、范围和翻页独立查询，与每个可见值或图元对照。
+ui.history.ba254420e	历史	警告 / 故障	history	BLOCKED	有显示，缺同口径独立判断	0 / 0	render.tsv#2146	用已封存样本按设备、会话、范围和翻页独立查询，与每个可见值或图元对照。
+ui.history.9d262d59c	历史	采样覆盖	history	BLOCKED	有显示，缺同口径独立判断	2026/12/13 11:09:30 – 2026/12/13 11:09:38	render.tsv#2147	用已封存样本按设备、会话、范围和翻页独立查询，与每个可见值或图元对照。
+ui.history.9451c50e0	历史	设备 / 实例	history	BLOCKED	有显示，缺同口径独立判断	RK3576-benchmark / a9132124-a46a-4539-9e20-6c23c3650d4f	render.tsv#2178	用已封存样本按设备、会话、范围和翻页独立查询，与每个可见值或图元对照。
+ui.history.4aff6dd33	历史	观测起止	history	BLOCKED	有显示，缺同口径独立判断	2026/12/13 11:09:30 – 2026/12/13 11:09:38	render.tsv#2179	用已封存样本按设备、会话、范围和翻页独立查询，与每个可见值或图元对照。
+ui.history.5fa34377d	历史	峰值	history	BLOCKED	有显示，缺同口径独立判断	43.32	render.tsv#2183	用已封存样本按设备、会话、范围和翻页独立查询，与每个可见值或图元对照。
+ui.history.d2b3a9087	历史	有效读数	history	BLOCKED	有显示，缺同口径独立判断	10	render.tsv#2184	用已封存样本按设备、会话、范围和翻页独立查询，与每个可见值或图元对照。
+ui.history.cc43dc69a	历史	实例	history	BLOCKED	有显示，缺同口径独立判断	A · RK3576-benchmark / a9132124-a	render.tsv#2243	用已封存样本按设备、会话、范围和翻页独立查询，与每个可见值或图元对照。
+ui.history.263480c0d	历史	接收范围	history	BLOCKED	有显示，缺同口径独立判断	2026/12/13 11:09:30 – 2026/12/13 11:09:38	render.tsv#2250	用已封存样本按设备、会话、范围和翻页独立查询，与每个可见值或图元对照。
+ui.history.233909e6d	历史	各自接收时间范围 0–100% · 每桶实测最大值 · 归档数据趋势	history	BLOCKED	无首行或图形未核	无首行或图形	render.tsv#2251	用已封存样本按设备、会话、范围和翻页独立查询，与每个可见值或图元对照。
+ui.history.84753a158	历史	16 个等宽数值区间 · 14.2 至 41.2 · 归档数据趋势	history	BLOCKED	无首行或图形未核	无首行或图形	render.tsv#2252	用已封存样本按设备、会话、范围和翻页独立查询，与每个可见值或图元对照。
+ui.collection.b9b451658	采集	配置的采集角色	collection	BLOCKED	有显示，缺同口径独立判断	clock, status, vision_status, scan, wheel, fused, imu, joints, tf, tf_static, description, goal, decision, decision	render.tsv#2258	取得同一会话真实采集清单与文件元数据，核对录制和只读模式。
+ui.collection.808c8b9e5	采集	配置入口	collection	BLOCKED	有显示，缺同口径独立判断	robotscope/config/collection.json	render.tsv#2259	取得同一会话真实采集清单与文件元数据，核对录制和只读模式。
+ui.collection.719483297	采集	本次录制开销	collection	BLOCKED	有显示，缺同口径独立判断	未选择录制记录	render.tsv#2260	取得同一会话真实采集清单与文件元数据，核对录制和只读模式。
+ui.collection.a4d144148	采集	机器人	collection	BLOCKED	无首行或图形未核	无首行或图形	render.tsv#2261	取得同一会话真实采集清单与文件元数据，核对录制和只读模式。
+ui.collection.a63280253	采集	会话	collection	BLOCKED	无首行或图形未核	无首行或图形	render.tsv#2262	取得同一会话真实采集清单与文件元数据，核对录制和只读模式。
+ui.collection.904dd029c	采集	环境	collection	BLOCKED	无首行或图形未核	无首行或图形	render.tsv#2263	取得同一会话真实采集清单与文件元数据，核对录制和只读模式。
+ui.collection.47a270081	采集	模式	collection	BLOCKED	无首行或图形未核	无首行或图形	render.tsv#2264	取得同一会话真实采集清单与文件元数据，核对录制和只读模式。
+ui.collection.6e89737a0	采集	数据来源	collection	BLOCKED	无首行或图形未核	无首行或图形	render.tsv#2265	取得同一会话真实采集清单与文件元数据，核对录制和只读模式。
+ui.collection.6320b4a87	采集	状态	collection	BLOCKED	无首行或图形未核	无首行或图形	render.tsv#2266	取得同一会话真实采集清单与文件元数据，核对录制和只读模式。
+ui.reports.a488e93d6	报告	来源	reports	BLOCKED	有显示，缺同口径独立判断	模型训练与评估	render.tsv#2271	用可公开资产清单比对目录与下载内容，校验缺失时的说明。
+ui.reports.ba40014ff	报告	类型	reports	BLOCKED	有显示，缺同口径独立判断	csv	render.tsv#2272	用可公开资产清单比对目录与下载内容，校验缺失时的说明。
+ui.reports.39932f24f	报告	文件	reports	BLOCKED	有显示，缺同口径独立判断	validation/public-train/train/results.csv	render.tsv#2273	用可公开资产清单比对目录与下载内容，校验缺失时的说明。
+ui.reports.6ba2da34b	报告	大小 KiB	reports	BLOCKED	有显示，缺同口径独立判断	0.3	render.tsv#2274	用可公开资产清单比对目录与下载内容，校验缺失时的说明。
+ui.reports.0a5f9a892	报告	更新时间	reports	BLOCKED	有显示，缺同口径独立判断	2026/12/3 12:19:59	render.tsv#2275	用可公开资产清单比对目录与下载内容，校验缺失时的说明。
+ui.incidents.9db448c7a	故障	光标处的资源证据	incident	BLOCKED	有显示，缺同口径独立判断	python (PID 10190) · 90% 单核，当前匹配进程中最高	render.tsv#2279	使用带事件和产物的私有只读副本，对照成员 SQL 与未公开、未采集、无事件三种状态。
+ui.incidents.fb55090c2	故障	光标处的通信证据	incident	BLOCKED	有显示，缺同口径独立判断	未见已订阅业务话题超时 · 0 个话题存在端点策略冲突	render.tsv#2280	使用带事件和产物的私有只读副本，对照成员 SQL 与未公开、未采集、无事件三种状态。
+ui.incidents.dfcc95a18	故障	触发时间	incident	BLOCKED	无首行或图形未核	无首行或图形	render.tsv#2281	使用带事件和产物的私有只读副本，对照成员 SQL 与未公开、未采集、无事件三种状态。
+ui.incidents.367839ef9	故障	严重度	incident	BLOCKED	无首行或图形未核	无首行或图形	render.tsv#2282	使用带事件和产物的私有只读副本，对照成员 SQL 与未公开、未采集、无事件三种状态。
+ui.incidents.0f2614846	故障	触发事件	incident	BLOCKED	无首行或图形未核	无首行或图形	render.tsv#2283	使用带事件和产物的私有只读副本，对照成员 SQL 与未公开、未采集、无事件三种状态。
+ui.incidents.9451c50e0	故障	设备 / 实例	incident	BLOCKED	无首行或图形未核	无首行或图形	render.tsv#2284	使用带事件和产物的私有只读副本，对照成员 SQL 与未公开、未采集、无事件三种状态。
+ui.incidents.1c28566e1	故障	关联 PID	incident	BLOCKED	无首行或图形未核	无首行或图形	render.tsv#2285	使用带事件和产物的私有只读副本，对照成员 SQL 与未公开、未采集、无事件三种状态。
+ui.incidents.28902f3f1	故障	前 / 后覆盖	incident	BLOCKED	无首行或图形未核	无首行或图形	render.tsv#2287	使用带事件和产物的私有只读副本，对照成员 SQL 与未公开、未采集、无事件三种状态。
+ui.incidents.5292ab1a3	故障	归档	incident	BLOCKED	无首行或图形未核	无首行或图形	render.tsv#2288	使用带事件和产物的私有只读副本，对照成员 SQL 与未公开、未采集、无事件三种状态。
+ui.incidents.478e880b9	故障	事件编号	incident	BLOCKED	无首行或图形未核	无首行或图形	render.tsv#2289	使用带事件和产物的私有只读副本，对照成员 SQL 与未公开、未采集、无事件三种状态。
+ui.incidents.631e70296	故障	记录时间	incident	BLOCKED	无首行或图形未核	无首行或图形	render.tsv#2290	使用带事件和产物的私有只读副本，对照成员 SQL 与未公开、未采集、无事件三种状态。
+ui.incidents.e1506406a	故障	设备	incident	BLOCKED	无首行或图形未核	无首行或图形	render.tsv#2291	使用带事件和产物的私有只读副本，对照成员 SQL 与未公开、未采集、无事件三种状态。
+ui.incidents.5ca6730d4	故障	工具	incident	BLOCKED	无首行或图形未核	无首行或图形	render.tsv#2292	使用带事件和产物的私有只读副本，对照成员 SQL 与未公开、未采集、无事件三种状态。
+ui.events.3d05ce660	事件	接收时间	event	BLOCKED	有显示，缺同口径独立判断	2026/12/13 11:09:34	render.tsv#2297	用当前光标、时间范围与级别查询 events，独立核对排序、合并与原始成员。
+ui.events.9451c50e0	事件	设备 / 实例	event	BLOCKED	有显示，缺同口径独立判断	RK3576-benchmark / a9132124	render.tsv#2298	用当前光标、时间范围与级别查询 events，独立核对排序、合并与原始成员。
+ui.events.337717173	事件	等级	event	BLOCKED	有显示，缺同口径独立判断	信息	render.tsv#2299	用当前光标、时间范围与级别查询 events，独立核对排序、合并与原始成员。
+ui.events.89d302165	事件	中文名称	event	BLOCKED	有显示，缺同口径独立判断	ROS 端点变化	render.tsv#2300	用当前光标、时间范围与级别查询 events，独立核对排序、合并与原始成员。
+ui.events.412004dc0	事件	原始事件类型	event	BLOCKED	有显示，缺同口径独立判断	endpoints_changed	render.tsv#2301	用当前光标、时间范围与级别查询 events，独立核对排序、合并与原始成员。
+ui.events.3f302a2a7	事件	PID	event	BLOCKED	有显示，缺同口径独立判断	—	render.tsv#2302	用当前光标、时间范围与级别查询 events，独立核对排序、合并与原始成员。
+ui.events.05c518eb9	事件	次数	event	BLOCKED	有显示，缺同口径独立判断	1	render.tsv#2303	用当前光标、时间范围与级别查询 events，独立核对排序、合并与原始成员。
+ui.events.969980161	事件	观测详情	event	BLOCKED	有显示，缺同口径独立判断	/rosout	render.tsv#2304	用当前光标、时间范围与级别查询 events，独立核对排序、合并与原始成员。
+ui.events.2b42a96ed	事件	各等级事件时间分布	event	BLOCKED	无首行或图形未核	无首行或图形	render.tsv#2305	用当前光标、时间范围与级别查询 events，独立核对排序、合并与原始成员。
+ui.settings.5d7faea50	设置	当前服务版本	settings	BLOCKED	有显示，缺同口径独立判断	3.0	render.tsv#2313	核对当前服务、归档配置与脱敏白名单，分别测试字段存在、删除和关闭。
+ui.settings.6cd1f0613	设置	数据库 / 当前服务状态	settings	BLOCKED	有显示，缺同口径独立判断	vision.sqlite · 只读	render.tsv#2314	核对当前服务、归档配置与脱敏白名单，分别测试字段存在、删除和关闭。
+ui.settings.35423ac8f	设置	当前服务录制 / 回放权限	settings	BLOCKED	有显示，缺同口径独立判断	关闭 / 关闭	render.tsv#2316	核对当前服务、归档配置与脱敏白名单，分别测试字段存在、删除和关闭。
+ui.settings.f225dc3da	设置	预览服务配置	settings	BLOCKED	有显示，缺同口径独立判断	关闭	render.tsv#2317	核对当前服务、归档配置与脱敏白名单，分别测试字段存在、删除和关闭。
+ui.settings.699c050fb	设置	当前服务窗口 前 / 后	settings	BLOCKED	有显示，缺同口径独立判断	— / — s	render.tsv#2318	核对当前服务、归档配置与脱敏白名单，分别测试字段存在、删除和关闭。
+ui.settings.50d57f0f0	设置	当前服务数据库配额	settings	BLOCKED	有显示，缺同口径独立判断	— MiB	render.tsv#2319	核对当前服务、归档配置与脱敏白名单，分别测试字段存在、删除和关闭。
+ui.settings.1f56278f2	设置	匹配进程名	settings	BLOCKED	有显示，缺同口径独立判断	未记录名称	render.tsv#2321	核对当前服务、归档配置与脱敏白名单，分别测试字段存在、删除和关闭。
+ui.settings.39b3a0e0d	设置	常驻进程策略	settings	BLOCKED	有显示，缺同口径独立判断	"{""names"":[],""pids"":[]}"	render.tsv#2323	核对当前服务、归档配置与脱敏白名单，分别测试字段存在、删除和关闭。
+ui.settings.b7f3012da	设置	观察器业务告警配置	settings	BLOCKED	有显示，缺同口径独立判断	本快照未启用业务数值规则	render.tsv#2325	核对当前服务、归档配置与脱敏白名单，分别测试字段存在、删除和关闭。
+ui.settings.3bc9d5172	设置	采样内阈值	settings	BLOCKED	有显示，缺同口径独立判断	未登记阈值	render.tsv#2327	核对当前服务、归档配置与脱敏白名单，分别测试字段存在、删除和关闭。
+system.cpu_psi	system	CPU 压力	system	BLOCKED	注册或专项未获独立参照	未见有效值	registry.tsv、drivers.tsv	同步读取 /proc/stat、meminfo、相应 sysfs 及在线核心集合，区分首读和缺项。
+system.memory_psi	system	内存压力	system	BLOCKED	注册或专项未获独立参照	未见有效值	registry.tsv、drivers.tsv	同步读取 /proc/stat、meminfo、相应 sysfs 及在线核心集合，区分首读和缺项。
+system.io_psi	system	I/O 压力	system	BLOCKED	注册或专项未获独立参照	未见有效值	registry.tsv、drivers.tsv	同步读取 /proc/stat、meminfo、相应 sysfs 及在线核心集合，区分首读和缺项。
+thread.cpu_pct	thread	CPU 使用率	thread	BLOCKED	注册或专项未获独立参照	未见有效值	registry.tsv、drivers.tsv	对照 TID 与启动标识下的 stat、status、schedstat 和采集开关。
+thread.runqueue_ms	thread	累计运行队列等待	thread	BLOCKED	注册或专项未获独立参照	未见有效值	registry.tsv、drivers.tsv	对照 TID 与启动标识下的 stat、status、schedstat 和采集开关。
+thread.runtime_ms	thread	累计线程执行时间	thread	BLOCKED	注册或专项未获独立参照	未见有效值	registry.tsv、drivers.tsv	对照 TID 与启动标识下的 stat、status、schedstat 和采集开关。
+thread.migrations	thread	CPU 迁移	thread	BLOCKED	注册或专项未获独立参照	未见有效值	registry.tsv、drivers.tsv	对照 TID 与启动标识下的 stat、status、schedstat 和采集开关。
+thread.faults	thread	缺页	thread	BLOCKED	注册或专项未获独立参照	未见有效值	registry.tsv、drivers.tsv	对照 TID 与启动标识下的 stat、status、schedstat 和采集开关。
+process.runqueue_ms	process	累计运行队列等待	process	BLOCKED	注册或专项未获独立参照	未见有效值	registry.tsv、drivers.tsv	封存相同 PID、start_ticks 的 procfs 快照及实际采样间隔，复核进程选区与生命周期。
+process.runtime_ms	process	累计线程执行时间	process	BLOCKED	注册或专项未获独立参照	未见有效值	registry.tsv、drivers.tsv	封存相同 PID、start_ticks 的 procfs 快照及实际采样间隔，复核进程选区与生命周期。
+process.context_switches	process	上下文切换	process	BLOCKED	注册或专项未获独立参照	未见有效值	registry.tsv、drivers.tsv	封存相同 PID、start_ticks 的 procfs 快照及实际采样间隔，复核进程选区与生命周期。
+process.migrations	process	CPU 迁移	process	BLOCKED	注册或专项未获独立参照	未见有效值	registry.tsv、drivers.tsv	封存相同 PID、start_ticks 的 procfs 快照及实际采样间隔，复核进程选区与生命周期。
+ros.data_age_ms	ros	消息数据龄期	ros	BLOCKED	注册或专项未获独立参照	未见有效值	statistics.tsv、timing.json、batch.tsv	在两个独立且已同步的端上保存同一消息的发布、到达、回调时间和误差界。
+ros.callback_wait_ms	ros	回调等待	ros	BLOCKED	注册或专项未获独立参照	未见有效值	statistics.tsv、timing.json、batch.tsv	在两个独立且已同步的端上保存同一消息的发布、到达、回调时间和误差界。
+ros.backlog	ros	队列积压	ros	BLOCKED	注册或专项未获独立参照	未见有效值	statistics.tsv、timing.json、batch.tsv	在两个独立且已同步的端上保存同一消息的发布、到达、回调时间和误差界。
+vision.sensor_wait_ms	vision	传感器对齐等待	vision	BLOCKED	注册或专项未获独立参照	未见有效值	statistics.tsv、timing.json、batch.tsv	保存完整输入、成功和丢弃账本以及帧号、阶段跨度、配置，按同一帧重算。
+vision.fusion_ms	vision	多帧语义融合	vision	BLOCKED	注册或专项未获独立参照	未见有效值	statistics.tsv、timing.json、batch.tsv	保存完整输入、成功和丢弃账本以及帧号、阶段跨度、配置，按同一帧重算。
+vision.jpeg_ms	vision	JPEG 编码	vision	BLOCKED	注册或专项未获独立参照	未见有效值	statistics.tsv、timing.json、batch.tsv	保存完整输入、成功和丢弃账本以及帧号、阶段跨度、配置，按同一帧重算。
+vision.preview_publish_ms	vision	预览消息发布	vision	BLOCKED	注册或专项未获独立参照	未见有效值	statistics.tsv、timing.json、batch.tsv	保存完整输入、成功和丢弃账本以及帧号、阶段跨度、配置，按同一帧重算。
+vision.deadline_miss_rate	vision	截止期违约率	vision	BLOCKED	注册或专项未获独立参照	不可测或未配置	browser-motion.json、timing.json	保存完整输入、成功和丢弃账本以及帧号、阶段跨度、配置，按同一帧重算。
+planning.astar_ms	planning	A* 搜索	planning	BLOCKED	注册或专项未获独立参照	未见有效值	statistics.tsv、timing.json、batch.tsv	保留任务与规划调用编号、起止、路径和到达反馈，区分规划成功与执行结果。
+planning.path_generation_ms	planning	路径生成与简化	planning	BLOCKED	注册或专项未获独立参照	未见有效值	statistics.tsv、timing.json、batch.tsv	保留任务与规划调用编号、起止、路径和到达反馈，区分规划成功与执行结果。
+planning.replan_wait_ms	planning	重新规划等待	planning	BLOCKED	注册或专项未获独立参照	未见有效值	statistics.tsv、timing.json、batch.tsv	保留任务与规划调用编号、起止、路径和到达反馈，区分规划成功与执行结果。
+control.scheduling_delay_ms	control	调度延迟	control	BLOCKED	注册或专项未获独立参照	不可测或未配置	browser-motion.json、timing.json	同一控制实例记录释放、目标周期、实际起止和绝对截止，覆盖正负误差。
+control.response_ms	control	响应时间	control	BLOCKED	注册或专项未获独立参照	不可测或未配置	browser-motion.json、timing.json	同一控制实例记录释放、目标周期、实际起止和绝对截止，覆盖正负误差。
+control.deadline_miss	control	截止期违约	control	BLOCKED	注册或专项未获独立参照	不可测或未配置	browser-motion.json、timing.json	同一控制实例记录释放、目标周期、实际起止和绝对截止，覆盖正负误差。
+control.deadline_miss_count	control	超期次数	control	BLOCKED	注册或专项未获独立参照	不可测或未配置	browser-motion.json、timing.json	同一控制实例记录释放、目标周期、实际起止和绝对截止，覆盖正负误差。
+control.consecutive_misses	control	连续超期次数	control	BLOCKED	注册或专项未获独立参照	不可测或未配置	browser-motion.json、timing.json	同一控制实例记录释放、目标周期、实际起止和绝对截止，覆盖正负误差。
+control.deadline_miss_rate	control	截止期违约率	control	BLOCKED	注册或专项未获独立参照	不可测或未配置	browser-motion.json、timing.json	同一控制实例记录释放、目标周期、实际起止和绝对截止，覆盖正负误差。
+actuation.command_to_feedback_ms	actuation	命令至首次反馈	actuation	BLOCKED	注册或专项未获独立参照	物理停车反馈未接入	odom.json	需要同一因果编号、指令和独立反馈。仅凭命令或仿真不得判真实停车。
+actuation.obstacle_to_stop_ms	actuation	障碍事件至确认停车	actuation	BLOCKED	注册或专项未获独立参照	物理停车反馈未接入	odom.json	需要同一因果编号、指令和独立反馈。仅凭命令或仿真不得判真实停车。
+actuation.brake_decision_to_command_ms	actuation	制动决策至发布返回	actuation	BLOCKED	注册或专项未获独立参照	物理停车反馈未接入	odom.json	需要同一因果编号、指令和独立反馈。仅凭命令或仿真不得判真实停车。
+actuation.command_to_zero_velocity_ms	actuation	命令至持续零速确认	actuation	BLOCKED	注册或专项未获独立参照	物理停车反馈未接入	odom.json	需要同一因果编号、指令和独立反馈。仅凭命令或仿真不得判真实停车。
+tracing.processing_ms	tracing	服务端处理耗时	tracing	BLOCKED	注册或专项未获独立参照	未见有效值	registry.tsv、drivers.tsv	独立记录生产、发送和服务接收计数，含队列溢出、丢弃与数据库提交时刻。
+tracing.write_ms	tracing	数据库事务耗时	tracing	BLOCKED	注册或专项未获独立参照	未见有效值	registry.tsv、drivers.tsv	独立记录生产、发送和服务接收计数，含队列溢出、丢弃与数据库提交时刻。
+tracing.dropped	tracing	追踪事件丢失	tracing	BLOCKED	注册或专项未获独立参照	未见有效值	registry.tsv、drivers.tsv	独立记录生产、发送和服务接收计数，含队列溢出、丢弃与数据库提交时刻。
+tracing.depth	tracing	追踪缓冲区占用	tracing	BLOCKED	注册或专项未获独立参照	未见有效值	registry.tsv、drivers.tsv	独立记录生产、发送和服务接收计数，含队列溢出、丢弃与数据库提交时刻。
+tracing.drop_rate	tracing	追踪事件丢失率	tracing	BLOCKED	注册或专项未获独立参照	未见有效值	registry.tsv、drivers.tsv	独立记录生产、发送和服务接收计数，含队列溢出、丢弃与数据库提交时刻。
+raw.agent.recovery_ms	原始详情	agent.recovery_ms	agent	BLOCKED	原始路径未获独立参照	公开数据包 null	archive.tsv、http.json	用独立接收日志、Agent 自身进程和状态变化核对操作时间与缺测处理。
+raw.hardware.driver_faults	原始详情	hardware.driver_faults	hardware	BLOCKED	原始路径未获独立参照	公开数据包 null	archive.tsv、http.json	同时保存驱动原始值与采样权限，分别核对忙闲、热区和缺失路径。
+raw.hardware.gpu.reason	原始详情	hardware.gpu.reason	hardware	BLOCKED	原始路径未获独立参照	公开数据包 null	archive.tsv、http.json	同时保存驱动原始值与采样权限，分别核对忙闲、热区和缺失路径。
+raw.hardware.npu.reason	原始详情	hardware.npu.reason	hardware	BLOCKED	原始路径未获独立参照	公开数据包 null	archive.tsv、http.json	同时保存驱动原始值与采样权限，分别核对忙闲、热区和缺失路径。
+raw.hardware.npu.vendor_core_load	原始详情	hardware.npu.vendor_core_load	hardware	BLOCKED	原始路径未获独立参照	公开数据包 null	archive.tsv、http.json	同时保存驱动原始值与采样权限，分别核对忙闲、热区和缺失路径。
+raw.processes[].io.read_bytes	原始详情	processes[].io.read_bytes	agent	BLOCKED	原始路径未获独立参照	公开数据包 null	archive.tsv、http.json	用独立接收日志、Agent 自身进程和状态变化核对操作时间与缺测处理。
+raw.processes[].io.write_bytes	原始详情	processes[].io.write_bytes	agent	BLOCKED	原始路径未获独立参照	公开数据包 null	archive.tsv、http.json	用独立接收日志、Agent 自身进程和状态变化核对操作时间与缺测处理。
+raw.ros.rates./robot_vision/results.backlog	原始详情	ros.rates./robot_vision/results.backlog	observer	BLOCKED	原始路径未获独立参照	公开数据包 null	archive.tsv、http.json	隔离域同时记录端点、订阅回调和源信息，覆盖断流与恢复。涉及实车状态须有独立反馈。
+raw.ros.rates./robot_vision/results.callback_wait_ms	原始详情	ros.rates./robot_vision/results.callback_wait_ms	observer	BLOCKED	原始路径未获独立参照	公开数据包 null	archive.tsv、http.json	隔离域同时记录端点、订阅回调和源信息，覆盖断流与恢复。涉及实车状态须有独立反馈。
+raw.ros.rates./robot_vision/results.data_age_ms	原始详情	ros.rates./robot_vision/results.data_age_ms	observer	BLOCKED	原始路径未获独立参照	公开数据包 null	archive.tsv、http.json	隔离域同时记录端点、订阅回调和源信息，覆盖断流与恢复。涉及实车状态须有独立反馈。
+raw.ros.rates./robot_vision/results.decode_error	原始详情	ros.rates./robot_vision/results.decode_error	observer	BLOCKED	原始路径未获独立参照	公开数据包 null	archive.tsv、http.json	隔离域同时记录端点、订阅回调和源信息，覆盖断流与恢复。涉及实车状态须有独立反馈。
+raw.ros.rates./robot_vision/results.error_ms	原始详情	ros.rates./robot_vision/results.error_ms	observer	BLOCKED	原始路径未获独立参照	公开数据包 null	archive.tsv、http.json	隔离域同时记录端点、订阅回调和源信息，覆盖断流与恢复。涉及实车状态须有独立反馈。
+raw.ros.rates./rosout.backlog	原始详情	ros.rates./rosout.backlog	observer	BLOCKED	原始路径未获独立参照	公开数据包 null	archive.tsv、http.json	隔离域同时记录端点、订阅回调和源信息，覆盖断流与恢复。涉及实车状态须有独立反馈。
+raw.ros.rates./rosout.callback_wait_ms	原始详情	ros.rates./rosout.callback_wait_ms	observer	BLOCKED	原始路径未获独立参照	公开数据包 null	archive.tsv、http.json	隔离域同时记录端点、订阅回调和源信息，覆盖断流与恢复。涉及实车状态须有独立反馈。
+raw.ros.rates./rosout.data_age_ms	原始详情	ros.rates./rosout.data_age_ms	observer	BLOCKED	原始路径未获独立参照	公开数据包 null	archive.tsv、http.json	隔离域同时记录端点、订阅回调和源信息，覆盖断流与恢复。涉及实车状态须有独立反馈。
+raw.ros.rates./rosout.decode_error	原始详情	ros.rates./rosout.decode_error	observer	BLOCKED	原始路径未获独立参照	公开数据包 null	archive.tsv、http.json	隔离域同时记录端点、订阅回调和源信息，覆盖断流与恢复。涉及实车状态须有独立反馈。
+raw.ros.rates./rosout.error_ms	原始详情	ros.rates./rosout.error_ms	observer	BLOCKED	原始路径未获独立参照	公开数据包 null	archive.tsv、http.json	隔离域同时记录端点、订阅回调和源信息，覆盖断流与恢复。涉及实车状态须有独立反馈。
+raw.ros.rates./rosout.frame	原始详情	ros.rates./rosout.frame	observer	BLOCKED	原始路径未获独立参照	公开数据包 null	archive.tsv、http.json	隔离域同时记录端点、订阅回调和源信息，覆盖断流与恢复。涉及实车状态须有独立反馈。
+raw.ros.rates./rosout.header_hz	原始详情	ros.rates./rosout.header_hz	observer	BLOCKED	原始路径未获独立参照	公开数据包 null	archive.tsv、http.json	隔离域同时记录端点、订阅回调和源信息，覆盖断流与恢复。涉及实车状态须有独立反馈。
+raw.ros.rates./rosout.hz	原始详情	ros.rates./rosout.hz	observer	BLOCKED	原始路径未获独立参照	公开数据包 null	archive.tsv、http.json	隔离域同时记录端点、订阅回调和源信息，覆盖断流与恢复。涉及实车状态须有独立反馈。
+raw.ros.rates./rosout.prepare_to_callback_ms	原始详情	ros.rates./rosout.prepare_to_callback_ms	observer	BLOCKED	原始路径未获独立参照	公开数据包 null	archive.tsv、http.json	隔离域同时记录端点、订阅回调和源信息，覆盖断流与恢复。涉及实车状态须有独立反馈。
+raw.ros.rates./rosout.sequence_gap	原始详情	ros.rates./rosout.sequence_gap	observer	BLOCKED	原始路径未获独立参照	公开数据包 null	archive.tsv、http.json	隔离域同时记录端点、订阅回调和源信息，覆盖断流与恢复。涉及实车状态须有独立反馈。
+raw.ros.rates./rosout.source_stamp_ns	原始详情	ros.rates./rosout.source_stamp_ns	observer	BLOCKED	原始路径未获独立参照	公开数据包 null	archive.tsv、http.json	隔离域同时记录端点、订阅回调和源信息，覆盖断流与恢复。涉及实车状态须有独立反馈。
+raw.ros.scan	原始详情	ros.scan	observer	BLOCKED	原始路径未获独立参照	公开数据包 null	archive.tsv、http.json	隔离域同时记录端点、订阅回调和源信息，覆盖断流与恢复。涉及实车状态须有独立反馈。
+raw.system.cores[].throttle_count	原始详情	system.cores[].throttle_count	system	BLOCKED	原始路径未获独立参照	公开数据包 null	archive.tsv、http.json	同步读取 /proc/stat、meminfo、相应 sysfs 及在线核心集合，区分首读和缺项。
+service.clock	ROS2与机器人	跨设备单向时延	ros	BLOCKED	注册或专项未获独立参照	本机发布至回调	receipt.tsv	在两个独立且已同步的端上保存同一消息的发布、到达、回调时间和误差界。

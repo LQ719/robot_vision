@@ -207,7 +207,9 @@ def case_correlation(p, url):
     d = profile(p, url, context="resource")
     assert len(set(x["tid"] for x in d["lanes"])) > 1
     expect(p.locator(".threads rect")).to_have_count(len(d["lanes"]))
-    assert any(x["npu"] is not None and x["cpu"] is not None for x in d["resources"])
+    # The original RK3576 archives have only an unverified devfreq value.
+    assert any(x["cpu"] is not None for x in d["resources"])
+    assert all(x["npu"] is None for x in d["resources"])
     p.locator(".profile-trend svg").hover()
     assert p.locator(".profile-view .tooltip:visible").count() >= 3
     tab(p, 7)

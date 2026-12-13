@@ -1,0 +1,101 @@
+{
+  "elapsed_s": 97.87361099100019,
+  "samples": 196,
+  "missing": 1,
+  "loss": 0.005076142131979695,
+  "valid": 190,
+  "dom_samples": 180,
+  "errors": [
+    36,
+    55,
+    59,
+    70,
+    72,
+    74
+  ],
+  "model_sha256": "dcd13f14741074625ffbedd7829eaceede3d3faab6cd6a333be616829ac2d197",
+  "udp_echo": 748,
+  "connections": 2,
+  "max_reconnects": 1,
+  "cut_clear": 4,
+  "recovered": 101,
+  "max_rss_kib": 4404,
+  "agent_cpu_one_core_pct": 5.118846591305072,
+  "mean_collect_ms": 22.898816219387754,
+  "p95_collect_ms": 49.076129,
+  "peak_c": 48.999,
+  "min_available_kib": 1826852,
+  "phases": {
+    "idle": {
+      "samples": 16,
+      "calls": 0,
+      "max0": 0,
+      "max1": 0
+    },
+    "core0": {
+      "samples": 18,
+      "calls": 285,
+      "max0": 36,
+      "max1": 0
+    },
+    "drain": {
+      "samples": 13,
+      "calls": 0,
+      "max0": 37,
+      "max1": 0
+    },
+    "core1": {
+      "samples": 18,
+      "calls": 268,
+      "max0": 0,
+      "max1": 36
+    },
+    "cool": {
+      "samples": 14,
+      "calls": 0,
+      "max0": 0,
+      "max1": 31
+    },
+    "cpu_udp": {
+      "samples": 14,
+      "calls": 0,
+      "max0": 0,
+      "max1": 0
+    },
+    "before": {
+      "samples": 18,
+      "calls": 0,
+      "max0": 0,
+      "max1": 0
+    },
+    "cut": {
+      "samples": 10,
+      "calls": 0,
+      "max0": 0,
+      "max1": 0
+    },
+    "recover": {
+      "samples": 70,
+      "calls": 0,
+      "max0": 0,
+      "max1": 0
+    }
+  },
+  "median_abs_errors": {
+    "cpu0": 0.9887715770068741,
+    "cpu1": 1.049787076613061,
+    "cpu2": 1.0906480721903202,
+    "cpu3": 1.0387266017518106,
+    "cpu4": 0.47154731457800825,
+    "cpu5": 0.3394945786732717,
+    "cpu6": 0.4361259655377312,
+    "cpu7": 0.2285921625544307,
+    "process": 1.0284470115532542,
+    "main_thread": 0.09911460594935462,
+    "rx_drops": 0.0,
+    "rx_Bps": 2163.8302340690643,
+    "tx_drops": 0.0,
+    "tx_Bps": 2163.8302340690643
+  },
+  "rate_recalc_max_error": 0.0
+}

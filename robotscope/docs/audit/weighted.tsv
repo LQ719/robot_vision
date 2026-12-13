@@ -1,0 +1,37 @@
+库	指标	复算权重ms	API权重ms	复算均值	API均值	一致
+motion	cpu	32001	32001.0	14.827868829150354	14.827868829150354	True
+motion	mem	33001	33001.0	36.77072712714143	36.77072712714143	True
+motion	npu	33001	33001.0	100.0	100.0	True
+motion	gpu	33001	33001.0	0.0	0.0	True
+motion	rtt	33001	33001.0	3.2423562922335685	3.2423562922335685	True
+motion	collect	33001	33001.0	13.30366967804006	13.30366967804006	True
+motion	available	33001	33001.0	2582422547.8277626	2582422547.8277626	True
+motion	drops	33001	33001.0	0.0	0.0	True
+motion	/robot_vision/results inference_ms	0	0.0	—	—	True
+motion	/robot_vision/results detection_fps	0	0.0	—	—	True
+motion	/robot_vision/results local_arrival_to_result_ms	0	0.0	—	—	True
+motion	/vision/performance inference_ms	0	0.0	—	—	True
+vision-long	cpu	13001	13001.0	24.476692124760735	24.476692124760735	True
+vision-long	mem	14001	14001.0	40.392940441685646	40.392940441685646	True
+vision-long	npu	14001	14001.0	100.0	100.0	True
+vision-long	gpu	14001	14001.0	0.0	0.0	True
+vision-long	rtt	13001	13001.0	4.157064841166064	4.157064841166064	True
+vision-long	collect	14001	14001.0	17.012360721162775	17.012360721162775	True
+vision-long	available	14001	14001.0	2434483390.6698093	2434483390.6698093	True
+vision-long	drops	14001	14001.0	0.0	0.0	True
+vision-long	/robot_vision/results inference_ms	9001	9001.0	38.99653482946339	38.99653482946339	True
+vision-long	/robot_vision/results detection_fps	9001	9001.0	8.020007776913676	8.020007776913676	True
+vision-long	/robot_vision/results local_arrival_to_result_ms	9001	9001.0	120.81049772247529	120.81049772247529	True
+vision-long	/vision/performance inference_ms	0	0.0	—	—	True
+vision	cpu	8000	8000.0	21.923106662967356	21.923106662967356	True
+vision	mem	9001	9001.0	41.791047334770056	41.791047334770056	True
+vision	npu	9001	9001.0	100.0	100.0	True
+vision	gpu	9001	9001.0	0.0	0.0	True
+vision	rtt	8000	8000.0	1.24925	1.24925	True
+vision	collect	9001	9001.0	17.513166578935675	17.513166578935675	True
+vision	available	9001	9001.0	2377381630.6632595	2377381630.6632595	True
+vision	drops	9001	9001.0	0.0	0.0	True
+vision	/robot_vision/results inference_ms	4000	4000.0	44.3840675	44.3840675	True
+vision	/robot_vision/results detection_fps	4000	4000.0	8.05499	8.05499	True
+vision	/robot_vision/results local_arrival_to_result_ms	4000	4000.0	121.7296475	121.7296475	True
+vision	/vision/performance inference_ms	0	0.0	—	—	True

@@ -108,7 +108,7 @@ export function experiments(root, actions, tab) {
     parent.append(
       button(label, () =>
         saveJson("robotscope-analysis.json", {
-          product: "RobotScope 3.0",
+          product: "RobotScope 3.1",
           generated_utc: new Date().toISOString(),
           ...doc,
         }),
@@ -166,13 +166,15 @@ export function experiments(root, actions, tab) {
         );
         if (S.mission) {
           const d = await api("mission", { id: S.mission }, sig);
-          if (!disposed)
-            for (const f of d.files)
-              download(
-                m,
-                f.name,
-                asset("mission-asset", { id: d.id, kind: f.id, download: 1 }),
-              );
+          if (disposed) return;
+          if (S.status.public_archive)
+            note(m, "仅提供已审核的附件。其余任务文件与原始日志未公开。");
+          for (const f of d?.files ?? [])
+            download(
+              m,
+              f.name,
+              asset("mission-asset", { id: d.id, kind: f.id, download: 1 }),
+            );
         }
       } else if (tab === "training") {
         const [rows, test] = await Promise.all([

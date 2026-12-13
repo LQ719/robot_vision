@@ -1,3 +1,4 @@
+import { npuDetails } from "../core/quality.js";
 import { S } from "../core/store.js";
 import {
   fmt,
@@ -366,14 +367,14 @@ function vision(root, bag, actions) {
       draw(current);
     });
   head.firstChild.append(chooser);
-  if (["2.1", "3.0"].includes(S.status.version))
+  if (["2.1", "3.0", "3.1"].includes(S.status.version))
     head.firstChild.append(
-      button(
-        "查看同帧图像与空间证据",
-        () => actions.navigate("vision"),
-        "link",
-      ),
+      button("查看独立任务归档", () => actions.navigate("vision"), "link"),
     );
+  note(
+    head,
+    "当前结果未提供可核验的设备、会话、任务与 Trace 同帧锚点，暂无同帧图像证据。",
+  );
   const info = kv(head),
     fps = plot(panel(root, "输入与检测输出", 6), { unit: "FPS" }),
     lat = plot(panel(root, "推理延迟", 6), { unit: "ms" });
@@ -494,6 +495,14 @@ function navigation(root) {
       ],
     ]);
     motion([
+      [
+        "里程计状态",
+        c.data.ros.rates?.["/odom"]?.timeout
+          ? "数据过期，无法确认运动或停车"
+          : valid(o.x)
+            ? "已收到位姿"
+            : "未采集",
+      ],
       ["位置 x / y", fmt(o.x) + " / " + fmt(o.y) + " m"],
       ["线速度", fmt(o.linear, 3) + " m/s"],
       ["角速度", fmt(o.angular, 3) + " rad/s"],
@@ -509,7 +518,7 @@ function navigation(root) {
       ["停车反馈", d.stop_feedback || "未收到反馈"],
       [
         "里程计静止核验",
-        d.stopped_verified == null
+        c.data.ros.rates?.["/odom"]?.timeout || d.stopped_verified == null
           ? "未知"
           : d.stopped_verified
             ? "里程计核验静止"
@@ -584,12 +593,14 @@ function hardware(root, bag) {
           v.name,
           fmt(v.load_pct),
           fmt(scale(v.hz, 1e6)),
-          v.source,
-          v.reason ? reasonText(v.reason) + " · " + v.reason : "已读取",
+          v.load_source || v.source,
+          v.reason || (valid(v.load_pct) ? "已读取" : "未采集"),
         ];
       }),
     );
     readings([
+      ...npuDetails(h.npu, c.live),
+      ["调频原文（仅诊断）", h.npu?.devfreq_raw || "未记录"],
       [
         "NPU 厂商逐核原始读数",
         h.npu?.vendor_core_load || h.npu?.vendor_reason || "未采集",

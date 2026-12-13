@@ -4,7 +4,9 @@
 
 用桌面浏览器直接打开，无需安装 ROS 2 或连接开发板。点击「起点」再「播放」可以回看 RK3576 的通信记录。点击「定位最慢帧」对比第 30 帧与中位帧，查看这次约 231 ms 的视觉处理里，图像排队占了多少时间。[回放数据与离线使用说明](robotscope/showcase/README.md)
 
-RobotScope V3.0 支持从系统负载追到单帧视觉结果、ROS 2 回调、规划任务和控制周期。打开“性能分析 → 全链路时延分析”，选中趋势上的异常点，可核对同帧瀑布、相邻资源快照和故障证据。[启动与使用](robotscope/README.md) · [架构](robotscope/docs/v3_architecture.md) · [板端测量与验收范围](robotscope/docs/v3_acceptance_report.md)
+工作区的 [RobotScope V3.1 数据准确性修复](robotscope/docs/DATA_ACCURACY_REMEDIATION.md) 已生成两份独立离线回放，尚未部署到上述网址。旧片段的 NPU 调频读数无法还原为真实忙碌率。新片段的[实机分核读数](robotscope/docs/v3.1/public/npu.png)与[复现方法](robotscope/docs/v3.1/runbook.md)可供核对。
+
+RobotScope 支持从系统负载追到单帧视觉结果、ROS 2 回调、规划任务和控制周期。打开“性能分析 → 全链路时延分析”，选中趋势上的异常点，可核对同帧瀑布、相邻资源快照和故障证据。[启动与使用](robotscope/README.md) · [架构](robotscope/docs/v3_architecture.md) · [板端测量与验收范围](robotscope/docs/v3_acceptance_report.md)
 
 默认探索入口支持异步 YOLO 识别、跨视角物体计数、RViz 语义标记和返航后的房间总结图。[运行、图片位置与板端实测](ros2_ws/src/autonomous_exploration/docs/room-semantics.md)
 

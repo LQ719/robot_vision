@@ -1,0 +1,6 @@
+Traceback (most recent call last):
+  File "/home/cat/robot_vision/robotscope/tests/v31/legacy.py", line 39, in <module>
+    if __name__=="__main__":main()
+  File "/home/cat/robot_vision/robotscope/tests/v31/legacy.py", line 26, in main
+    assert measurements(d).get("npu") is None,name
+AssertionError: motion.sqlite

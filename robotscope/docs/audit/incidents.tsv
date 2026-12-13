@@ -1,0 +1,8 @@
+库	编号	状态	记录数	前窗ms	后窗ms	API前窗ms	API后窗ms	一致	非负有序
+field	1	complete	91	59993	29990	59993	29990	True	True
+field	2	complete	111	59004	30000	59004	30000	True	True
+field	3	complete	111	59999	29004	59999	29004	True	True
+field	4	complete	91	59992	30000	59992	30000	True	True
+field	5	complete	90	59991	29013	59991	29013	True	True
+field	6	complete	90	59913	29055	59913	29055	True	True
+selfcheck	1	complete	91	60000	29992	60000	29992	True	True

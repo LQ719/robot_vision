@@ -1,0 +1,65 @@
+{
+  "sha256": "7e5614fbe3cbc24dca2985f8db6eaacb1fef7e9231db1ef3f326726da6bd539c",
+  "git_pages_same": true,
+  "derived_receipt": [
+    43,
+    43
+  ],
+  "events": 40,
+  "events_match": true,
+  "ranges": 55,
+  "latest_sample_seq": 10,
+  "time_edges": [
+    1797131370172,
+    1797131370172,
+    1797131378490,
+    1797131378490
+  ],
+  "scopes": 1,
+  "hidden_key_count": 0,
+  "mission": {
+    "task": "completed-1796965368311312355-2418",
+    "link": {},
+    "kind": "final_snapshot",
+    "fixture": false,
+    "frames": 7025,
+    "distinct": 7025,
+    "ordered": true,
+    "detections": {
+      "cardboard_box": 1458,
+      "bottle": 527,
+      "chair": 879,
+      "table": 1217,
+      "cabinet": 262
+    },
+    "total_boxes": 4343,
+    "objects": {
+      "cardboard_box": 4,
+      "bottle": 2,
+      "table": 2,
+      "chair": 2,
+      "cabinet": 1
+    },
+    "classes_match": true,
+    "issues": {},
+    "missing_assets": [
+      "objects",
+      "metrics",
+      "track",
+      "parameters"
+    ],
+    "topology": [
+      15,
+      24
+    ],
+    "motion": [
+      2786,
+      118.7287521250412,
+      118.7287521250412,
+      118.72875212504152,
+      0.030976783246909622,
+      0.030976783246909622
+    ],
+    "time_sim_s": 1563.469298
+  }
+}

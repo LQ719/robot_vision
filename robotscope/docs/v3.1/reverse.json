@@ -1,0 +1,48 @@
+{
+  "baseline_files": 112,
+  "pages": 20,
+  "ledger": 959,
+  "formerly": 945,
+  "previous_visible": 631,
+  "visible": 645,
+  "status": {
+    "PASS": 404,
+    "BLOCKED": 242,
+    "SUSPICIOUS": 4,
+    "LIMITATION": 309
+  },
+  "visible_status": {
+    "LIMITATION": 126,
+    "BLOCKED": 180,
+    "PASS": 337,
+    "SUSPICIOUS": 2
+  },
+  "comparable_status": {
+    "LIMITATION": 307,
+    "BLOCKED": 242,
+    "PASS": 392,
+    "SUSPICIOUS": 4
+  },
+  "comparable_visible_status": {
+    "LIMITATION": 124,
+    "BLOCKED": 180,
+    "PASS": 325,
+    "SUSPICIOUS": 2
+  },
+  "previous_blocked": 276,
+  "previous_visible_blocked": 212,
+  "outstanding": 242,
+  "reduced": 34,
+  "reduced_visible": 32,
+  "source_occurrences": 8802,
+  "conditional_prior": 281,
+  "conditional": 285,
+  "rendered_controls": 5018,
+  "unmapped_metric_names": 0,
+  "registered": 107,
+  "issues": {
+    "FIXED_VERIFIED": 19,
+    "LIMITATION": 6,
+    "BLOCKED": 1
+  }
+}

@@ -1,0 +1,29 @@
+数据族	原始来源	采集位置	协议	存储	服务	接口	统计窗和时钟	有效性和缺失
+system	/proc/stat、meminfo、pressure、loadavg、uptime	src/collectors/system.cpp:13	data.system	records.payload	server/observations.py:350	window.records[].data.system	按 interval_ms 采样，差分用相邻节拍或 mono_ms，历史以接收时间筛选	首次差分及不可读计数为空，零有效
+disk	/proc/diskstats、statvfs(配置路径)	src/collectors/system.cpp:83	data.system.disks、filesystem	records.payload	server/observations.py:28	window.records[].data.system	每采样，累计从内核启动或设备注册算	无读数为空，趋势要求同启动连续采样
+hardware	devfreq、thermal、debugfs	adapters/rk3576/hardware.cpp:13	data.hardware	records.payload	server/observations.py:350	window.records[].data.hardware	每 hardware_every 次，驱动窗口独立，拓扑 30 s	缺失或不可读为 null 和 reason，分核有单独原因，旧值见 A07
+process	/proc/PID/{stat,io,fd,status,schedstat}	src/collectors/process.cpp:132	data.processes[]	records.payload	server/observations.py:389	window.records[].data.processes / lifecycles	相邻 mono_ms，同 PID 和 start_ticks	首读 CPU 为空，权限和部分扫描需看状态
+thread	/proc/PID/task/TID/{stat,status,schedstat,sched}	src/collectors/process.cpp:292	data.processes[].tasks[]	records.payload	server/correlation.py:141	window.records[].data.processes / traces.evidence	同进程同 TID 和启动标识，累计为线程生存期	首读空，可选深度及 schedstats 未开时缺失
+agent	采集循环、发送队列、心跳和自进程	src/core/agent.cpp:125	data.agent、processes[]	records.payload	server/correlation.py:9	window.records[].data.agent / profile.resources	每次唤醒，采集侧单调时钟，累计自启动	无 Pong 为空，进程未选为缺测
+transport	/proc/net/dev、链路元数据和 RSCP Ping/Pong	src/collectors/network.cpp:12	data.network.interfaces[]、agent	records.payload	server/observations.py:350	window.records[].data.network / summary	相邻有效采样实际 mono_ms，图用接收时间	新接口、回退、缺项为空，不代表 DDS
+observer	ROS 2 订阅、图端点、回调	adapters/ros2/adapter.py:92	data.ros	records.payload	server/observations.py:350	window.records[].data.ros	最新快照，最多 32 次到达，推理滚动 120 次，接收单调钟	超过 4 s 的快照无效，单话题 timeout 另判，见 A22
+ros	Observer.accept 与发布跨度	adapters/ros2/adapter.py:92	batch.spans[].attributes 或起止 ns	spans.payload	server/traces.py:137	profile.groups[].stats / traces.spans	按回调单调 ns，趋势 received_ms，跨端需要时钟质量	无父段、时钟证据或积压测量为 null
+vision	图像进入本机至发布返回	../vision/frame_trace.py:37	batch.spans[]	spans.payload	server/profiler.py:54	profile.groups[].stats / traces.spans	每已埋点帧，按实例、进程、模型、后端、话题和运行分组	只含已形成埋点的帧，首 FPS 空，链缺失另判
+planning	探索工作线程与规划执行埋点	../ros2_ws/src/autonomous_exploration/src/profile.cpp:1	batch.spans[]	spans.payload	server/profiler.py:54	profile.groups[].stats / traces.spans	按每次调用，单调 ns，接收时间选窗	未执行阶段无样本，成功不代表到达
+control	回调和周期相邻起点	include/robotscope/realtime.hpp:5	batch.spans[]	spans.payload	server/correlation.py:70	profile.groups[].stats / profile.control	按进程和周期，单调 ns，接收时间选窗	首周期无相邻差，无 release/deadline 不构造
+actuation	命令与独立底盘反馈	server/motion.py:1	反馈事件、时间戳	无实车归档	server/motion.py:1	仅注册或夹具，未证实实车字段	按命令及同一时钟域	无反馈时不可推断停车
+tracing	接收批次、服务处理及事务	server/hub.py:24	batch.dropped、depth 及服务计时	records.payload.monitor 或服务状态	server/history.py:299	profile.resources / status	每批或上次事务，非本帧写入时间	不可见时无值，生产、接收和抽样分开
+event	设备和观察器事件、服务告警	server/hub.py:63	data.events[]	events / records.payload	server/query.py:239	events[]	接收墙钟，设备实例和筛选范围	限量分页，正文可被隐去
+incident	事件、前后录制、登记产物	server/recorder.py:1	触发事件和同实例样本	incidents / incident_records / artifacts	server/query.py:22	incidents / incident / artifacts	触发点前后按接收单调钟及存档边界	缺失、截断与未公开均不能说明无故障
+history	同会话记录和窗口	server/history.py:253	RSCP sample	records / sessions	server/observations.py:449	sessions / summary / distribution	全会话或接收时间闭区间，权重用相邻单调钟	无效不入分母，分布缺失计数另列
+latency	阶段、事件、预算和资源	src/transport/receiver.cpp:24	RSCP Trace 批次	spans.payload / records	server/profiler.py:142	profile / traces / trace-minutes	单调时长，接收墙钟范围，完整组先统计再抽稀	无预算不计算超限，小样本不能稳定估尾
+mission	任务目录 summary、topology、地图、轨迹、objects、detections	server/missions.py:1	无，读取独立文件	文件归档	server/missions.py:278	mission / detections	按任务和仿真源戳，独立最终快照	无真值时覆盖率空，禁止借用其他任务
+lab	docs/evidence/lab/*.json	server/experiments.py:94	无，实验文件	实验归档	server/experiments.py:97	lab.groups[].raw、metrics、stats	每个实验各自的组和统计窗	缺测不补，模拟与设备实验分开
+training	validation/public-train/train	server/experiments.py:10	无，训练 CSV、测试 JSON	训练文件	server/experiments.py:79	experiment(training)	每 epoch 或独立测试集，按类别	原始标签和预测未复验
+performance	validation/robotscope	server/experiments.py:10	无，基准文件	性能归档	server/experiments.py:79	experiment(bench)	按基准轮次和预热设置	缺少原始运行时不可验证硬件真实性
+patrol	validation/patrol/mission	server/experiments.py:10	无，巡检报告	巡检归档	server/experiments.py:79	experiment(patrol)	各段仿真时间和外墙钟分开	缺实车真值
+algorithm	ros2_ws/src/autonomous_exploration/docs/validation	server/experiments.py:10	无，场景 CSV 和 JSON	试验归档	server/experiments.py:79	experiment(algorithm)	按场景、版本和该次回放	缺独立真值或分母时不判
+reports	只读文件清单与下载	server/experiments.py:51	无，资产索引	项目文件	showcase/build.py:218	experiments / mission.files / assets	文件时间或单次打包	不在白名单的资产不可用
+collection	配置文件及采集目录	server/collection_view.py:1	采集清单、可选录制	采集归档	showcase/build.py:159	collection	每次录制，公开环境来自临时目录	无录制和未配置需分开
+settings	设备 metadata 及当前服务配置	src/collectors/system.cpp:107	data.metadata / 服务配置	records.payload / 当前服务	server/app.py:163	status / devices	归档与当前服务独立	脱敏字段不可推断
+shared	共享导航、提示和动态结果	dashboard/app.js:64	依当前组件	多源，见引用位置	server/query.py:97	依调用位置	回放按光标，实时按在线范围	条件分支缺输入时不能判定

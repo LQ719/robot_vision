@@ -153,6 +153,7 @@ export function history(root, actions) {
   }
   async function analyze() {
     request?.abort();
+    results([]);
     request = new AbortController();
     const signal = request.signal;
     if (!a.value) return;
@@ -196,11 +197,19 @@ export function history(root, actions) {
               collect: ["采集耗时", "ms"],
               drops: ["累计队列丢弃", "个"],
               gpu: ["GPU 驱动", "%"],
-              npu: ["NPU 驱动", "%"],
+              npu: ["NPU 平均核心", "%"],
             };
             const [name, unit, div = 1] = labels[k] || [
               k,
-              k.endsWith("_fps") ? "FPS" : "ms",
+              k.endsWith(" queue_length")
+                ? "帧"
+                : k.endsWith(" local_dropped")
+                  ? "帧，累计计数快照"
+                  : k.endsWith("_fps")
+                    ? "FPS"
+                    : k.endsWith("_ms")
+                      ? "ms"
+                      : "量纲未知",
             ];
             rows.push([
               ...first,
@@ -240,7 +249,10 @@ export function history(root, actions) {
         );
       }
     } catch (e) {
-      if (!signal.aborted) set(status, e.message);
+      if (!signal.aborted) {
+        results([]);
+        set(status, "请求失败，未保留旧统计 · " + e.message);
+      }
     } finally {
       if (!signal.aborted) go.disabled = false;
     }

@@ -1,0 +1,12 @@
+fixture 100@950000000Hz npu=100 gpu=100
+fixture 0@300000000Hz npu=0 gpu=0
+fixture 1: 93% npu=1 gpu=1
+fixture 30.8% npu=30 gpu=30
+fixture -1% npu=null gpu=null
+fixture 101 npu=null gpu=null
+fixture 950000000 npu=null gpu=null
+fixture Core0: 93% npu=null gpu=null
+fixture  npu=null gpu=null
+fixture "npuA" "npuB" -> {"hz":400000000,"load_pct":4,"name":"npuB","reason":null,"source":"npuB","vendor_core_load":null,"vendor_reason":"debugfs rknpu/load missing or unreadable"}
+fixture "npuB" "npuA" -> {"hz":950000000,"load_pct":75,"name":"npuA","reason":null,"source":"npuA","vendor_core_load":null,"vendor_reason":"debugfs rknpu/load missing or unreadable"}
+fixture unreadable last -> {"hz":950000000,"load_pct":null,"name":"npuA","reason":"driver field missing or unreadable","source":"npuA","vendor_core_load":null,"vendor_reason":"debugfs rknpu/load missing or unreadable"}

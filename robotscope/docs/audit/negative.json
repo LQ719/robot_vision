@@ -1,0 +1,31 @@
+{
+  "offset_before_first_ms": 440,
+  "before_first": [
+    "—",
+    "—",
+    "—",
+    "—",
+    "—",
+    "—"
+  ],
+  "mission_target": [
+    "vision",
+    true
+  ],
+  "before_503": 16,
+  "after_503": 16,
+  "old_cpu_after_failure": true,
+  "notice": true,
+  "requests": {
+    "status": 1,
+    "missions": 1,
+    "metrics": 1,
+    "sessions": 2,
+    "devices": 2,
+    "timeline": 1,
+    "window": 1,
+    "events": 2,
+    "incidents": 2,
+    "summary": 2
+  }
+}

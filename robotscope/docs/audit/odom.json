@@ -1,0 +1,13 @@
+{
+  "fixture": true,
+  "timeout": true,
+  "age_s": 5,
+  "ros": {
+    "x": 1.0,
+    "y": 2.0,
+    "linear": 0.125,
+    "angular": -0.25,
+    "frame": "odom"
+  },
+  "DOM": "里程计与停车反馈\n位置 x / y\n1 / 2 m\n线速度\n0.125 m/s\n角速度\n-0.25 rad/s\n零速请求\n未采集\n保护输出\n未采集\n停车反馈\n未收到反馈\n里程计静止核验\n未知\n物理停车反馈\n未接入独立反馈"
+}

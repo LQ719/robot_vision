@@ -1,0 +1,26 @@
+{
+  "legacy": {
+    "sha256": "f7413ce67efec0a618f167a402912b4fabb77ae82aece8eb353da2f23787a505",
+    "session": "40abd67214374c36993065b7ced37d2d",
+    "device": "RK3576-benchmark",
+    "instance": "a9132124-a46a-4539-9e20-6c23c3650d4f",
+    "samples": 10,
+    "frames": 50,
+    "spans": 496,
+    "reference": 13,
+    "slow": 30,
+    "source": "旧版短窗实测，历史 NPU 负载不可用"
+  },
+  "v31": {
+    "sha256": "f673faa839d02b990967ea82e162d2225c5969aa8fdc8156c07da36383b1977f",
+    "session": "5531e125f41f40c6bc4379cb83eeffdb",
+    "device": "RK3576-benchmark",
+    "instance": "4fd879e8-0ae3-402f-8117-d05308c0dfa4",
+    "samples": 11,
+    "frames": 58,
+    "spans": 576,
+    "reference": 20,
+    "slow": 51,
+    "source": "V3.1 固定图像短窗实测，ROS 2 本机回环"
+  }
+}

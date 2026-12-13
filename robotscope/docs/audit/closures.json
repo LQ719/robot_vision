@@ -1,0 +1,13 @@
+{
+  "motion": {
+    "csv_payload_and_columns": 36
+  },
+  "vision-long": {
+    "csv_payload_and_columns": 17
+  },
+  "vision": {
+    "csv_payload_and_columns": 12
+  },
+  "local_weight_ms": 0.0,
+  "latest_outside": 0
+}

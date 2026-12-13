@@ -1,0 +1,13 @@
+preserved baseline 112
+8763 447
+192 statistics 36 weighted 1386 stages
+statistics 192 0 []
+weighted 36 0 []
+ranges 1321 0 []
+motion.sqlite ['ok', 0] {'samples': 34, 'interface_rate_checks': 264, 'seq_duplicates': 0, 'incident_member_wrong_scope': 0, 'last_trigger_before_first': 0, 'duplicate_span_id': 0}
+vision-long.sqlite ['ok', 0] {'samples': 15, 'process.gt_one_core_observations': 1, 'interface_rate_checks': 112, 'seq_duplicates': 0, 'incident_member_wrong_scope': 0, 'last_trigger_before_first': 0, 'duplicate_span_id': 0}
+vision.sqlite ['ok', 0] {'samples': 10, 'process.gt_one_core_observations': 1, 'interface_rate_checks': 72, 'seq_duplicates': 0, 'incident_member_wrong_scope': 0, 'last_trigger_before_first': 0, 'duplicate_span_id': 0}
+change field 4805 1000 82.73645003028712 42.64524773247861
+change field 6405 999 82.78579193761257 42.567323622738996
+field.sqlite ['ok', 0] {'samples': 18953, 'interface_rate_checks': 151616, 'memory_change_screen_25pp_s': 2, 'seq_duplicates': 0, 'incident_member_wrong_scope': 0, 'last_trigger_before_first': 0}
+selfcheck.sqlite ['ok', 0] {'samples': 1144, 'interface_rate_checks': 9144, 'seq_duplicates': 0, 'incident_member_wrong_scope': 0, 'last_trigger_before_first': 0}

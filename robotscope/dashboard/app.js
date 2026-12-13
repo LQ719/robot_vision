@@ -104,9 +104,9 @@ function display() {
       : S.paused
         ? "观测已冻结"
         : tail?.kind === "stopped"
-          ? "设备已停止"
+          ? "Agent 已停止采集"
           : tail?.kind === "disconnected"
-            ? "设备离线"
+            ? "Agent 已断开"
             : !ctx.last
               ? "等待设备采样"
               : ctx.stale
@@ -187,8 +187,16 @@ function fleetView(root) {
           r.instance,
           ts(r.sample_ms),
           r.seq,
-          fmt(r.cpu) + " %",
-          fmt(r.mem) + " %",
+          ...[r.cpu, r.mem].map((x) =>
+            S.mode === "live" &&
+            (S.requestFailed ||
+              S.streamFailed ||
+              r.kind !== "sample" ||
+              nowServer() - r.sample_ms >
+                S.stalePeriods * (r.interval_ms || 1000))
+              ? "不可用"
+              : fmt(x) + " %",
+          ),
           badge(
             S.mode === "history"
               ? "历史观测"
@@ -197,7 +205,8 @@ function fleetView(root) {
                 : r.kind === "disconnected"
                   ? "离线"
                   : r.kind === "sample"
-                    ? nowServer() - r.sample_ms > 3 * (r.interval_ms || 1000)
+                    ? nowServer() - r.sample_ms >
+                      S.stalePeriods * (r.interval_ms || 1000)
                       ? "样本过期"
                       : "已接收样本"
                     : "未收到数据",
@@ -230,6 +239,8 @@ function render() {
   if (viewKey !== key) {
     view?.dispose?.();
     $("view").replaceChildren();
+    delete $("view").dataset.sampleSeq;
+    delete $("view").dataset.quality;
     viewKey = key;
     if (empty) {
       const box = panel(
@@ -261,6 +272,9 @@ function render() {
       view = workbench.decorate($("view"), actions, S.tab, view);
   }
   view?.update?.(ctx);
+  // Capture rendered identity atomically with the values, even between SSE and the next frame.
+  $("view").dataset.sampleSeq = ctx.last?.seq ?? "";
+  $("view").dataset.quality = ctx.quality;
 }
 function queueRender() {
   if (!frame && !document.hidden) frame = requestAnimationFrame(render);
@@ -305,7 +319,7 @@ function navigate(tab) {
   });
   document.title =
     $("heading").textContent +
-    (workbench ? " · RobotScope V3.0" : " · RobotScope V2");
+    (workbench ? " · RobotScope V3.1" : " · RobotScope V2");
   problem("action", null);
   queueRender();
 
@@ -420,11 +434,13 @@ function connect() {
   stream = source;
   source.onopen = () => {
     if (source !== stream) return;
+    S.streamFailed = false;
     S.connection = "SSE 已连接";
     queueRender();
   };
   source.onerror = () => {
     if (source !== stream) return;
+    S.streamFailed = true;
     S.connection = "SSE 重连中";
     queueRender();
   };
@@ -769,9 +785,14 @@ async function jump(
   }
   navigate(tab);
 }
+let pollId = 0;
 async function pollStatus() {
+  const id = ++pollId;
   try {
     const response = await api("status");
+    if (id !== pollId) return;
+    S.requestFailed = false;
+    S.stalePeriods = response.settings?.stale_periods ?? 3;
     S.syncWall = response.server_ms;
     S.syncPerf = performance.now();
     const previous = S.status.session;
@@ -788,19 +809,23 @@ async function pollStatus() {
     }
     display();
   } catch (e) {
+    if (id !== pollId) return;
+    S.requestFailed = true;
+    queueRender();
     problem("status", "状态服务不可用 · " + e.message);
   }
 }
 async function bootstrap() {
   booting = true;
   await pollStatus();
-  if (["2.1", "3.0"].includes(S.status.version) && !workbench) {
+  if (["2.1", "3.0", "3.1"].includes(S.status.version) && !workbench) {
     workbench = await import("./pages/workbench.js");
     workbench.install(pages);
     buildNav();
     await workbench.setupMissions(queueRender);
   }
-  if (S.status.version === "3.0") S.registry ??= await api("metrics");
+  if (["3.0", "3.1"].includes(S.status.version))
+    S.registry ??= await api("metrics");
   S.sessions = await api("sessions", { limit: 500 }).catch(() => []);
   if (S.status.session && !S.sessions.some((s) => s.id === S.status.session))
     S.sessions.unshift({ id: S.status.session });
@@ -855,7 +880,7 @@ function buildNav() {
     }
     nav.append(d);
   }
-  document.querySelector(".brand small").textContent = "V3.0";
+  document.querySelector(".brand small").textContent = "V3.1";
   set(
     document.querySelector(".product"),
     "机器人运行观测 · 全链路时延分析与实时诊断",
