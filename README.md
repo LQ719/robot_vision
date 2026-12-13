@@ -20,11 +20,10 @@ RobotScope 使用独立 C++17 Agent 采集 Linux、进程线程、FD、网络与
 
 ```bash
 cd /home/cat/robot_vision
-sleep 75 &
-probe=$!
-echo "测试进程 PID 为 $probe"
-ls "/proc/$probe/fd" | wc -l
-robotscope/scripts/run local --device selfcheck --pid "$probe" --db robotscope/data/selfcheck.sqlite
+
+robotscope/scripts/run history \
+  --db robotscope/data/v3-acceptance-20261213/vision.sqlite \
+  --lab-root robotscope/docs/evidence/lab
 ```
 
 打开 [本机监控界面](http://127.0.0.1:9410)。停服后用 `robotscope/scripts/run history --db robotscope/data/selfcheck.sqlite` 查看同一份历史。
