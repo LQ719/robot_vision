@@ -31,9 +31,16 @@ RobotScope 使用独立 C++17 Agent 采集 Linux、进程线程、FD、网络与
 ```bash
 cd /home/cat/robot_vision
 
-robotscope/scripts/run history \
-  --db robotscope/data/v3-acceptance-20261213/vision.sqlite \
-  --lab-root robotscope/docs/evidence/lab
+python3 -m http.server 9413 --bind 127.0.0.1 --directory robotscope/build-showcase-v31
+```
+旧服务器被占时，获取PID
+
+```bash
+sudo ss -ltnp | grep ':9410'
+```
+获取之后执行下面一段指令
+```bash
+kill -TERM PID
 ```
 生成html指令
 ```bash
