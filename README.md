@@ -89,9 +89,9 @@ robotscope/build-v31/trace record --npu
 
 ```bash
 cd ~/robot_vision/ros2_ws
-source /opt/ros/humble/setup.bash
-source install/setup.bash
-export ROS_DOMAIN_ID=20 ROS_LOCALHOST_ONLY=0 RMW_IMPLEMENTATION=rmw_fastrtps_cpp
+
+source ../robotscope/build-v31/trace-env.bash
+
 ros2 launch autonomous_exploration exploration.launch.py
 ```
 终端 3 让小车开始按算法行动。
