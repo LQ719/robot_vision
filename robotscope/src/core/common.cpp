@@ -102,6 +102,7 @@ Config configure(const Json& j) {
   };
   integer("port", c.port, 1, 65535);
   integer("interval_ms", c.interval_ms, 100, 60000);
+  integer("hardware_every", c.hardware_every, 1, 600);
   integer("fd_every", c.fd_every, 1, 600);
   integer("discover_every", c.discover_every, 1, 600);
   integer("fd_warn", c.fd_warn, 1, 1000000);

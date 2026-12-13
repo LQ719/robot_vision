@@ -1,4 +1,4 @@
-import { api } from "../core/api.js";
+import { api, experimentCatalog } from "../core/api.js";
 import { S } from "../core/store.js";
 import { fmt, ts, valid } from "../core/metrics.js";
 import {
@@ -10,6 +10,8 @@ import {
   select,
   field,
   set,
+  raw,
+  metricHelp,
 } from "../components/ui.js";
 import { table } from "../components/tables.js";
 import { asset, download, saveJson } from "./missions.js";
@@ -96,6 +98,7 @@ export function experiments(root, actions, tab) {
   let controls = new AbortController(),
     disposed = false,
     lastMission = S.mission;
+  const cleanupLab = tab === "experiments" ? lab(root) : null;
   const status = note(root, "正在读取实验产物目录");
   status.classList.add("span-12");
   const body = el("div", "grid span-12");
@@ -105,7 +108,7 @@ export function experiments(root, actions, tab) {
     parent.append(
       button(label, () =>
         saveJson("robotscope-analysis.json", {
-          product: "RobotScope 2.1",
+          product: "RobotScope 3.0",
           generated_utc: new Date().toISOString(),
           ...doc,
         }),
@@ -115,7 +118,7 @@ export function experiments(root, actions, tab) {
   async function load() {
     try {
       const sig = controls.signal;
-      const catalog = await api("experiments", {}, sig);
+      const catalog = await experimentCatalog();
       if (disposed) return;
       if (tab === "reports") {
         const p = panel(body, "报告目录", 12, "查看原件、来源与文件更新时间"),
@@ -629,7 +632,185 @@ export function experiments(root, actions, tab) {
     },
     dispose() {
       disposed = true;
+      cleanupLab?.();
       controls.abort();
     },
   };
+}
+
+function lab(root) {
+  const box = panel(root, "时延实验室", 12, "只读归档 · 两组使用同一测量口径");
+  box.classList.add("lab");
+  const line = el("div", "profile-actions"),
+    body = el("div"),
+    status = note(box, "正在读取实验…");
+  box.append(line, body);
+  let req;
+  function render(doc) {
+    body.replaceChildren();
+    const [a, b] = doc.groups;
+    const small = Math.min(a.stats.n, b.stats.n) < 100;
+    set(
+      status,
+      [
+        doc.simulated ? "隔离仿真" : "本机实测",
+        doc.measurement,
+        doc.environment.clock,
+        small ? "样本量不足，分位数可信度有限" : "近秩分位数",
+      ].join(" · "),
+    );
+    const rows = [
+      ["有效样本", "个", (g) => g.stats.n],
+      ["平均值", "ms", (g) => g.stats.mean],
+      ...[50, 95, 99].map((q) => [
+        "P" + q,
+        "ms",
+        (g) => g.stats.percentiles[q],
+      ]),
+      ["最大观测值", "ms", (g) => g.stats.max],
+      ["耗时标准差", "ms", (g) => g.stats.stddev],
+      [
+        "截止期违约率",
+        "%",
+        (g) =>
+          valid(g.metrics.deadline_miss_rate)
+            ? g.metrics.deadline_miss_rate * 100
+            : null,
+      ],
+      [
+        "丢帧率",
+        "%",
+        (g) =>
+          valid(g.metrics.frame_drop_rate)
+            ? g.metrics.frame_drop_rate * 100
+            : null,
+      ],
+      ["输出帧率", "帧/秒", (g) => g.metrics.fps],
+      [
+        ["backend", "monitor"].includes(doc.kind)
+          ? "视觉 CPU 中位数"
+          : "单核 CPU 占用",
+        "%",
+        (g) => g.metrics.cpu_pct,
+      ],
+      ["峰值常驻内存", "MiB", (g) => g.metrics.peak_rss_mib],
+      ["遥测流量", "B/s", (g) => g.metrics.telemetry_Bps],
+      [
+        "任务成功率",
+        "%",
+        (g) =>
+          valid(g.metrics.success_rate) ? 100 * g.metrics.success_rate : null,
+      ],
+    ];
+    const view = rows
+      .map(([k, u, read]) => {
+        const x = read(a),
+          y = read(b),
+          change = valid(x) && valid(y) ? y - x : null;
+        return [k, u, x, y, change];
+      })
+      .filter((r) => valid(r[2]) || valid(r[3]));
+    const cols = ["指标", "单位", a.name, b.name, "变化量（后组 − 前组）"];
+    const mid =
+      {
+        backend: "vision.inference_ms",
+        sampling: "agent.collect_ms",
+        stop: "actuation.command_to_zero_velocity_ms",
+        pressure: "control.response_ms",
+        planning: "control.response_ms",
+      }[doc.kind] || "tracing.processing_ms";
+    table(body, cols, { limit: 18 })(
+      view.map(([k, u, x, y, z]) => [
+        {
+          text: k,
+          help: metricHelp(
+            mid,
+            () => ({
+              meaning: doc.measurement + " · " + k,
+              unit: u,
+              n: a.stats.n + " / " + b.stats.n,
+              formula: k.startsWith("P")
+                ? "升序第 ⌈样本数 × " + k.slice(1) + "%⌉ 个值"
+                : k === "耗时标准差"
+                  ? "各时延偏离均值的平方均值开方"
+                  : "读取两组独立原始观测并计算" + k + "，变化量为后组减前组",
+              window: doc.created_utc,
+              source: "时延实验室 · " + doc.title,
+            }),
+            k,
+          ),
+        },
+        u,
+        fmt(x, 4),
+        fmt(y, 4),
+        fmt(z, 4),
+      ]),
+    );
+    note(
+      body,
+      "时延变化量为负表示本次观测耗时下降。未验证任务等价性时，请结合丢帧率、输入和运行环境解读。横轴为各组样本序号。",
+    );
+    chart(
+      body,
+      doc.groups.map((g) => ({ name: g.name, data: g.raw.map((r) => r.ms) })),
+      "耗时 · ms",
+    );
+    const actions = el("div", "profile-actions");
+    actions.append(
+      button("导出中文实验报告", () =>
+        saveJson("时延实验报告.json", {
+          实验名称: doc.title,
+          测量对象: doc.measurement,
+          运行时间: doc.created_utc,
+          环境标注: doc.simulated ? "隔离仿真" : "本机实测",
+          对照列: cols,
+          实测结果: view,
+          样本提示: status.textContent,
+          原始记录: doc,
+        }),
+      ),
+      button("导出原始记录", () => saveJson("latency-lab.json", doc)),
+    );
+    body.append(actions);
+    raw(body, "实验配置与环境", () => ({
+      环境: doc.environment,
+      参数: doc.parameters,
+      各组: doc.groups.map((g) => ({
+        名称: g.name,
+        指标: g.metrics,
+        来源: g.source,
+      })),
+    }));
+  }
+  async function load(id) {
+    req?.abort();
+    const c = (req = new AbortController());
+    try {
+      if (!id) {
+        const list = await api("lab", {}, c.signal);
+        if (c.signal.aborted) return;
+        if (!list.length) {
+          set(
+            status,
+            "暂无有效样本 · 使用 scripts/run lab 在隔离环境保存实验。",
+          );
+          return;
+        }
+        const chosen = select(
+          "实验归档",
+          list.map((d) => [d.id, d.title + " · " + ts(Date.parse(d.utc))]),
+          load,
+        );
+        line.replaceChildren(field("选择对照实验", chosen));
+        id = chosen.value;
+      }
+      body.replaceChildren();
+      const doc = await api("lab", { id }, c.signal);
+      if (!c.signal.aborted) render(doc);
+    } catch (e) {
+      if (!c.signal.aborted) set(status, "实验读取失败 · " + e.message);
+    }
+  }
+  load();
+  return () => req?.abort();
 }

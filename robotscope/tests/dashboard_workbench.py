@@ -1,5 +1,7 @@
 """Real Chromium acceptance against the read-only board archives; screenshots are explicit outputs."""
 
+from dashboard_v3 import navigate
+
 import argparse
 from pathlib import Path
 from playwright.sync_api import expect, sync_playwright
@@ -47,16 +49,24 @@ def check(database, out, collection=None, stamped_root=None, incident_db=None):
         for w, h in [(1440, 900), (1280, 720), (1920, 1080), (2560, 1440)]:
             page.set_viewport_size({"width": w, "height": h})
             for tab in PAGES:
-                page.locator('nav button[data-tab="' + tab + '"]').click()
+                navigate(page, tab)
                 if tab in ("map", "exploration", "plans", "vision"):
                     expect(page.get_by_text("118.73 m / 1,563.5 s", exact=True)).to_be_visible()
                 if tab == "exploration":
-                    original = room_report.get_by_role("img", name="房间探索与物体统计原图 · " + MISSION)
+                    original = room_report.get_by_role(
+                        "img", name="房间探索与物体统计原图 · " + MISSION
+                    )
                     expect(original).to_be_visible()
                     original.evaluate("img => img.decode()")
                 else:
                     expect(room_report).to_have_count(0)
-                if tab in ("performance", "experiments", "training", "reports", "patrol"):
+                if tab in (
+                    "performance",
+                    "experiments",
+                    "training",
+                    "reports",
+                    "patrol",
+                ):
                     expect(page.get_by_text("已读取归档实验结果", exact=False)).to_be_visible()
                 if tab == "network":
                     expect(page.get_by_role("heading", name="ROS 2 Topic 通信状态")).to_be_visible()
@@ -80,7 +90,7 @@ def check(database, out, collection=None, stamped_root=None, incident_db=None):
                     page.evaluate("window.scrollTo(0,0)")
                     page.screenshot(path=out / (tab + ".png"))
             if w == 1440:
-                page.locator('nav button[data-tab="exploration"]').click()
+                navigate(page, "exploration")
                 with page.expect_popup() as opened:
                     room_report.get_by_role("link").click()
                 full_size = opened.value
@@ -120,7 +130,7 @@ def check(database, out, collection=None, stamped_root=None, incident_db=None):
                 with page.expect_download() as png:
                     page.get_by_role("button", name="生成当前图层 PNG").click()
                 assert png.value.suggested_filename.endswith("-map.png")
-                page.locator('nav button[data-tab="network"]').click()
+                navigate(page, "network")
                 page.get_by_text("Linux 网络接口分析", exact=True).click()
                 expect(page.get_by_role("combobox", name="网络接口")).to_be_visible()
                 page.locator("summary").filter(has_text="业务排查与指标说明").click()
@@ -145,7 +155,7 @@ def check(database, out, collection=None, stamped_root=None, incident_db=None):
                 page.get_by_role("button", name="查看指标口径").click()
                 expect(page.locator("#drawer")).to_be_visible()
                 page.get_by_role("button", name="关闭", exact=True).click()
-        page.locator('nav button[data-tab="history"]').click()
+        navigate(page, "history")
         page.get_by_role("button", name="计算分布与差值").click()
         expect(page.get_by_role("button", name="导出本次统计")).to_be_visible()
         with page.expect_download() as exp:
@@ -195,7 +205,7 @@ def check(database, out, collection=None, stamped_root=None, incident_db=None):
                 )
                 header.evaluate("h=>{h.scrollIntoView({block:'start'});window.scrollBy(0,-140);}")
                 page.screenshot(path=out / "incidents.png")
-                page.locator('nav button[data-tab="events"]').click()
+                navigate(page, "events")
                 expect(page.locator("#view table tbody tr").first).to_be_visible()
                 page.evaluate("window.scrollTo(0,0)")
                 page.screenshot(path=out / "events.png")
@@ -214,4 +224,10 @@ if __name__ == "__main__":
     p.add_argument("--stamped-root", type=Path)
     p.add_argument("--incident-db", type=Path)
     args = p.parse_args()
-    check(args.db, args.screenshots, args.collection_root, args.stamped_root, args.incident_db)
+    check(
+        args.db,
+        args.screenshots,
+        args.collection_root,
+        args.stamped_root,
+        args.incident_db,
+    )

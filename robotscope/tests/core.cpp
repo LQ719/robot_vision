@@ -1,3 +1,4 @@
+#include "robotscope/compression.hpp"
 #include <arpa/inet.h>
 #include <sys/socket.h>
 #include <unistd.h>
@@ -58,9 +59,19 @@ void processes() {
   CHECK(first["name"] == "a ) worker" && first["minor_faults"] == 5 && first["major_faults"] == 2);
   CHECK(first["fd"]["types"]["pipe"] == 1 && first["tasks"].size() == 1);
   CHECK(first["io"]["read_bytes"] == nullptr);
+  CHECK(first["scheduler"].empty() && first["sched_wait_enabled"] == false);
+  fs::create_directories(root.p / "sys/kernel");
+  std::ofstream(root.p / "sys/kernel/sched_schedstats") << "1\n";
+  std::ofstream(dir / "schedstat") << "145 25 10\n";
+  std::ofstream(dir / "task/77/schedstat") << "71 13 4\n";
+  std::ofstream(dir / "task/77/status") << "Cpus_allowed_list:\t0-3\n";
   write(100, 50 + sysconf(_SC_CLK_TCK));
   auto second = collector.sample(2000, e).at(0);
   CHECK(second["cpu_pct"] == 100 && second["tasks"][0]["cpu_pct"] == 100);
+  CHECK(second["scheduler"]["wait_ns"] == 25 && second["scheduler"]["runtime_ns"] == 145);
+  CHECK(second["tasks"][0]["context"]["affinity"] == "0-3");
+  CHECK(second["tasks"][0]["scheduler"]["wait_ns"] == 13);
+  std::ofstream(root.p / "sys/kernel/sched_schedstats") << "0\n";
   auto zombie = fixture(44, 100, 55);
   zombie.replace(zombie.rfind(") S") + 2, 1, "Z");
   std::ofstream(dir / "stat") << zombie;
@@ -70,6 +81,7 @@ void processes() {
   write(500, 2);
   e.clear();
   auto third = collector.sample(3000, e).at(0);
+  CHECK(!third["scheduler"].contains("wait_ns"));
   CHECK(third["cpu_pct"] == nullptr && e[0]["type"] == "process_disappeared");
   fs::remove_all(dir);
   e.clear();
@@ -113,6 +125,17 @@ void protocol() {
 }
 }  // namespace
 int main() {
+  std::string raw(24000,'x'), data=raw;
+  scope::compress_body(data);
+  if (*scope::codec) {
+    CHECK(data.size()<raw.size());
+    auto corrupt=data;
+    bool rejected=false;
+    try { scope::expand_body(corrupt,16); } catch (const std::runtime_error&) {rejected=true;}
+    CHECK(rejected);
+  }
+  scope::expand_body(data,raw.size());
+  CHECK(data==raw);
   try {
     CHECK(std::abs(cpu_percent(200, 120, 100, 50).get<double>() - 30) < 1e-8);
     CHECK(cpu_percent(1, 0, 2, 0) == nullptr && counter_rate(2, 5, 1) == nullptr);

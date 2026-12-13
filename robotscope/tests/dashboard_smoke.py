@@ -1,5 +1,7 @@
 """Optional real-browser acceptance. Install Playwright/Chromium on the test host."""
 
+from dashboard_v3 import navigate
+
 import argparse
 import json
 import signal
@@ -80,7 +82,7 @@ def exercise(database, full_window):
             page.get_by_role("button", name="恢复实时", exact=True).click()
             expect(page.locator("footer")).not_to_have_text(frozen)
             assert page.locator(".kpi").first.evaluate("(node) => node === window.firstMetric")
-            page.get_by_role("button", name="事件时间线", exact=True).click()
+            navigate(page, "events")
             expect(page.get_by_text(str(target.pid), exact=True).first).to_be_visible()
             if full_window:
                 deadline = time.monotonic() + 75
@@ -102,7 +104,7 @@ def exercise(database, full_window):
             expect(page.get_by_text("process_disappeared", exact=True).first).to_be_visible(
                 timeout=12000
             )
-            page.get_by_role("button", name="故障与诊断", exact=True).click()
+            navigate(page, "incidents")
             deadline = time.monotonic() + 6
             while not api("incidents") and time.monotonic() < deadline:
                 time.sleep(0.1)
@@ -121,7 +123,9 @@ def exercise(database, full_window):
             pre = (times[incident["first_id"]] - records[0]["receiver_mono_ms"]) / 1000
             post = (records[-1]["receiver_mono_ms"] - times[incident["last_trigger_id"]]) / 1000
             assert incident["coverage"] == dict(
-                records=len(records), pre_ms=round(pre * 1000), post_ms=round(post * 1000)
+                records=len(records),
+                pre_ms=round(pre * 1000),
+                post_ms=round(post * 1000),
             )
             if full_window:
                 assert 57 <= pre <= 60 and 27 <= post <= 30, (pre, post)
@@ -154,8 +158,18 @@ def exercise(database, full_window):
                     "历史运行",
                     "故障与诊断",
                 ]:
-                    page.get_by_role("button", name=name, exact=True).click()
-                    expect(page.locator("h1")).to_have_text(name)
+                    tab, heading = {
+                        "进程与线程": ("process", "系统资源"),
+                        "网络通信": ("network", "ROS 2 与通信"),
+                        "ROS 2 与机器人": ("robot", "ROS 2 与通信"),
+                        "事件时间线": ("events", "故障分析工作台"),
+                        "数据采集": ("collection", "会话与数据管理"),
+                        "历史运行": ("history", "会话与数据管理"),
+                        "故障与诊断": ("incidents", "故障分析工作台"),
+                    }[name]
+                    navigate(page, tab)
+                    expect(page.locator("h1")).to_have_text(heading)
+                    expect(page.locator("#sections [aria-pressed=true]")).to_have_text(name)
                 assert not errors, errors
                 print("8 views, offline replay and event details passed")
             finally:
@@ -173,7 +187,9 @@ if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--db", type=Path)
     p.add_argument(
-        "--full-window", action="store_true", help="fill and check the full 60s/30s recorder window"
+        "--full-window",
+        action="store_true",
+        help="fill and check the full 60s/30s recorder window",
     )
     p.add_argument(
         "--archive",
@@ -186,7 +202,9 @@ if __name__ == "__main__":
         help="optional directory of labeled recording fixtures for archive acceptance",
     )
     p.add_argument(
-        "--vision-db", type=Path, help="optional recorded ROS/RKNN telemetry for the six robot tabs"
+        "--vision-db",
+        type=Path,
+        help="optional recorded ROS/RKNN telemetry for the six robot tabs",
     )
     p.add_argument("--screenshots", type=Path, help="save the eight 1440 × 900 archive views")
     args = p.parse_args()

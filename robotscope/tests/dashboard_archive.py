@@ -11,16 +11,31 @@ import urllib.request
 from playwright.sync_api import expect, sync_playwright
 
 ROOT = Path(__file__).resolve().parents[1]
-VIEWS = ("overview", "process", "network", "robot", "collection", "events", "history", "incidents")
+VIEWS = (
+    "overview",
+    "process",
+    "network",
+    "robot",
+    "collection",
+    "events",
+    "history",
+    "incidents",
+)
 SIZES = ((1366, 768), (1440, 900), (1920, 1080))
 
 
 @contextmanager
-def service(path, collection=None, mission_root=None):
+def service(
+    path, collection=None, mission_root=None, lab_root=None, latency_config=None
+):
     with socket.socket() as sock:
         sock.bind(("127.0.0.1", 0))
         port = sock.getsockname()[1]
     cmd = [ROOT / "scripts/run", "history", "--db", path, "--port", str(port)]
+    if latency_config:
+        cmd.extend(["--latency-config", latency_config])
+    if lab_root:
+        cmd.extend(["--lab-root", lab_root])
     if mission_root:
         cmd.extend(["--mission-root", mission_root])
     if collection:
@@ -50,13 +65,17 @@ def check_layout(page):
       main:document.querySelector('main').getBoundingClientRect().left,
       observers:window.activeObservers
     })""")
-    assert metrics["full"] <= metrics["w"] and metrics["nav"] <= metrics["main"] + 1, metrics
+    assert metrics["full"] <= metrics["w"] and metrics["nav"] <= metrics["main"] + 1, (
+        metrics
+    )
     assert metrics["observers"] < 20, metrics
 
 
 def archive_views(path, collection=None, vision_db=None, screenshots=None):
     if screenshots:
         screenshots.mkdir(exist_ok=True, parents=True)
+    from dashboard_v3 import navigate
+
     with sync_playwright() as pw, service(path, collection) as url:
         browser = pw.chromium.launch(args=["--disable-dev-shm-usage"])
         page = browser.new_page()
@@ -76,17 +95,20 @@ def archive_views(path, collection=None, vision_db=None, screenshots=None):
         for width, height in SIZES:
             page.set_viewport_size(dict(width=width, height=height))
             for tab in VIEWS:
-                page.locator('nav button[data-tab="' + tab + '"]').click()
-                expect(page.locator("nav [aria-current=page]")).to_have_attribute("data-tab", tab)
+                navigate(page, tab)
                 if tab == "collection" and collection:
                     sel = page.locator("#view table button.link").first
                     if sel.count():
                         sel.click()
-                        expect(page.get_by_text("有效样本 / 总决策", exact=True)).to_be_visible()
+                        expect(
+                            page.get_by_text("有效样本 / 总决策", exact=True)
+                        ).to_be_visible()
                 elif tab == "history":
                     expect(page.get_by_role("button", name="计算统计")).to_be_visible()
                     page.get_by_role("button", name="计算统计").click()
-                    expect(page.get_by_text("统计已完成", exact=False)).to_be_visible(timeout=60000)
+                    expect(page.get_by_text("统计已完成", exact=False)).to_be_visible(
+                        timeout=60000
+                    )
                 elif tab == "incidents":
                     ids = page.locator("#view .scroller button.link")
                     if ids.count():
@@ -105,40 +127,52 @@ def archive_views(path, collection=None, vision_db=None, screenshots=None):
                             and evidence["related_events"]
                         )
                         assert (
-                            evidence["sample_coverage"]["samples"] > 0 and evidence["next_checks"]
+                            evidence["sample_coverage"]["samples"] > 0
+                            and evidence["next_checks"]
                         )
                         next_page = page.get_by_role("button", name="下一页故障样本")
                         if next_page.is_visible() and next_page.is_enabled():
                             selector = page.get_by_role("combobox", name="原始样本编号")
                             before = selector.locator("option").all_text_contents()
                             next_page.click()
-                            expect(selector.locator("option").nth(len(before))).to_be_attached()
+                            expect(
+                                selector.locator("option").nth(len(before))
+                            ).to_be_attached()
                             assert (
-                                selector.locator("option").all_text_contents()[: len(before)]
+                                selector.locator("option").all_text_contents()[
+                                    : len(before)
+                                ]
                                 == before
                             )
                         page.get_by_text("查看窗口内的原始采样").click()
-                        expect(page.locator(".raw pre").first).to_contain_text("receiver_mono_ms")
+                        expect(page.locator(".raw pre").first).to_contain_text(
+                            "receiver_mono_ms"
+                        )
                 elif tab == "events":
                     expect(page.locator("#view table tbody tr").first).to_be_visible()
                 check_layout(page)
-                assert page.get_by_role("slider", name="遥测回放时间").input_value() == cursor
+                assert (
+                    page.get_by_role("slider", name="遥测回放时间").input_value()
+                    == cursor
+                )
                 assert (
                     page.locator("#session").input_value() == session
                     and page.locator("#device").input_value() == device
                 )
                 if screenshots and width == 1440:
                     page.evaluate("window.scrollTo(0,0)")
-                    page.screenshot(path=screenshots / (tab + ".png"), animations="disabled")
+                    page.screenshot(
+                        path=screenshots / (tab + ".png"), animations="disabled"
+                    )
         page.set_viewport_size(dict(width=440, height=780))
-        page.locator('nav button[data-tab="overview"]').click()
+        navigate(page, "overview")
         check_layout(page)
         if vision_db:
             with service(vision_db) as vision:
                 page.set_viewport_size(dict(width=1440, height=900))
                 page.goto(vision, wait_until="domcontentloaded")
                 expect(page.locator("footer")).to_contain_text(" · #")
-                page.locator('nav button[data-tab="robot"]').click()
+                navigate(page, "robot")
                 for label in (
                     "ROS 2 拓扑",
                     "传感器",
@@ -153,7 +187,9 @@ def archive_views(path, collection=None, vision_db=None, screenshots=None):
                     "/robot_vision/results"
                 )
                 if screenshots:
-                    page.screenshot(path=screenshots / "robot.png", animations="disabled")
+                    page.screenshot(
+                        path=screenshots / "robot.png", animations="disabled"
+                    )
         assert not errors, errors
         browser.close()
     print(

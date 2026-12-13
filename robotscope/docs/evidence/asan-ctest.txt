@@ -1,0 +1,12 @@
+Internal ctest changing into directory: /tmp/rs3/asan
+Test project /tmp/rs3/asan
+    Start 1: core
+1/3 Test #1: core .............................   Passed    2.59 sec
+    Start 2: probe
+2/3 Test #2: probe ............................   Passed    2.54 sec
+    Start 3: realtime
+3/3 Test #3: realtime .........................   Passed    2.52 sec
+
+100% tests passed, 0 tests failed out of 3
+
+Total Test time (real) =   7.66 sec

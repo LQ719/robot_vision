@@ -202,6 +202,7 @@ class Explorer {
   double view_arrival_stamp_{-1};
   int active_path_{-1}, inspecting_{-1}, align_node_{-1}, plan_attempts_{}, max_known_{};
   int reobservation_attempts_{};
+  int64_t replan_ns_{};
   double retry_at_{}, last_progress_{}, last_map_progress_{}, best_remaining_{infinity};
   double arrival_stamp_{-1}, last_tick_{}, paused_at_{};
   bool loop_return_{}, relocated_{}, clock_invalid_{}, revisit_pending_{}, refresh_feature_{true};

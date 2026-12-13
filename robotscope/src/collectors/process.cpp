@@ -1,4 +1,5 @@
 #include <unistd.h>
+#include <cstdlib>
 
 #include <algorithm>
 #include <fstream>
@@ -43,12 +44,43 @@ static Json counters(const fs::path& file, const std::vector<std::string>& keys)
   while (std::getline(input, line)) {
     auto cut = line.find(':');
     if (cut == std::string::npos) continue;
+    if(line.compare(0,cut,"Cpus_allowed_list")!=0 &&
+       std::none_of(keys.begin(),keys.end(),[&](const auto& k){return line.compare(0,cut,k)==0;}))continue;
     auto key = line.substr(0, cut);
+    if (key == "Cpus_allowed_list") {
+      std::string list;
+      if (std::istringstream(line.substr(cut+1)) >> list) out["affinity"] = list;
+      continue;
+    }
     uint64_t n;
     if (out.contains(key) && std::istringstream(line.substr(cut + 1)) >> n) out[key] = n;
   }
   return out;
 }
+// schedstat is cumulative per task. A disabled scheduler clock is not zero latency.
+static Json scheduling(const fs::path& dir, bool wait_enabled, bool deep) {
+  uint64_t runtime, wait, slices;
+  std::ifstream input(dir / "schedstat");
+  Json s = Json::object();
+  if (input >> runtime >> wait >> slices) {
+    s["runtime_ns"] = runtime;
+    if (wait_enabled) s["wait_ns"] = wait;
+    s["slices"] = slices;
+  }
+  if (deep) {
+    std::ifstream sched(dir / "sched");
+    std::string line;
+    while (std::getline(sched,line)) {
+      if (line.rfind("se.nr_migrations",0) == 0 && line.find(':') != std::string::npos) {
+        uint64_t count;
+        if (std::istringstream(line.substr(line.find(':')+1)) >> count) s["migrations"] = count;
+        break;
+      }
+    }
+  }
+  return s;
+}
+
 static Json descriptors(const fs::path& dir) {
   std::error_code ec;
   fs::directory_iterator it(dir / "fd", ec), end;
@@ -118,6 +150,16 @@ Json ProcessCollector::sample(int64_t now, Json& events) {
   targets.insert(named_.begin(), named_.end());
   if (cfg_.self) targets.insert(getpid());
   for (const auto& item : tracked_) targets.insert(item.first);
+  const auto knob = read_text(proc_ / "sys/kernel/sched_schedstats", 16);
+  const bool wait_enabled = knob && *knob == "1";
+  static const int64_t deep_until = []() -> int64_t {
+    const char* seconds = std::getenv("ROBOTSCOPE_SCHED_SECONDS");
+    if (!seconds) return 0;
+    char* end = nullptr;
+    auto n = std::strtol(seconds, &end, 10);
+    return *end || n < 1 || n > 3600 ? 0 : mono_ms()+n*1000;
+  }();
+  const bool deep = mono_ms() < deep_until;
   auto exit_event = [&](int pid, const Instance& prior) {
     Json e = event("process_disappeared", prior.critical ? "WARN" : "INFO",
                    "last start_ticks=" + std::to_string(prior.main.start), pid);
@@ -204,9 +246,14 @@ Json ProcessCollector::sample(int64_t now, Json& events) {
         {"minor_faults", stat->minor},
         {"major_faults", stat->major},
         {"io", counters(dir / "io", {"read_bytes", "write_bytes"})}};
-    const std::vector<std::string> switches{"voluntary_ctxt_switches",
+    static const std::vector<std::string> switches{"voluntary_ctxt_switches",
                                             "nonvoluntary_ctxt_switches"};
     item["context"] = counters(dir / "status", switches);
+    item["scheduler"] = scheduling(dir,wait_enabled,deep);
+    item["sched_wait_enabled"] = wait_enabled;
+    item["sched_deep"] = deep;
+    item["priority"] = stat->priority;
+    item["policy"] = stat->policy < 0 ? Json(nullptr) : Json(stat->policy);
     if (fresh || cycle_ % cfg_.fd_every == 0) {
       state.fds = descriptors(dir);
       state.fd_at = now;
@@ -260,7 +307,9 @@ Json ProcessCollector::sample(int64_t now, Json& events) {
                        {"policy", t->policy < 0 ? Json(nullptr) : Json(t->policy)},
                        {"rt_priority", t->rt_priority},
                        {"cpu_pct", update(*t, prev)},
-                       {"context", counters(it->path() / "status", switches)}});
+                       {"minor_faults", t->minor}, {"major_faults", t->major},
+                       {"scheduler", t->id==pid ? item["scheduler"] : scheduling(it->path(),wait_enabled,deep)},
+                       {"context", t->id==pid ? item["context"] : counters(it->path() / "status", switches)}});
       next[t->id] = prev;
     }
     item["tasks_partial"] = bool(ec) || it != end;

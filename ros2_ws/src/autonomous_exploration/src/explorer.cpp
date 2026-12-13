@@ -1,3 +1,4 @@
+#include "profile.hpp"
 #include "autonomous_exploration/explorer.hpp"
 #include <chrono>
 namespace ae {
@@ -368,10 +369,12 @@ void Explorer::retryRoute(double now, const std::string& why) {
   }
   transition(State::Planning);
   retry_at_ = now + cfg_.retry_delay;
+  replan_ns_ = profile::now();
 }
 
 // 为新目标建立独立的重试和进展记录，同一套规划器服务分支、前沿、回溯和返航。
 void Explorer::dispatch(Point goal, Motion purpose, double now) {
+  replan_ns_ = 0;
   recordTravel(true);  // 在任务用途变化处截断轨迹，避免把回程计入探索距离。
   if (motion_ != purpose || distance(target_, goal) > 1e-9 || !goal_serial_) {
     ++goal_serial_;
@@ -409,6 +412,9 @@ void Explorer::planTick(double now) {
   PlanReport report;
   const Point plan_goal = reobserving_ ? reobservation_view_.value() : target_;
   const auto plan_start = std::chrono::steady_clock::now();
+  profile::Scope planning("execution","planning",std::chrono::duration_cast<std::chrono::nanoseconds>(plan_start.time_since_epoch()).count());
+  if (replan_ns_) planning.interval("replan_wait",replan_ns_,planning.start);
+  replan_ns_ = 0;
   if (reobserving_) {
     route_ = plan(*grid_, scan_.base.p, plan_goal, &report.direct_failure);
     report.final_failure = report.direct_failure;
@@ -423,8 +429,17 @@ void Explorer::planTick(double now) {
     route_ = plan(*grid_, scan_.base.p, target_, &report.direct_failure);
     report.final_failure = report.direct_failure;
   }
-  stats_.last_plan_ms = std::chrono::duration<double, std::milli>(
-      std::chrono::steady_clock::now() - plan_start).count();
+  const auto plan_end=std::chrono::steady_clock::now();
+  stats_.last_plan_ms = std::chrono::duration<double, std::milli>(plan_end - plan_start).count();
+  if (planning.id) {
+    planning.add("success",!route_.empty());
+    planning.add("width",grid_->size()); planning.add("height",grid_->size());
+    planning.add("retries",plan_attempts_-1);
+    double length=0;
+    for (size_t i=1;i<route_.size();++i) length+=distance(route_[i-1],route_[i]);
+    if (!route_.empty()) planning.add("path_length",length);
+    planning.finish(std::chrono::duration_cast<std::chrono::nanoseconds>(plan_end.time_since_epoch()).count());
+  }
   {
     if (planning_events_.size() >= 128)
       planning_events_.erase(planning_events_.begin());
@@ -460,6 +475,7 @@ void Explorer::planTick(double now) {
     }
     recordFailure(now, report.final_failure);
     retry_at_ = now + cfg_.retry_delay;
+  replan_ns_ = profile::now();
     return;
   }
   next_ = route_.size() > 1 ? 1 : 0;
@@ -545,6 +561,7 @@ void Explorer::motionTick(double now) {
         guidance_ = {};
         transition(State::Planning);
         retry_at_ = now + cfg_.retry_delay;
+  replan_ns_ = profile::now();
       }
     }
     return;
@@ -723,6 +740,7 @@ void Explorer::failed(double now, const std::string& why) {
       path.retry_after = now + cfg_.retry_delay;
     }
     retry_at_ = now + cfg_.retry_delay;
+  replan_ns_ = profile::now();
     backtrack(now, Motion::FailedReturn);
   } else if (motion_ == Motion::Initial && grid_->clearFootprint(scan_.base.p)) {
     // 初始候选单目标失败时，当前位置若可安全转向，就地重新扫描后建立 N0。
@@ -762,6 +780,7 @@ void Explorer::discover(double now) {
 
 // 在当前节点的候选边中比较包角顺序，受阻边还要等到允许重试的时刻。
 void Explorer::selectPath(double now) {
+  profile::Scope choose("goal_selection");
   auto& node = graph_.nodes[current()];
   int selected = -1;
   double clockwise = -infinity;

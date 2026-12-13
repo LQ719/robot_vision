@@ -1,0 +1,52 @@
+RobotScope http://127.0.0.1:60305 history
+RobotScope http://127.0.0.1:42879 history
+19 pages × four sizes, shared cursor, archive map/photograph, report download and 13 diagnostic scenarios passed.
+RobotScope http://127.0.0.1:45349 history
+RobotScope http://127.0.0.1:51547 history
+V1/empty archive, 205 samples × two instances, PID reuse, gaps, speed, event jump, comparison, SSE retry, pause and degraded storage passed.
+RobotScope http://127.0.0.1:57521 session=92fad18ee38049ff8abee03643aa7e06
+complete fault window: 38 records, pre=6.051s post=30.000s
+RobotScope http://127.0.0.1:57521 history
+8 views, offline replay and event details passed
+RobotScope http://127.0.0.1:43985 history
+5 groups, 10 entries, all hashes twice [[2, 1], [2, 1]]
+RobotScope http://127.0.0.1:36793 history
+Three desktop sizes × eight views, narrow layout, shared cursor, fault pagination, bounded chart observers and archive analysis passed.
+All checks passed!
+RobotScope http://127.0.0.1:33619 history
+zh API, Chromium, Chinese text, layout and JS runtime passed
+RobotScope http://127.0.0.1:52697 history
+stats API, Chromium, Chinese text, layout and JS runtime passed
+RobotScope http://127.0.0.1:55979 history
+trend API, Chromium, Chinese text, layout and JS runtime passed
+RobotScope http://127.0.0.1:58649 history
+waterfall API, Chromium, Chinese text, layout and JS runtime passed
+RobotScope http://127.0.0.1:46563 history
+diagnosis API, Chromium, Chinese text, layout and JS runtime passed
+RobotScope http://127.0.0.1:40891 history
+correlation API, Chromium, Chinese text, layout and JS runtime passed
+RobotScope http://127.0.0.1:51227 history
+control API, Chromium, Chinese text, layout and JS runtime passed
+RobotScope http://127.0.0.1:52561 history
+budget API, Chromium, Chinese text, layout and JS runtime passed
+RobotScope http://127.0.0.1:46663 history
+empty API, Chromium, Chinese text, layout and JS runtime passed
+RobotScope http://127.0.0.1:36909 session=0281dd9a84c7423bad5ddb8fc5646d2f
+13 measured hash spans, paused window frozen, resumed, one SSE, no JS errors
+RobotScope http://127.0.0.1:46319 session=a8031521e8124e17b279858b9422be8d
+one incident, one recovery, same trace through both directions
+RobotScope http://127.0.0.1:60405 history
+11 experiment types passed raw counts, P95, API, selection and Chinese download
+All final UI tests passed.
+RobotScope http://127.0.0.1:41417 history
+signed jitter, both budget lines, absolute rate and negative highlights passed 390 409
+RobotScope http://127.0.0.1:47231 session=ff7b4e8867b140d8a9f10c1ff4ba6dae
+one incident, one recovery, same trace through both directions
+All checks passed!
+RobotScope http://127.0.0.1:36707 history
+diagnosis API, Chromium, Chinese text, layout and JS runtime passed
+All checks passed!
+RobotScope http://127.0.0.1:54947 history
+waterfall API, Chromium, Chinese text, layout and JS runtime passed
+RobotScope http://127.0.0.1:60281 history
+signed jitter, both budget lines, absolute rate and negative highlights passed 390 409

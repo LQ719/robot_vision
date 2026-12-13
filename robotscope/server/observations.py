@@ -2,13 +2,10 @@
 
 import json
 import math
+from metrics import accumulate, number
 
 PAGE_BYTES = 3 << 20
 BUCKETS = 96
-
-
-def number(v):
-    return isinstance(v, (int, float)) and not isinstance(v, bool) and math.isfinite(v)
 
 
 def scope(session, args, alias="r", time_column="received_ms"):
@@ -393,6 +390,48 @@ def lifecycles(con, sid, args):
     if not args.get("device") or not args.get("instance"):
         raise ValueError("请选择单一设备实例")
     where, params = scope(sid, args)
+    # Read only the five fields needed here. JSON1 parses a task-heavy process
+    # once, and the bounded fast path avoids sorting all snapshots on disk.
+    groups = {}
+    cursor = con.execute(
+        f"""SELECT r.received_ms,
+       json_extract(p.value,'$.pid','$.start_ticks','$.name','$.cpu_pct','$.rss')
+       FROM records r,json_each(r.payload,'$.data.processes') p
+       WHERE {where} AND r.kind='sample'""",
+        params,
+    )
+    for at, raw in cursor:
+        pid, ticks, name, cpu, rss = json.loads(raw)
+        if type(ticks) is not int:
+            continue
+        key = pid, ticks
+        if key not in groups:
+            if len(groups) >= 4096:
+                cursor.close()
+                break
+            groups[key] = dict(
+                pid=pid,
+                start_ticks=ticks,
+                name=name,
+                first_ms=at,
+                last_ms=at,
+                samples=0,
+                peak_cpu=cpu,
+                peak_rss=rss,
+            )
+        g = groups[key]
+        g["samples"] += 1
+        g["first_ms"] = min(at, g["first_ms"])
+        g["last_ms"] = max(at, g["last_ms"])
+        for field, value in (("peak_cpu", cpu), ("peak_rss", rss), ("name", name)):
+            if value is not None and (g[field] is None or g[field] < value):
+                g[field] = value
+    else:
+        items = sorted(
+            groups.values(), key=lambda g: (-g["last_ms"], g["pid"] or 0, g["start_ticks"])
+        )
+        return dict(items=items[:500], truncated=len(items) > 500)
+    # Extremely high process churn falls back to SQLite's external grouping.
     rows = con.execute(
         f"""SELECT json_extract(p.value,'$.pid') pid,
         json_extract(p.value,'$.start_ticks') start_ticks, max(json_extract(p.value,'$.name')) name,
@@ -467,22 +506,10 @@ def statistics(con, sid, args, trend=False):
                 if value >= bucket[1][1]:
                     bucket[1] = [at, value]
             else:
-                stat = g["metrics"].setdefault(
-                    k, dict(min=value, max=value, total=0, n=0, mean=0, m2=0)
-                )
-                delta = value - stat["mean"]
-                stat["mean"] += delta / (stat["n"] + 1)
-                stat["m2"] += delta * (value - stat["mean"])
-                stat.update(
-                    min=min(stat["min"], value),
-                    max=max(stat["max"], value),
-                    total=stat["total"] + value,
-                    n=stat["n"] + 1,
-                )
+                accumulate(g["metrics"].setdefault(k, {}), value)
     if not trend:
         for g in groups.values():
             for stat in g["metrics"].values():
-                stat["mean"] = stat.pop("total") / stat["n"]
                 stat["stddev"] = math.sqrt(max(0, stat.pop("m2") / stat["n"]))
                 stat["missing"] = g["count"] - stat["n"]
             ew, ep = scope(sid, dict(args, device=g["device"], instance=g["instance"]))

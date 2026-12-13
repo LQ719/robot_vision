@@ -1,6 +1,6 @@
 # 鲁班猫 3 机器人视觉
 
-RobotScope V2.1 将同一台机器的系统采样、ROS 2 业务话题、探索任务和故障窗口接入本地网页。可在历史模式查看本仓库保存的地图、DFS 路径、房间物体和原始同帧检测。[启动与使用](robotscope/README.md) · [现场数据与验收](docs/learning/RobotScope/20_V2.1全仓迁移与验收.md)
+RobotScope V3.0 支持从系统负载追到单帧视觉结果、ROS 2 回调、规划任务和控制周期。打开“性能分析 → 全链路时延分析”，选中趋势上的异常点，可核对同帧瀑布、相邻资源快照和故障证据。[启动与使用](robotscope/README.md) · [架构](robotscope/docs/v3_architecture.md) · [板端测量与验收范围](robotscope/docs/v3_acceptance_report.md)
 
 默认探索入口支持异步 YOLO 识别、跨视角物体计数、RViz 语义标记和返航后的房间总结图。[运行、图片位置与板端实测](ros2_ws/src/autonomous_exploration/docs/room-semantics.md)
 
@@ -12,7 +12,7 @@ ROS 2 工作区中的 C++17 自主探索包使用 360° 激光、轮式里程计
 
 鲁班猫 3 已通过 ROS 2 接收虚拟机器人自身摄像头的画面，在 RK3576 NPU 上运行 YOLOv8n，并发布 JPEG 预览和 JSON。真实巡检的两个运动窗口共处理 437 帧，实测 9.51 FPS，模型调用中位数 32.21 ms。正式阈值 0.30 下没有检出物体，独立的低阈值在线测试捕获了一个椅子框。原图、两种阈值的同帧结果、训练样本和电脑端启动命令见联调记录。[真实仿真联调](runs/sim_20261203_135022_Pdqq/REPORT.md) · [早期板内测试](validation/README.md)
 
-## RobotScope 系统监控与故障诊断
+## RobotScope 系统监控、时延分析与故障诊断
 
 RobotScope 还可在电脑录制 ROS 2 原始传感器，并将探索控制器的决策导出为可供 Python/PyTorch 读取的导航 NPZ。采集、补传、故障窗口与隔离回放共用会话 ID。[录制入口](robotscope/README.md#传感器录制回放与导航训练) · [训练数据字段](docs/learning/RobotScope/数据采集与训练/03_决策与训练数据契约.md)
 
@@ -27,9 +27,9 @@ ls "/proc/$probe/fd" | wc -l
 robotscope/scripts/run local --device selfcheck --pid "$probe" --db robotscope/data/selfcheck.sqlite
 ```
 
-打开 [本机监控界面](http://127.0.0.1:9410)。停服后用 `robotscope/scripts/run history` 查看同一份历史。
+打开 [本机监控界面](http://127.0.0.1:9410)。停服后用 `robotscope/scripts/run history --db robotscope/data/selfcheck.sqlite` 查看同一份历史。
 
-<img src="docs/learning/RobotScope/运行总览.png" alt="RK3576 实时采集的 CPU 曲线、内存与设备信息" width="680">
+<img src="robotscope/docs/screenshots/stats.png" alt="RK3576 视觉回放的时延分布与异常帧" width="680">
 
 # 启动
 第一步：电脑端（VS Code 的 WSL 终端）

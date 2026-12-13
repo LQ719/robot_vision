@@ -266,7 +266,16 @@ function queueRender() {
   if (!frame && !document.hidden) frame = requestAnimationFrame(render);
 }
 function navigate(tab) {
-  if (!pages[tab]) return;
+  if (!Object.hasOwn(pages, tab)) return;
+  const parent = workbench?.parentOf(tab) ?? tab;
+  const bar = $("sections");
+  bar.replaceChildren();
+  for (const [id, label] of workbench?.sections[parent] || []) {
+    const b = button(label, () => navigate(id));
+    b.dataset.tab = id;
+    b.setAttribute("aria-pressed", String(tab === id));
+    bar.append(b);
+  }
   S.tab = tab;
   if (
     workbench &&
@@ -284,7 +293,7 @@ function navigate(tab) {
   if (workbench && location.hash !== "#" + tab)
     window.history.replaceState(null, "", "#" + tab);
   document.querySelectorAll("nav button[data-tab]").forEach((n) => {
-    if (n.dataset.tab === tab) {
+    if (n.dataset.tab === parent) {
       n.setAttribute("aria-current", "page");
       set($("heading"), n.title);
       set($("crumb-page"), n.title);
@@ -296,11 +305,11 @@ function navigate(tab) {
   });
   document.title =
     $("heading").textContent +
-    (workbench ? " · RobotScope V2.1" : " · RobotScope V2");
+    (workbench ? " · RobotScope V3.0" : " · RobotScope V2");
   problem("action", null);
   queueRender();
-  if (tab === "collection") emit("collection-refresh");
-  if (["incidents", "events", "overview"].includes(tab)) refreshSupport();
+
+  if (tab === "incidents" || tab === "events") supportSoon();
 }
 function deviceOptions() {
   const sel = $("device"),
@@ -785,12 +794,13 @@ async function pollStatus() {
 async function bootstrap() {
   booting = true;
   await pollStatus();
-  if (S.status.version === "2.1" && !workbench) {
+  if (["2.1", "3.0"].includes(S.status.version) && !workbench) {
     workbench = await import("./pages/workbench.js");
     workbench.install(pages);
     buildNav();
     await workbench.setupMissions(queueRender);
   }
+  if (S.status.version === "3.0") S.registry ??= await api("metrics");
   S.sessions = await api("sessions", { limit: 500 }).catch(() => []);
   if (S.status.session && !S.sessions.some((s) => s.id === S.status.session))
     S.sessions.unshift({ id: S.status.session });
@@ -802,7 +812,11 @@ async function bootstrap() {
   );
   booting = false;
   if (workbench)
-    navigate(pages[location.hash.slice(1)] ? location.hash.slice(1) : S.tab);
+    navigate(
+      Object.hasOwn(pages, location.hash.slice(1))
+        ? location.hash.slice(1)
+        : S.tab,
+    );
   queueRender();
 }
 $("brand-mark").append(icon("pulse"));
@@ -841,10 +855,10 @@ function buildNav() {
     }
     nav.append(d);
   }
-  document.querySelector(".brand small").textContent = "V2.1";
+  document.querySelector(".brand small").textContent = "V3.0";
   set(
     document.querySelector(".product"),
-    "ROBOTICS OBSERVABILITY · VISUALIZATION · ANALYTICS & DIAGNOSTICS",
+    "机器人运行观测 · 全链路时延分析与实时诊断",
   );
 }
 window.addEventListener("hashchange", () => {
@@ -928,6 +942,7 @@ const ticker = setInterval(() => {
   if (document.hidden || booting) return;
   display();
   statusTick++;
+  if (S.tab === "latency" && S.mode === "live" && !S.paused) queueRender();
   if (statusTick % 4 === 0) {
     pollStatus();
     if (S.tab === "collection") emit("collection-refresh");
@@ -954,6 +969,8 @@ window.addEventListener(
     stopPlay();
     pending.forEach((c) => c.abort());
     clearInterval(ticker);
+    clearTimeout(supportTimer);
+    cancelAnimationFrame(frame);
     view?.dispose?.();
   },
   { once: true },

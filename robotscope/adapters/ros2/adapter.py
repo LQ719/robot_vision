@@ -6,6 +6,7 @@ import collections
 import json
 import math
 import os
+import sys
 import tempfile
 import time
 import uuid
@@ -13,6 +14,13 @@ from pathlib import Path
 
 import yaml
 from business_rules import BusinessRules
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "server"))
+from metrics import quantiles
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[3]))
+from robotscope.clock_quality import Quality, Simulation, stamp, latency
+from robotscope.tracing import publisher, new_id
 
 SENSORS = {"/scan", "/odom", "/imu", "/clock", "/tf", "/exploration/imu_odom"}
 VISUAL = {"/vision/performance", "/robot_vision/results", "/exploration/semantic_detections"}
@@ -60,6 +68,12 @@ class Observer:
         self.latencies = collections.defaultdict(lambda: collections.deque(maxlen=120))
         self.events = collections.deque(maxlen=64)
         self.serial = 0
+        self.quality = Quality()
+        self.sim = Simulation()
+        self.header_clock = "unknown"
+        self.details = {}
+        self.last_sequence = {}
+        self.link = None
         self.transition_epoch = None
         self.transition_sequence = 0
 
@@ -76,6 +90,80 @@ class Observer:
         )
 
     def accept(self, topic, msg, now):
+        start = time.monotonic_ns()
+        arrival = stamp(self.quality)
+        self.link = None
+        self._accept(topic, msg, now)
+        end = time.monotonic_ns()
+        times = self.arrivals[topic]
+        gaps = [(b - a) * 1000 for a, b in zip(times, list(times)[1:])]
+        interval = gaps[-1] if gaps else None
+        jitter = interval - sum(gaps) / len(gaps) if len(gaps) > 1 else None
+        details = dict(
+            callback_ms=(end - start) / 1e6,
+            jitter_ms=jitter,
+            data_age_ms=None,
+            callback_wait_ms=None,
+            backlog=None,
+            sequence_gap=None,
+            prepare_to_callback_ms=None,
+            delay_method="Latency unavailable",
+            error_ms=None,
+        )
+        if topic == "/clock":
+            self.sim.update(self.values[topic], now)
+        if topic in self.headers and self.header_clock == "simulation":
+            details["data_age_ms"] = self.sim.age(self.headers[topic][1][-1], now, self.timeout)
+        trace = parent = None
+        if self.link:
+            obj = self.link
+            trace = obj.get("trace_id")
+            parent = obj.get("parent_span_id")
+            if not (
+                isinstance(trace, str)
+                and len(trace) == 32
+                and isinstance(parent, str)
+                and len(parent) == 32
+            ):
+                trace = parent = None
+            if trace and isinstance(obj.get("trace_clock"), dict):
+                try:
+                    result = latency(obj["trace_clock"], arrival)
+                    details.update(
+                        prepare_to_callback_ms=result["ms"],
+                        prepare_ns=obj["trace_clock"]["mono"],
+                        delay_method=result["method"],
+                        error_ms=result["error_ms"],
+                    )
+                except (KeyError, TypeError, ValueError, OverflowError):
+                    details["delay_method"] = "invalid source clock"
+            seq = obj.get("sequence")
+            key = (obj.get("session"), obj.get("epoch"))
+            if type(seq) is int and 0 <= seq < 2**63 and key[0]:
+                oldkey, last = self.last_sequence.get(topic, (None, None))
+                if key == oldkey and last is not None:
+                    if seq > last:
+                        details["sequence_gap"] = seq - last - 1
+                    else:
+                        details["out_of_order"] = True
+                if not details.get("out_of_order"):
+                    self.last_sequence[topic] = (key, seq)
+        self.details[topic] = details
+        self.link = None
+        if publisher.enabled:
+            attrs = dict(details, topic=topic, interval_ms=interval, header_clock=self.header_clock)
+            publisher.record(
+                trace or new_id(),
+                "ros",
+                "callback",
+                self.received[topic],
+                start,
+                end,
+                attrs,
+                parent,
+            )
+
+    def _accept(self, topic, msg, now):
         if self.arrivals[topic] and now - self.arrivals[topic][-1] > self.timeout:
             self.arrivals[topic].clear()
             self.headers.pop(topic, None)
@@ -153,15 +241,13 @@ class Observer:
                 if latency is not None:
                     window = self.latencies[topic]
                     window.append(latency)
-                    ordered = sorted(window)
-                    for p in (50, 95, 99):
-                        fields[f"inference_p{p}_ms"] = ordered[
-                            math.ceil(len(ordered) * p / 100) - 1
-                        ]
+                    for p, v in quantiles(sorted(window)).items():
+                        fields[f"inference_p{p}_ms"] = v
                     fields["inference_samples"] = len(window)
                 self.business_rules.observe(
                     topic, fields, self.arrivals[topic][-1], source, self.log
                 )
+                self.link = d
                 self.vision[topic] = fields
                 return
             previous = self.values.get(topic, {})
@@ -332,6 +418,7 @@ class Observer:
             span = times[-1] - times[0] if len(times) > 1 else 0
             frame, stamps = self.headers.get(topic, (None, []))
             rates[topic] = dict(
+                **self.details.get(topic, {}),
                 decode_error=self.decode_errors.get(topic),
                 source_stamp_ns=str(stamps[-1]) if stamps else None,
                 frame=frame,
@@ -362,6 +449,13 @@ class Observer:
                     points.append([round(r * math.cos(angle), 3), round(r * math.sin(angle), 3)])
             scan = dict(points=points, frame=msg.header.frame_id, beams=len(msg.ranges))
         return dict(
+            clock_quality=dict(
+                **self.quality.snapshot(),
+                header_domain=self.header_clock,
+                simulation="stale"
+                if self.sim.at is not None and now - self.sim.at > self.timeout
+                else self.sim.state,
+            ),
             rules=self.business_rules.rules,
             timeout_s=self.timeout,
             domain=os.environ.get("ROS_DOMAIN_ID", "0"),
@@ -414,6 +508,7 @@ def main():
         default=[],
         help="opt in to direct Image/CompressedImage arrival and header measurements on this topic (max two)",
     )
+    p.add_argument("--header-clock", choices=["unknown", "simulation"], default="unknown")
     args, ros_args = p.parse_known_args()
     if len(args.camera_topic) > 2 or any(
         not t.startswith("/") or len(t) > 200 for t in args.camera_topic
@@ -434,6 +529,8 @@ def main():
             p.error("rules file exceeds 64 KiB")
         rules = json.loads(args.rules.read_text())
     observer = Observer(args.timeout, rules, cameras)
+    observer.header_clock = args.header_clock
+    observer.quality.start()
     subs, previous = {}, {}
     graph = {}
     incompatible = set()
@@ -568,6 +665,7 @@ def main():
     except (KeyboardInterrupt, ExternalShutdownException):
         pass
     finally:
+        observer.quality.close()
         node.destroy_node()
         rclpy.try_shutdown()
 

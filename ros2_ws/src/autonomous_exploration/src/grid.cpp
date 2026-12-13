@@ -1,3 +1,4 @@
+#include "profile.hpp"
 #include "autonomous_exploration/grid.hpp"
 #include <fstream>
 #include <iomanip>
@@ -370,6 +371,9 @@ static std::optional<Point> surfaceInterior(const Ray& before, const Ray& ray, c
 void Grid::integrate(const Scan& scan) {
   if (!scan.reliable)
     return;
+  profile::Scope update("map_update");
+  update.add("width",size()); update.add("height",size());
+  update.add("rays",scan.rays.size());
   last_scan_clipped_ = false;
   expandFor(scan);
   for (std::size_t i = 0; i < scan.rays.size(); ++i) {
@@ -405,6 +409,8 @@ void Grid::integrate(const Scan& scan) {
       cast(o, end, join);
     }
   }
+  profile::Scope inflation("inflation");
+  inflation.add("cells",touched_.size());
   for (int i : touched_) {
     apply(i, votes_[i] == 2 ? cfg_.hit_evidence : -cfg_.free_evidence);
     votes_[i] = 0;

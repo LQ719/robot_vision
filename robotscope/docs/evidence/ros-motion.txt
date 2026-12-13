@@ -1,0 +1,10 @@
+RobotScope http://127.0.0.1:50465 session=391acbaf1fa54576941526166c79a5d3
+Internal ctest changing into directory: /tmp/rs3/ros
+Test project /tmp/rs3/ros
+    Start 4: test_ros_safety
+1/1 Test #4: test_ros_safety ..................   Passed   32.33 sec
+
+100% tests passed, 0 tests failed out of 1
+
+Total Test time (real) =  32.34 sec
+{"source": "isolated ROS safety fixture", "instances": 3, "span_count": 2396, "cycle_count": 546, "lock_busy": 0, "stale_cycles": 0, "overlap_count": 60, "period_ms": {"n": 543, "mean": 50.00056182688761, "min": 46.071644, "max": 53.9495, "stddev": 0.3284298334119076, "missing": 0, "bins": [1, 0, 0, 0, 1, 2, 3, 274, 255, 3, 2, 1, 0, 0, 0, 1], "percentiles": {"50": 50.003522, "90": 50.210298, "95": 50.273762, "99": 50.654067}, "method": "nearest rank · P99.9 n≥1000", "budget_ms": null, "deadline_miss_rate": null}, "execution_ms": {"n": 546, "mean": 0.27512965201465184, "min": 0.006264, "max": 2.70425, "stddev": 0.24161974618824736, "missing": 0, "bins": [154, 271, 59, 34, 11, 13, 2, 0, 1, 0, 0, 0, 0, 0, 0, 1], "percentiles": {"50": 0.274897, "90": 0.58043, "95": 0.686415, "99": 0.990376}, "method": "nearest rank · P99.9 n≥1000", "budget_ms": null, "deadline_miss_rate": null}, "stages": ["distance_field", "execution", "goal_selection", "inflation", "lock_wait", "map_update", "worker"]}

@@ -2,6 +2,7 @@
 
 import json
 import sqlite3
+from alerts import TYPES
 
 from distributions import distribution
 from observations import (
@@ -40,6 +41,7 @@ def incident_coverage(con, incident):
 
 
 CLUES = {
+    **{k:"核对"+v[1]+"的阈值、关联链路及同一时间窗内的 CPU、队列、线程和时钟证据。" for k,v in TYPES.items()},
     "process_exited": "按 PID、start_ticks 和内核状态核对退出，再查同一时刻的进程日志或 core。",
     "process_disappeared": "按 PID 与 start_ticks 确认失去的进程实例，再核对退出日志、重启和 core。",
     "qos_incompatible": "对照直接发现的发布与订阅端点，逐对核查可靠性、持久性、类型与实际接收记录。",
@@ -234,7 +236,7 @@ def _query(con, endpoint, args):
             op = ">" if asc else "<"
             where += f" AND (e.at_ms,e.id,e.ordinal){op}(?,?,?)"
             params.extend(int(args[k]) for k in ("cursor_ms", "cursor_id", "cursor_ordinal"))
-        sql = f"""SELECT e.*,r.instance FROM events e JOIN records r ON r.session=e.session AND r.id=e.id
+        sql = f"""SELECT e.*,r.instance,json_extract(r.payload,'$.events['||e.ordinal||'].trace_id') trace_id,json_extract(r.payload,'$.events['||e.ordinal||'].span_id') span_id FROM events e JOIN records r ON r.session=e.session AND r.id=e.id
             WHERE {where} ORDER BY e.at_ms {direction},e.id {direction},e.ordinal {direction} LIMIT ?"""
         return [dict(r) for r in con.execute(sql, (*params, limit))]
     criteria = dict(args)

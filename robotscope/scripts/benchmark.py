@@ -65,7 +65,8 @@ def stage(args, monitored, folder):
                 command,
                 stdout=f,
                 stderr=subprocess.STDOUT,
-                env=dict(os.environ, VISION_PYTHON=sys.executable),
+                env=dict(os.environ, VISION_PYTHON=sys.executable,
+                         ROBOTSCOPE_TRACE=os.getenv("ROBOTSCOPE_TRACE","") if monitored else ""),
             )
 
             def close():
@@ -149,6 +150,8 @@ def stage(args, monitored, folder):
         if len(seen) < 3:
             raise RuntimeError("too few detection results")
         duration = seen[-1][0] - seen[0][0]
+        samples=[dict(offset_s=t-seen[0][0],**{k:m.get(k) for k in ("inference_ms","local_arrival_to_result_ms","process_cpu_percent","process_rss_mib","local_dropped")}) for t,m in seen]
+        (folder/"measurements.json").write_text(json.dumps(samples,allow_nan=False))
 
         def q(key, p):
             data = [m[key] for _, m in seen if m.get(key) is not None]

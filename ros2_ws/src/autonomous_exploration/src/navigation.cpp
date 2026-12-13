@@ -1,3 +1,4 @@
+#include "profile.hpp"
 #include "autonomous_exploration/navigation.hpp"
 #include <queue>
 #include <unordered_map>
@@ -14,6 +15,8 @@ struct Work {
 // 八邻域搜索共用这一段松弛循环。有目标时启用欧氏启发式，无目标时计算起点的距离场。
 std::vector<double> search(const Grid& g, Cell start, std::optional<Cell> goal,
                            std::vector<int>* parent) {
+  profile::Scope search_span(goal?"astar":"distance_field");
+  size_t expanded=0;
   std::vector<double> d(g.count(), infinity);
   if (!g.safe(start) || (goal && !g.safe(*goal)))
     return d;
@@ -30,6 +33,7 @@ std::vector<double> search(const Grid& g, Cell start, std::optional<Cell> goal,
     // 堆不支持原地降低优先级。已被更短路线替代的旧条目出堆时直接跳过。
     if (cur.cost > d[cur.id])
       continue;
+    ++expanded;
     Cell c = g.cell(cur.id);
     if (goal && c == *goal)
       break;
@@ -49,6 +53,7 @@ std::vector<double> search(const Grid& g, Cell start, std::optional<Cell> goal,
       queue.push({candidate + h(n), candidate, i});
     }
   }
+  search_span.add("nodes",expanded);
   return d;
 }
 // 简化折线只使用额外净空充足的走廊。完整足迹可通行但余量较小的位置
@@ -127,6 +132,7 @@ std::vector<Point> plan(const Grid& g, Point start, Point goal, std::string* fai
   if (!std::isfinite(costs[target]))
     return fail("起点与目标之间不存在已知安全连通路径");
   // 从目标沿父格索引回到起点，随后按行驶方向排列航点，保留原始连续端点。
+  profile::Scope path_trace("path_generation");
   std::vector<Point> path{goal};
   for (int i = target; i != -1; i = parent[i]) {
     const Point center = g.point(g.cell(i));

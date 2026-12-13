@@ -1,0 +1,8 @@
+[==========] 32 tests from 8 test suites ran. (109 ms total)
+[  PASSED  ] 32 tests.
+offline planning stages:
+('astar', 6, 8625, 237063)
+('distance_field', 8, 99272, 2690418)
+('inflation', 302, 69, 13524589)
+('map_update', 302, 555, 16801480)
+('path_generation', 5, 12000, 53689)

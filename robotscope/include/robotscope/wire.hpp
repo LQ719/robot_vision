@@ -17,7 +17,7 @@ class Socket {
  private:
   int fd_;
 };
-enum class Kind : uint16_t { Hello = 1, Sample, Ping, Pong, Bye };
+enum class Kind : uint16_t { Hello = 1, Sample, Ping, Pong, Bye, Trace };
 struct Frame {
   Kind kind;
   uint64_t seq;
@@ -32,6 +32,7 @@ struct LinkStats {
   std::atomic<int64_t> rtt_ms{-1}, heartbeats{0}, reconnects{0}, recovery_ms{-1}, send_errors{0};
   std::atomic<bool> connected{false};
 };
+void forward_trace(std::string, const Config&, Json, const std::atomic<bool>&);
 void transmit(const Config&, const Json& identity, BoundedQueue<Frame>& outbox,
               const std::atomic<bool>& running, LinkStats& stats);
 }  // namespace scope

@@ -1,0 +1,54 @@
+Internal ctest changing into directory: /home/cat/robot_vision/robotscope/build-v3
+Test project /home/cat/robot_vision/robotscope/build-v3
+      Start  1: core
+ 1/24 Test  #1: core .............................   Passed    0.01 sec
+      Start  2: probe
+ 2/24 Test  #2: probe ............................   Passed    0.01 sec
+      Start  3: realtime
+ 3/24 Test  #3: realtime .........................   Passed    0.02 sec
+      Start  4: motion
+ 4/24 Test  #4: motion ...........................   Passed    0.19 sec
+      Start  5: feedback
+ 5/24 Test  #5: feedback .........................   Passed    0.18 sec
+      Start  6: clock
+ 6/24 Test  #6: clock ............................   Passed    0.41 sec
+      Start  7: frame
+ 7/24 Test  #7: frame ............................   Passed    0.16 sec
+      Start  8: trace
+ 8/24 Test  #8: trace ............................   Passed    4.33 sec
+      Start  9: metrics
+ 9/24 Test  #9: metrics ..........................   Passed    0.22 sec
+      Start 10: profile
+10/24 Test #10: profile ..........................   Passed    0.30 sec
+      Start 11: alerts
+11/24 Test #11: alerts ...........................   Passed    0.28 sec
+      Start 12: storage
+12/24 Test #12: storage ..........................   Passed    4.34 sec
+      Start 13: observations
+13/24 Test #13: observations .....................   Passed    0.62 sec
+      Start 14: missions
+14/24 Test #14: missions .........................   Passed    0.90 sec
+      Start 15: ros
+15/24 Test #15: ros ..............................   Passed    0.33 sec
+      Start 16: integration
+16/24 Test #16: integration ......................   Passed   20.14 sec
+      Start 17: ros_loop
+17/24 Test #17: ros_loop .........................   Passed    7.75 sec
+      Start 18: preview_loop
+18/24 Test #18: preview_loop .....................   Passed    8.97 sec
+      Start 19: collection_session
+19/24 Test #19: collection_session ...............   Passed    1.26 sec
+      Start 20: collection_dataset
+20/24 Test #20: collection_dataset ...............   Passed    0.55 sec
+      Start 21: collection_spool
+21/24 Test #21: collection_spool .................   Passed    2.09 sec
+      Start 22: collection_ros
+22/24 Test #22: collection_ros ...................   Passed    7.16 sec
+      Start 23: collection_replay
+23/24 Test #23: collection_replay ................   Passed   19.43 sec
+      Start 24: collection_limits
+24/24 Test #24: collection_limits ................   Passed    4.45 sec
+
+100% tests passed, 0 tests failed out of 24
+
+Total Test time (real) =  84.16 sec

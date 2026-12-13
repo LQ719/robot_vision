@@ -1,6 +1,8 @@
+#include "profile.hpp"
 #include "autonomous_exploration/ros_node.hpp"
 // 这个进程把 ROS 消息接到探索算法。构造节点后先等待，任务由 /exploration/start 接管。
 int main(int argc, char** argv) {
+  ae::profile::initialize();
   rclcpp::init(argc, argv);
   try {
     auto node = std::make_shared<ae::ExplorationNode>();

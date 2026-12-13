@@ -1,3 +1,4 @@
+import { latency } from "./latency.js";
 import { S } from "../core/store.js";
 import { ts, fmt, gib, mib, valid } from "../core/metrics.js";
 import { el, panel, kv, set, button, note } from "../components/ui.js";
@@ -13,54 +14,76 @@ import {
 } from "./missions.js";
 import { experiments } from "./experiments.js";
 import { overview } from "./overview.js";
-import { robot } from "./robot.js";
 
 export const groups = [
   [
-    "运行监控",
+    "实时观测",
     [
       ["overview", "运行总览"],
-      ["hardware", "系统与硬件"],
-      ["process", "进程与线程"],
-      ["network", "网络通信"],
+      ["hardware", "系统资源"],
+      ["network", "ROS 2 与通信"],
     ],
   ],
   [
-    "机器人观测",
+    "性能分析",
     [
-      ["map", "地图与定位"],
-      ["exploration", "自主探索"],
-      ["plans", "路径规划"],
-      ["vision", "视觉与语义感知"],
-      ["robot", "ROS 2 与机器人"],
-      ["patrol", "导航与巡检"],
+      ["latency", "全链路时延分析"],
+      ["experiments", "实验与性能对比"],
     ],
   ],
   [
-    "算法与实验",
+    "机器人业务",
     [
-      ["performance", "性能分析"],
-      ["experiments", "实验对比"],
-      ["training", "模型训练与评估"],
+      ["exploration", "导航与控制"],
+      ["vision", "视觉与感知"],
     ],
   ],
+  ["故障诊断", [["incidents", "故障分析工作台"]]],
   [
-    "数据管理",
+    "数据与管理",
     [
-      ["collection", "数据采集"],
-      ["history", "历史运行"],
-      ["reports", "报告中心"],
+      ["history", "会话与数据管理"],
+      ["settings", "设备与配置"],
     ],
   ],
-  [
-    "故障分析",
-    [
-      ["events", "事件时间线"],
-      ["incidents", "故障与诊断"],
-    ],
-  ],
-  ["系统管理", [["settings", "设备与服务配置"]]],
 ];
+// Keep the V2 hashes bookmarkable. Only the selected child mounts its charts.
+export const sections = {
+  hardware: [
+    ["hardware", "系统与硬件"],
+    ["process", "进程与线程"],
+  ],
+  network: [
+    ["network", "网络通信"],
+    ["robot", "ROS 2 与机器人"],
+  ],
+  exploration: [
+    ["exploration", "自主探索"],
+    ["map", "地图与定位"],
+    ["plans", "路径规划"],
+    ["patrol", "导航与巡检"],
+  ],
+  experiments: [
+    ["experiments", "实验对比"],
+    ["performance", "性能归档"],
+    ["training", "模型训练与评估"],
+  ],
+  history: [
+    ["history", "历史运行"],
+    ["collection", "数据采集"],
+    ["reports", "归档与导出"],
+  ],
+  incidents: [
+    ["incidents", "故障与诊断"],
+    ["events", "事件时间线"],
+  ],
+};
+export function parentOf(tab) {
+  return (
+    Object.keys(sections).find((k) => sections[k].some(([id]) => id === tab)) ||
+    tab
+  );
+}
 function preview(root) {
   const p = panel(root, "实时相机预览", 12, "独立 JPEG 通道 · 仅在打开时请求"),
     img = el("img", "preview-frame"),
@@ -93,6 +116,7 @@ function preview(root) {
     ctrl = new AbortController();
     const signal = ctrl.signal;
     try {
+      const transferStart = performance.now();
       const res = await fetch(
         asset("preview", {
           kind,
@@ -130,7 +154,9 @@ function preview(root) {
             meta.frame +
             " · 曝光 " +
             meta.stamp_ns +
-            " ns · JPEG " +
+            " ns · HTTP 接收到完整 JPEG " +
+            fmt(performance.now() - transferStart) +
+            " ms · JPEG " +
             fmt(blob.size / 1024) +
             " KiB",
         );
@@ -191,7 +217,10 @@ function hardware(root, actions) {
   const more = el("div", "grid");
   rest.append(more);
   root.append(rest);
-  const old = overview(more, actions);
+  let old, latest;
+  rest.ontoggle = () => {
+    if (rest.open && latest) (old ??= overview(more, actions)).update(latest);
+  };
   return {
     update(c) {
       const d = c.data,
@@ -222,6 +251,22 @@ function hardware(root, actions) {
           fmt(h.npu?.load_pct) + " / " + fmt(h.gpu?.load_pct) + "%",
         ],
         ["采样开销", fmt(d.agent?.collect_ms) + " ms"],
+        [
+          "CPU / 内存 / I/O 压力（10 秒）",
+          ["cpu", "memory", "io"]
+            .map((k) =>
+              valid(s.pressure?.[k]?.some_avg10_pct)
+                ? fmt(s.pressure[k].some_avg10_pct) + "%"
+                : "未提供",
+            )
+            .join(" / "),
+        ],
+        [
+          "热节流计数",
+          (s.cores || []).some((x) => valid(x.throttle_count))
+            ? (s.cores || []).map((x) => fmt(x.throttle_count, 0)).join(" / ")
+            : "驱动未提供",
+        ],
       ]);
       cpu(
         (s.cores || []).map((v) => [
@@ -232,12 +277,10 @@ function hardware(root, actions) {
           v.online === true ? "本次在线" : "归档未标记",
         ]),
       );
-      if (rest.open) old.update(c);
-      rest.ontoggle = () => {
-        if (rest.open) old.update(c);
-      };
+      latest = c;
+      if (rest.open) (old ??= overview(more, actions)).update(c);
     },
-    dispose: old.dispose,
+    dispose: () => old?.dispose(),
   };
 }
 function settings(root) {
@@ -254,7 +297,7 @@ function settings(root) {
       scope([
         ["设备", S.device],
         ["Agent 实例", S.instance],
-        ["遥测 Session", S.session],
+        ["遥测会话", S.session],
         ["版本 / Git", [m.version, m.git].filter(Boolean).join(" / ")],
         ["操作系统 / 内核", [m.os, m.kernel].filter(Boolean).join(" / ")],
       ]);
@@ -333,6 +376,7 @@ function settings(root) {
   };
 }
 export function install(pages) {
+  pages.latency = latency;
   pages.hardware = hardware;
   pages.settings = settings;
   for (const k of [
@@ -350,22 +394,41 @@ export function install(pages) {
       if (k === "vision") {
         live = preview(r);
         const buttonRow = el("div", "actions span-12");
-        buttonRow.append(
-          button("查看当前推理阶段与队列", () => {
-            S.robotTab = "vision";
-            a.navigate("robot");
-          }),
-        );
+        buttonRow.append(button("查看全链路时延", () => a.navigate("latency")));
         r.append(buttonRow);
       }
-      if (k === "map" || k === "plans") {
-        const t = panel(r, "当前遥测位姿与路径", 12, "仅叠加相同 frame 的观测");
+      if (k !== "vision") {
+        const t = panel(r, "当前遥测位姿与路径", 12, "仅叠加相同坐标系的观测");
         const details = el("details");
         details.append(el("summary", "", "展开遥测空间视图"));
         t.append(details);
         const host = el("div", "grid");
         details.append(host);
-        live = overviewBusiness(host, a);
+        let scene = null,
+          latest;
+        function unmount() {
+          scene?.dispose();
+          scene = null;
+          host.replaceChildren();
+        }
+        details.ontoggle = () => {
+          if (!details.open) {
+            unmount();
+            return;
+          }
+          if (!scene) scene = overviewBusiness(host, a);
+          if (latest) scene.update(latest);
+        };
+        live = {
+          update(c) {
+            latest = c;
+            scene?.update(c);
+          },
+          dispose() {
+            details.ontoggle = null;
+            unmount();
+          },
+        };
       }
       archive = missionView(r, a, k);
       return {
@@ -381,6 +444,7 @@ export function install(pages) {
     };
 }
 export function decorate(root, actions, page, view) {
+  if (page === "latency") return view;
   const first = {
     overview: "task",
     network: "peer",

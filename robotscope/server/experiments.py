@@ -86,3 +86,50 @@ class Experiments:
                 raise ValueError("表格超过网页读取限制，可下载原件")
             return [{str(k).strip(): str(v).strip() for k, v in row.items()} for row in rows]
         raise ValueError("请选择 CSV 或 JSON 分析数据")
+
+
+class Lab:
+    """Read only results written by the isolated CLI, never execute a supplied command."""
+
+    def __init__(self, root):
+        self.files = Files(root)
+
+    def load(self, name):
+        import re
+
+        if not isinstance(name, str) or not re.fullmatch(r"lab-[a-z]+-[0-9a-f]{32}\.json", name):
+            raise ValueError("实验标识无效")
+        doc = self.files.json(name)
+        if (
+            not isinstance(doc, dict)
+            or doc.get("schema_version") != 1
+            or len(doc.get("groups") or []) != 2
+        ):
+            raise ValueError("无效实验记录")
+        return clean(doc)
+
+    def catalog(self):
+        if not self.files.root.is_dir():
+            return []
+        items = []
+        from heapq import nlargest
+
+        for path in nlargest(
+            100,
+            (p for p in self.files.root.glob("lab-*.json") if not p.is_symlink() and p.is_file()),
+            key=lambda p: p.stat().st_mtime_ns,
+        ):
+            try:
+                doc = self.load(path.name)
+                items.append(
+                    dict(
+                        id=path.name,
+                        title=doc["title"],
+                        utc=doc["created_utc"],
+                        kind=doc["kind"],
+                        simulated=doc["simulated"],
+                    )
+                )
+            except (OSError, KeyError, TypeError, ValueError, RecursionError):
+                continue
+        return items

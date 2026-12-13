@@ -170,19 +170,19 @@ class Detector:
     def detect(self, rgb):
         if rgb.ndim != 3 or rgb.shape[2] != 3 or rgb.dtype != np.uint8:
             raise ValueError("检测器需要 RGB HWC uint8")
-        start = time.perf_counter()
+        start = time.perf_counter_ns()
         if self.release_decoder is None:
             canvas, inverse = letterbox(rgb, self.size, self.spec["pad_rgb"])
         else:
             canvas, inverse = self.release_decoder.letterbox(rgb, tuple(self.spec["pad_rgb"]))
         if self.backend == "cpu":
             tensor = np.ascontiguousarray(canvas.transpose(2, 0, 1)[None], dtype=np.float32) / 255
-            tick = time.perf_counter()
+            tick = time.perf_counter_ns()
             outputs = self.engine.run(None, {self.input_name: tensor})
         else:
-            tick = time.perf_counter()
+            tick = time.perf_counter_ns()
             outputs = self.engine.inference(inputs=[canvas[None]], data_format=["nhwc"])
-        finish = time.perf_counter()
+        finish = time.perf_counter_ns()
         if self.release_decoder is None:
             found = decode(
                 outputs,
@@ -215,13 +215,14 @@ class Detector:
             ]
         if "outputs" not in self.io:
             self.io["outputs"] = [list(o.shape) for o in outputs]
-        done = time.perf_counter()
+        done = time.perf_counter_ns()
+        self.stage_ns = (start, tick, finish, done)
         # 预处理、后端调用与后处理分开计时，便于分辨慢在数据搬运还是模型本身。
         return found, {
-            "preprocess_ms": round((tick - start) * 1000, 2),
-            "inference_ms": round((finish - tick) * 1000, 2),
-            "postprocess_ms": round((done - finish) * 1000, 2),
-            "detection_ms": round((done - start) * 1000, 2),
+            "preprocess_ms": round((tick - start) / 1e6, 2),
+            "inference_ms": round((finish - tick) / 1e6, 2),
+            "postprocess_ms": round((done - finish) / 1e6, 2),
+            "detection_ms": round((done - start) / 1e6, 2),
         }
 
     def close(self):

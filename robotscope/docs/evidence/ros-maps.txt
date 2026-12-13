@@ -1,0 +1,23 @@
+Internal ctest changing into directory: /tmp/rs3/ros
+Test project /tmp/rs3/ros
+    Start 1: test_semantics
+1/7 Test #1: test_semantics ...................   Passed    2.74 sec
+    Start 2: test_sdf_reference
+2/7 Test #2: test_sdf_reference ...............   Passed    0.88 sec
+    Start 3: test_reference
+3/7 Test #3: test_reference ...................   Passed    0.86 sec
+    Start 5: test_room_west
+4/7 Test #5: test_room_west ...................   Passed    5.41 sec
+    Start 6: test_room_north
+5/7 Test #6: test_room_north ..................   Passed    5.79 sec
+    Start 7: test_saved_stack
+6/7 Test #7: test_saved_stack .................   Passed    0.54 sec
+    Start 8: test_saved_braking
+7/7 Test #8: test_saved_braking ...............   Passed    0.78 sec
+
+100% tests passed, 0 tests failed out of 7
+
+Label Time Summary:
+gtest    =   0.54 sec*proc (1 test)
+
+Total Test time (real) =  17.02 sec

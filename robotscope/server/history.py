@@ -1,4 +1,6 @@
 import collections
+import traces
+import retention
 import fcntl
 import json
 import sqlite3
@@ -7,6 +9,7 @@ import time
 from pathlib import Path
 
 SCHEMA = """
+CREATE TABLE IF NOT EXISTS profile_settings(session TEXT PRIMARY KEY REFERENCES sessions ON DELETE CASCADE, settings TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS sessions (
  id TEXT PRIMARY KEY, started_ms INTEGER NOT NULL, ended_ms INTEGER, state TEXT NOT NULL, reason TEXT);
 CREATE TABLE IF NOT EXISTS devices (
@@ -89,11 +92,17 @@ class Mailbox:
 
 
 class Writer(threading.Thread):
-    def __init__(self, path, session, started, max_mib=256, keep=20, incidents=128):
+    def __init__(self, path, session, started, max_mib=256, keep=20, incidents=128, profile=None):
+        self.profile = profile
+        self.sampled_out = 0
+        self.max_spans = (profile or {}).get("max_spans", min(80000, max(256, max_mib * 300)))
+        self.new_spans = 0
         super().__init__(name="sqlite-writer")
         self.path, self.session, self.started = Path(path), session, started
         self.limit, self.keep, self.incident_limit = max_mib * (1 << 20), keep, incidents
         self.inbox = Mailbox()
+        self.tracebox = Mailbox(64, 4 << 20)
+        self.trace_status = {}
         self.stopping = threading.Event()
         self.lockfile = None
         self.state, self.error = "INIT", None
@@ -120,7 +129,7 @@ class Writer(threading.Thread):
             con.execute("PRAGMA synchronous=FULL")
             con.execute("PRAGMA wal_autocheckpoint=128")
             con.execute("PRAGMA journal_size_limit=524288")
-            con.executescript(SCHEMA)
+            con.executescript(SCHEMA + traces.SCHEMA + retention.SCHEMA)
             pagesize = con.execute("PRAGMA page_size").fetchone()[0]
             con.execute(f"PRAGMA max_page_count={max(1, self.limit * 3 // 4 // pagesize)}")
             if not self._session_created:
@@ -134,6 +143,11 @@ class Writer(threading.Thread):
                         "INSERT INTO sessions VALUES(?,?,NULL,'running',NULL)",
                         (self.session, self.started),
                     )
+                    if self.profile:
+                        con.execute(
+                            "INSERT INTO profile_settings VALUES(?,?)",
+                            (self.session, json.dumps(self.profile)),
+                        )
                     con.execute(
                         """DELETE FROM sessions WHERE id IN
                         (SELECT id FROM sessions WHERE id<>? ORDER BY started_ms DESC LIMIT -1 OFFSET ?)""",
@@ -146,7 +160,9 @@ class Writer(threading.Thread):
             raise
 
     def usage(self):
-        return sum(p.stat().st_size for p in (self.path, Path(str(self.path) + "-wal")) if p.exists())
+        return sum(
+            p.stat().st_size for p in (self.path, Path(str(self.path) + "-wal")) if p.exists()
+        )
 
     def reserve(self, con):
         if self.usage() < self.limit * 0.69:
@@ -184,9 +200,27 @@ class Writer(threading.Thread):
                 (SELECT max(0,count(*)-?) FROM incidents WHERE session=?))""",
                 (self.session, self.incident_limit, self.session),
             )
+            bounds = r.get("window_config_ms") or {}
+            con.execute(
+                "INSERT INTO trace_guards VALUES(?,?,?,?,?,?)",
+                (
+                    ident,
+                    self.session,
+                    r["device"],
+                    r["instance"],
+                    r["received_ms"] - bounds.get("pre", 0),
+                    r["received_ms"] + bounds.get("post", 0),
+                ),
+            )
         elif op == "merge":
+            con.execute(
+                "UPDATE trace_guards SET end_ms=max(end_ms,?) WHERE incident=?",
+                (r["received_ms"] + (r.get("window_config_ms") or {}).get("post", 0), ident),
+            )
             # Keep the first trigger details. Every later event remains in the indexed timeline.
-            con.execute("UPDATE incidents SET last_trigger_id=? WHERE incident_id=?", (args[0], ident))
+            con.execute(
+                "UPDATE incidents SET last_trigger_id=? WHERE incident_id=?", (args[0], ident)
+            )
         elif op == "include":
             con.execute(
                 """INSERT OR IGNORE INTO incident_records
@@ -199,6 +233,15 @@ class Writer(threading.Thread):
 
     def persist(self, con, item):
         r, payload, changes = item
+        if r is None and payload:
+            details, unique = payload
+            traces.persist(con, details)
+            retention.aggregate(con, unique)
+            self.new_spans += len(unique)
+            if self.new_spans >= min(self.max_spans, 1024):
+                retention.trim(con, self.session, self.max_spans)
+                self.new_spans = 0
+            return
         if r:
             sid, dev, inst = self.session, r["device"], r["instance"]
             meta = r.get("metadata") or r.get("data", {}).get("metadata")
@@ -239,13 +282,14 @@ class Writer(threading.Thread):
                 if self.stopping.is_set() and until is None:
                     until = time.monotonic() + 3
                 if until and time.monotonic() > until:
-                    self.lost += len(pending) + self.inbox.stats()[0]
+                    self.lost += len(pending) + self.inbox.stats()[0] + self.tracebox.stats()[0]
                     break
                 try:
                     if con is None:
                         con = self.open()
                     if not pending:
-                        pending = self.inbox.batch(0 if until else 0.20)
+                        pending = self.inbox.batch(0 if until else 0.10)
+                        pending.extend(self.tracebox.batch(0))
                     if pending:
                         self.reserve(con)
                         start = time.monotonic()
@@ -257,7 +301,7 @@ class Writer(threading.Thread):
                         self.rows += sum(bool(item[0]) for item in pending)
                         pending.clear()
                     self.state, self.error = "RUNNING", None
-                    if until and not self.inbox.stats()[0]:
+                    if until and not self.inbox.stats()[0] and not self.tracebox.stats()[0]:
                         break
                 except (OSError, sqlite3.Error, RuntimeError) as e:
                     self.state, self.error = "DEGRADED", str(e)
@@ -292,4 +336,8 @@ class Writer(threading.Thread):
             commits=self.commits,
             records=self.rows,
             last_write_ms=self.write_ms,
+            trace_sampled_out=self.sampled_out,
+            trace_queue=self.tracebox.stats()[0],
+            trace_batches_lost=self.tracebox.stats()[1],
+            trace=self.trace_status,
         )

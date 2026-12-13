@@ -1,0 +1,68 @@
+{
+  "kernel": "6.1.99-rk3576",
+  "started_utc": "2026-12-13T03:48:32.695573+00:00",
+  "python": "3.10.12",
+  "sqlite": "3.37.2",
+  "model": "yolov8n-rk3576.rknn",
+  "model_sha256": "dcd13f14741074625ffbedd7829eaceede3d3faab6cd6a333be616829ac2d197",
+  "image_sha256": "f90159f0241e3358ef8eed729247385f2e682eb48e803ddad9134f41b9d558f3",
+  "agent_sha256": "33bcff802dc843bd1451d931c38d5157f12b940d0a147cde434ac31b116e398a",
+  "architecture": "aarch64",
+  "backend": "npu",
+  "git": "432ddbf-dirty",
+  "image": "assets/meeting.jpg",
+  "domain": 162,
+  "input_hz_target": 15,
+  "output_limit_hz": 8,
+  "off": {
+    "seconds": 10,
+    "outputs": 79,
+    "received_hz": 7.964,
+    "fps_p50": 7.98,
+    "input_fps_p50": 13.557,
+    "inference_ms": [
+      47.11,
+      57.562,
+      62.365
+    ],
+    "vision_cpu_p50": 85.2,
+    "vision_peak_rss_mib": 191.43,
+    "local_latency_p95": 167.988
+  },
+  "on": {
+    "seconds": 10,
+    "outputs": 78,
+    "received_hz": 7.894,
+    "fps_p50": 7.96,
+    "input_fps_p50": 12.639,
+    "inference_ms": [
+      45.195,
+      54.226,
+      59.205
+    ],
+    "vision_cpu_p50": 87.15,
+    "vision_peak_rss_mib": 196.45,
+    "local_latency_p95": 162.421,
+    "storage": {
+      "state": "RUNNING",
+      "error": null,
+      "queue_depth": 0,
+      "dropped": 0,
+      "unflushed": 0,
+      "commits": 16,
+      "records": 16,
+      "last_write_ms": 2.637,
+      "trace_sampled_out": 0,
+      "trace_queue": 0,
+      "trace_batches_lost": 0,
+      "trace": {}
+    },
+    "agent_cpu_mean": 2.357,
+    "agent_peak_rss_mib": 4.047,
+    "samples": 15,
+    "jitter_p95_ms": 2.072,
+    "queue_peak": 0,
+    "queue_dropped": 0,
+    "telemetry_Bps": 4474.6
+  }
+}

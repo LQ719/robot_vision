@@ -1,0 +1,2 @@
+known intervals and same-frame identity passed
+actual replay {'n': 90, 'mean': 126.86603748888892, 'min': 81.032405, 'max': 197.448101, 'stddev': 25.710625180860365, 'missing': 0, 'bins': [8, 3, 7, 7, 7, 12, 9, 7, 11, 4, 4, 6, 2, 1, 0, 2], 'percentiles': {'50': 125.090524, '90': 163.488751, '95': 168.40041, '99': 197.448101}, 'method': 'nearest rank · P99.9 n≥1000', 'budget_ms': None, 'deadline_miss_rate': None}

@@ -339,6 +339,12 @@ export function commOverview(root, actions) {
         ["状态", ch.status],
         ["观察器所在 DDS 域", ctx.data.ros?.domain],
         ["源消息时间戳 ns", ch.r?.source_stamp_ns],
+        ["间隔 / 相对近期均值抖动 ms",fmt(ch.r?.interval_ms)+" / "+fmt(ch.r?.jitter_ms)],
+        ["观察器回调执行 ms",fmt(ch.r?.callback_ms,3)],
+        ["回调排队 / 队列积压","当前 RMW 未提供"],
+        ["Header 龄期 ms",fmt(ch.r?.data_age_ms)],
+        ["业务序列缺口",ch.r?.sequence_gap],
+        ["序列化前至回调 ms",fmt(ch.r?.prepare_to_callback_ms)+" · "+(ch.r?.delay_method||"不可测")+" · 估计误差 "+fmt(ch.r?.error_ms)],
         ["源坐标系", ch.r?.frame],
         ["实际接收数", ch.r?.received],
         ["最近载荷解析错误", ch.r?.decode_error ?? "本次未报告"],
@@ -471,7 +477,7 @@ export function commOverview(root, actions) {
         "队列等待 / 模型推理",
         evidenceValue(c, "wait") + " / " + evidenceValue(c, "inference"),
       ],
-      ["跨主机单向时延", "缺少已校准的双端时钟与帧对齐"],
+      ["时钟质量", ros.clock_quality?.method || "未测量"],
       ["执行器响应", "需请求与独立反馈的同一因果标识"],
     ]);
     windows(

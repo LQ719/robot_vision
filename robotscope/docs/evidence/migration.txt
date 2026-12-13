@@ -1,0 +1,8 @@
+RobotScope http://127.0.0.1:58313 session=8bf0419848d94a66a8066340d5b05b04
+before [1, 18954, 6, 25]
+after [2, 18954, 6, 25]
+spans 0
+trace_guards 0
+trace_minutes 0
+profile_settings 0
+quick_check ok

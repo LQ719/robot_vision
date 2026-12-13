@@ -1,10 +1,24 @@
-# RobotScope V2.1
+# RobotScope V3.0
 
-**Robotics Observability & Diagnostics Platform**
+**机器人全链路性能分析、实时性检测与故障诊断**
 
 在一台 Linux 设备上启动采集，就能在浏览器查看系统负载、进程线程、I/O、网卡和硬件。多台 Agent 连接到同一个 Server 时共享一次运行会话。关闭机器人后仍可查原始样本、事件和故障窗口。默认仅绑定 IPv4 回环地址。核心采集和 TCP 收发使用 C++17，历史、只读 HTTP 服务与可选 ROS 2 观察器使用 Python。
 
-运行总览以当前任务、位姿和视觉链路为入口。网络通信首屏展示已接入的设备、关键 Topic 和当前待查问题。各页的“业务排查与指标说明”可以从现象追到同一设备与时刻的测量和事件。六组导航共 19 页，数据采集和旧故障窗口继续使用原入口。Dashboard 静态资源由 Python 服务本地提供。[V2.1 页面、接口、排查场景与验收](../docs/learning/RobotScope/20_V2.1全仓迁移与验收.md) · [实际截图](../validation/robotscope/dashboard-v2.1)
+从“性能分析 → 全链路时延分析”进入八个分析页签。可直接点击异常点，查看该帧的排队、推理、发布和回调，再跳到故障窗口或实验对比。五组导航保留 19 个旧视图的书签。旧库仍可回放，缺少逐帧记录时显示“暂无有效样本”。
+
+[操作与预算配置](docs/latency_profiler.md) · [部署、迁移与回滚](docs/v3_architecture.md) · [链路与 API](docs/trace_protocol.md) · [时钟可信度](docs/clock_sync.md) · [实验方法](docs/latency_benchmark.md) · [运行开销](docs/performance_optimization.md) · [验收报告](docs/v3_acceptance_report.md)
+
+## 回放一组已测链路
+
+以下命令适用于本次验收所在工作区。数据库在本机忽略目录中，其他机器可按[实验步骤](docs/latency_benchmark.md)重新采集。历史服务只读，默认使用本机 9410 端口。
+
+```bash
+robotscope/scripts/run history --db robotscope/data/v3-acceptance-20261213/vision.sqlite --lab-root robotscope/docs/evidence/lab
+```
+
+打开[全链路时延分析](http://127.0.0.1:9410/#latency)。归档为 RK3576 上使用固定输入进行的真实 NPU 推理。另有 `vision-long.sqlite` 和隔离域安全测试的 `motion.sqlite`。查看控制页时切换到后者。实时采集默认关闭逐帧探针，须在同机 Agent 和业务进程启动前设置相同的 `ROBOTSCOPE_TRACE`。浏览器只展示已经收到的测量。
+
+![视觉逐帧统计](docs/screenshots/stats.png)
 
 ## 打开一次真实任务
 
@@ -66,7 +80,7 @@ robotscope/scripts/run collection dataset "$S" --out "$PWD/robotscope/data/datas
 从仓库根目录执行。Ubuntu 22.04 的编译依赖如下，SQLite 由系统 Python 的 sqlite3 模块提供。可选 ROS 适配器还使用 Humble 消息包及 python3-yaml。
 
 ```bash
-sudo apt install build-essential cmake nlohmann-json3-dev python3 python3-yaml python3-pil
+sudo apt install build-essential cmake nlohmann-json3-dev zlib1g-dev python3 python3-yaml python3-pil
 cmake -S robotscope -B robotscope/build -DCMAKE_BUILD_TYPE=Release
 cmake --build robotscope/build -j2
 robotscope/scripts/run local

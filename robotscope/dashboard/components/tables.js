@@ -100,6 +100,10 @@ export function table(
       if (type === "meter") td.append(el("progress"));
       td.dataset.type = type;
     }
+    if (c.help && td.lastChild !== c.help) {
+      td.querySelector(".metric-help")?.remove();
+      td.append(c.help);
+    }
     td.action = c.action;
     if (label.length > 24 && type !== "action") td.tabIndex = 0;
     else td.removeAttribute("tabindex");

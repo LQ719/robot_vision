@@ -1,5 +1,7 @@
 """Optional Chromium check against a closed, explicitly labeled ROS fixture session."""
 
+from dashboard_v3 import navigate
+
 import argparse
 from pathlib import Path
 import socket
@@ -42,7 +44,7 @@ def check(folder):
             errors = []
             page.on("pageerror", lambda e: errors.append(str(e)))
             page.goto(url, wait_until="domcontentloaded")
-            page.get_by_role("button", name="数据采集", exact=True).click()
+            navigate(page, "collection")
             expect(page.get_by_text("隔离测试", exact=True)).to_be_visible()
             expect(page.get_by_text("/scan", exact=True)).to_be_visible()
             expect(page.get_by_text("有效样本", exact=False).first).to_be_visible()

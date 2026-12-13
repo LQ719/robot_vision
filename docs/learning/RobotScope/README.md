@@ -1,5 +1,7 @@
 # RobotScope 学习专题
 
+V3.0 继续使用原采集、接收和归档服务，另以有界通道传递单帧与任务时间。采集器的周期快照可关联资源负载，逐帧分位数来自实际探针。[V3 架构与职责](../../../robotscope/docs/v3_architecture.md) · [分析操作](../../../robotscope/docs/latency_profiler.md) · [协议与 API](../../../robotscope/docs/trace_protocol.md) · [测试证据](../../../robotscope/docs/v3_acceptance_report.md)
+
 V2.1 从业务现象开始排查。可用真实探索归档核对地图、轨迹、同帧图像和物体定位，再用当前设备的遥测核对 CPU、NPU、Topic 与故障窗口。[V2.1 迁移清单、使用方法、实测与限制](20_V2.1全仓迁移与验收.md) · [19 页截图](../../../validation/robotscope/dashboard-v2.1)
 
 板端四档实测记录了每档控制 P99、RKNN 频率、有效训练步数和仍需双机复核的指标。[分布式采集验收记录](数据采集与训练/06_板端验收.md)

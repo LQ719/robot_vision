@@ -93,7 +93,7 @@ Frame recv_frame(int fd, int timeout_ms) {
   transfer(fd, reinterpret_cast<char*>(h.data()), sizeof(h), false, until);
   for (auto& n : h) n = ntohl(n);
   uint32_t type = h[1] & 0xffff;
-  if (h[0] != magic || (h[1] >> 16) != 1 || type < 1 || type > 5 || h[2] > max_body)
+  if (h[0] != magic || (h[1] >> 16) != 1 || type < 1 || type > static_cast<uint32_t>(Kind::Trace) || h[2] > max_body)
     throw std::runtime_error("invalid frame header");
   Frame f{static_cast<Kind>(type), (uint64_t(h[3]) << 32) | h[4], std::string(h[2], '\0')};
   transfer(fd, f.body.data(), f.body.size(), false, until);

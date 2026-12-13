@@ -90,9 +90,18 @@ def main():
                         ]
                     )
             else:
+                states = {
+                    "running": "运行中",
+                    "stopped": "已停止",
+                    "interrupted": "意外中断",
+                    "signal": "收到停止信号",
+                    "complete": "已封存",
+                    "open": "采集中",
+                    "partial": "部分覆盖",
+                }
                 print("# RobotScope 运行报告\n", file=out)
                 print(
-                    f"会话 `{session['id']}`，状态 {session['state']}，结束原因 {session['reason'] or '待记录'}。\n",
+                    f"会话 `{session['id']}`，状态 {states.get(session['state'], session['state'])}，结束原因 {states.get(session['reason'], session['reason']) or '待记录'}。\n",
                     file=out,
                 )
                 stats = {}
@@ -114,7 +123,7 @@ def main():
                     file=out,
                 )
                 for (name, instance), (count, n, total, drops) in stats.items():
-                    mean = f"{total / n:.2f}" if n else "Unavailable"
+                    mean = f"{total / n:.2f}" if n else "暂无有效样本"
                     print(
                         f"| {name} | {instance} | {count} | {mean} | {drops if drops is not None else '—'} |",
                         file=out,
@@ -122,7 +131,7 @@ def main():
                 print("\n## 故障时间线\n", file=out)
                 for i in query(con, "incidents", dict(session=session["id"], **filters, limit=500)):
                     print(
-                        f"- {i['at_ms']} · {i['device']} · {i['incident_id']} · {i['state']} · "
+                        f"- {i['at_ms']} · {i['device']} · {i['incident_id']} · {states.get(i['state'], i['state'])} · "
                         + ", ".join(x["type"] for x in json.loads(i["triggers"])),
                         file=out,
                     )

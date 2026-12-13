@@ -1,5 +1,7 @@
 """Explicitly labeled V1-schema browser fixtures for instance, time and transport edge cases."""
 
+from dashboard_v3 import navigate
+
 import json
 from pathlib import Path
 import sqlite3
@@ -90,11 +92,30 @@ def make_archive(path):
                         r["events"].append(e)
                         con.execute(
                             "INSERT INTO events VALUES(?,?,?,?,?,?,?,?,?)",
-                            (sid, i, 0, r["device"], t, "WARN", e["type"], 42, e["detail"]),
+                            (
+                                sid,
+                                i,
+                                0,
+                                r["device"],
+                                t,
+                                "WARN",
+                                e["type"],
+                                42,
+                                e["detail"],
+                            ),
                         )
                     con.execute(
                         "INSERT INTO records VALUES(?,?,?,?,?,?,?,?)",
-                        (sid, i, r["device"], instance, t, "sample", seq, json.dumps(r)),
+                        (
+                            sid,
+                            i,
+                            r["device"],
+                            instance,
+                            t,
+                            "sample",
+                            seq,
+                            json.dumps(r),
+                        ),
                     )
 
 
@@ -116,7 +137,12 @@ def finite_sse(db):
                 n = len(calls) + 1
                 calls.append(self.headers.get("Last-Event-ID"))
                 r = record(
-                    "fixture-A", 1000 + n, "fixture-board", "new", n, round(time.time() * 1000)
+                    "fixture-A",
+                    1000 + n,
+                    "fixture-board",
+                    "new",
+                    n,
+                    round(time.time() * 1000),
                 )
                 self.send_response(200)
                 self.send_header("Content-Type", "text/event-stream")
@@ -157,7 +183,7 @@ def checks():
             expect(page.locator(".kpi strong").nth(0)).to_have_text("0")
             expect(page.locator(".kpi strong").nth(1)).to_have_text("—")
             expect(page.locator(".kpi-foot").nth(2)).to_contain_text("权限不足")
-            page.locator('nav [data-tab="process"]').click()
+            navigate(page, "process")
             expect(page.get_by_text("fixture-old-3000", exact=True).last).to_be_visible()
             expect(page.get_by_text("fixture-new-3000", exact=True)).to_have_count(0)
             page.locator("#advanced summary").click()
@@ -186,7 +212,7 @@ def checks():
             cursor = slider.input_value()
             page.wait_for_timeout(300)
             assert slider.input_value() == cursor
-            page.locator('nav [data-tab="events"]').click()
+            navigate(page, "events")
             # Early or late scheduling only affects how many events have occurred. Explicit future filtering is stable.
             page.get_by_role("combobox", name="相对回放时间").select_option("future")
             expect(
@@ -210,7 +236,7 @@ def checks():
             expect(dev).to_have_value('["fixture-board","old"]')
             dev.select_option('["fixture-board","new"]')
             expect(page.locator(".kpi strong").nth(0)).to_have_text("65")
-            page.locator('nav [data-tab="history"]').click()
+            navigate(page, "history")
             page.get_by_role("combobox", name="会话 A", exact=True).select_option("fixture-A")
             page.get_by_role("combobox", name="会话 B", exact=True).select_option("fixture-B")
             page.get_by_role("button", name="计算统计").click()
@@ -232,7 +258,7 @@ def checks():
         with service(empty) as url:
             page.goto(url, wait_until="domcontentloaded")
             expect(page.get_by_role("heading", name="等待设备采样")).to_be_visible()
-            page.locator('nav [data-tab="robot"]').click()
+            navigate(page, "robot")
             expect(page.get_by_role("heading", name="ROS 2 观察器状态")).to_be_visible()
             assert empty.stat().st_size == 0
         # Real browser EventSource reconnects to a deliberately finite, labeled SSE fixture response.

@@ -16,6 +16,7 @@ from rclpy.qos import DurabilityPolicy, QoSProfile
 from std_msgs.msg import String
 from visualization_msgs.msg import Marker, MarkerArray
 
+from robotscope.tracing import publisher, new_id
 from vision.semantic_fusion import fuse, stable_ids
 from vision.semantic_grid import OccupancySupport
 from vision.semantic_report import COLORS, load_frames
@@ -97,7 +98,9 @@ class SemanticMap(Node):
                 cells = np.asarray(m.data).reshape(info.height, info.width)
                 z = json.loads(scans[0].read_text())["origin"][2]
                 grid = OccupancySupport(cells, [p.x, p.y, 2 * math.atan2(q.z, q.w)], info.resolution, z)
-            objects, _, _ = fuse(frames, grid)
+            with publisher.span(new_id(), "fusion", "fusion", len(frames),
+                                attrs={"run":str(event["id"]), "frames":len(frames)}):
+                objects, _, _ = fuse(frames, grid)
             stable_ids(objects, directory, frames[-1]["stamp_ns"] if frames else event["start_ns"])
             self.publish(event, objects, classes)
             self.final = not event["active"] and len(list(directory.glob("closed-*.json"))) == len(segs)

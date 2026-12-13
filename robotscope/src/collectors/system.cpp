@@ -13,6 +13,20 @@ namespace scope {
 Json SystemCollector::sample(const fs::path& disk_path) {
   Json result, cores = Json::array(), disks = Json::array();
   result["cpu_pct"] = nullptr;
+  for (const char* name : {"cpu", "memory", "io"}) {
+    auto& pressure = result["pressure"][name];
+    pressure = nullptr;
+    std::ifstream psi(fs::path("/proc/pressure") / name);
+    std::string row;
+    while (std::getline(psi,row)) {
+      std::istringstream fields(row);
+      std::string type, key;
+      double pct;
+      if (fields >> type && (type == "some" || type == "full") &&
+          std::getline(fields,key,'=') && key == " avg10" && fields >> pct &&
+          pct >= 0 && pct <= 100) pressure[type+"_avg10_pct"] = pct;
+    }
+  }
   std::ifstream stat("/proc/stat");
   std::string line, label;
   std::map<std::string, std::pair<uint64_t, uint64_t>> next;
@@ -43,7 +57,7 @@ Json SystemCollector::sample(const fs::path& disk_path) {
     }
   }
   cpu_.swap(next);
-  result["cores"] = cores;
+  result["cores"] = std::move(cores);
   std::ifstream mem("/proc/meminfo");
   std::map<std::string, uint64_t> values;
   while (std::getline(mem, line)) {
@@ -87,7 +101,7 @@ Json SystemCollector::sample(const fs::path& disk_path) {
                          {"read_bytes", rs * 512},
                          {"write_bytes", ws * 512}});
   }
-  result["disks"] = disks;
+  result["disks"] = std::move(disks);
   return result;
 }
 Json metadata(const Config& cfg) {
@@ -121,7 +135,7 @@ Json metadata(const Config& cfg) {
           {"critical_names", cfg.critical_names},
           {"critical_pids", cfg.critical_pids},
           {"command_lines", cfg.command_lines},
-          {"version", "2.1"},
+          {"version", "3.0"},
           {"wire_version", 1},
           {"pids", cfg.pids},
           {"fd_every", cfg.fd_every},

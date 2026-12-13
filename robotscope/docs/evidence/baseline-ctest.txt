@@ -1,0 +1,34 @@
+Internal ctest changing into directory: /tmp/rs3/build
+Test project /tmp/rs3/build
+      Start  1: core
+ 1/14 Test  #1: core .............................   Passed    0.02 sec
+      Start  2: storage
+ 2/14 Test  #2: storage ..........................   Passed    4.47 sec
+      Start  3: observations
+ 3/14 Test  #3: observations .....................   Passed    0.50 sec
+      Start  4: missions
+ 4/14 Test  #4: missions .........................   Passed    0.92 sec
+      Start  5: ros
+ 5/14 Test  #5: ros ..............................   Passed    0.30 sec
+      Start  6: integration
+ 6/14 Test  #6: integration ......................   Passed   19.28 sec
+      Start  7: ros_loop
+ 7/14 Test  #7: ros_loop .........................   Passed    7.91 sec
+      Start  8: preview_loop
+ 8/14 Test  #8: preview_loop .....................   Passed    8.63 sec
+      Start  9: collection_session
+ 9/14 Test  #9: collection_session ...............   Passed    1.43 sec
+      Start 10: collection_dataset
+10/14 Test #10: collection_dataset ...............   Passed    0.55 sec
+      Start 11: collection_spool
+11/14 Test #11: collection_spool .................   Passed    2.06 sec
+      Start 12: collection_ros
+12/14 Test #12: collection_ros ...................   Passed    7.33 sec
+      Start 13: collection_replay
+13/14 Test #13: collection_replay ................   Passed   20.57 sec
+      Start 14: collection_limits
+14/14 Test #14: collection_limits ................   Passed    4.32 sec
+
+100% tests passed, 0 tests failed out of 14
+
+Total Test time (real) =  78.30 sec

@@ -46,7 +46,7 @@ export function network(root, actions) {
     pending = null,
     timer = 0,
     disposed = false;
-  if (S.status.version === "2.1")
+  if (["2.1", "3.0"].includes(S.status.version))
     import("../components/business.js")
       .then(({ commOverview }) => {
         if (!disposed) {

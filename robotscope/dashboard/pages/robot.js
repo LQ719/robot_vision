@@ -366,7 +366,7 @@ function vision(root, bag, actions) {
       draw(current);
     });
   head.firstChild.append(chooser);
-  if (S.status.version === "2.1")
+  if (["2.1", "3.0"].includes(S.status.version))
     head.firstChild.append(
       button(
         "查看同帧图像与空间证据",

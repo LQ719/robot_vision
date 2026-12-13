@@ -23,10 +23,11 @@ export function plot(
     grid = svg("g", { class: "grid-lines" }),
     curves = svg("g"),
     marks = svg("g"),
+    highlights = svg("g"),
     active = svg("line", { class: "time-line" }),
     cross = svg("line", { class: "crosshair" }),
     empty = svg("text", { class: "empty-plot", "text-anchor": "middle" });
-  s.append(grid, curves, marks, active, cross, empty);
+  s.append(grid, curves, marks, highlights, active, cross, empty);
   box.append(s, tip);
   parent.append(legend, box);
   let width = 550,
@@ -61,7 +62,13 @@ export function plot(
           best = point;
       if (best && Math.abs(best[0] - t) <= Math.max(500, (x1 - x0) * 0.04))
         labels.push(
-          row.label + " " + fmt(best[1]) + " " + unit + " @" + clock(best[0]),
+          row.label +
+            " " +
+            fmt(best[1], opts.digits ?? 1) +
+            " " +
+            unit +
+            " @" +
+            clock(best[0]),
         );
     }
     set(tip, labels.join(" · "));
@@ -96,6 +103,11 @@ export function plot(
         )
       ],
     );
+  };
+  s.onwheel = (e) => {
+    if (!opts.zoom || !e.ctrlKey) return;
+    e.preventDefault();
+    opts.zoom(pointer ?? (x0 + x1) / 2, e.deltaY < 0 ? 0.5 : 2);
   };
   s.onclick = () => {
     if (valid(pointer)) opts.seek?.(Math.round(pointer));
@@ -167,7 +179,11 @@ export function plot(
       }
       const ink = row.color || color(i);
       item.firstChild.style.backgroundColor = ink;
-      set(item.lastChild, row.label + " · " + unit);
+      set(item.children[1], row.label + " · " + unit);
+      if (row.help && item.children[2] !== row.help) {
+        item.children[2]?.remove();
+        item.append(row.help);
+      }
       let path = "",
         fill = "",
         first = null,
@@ -202,7 +218,11 @@ export function plot(
         last = p;
       }
       close();
-      attr(group.lastChild, { d: path, stroke: ink });
+      attr(group.lastChild, {
+        d: path,
+        stroke: ink,
+        "stroke-dasharray": row.dashed ? "6 4" : "none",
+      });
       attr(group.firstChild, { d: area && i === 0 ? fill : "", fill: ink });
     });
     const visible = (opts.marks || [])
@@ -225,8 +245,37 @@ export function plot(
       });
       set(n.firstChild, m.label || clock(m.at));
     });
+    highlights.replaceChildren();
+    for (const p of (opts.highlights || []).slice(0, 80)) {
+      if (p.t < x0 || p.t > x1) continue;
+      const n = svg("circle", {
+        cx: x(p.t),
+        cy: y(p.v),
+        r: 5,
+        class: "tail-dot",
+        fill: p.color || "var(--amber)",
+        "data-trace": p.trace,
+        "aria-label": p.label,
+        role: "button",
+        tabindex: 0,
+      });
+      const desc = svg("title");
+      desc.textContent = p.label;
+      n.append(desc);
+      n.onclick = (e) => {
+        e.stopPropagation();
+        opts.pick?.(p);
+      };
+      n.onkeydown = (e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          n.onclick(e);
+        }
+      };
+      highlights.append(n);
+    }
     attr(empty, { x: width / 2, y: height / 2 });
-    set(empty, all.length ? "" : "此范围暂无可用观测");
+    set(empty, all.length ? "" : "暂无有效样本");
     position(active, opts.cursor);
     hover(pointer);
   }
@@ -242,6 +291,10 @@ export function plot(
     series = data;
     opts = o;
     draw();
+  };
+  update.cursor = (t) => {
+    opts.cursor = t;
+    position(active, t);
   };
   update.dispose = () => {
     observer.disconnect();

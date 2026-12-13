@@ -15,6 +15,8 @@ from sensor_msgs.msg import CompressedImage
 from std_msgs.msg import String
 
 from .detector import Detector
+from .frame_trace import FrameTrace, publisher, quality
+from robotscope.clock_quality import stamp as clock_stamp
 from .render import preview
 from .rosio import CameraSource, Latest, SCENE_QOS, SENSOR_QOS, jpeg, rgb_image, stamp_ns
 from .scene import Recorder, Scene
@@ -37,6 +39,7 @@ class DetectionService:
         self.seq = 0
         self.identity = None
         self.input_metrics = {}
+        self.frame_trace = None
         self.previous_output = {}
         self.recorder = recorder_factory(
             cfg["session_root"],
@@ -66,6 +69,9 @@ class DetectionService:
                     self.spatial.reset_clock()
             self.identity = identity
         detections, metrics = self.detector.detect(rgb)
+        trace = self.frame_trace
+        if trace:
+            trace.detector(self.detector.stage_ns)
         pose = None
         if self.spatial:
             try:
@@ -73,7 +79,10 @@ class DetectionService:
             except (ValueError, ArithmeticError) as e:
                 self.node.get_logger().warning(f"几何数据无效 {e}", throttle_duration_sec=5)
         camera = self.tracking_camera(msg)
+        track_start = time.monotonic_ns()
         counts = self.scene.update(detections, stamp, arrival, identity, camera)
+        if trace:
+            trace.add("tracking", track_start, time.monotonic_ns())
         self.seq += 1
         now = time.monotonic()
         self.done_times.append(now)
@@ -111,6 +120,9 @@ class DetectionService:
             "counts": counts,
             "detections": detections,
         }
+        if trace:
+            trace.context["run"] = f"{self.recorder.directory.name}/{gen}/{self.scene.epoch}"
+            trace.link(frame)
         self.prepare_record(frame, msg, rgb)
         snapshot = self.recorder.append(
             frame, self.scene, self.spatial.coverage if self.spatial else None
@@ -119,18 +131,27 @@ class DetectionService:
             self.inventory.publish(
                 String(data=json.dumps(snapshot, ensure_ascii=False, allow_nan=False))
             )
+        if trace:
+            frame["trace_clock"] = clock_stamp(quality)
+        serial = time.monotonic_ns()
         result_message = String(data=json.dumps(frame, ensure_ascii=False, allow_nan=False))
-        publish_start = time.monotonic()
+        publish_start = time.monotonic_ns()
         self.results.publish(result_message)
+        end = time.monotonic_ns()
+        if trace:
+            trace.add("serialization", serial, publish_start)
+            trace.add("publish", publish_start, end)
+            trace.emit(end, dropped, self.overwrites, self.input_metrics.get("queue_length"), fps)
         self.previous_output = {
             "previous_output_sequence": self.seq,
-            "previous_result_publish_ms": (time.monotonic() - publish_start) * 1000,
+            "previous_result_publish_ms": (end - publish_start) / 1e6,
         }
         if self.previews.get_subscription_count():
             rendered = preview(rgb, frame)
-            encode_start = time.monotonic()
+            encode_start = time.monotonic_ns()
             encoded = jpeg(rendered, self.cfg["jpeg_quality"])
-            self.previous_output["previous_preview_encode_ms"] = (time.monotonic() - encode_start) * 1000
+            encoded_at = time.monotonic_ns()
+            self.previous_output["previous_preview_encode_ms"] = (encoded_at - encode_start) / 1e6
             self.previews.publish(
                 CompressedImage(
                     header=msg.header,
@@ -138,6 +159,9 @@ class DetectionService:
                     data=encoded,
                 )
             )
+            if trace:
+                trace.preview("jpeg", encode_start, encoded_at)
+                trace.preview("preview_publish", encoded_at, time.monotonic_ns())
         if self.seq == 1 or self.seq % 100 == 0:
             self.node.get_logger().info(f"已处理 {self.seq} 帧，{self.detector.backend}，{metrics}")
 
@@ -207,12 +231,20 @@ def run_camera(cfg, make_handler, node_name, excluded=(), max_frames=0, stop_eve
                         continue
                     next_at = time.monotonic() + 1 / cfg["max_fps"]
                     try:
-                        decode_start = time.monotonic()
+                        decode_start = time.monotonic_ns()
                         rgb = rgb_image(msg)
+                        decoded = time.monotonic_ns()
                         if isinstance(handler, DetectionService):
+                            if publisher.enabled:
+                                handler.overwrites = slot.dropped
+                                handler.frame_trace = FrameTrace(
+                                    handler.seq+1, arrival, decode_start, decoded, handler.detector.sha,
+                                    handler.detector.backend, topic, stamp_ns(msg.header),
+                                    handler.recorder.directory.name)
+
                             handler.input_metrics = dict(
-                                decode_ms=(time.monotonic() - decode_start) * 1000,
-                                queue_wait_ms=(decode_start - arrival) * 1000,
+                                decode_ms=(decoded - decode_start) / 1e6,
+                                queue_wait_ms=(decode_start - round(arrival*1e9)) / 1e6,
                                 **slot.metrics(),
                             )
                     except (ValueError, cv2.error) as e:

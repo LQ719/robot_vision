@@ -135,7 +135,7 @@ export function incidents(root, actions) {
         actions.jump(i.at_ms, i.device, i.instance),
       ),
     );
-    if (S.status.version === "2.1") {
+    if (["2.1", "3.0"].includes(S.status.version)) {
       const link = el("a", "download", "下载诊断报告");
       link.href =
         "/api/diagnostic-report?" +
@@ -143,10 +143,34 @@ export function incidents(root, actions) {
       link.download = "";
       head.firstChild.append(link);
     }
-    if (S.status.version === "2.1") detailBox.prepend(head);
+    if (["2.1", "3.0"].includes(S.status.version)) detailBox.prepend(head);
     const summary = kv(head),
       triggerEvents = triggers(i),
       target = triggerEvents.find((e) => e.pid != null);
+    const traceLinks = new Map();
+    for (const e of [
+      ...triggerEvents,
+      ...i.records.flatMap((r) => r.events || []),
+    ])
+      if (e.trace_id) traceLinks.set(e.trace_id, e);
+    if (traceLinks.size) {
+      const links = el("div", "profile-actions");
+      for (const e of [...traceLinks.values()].slice(0, 12))
+        links.append(
+          button("关联链路 " + e.trace_id.slice(-10), () => {
+            S.traceFocus = {
+              trace: e.trace_id,
+              span: e.span_id,
+              t: i.at_ms,
+              device: i.device,
+              instance: i.instance,
+              session: i.session,
+            };
+            actions.jump(i.at_ms, i.device, i.instance, "latency", i.session);
+          }),
+        );
+      head.append(links);
+    }
     const evidence = panel(detailBox, "故障前后资源", 12),
       drawings = el("div", "grid");
     evidence.append(drawings);
@@ -216,7 +240,7 @@ export function incidents(root, actions) {
       ev = kv(chain);
     const checks = panel(detailBox, "核查线索", 5),
       ul = el("ul");
-    if (S.status.version === "2.1") {
+    if (["2.1", "3.0"].includes(S.status.version)) {
       head.after(chain, checks);
     }
     for (const clue of i.clues || []) ul.append(el("li", "", clue));

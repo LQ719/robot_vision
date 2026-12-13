@@ -1,4 +1,5 @@
-import { fmt } from "../core/metrics.js";
+import { S, within } from "../core/store.js";
+import { fmt, ts } from "../core/metrics.js";
 export const $ = (id) => document.getElementById(id);
 export function set(node, value) {
   const v = String(value ?? "—");
@@ -97,7 +98,7 @@ export function panel(parent, title, span = 6, sub = "") {
   return n;
 }
 export function badge(label, tone = "muted") {
-  return { text: label, tone };
+  return { text: levelName(label), tone };
 }
 export function kv(parent) {
   const dl = el("dl", "kv"),
@@ -183,7 +184,10 @@ export function cards(parent, specs) {
   parent.append(n);
   const items = specs.map(([label, name, tone, action]) => {
     const card = el(action ? "button" : "div", "kpi " + tone);
-    if (action) card.onclick = action;
+    if (action) {
+      card.onclick = action;
+      card.setAttribute("aria-label", label);
+    }
     const head = el("span", "kpi-head"),
       value = el("strong"),
       unit = el("small"),
@@ -201,6 +205,32 @@ export function cards(parent, specs) {
       });
     spark.append(path);
     head.append(icon(name), el("span", "", label));
+    const mid = {
+      监控进程: "process.processes",
+      线程总数: "process.threads",
+      "CPU 最高": "process.cpu_pct",
+      "RSS 最大": "process.rss",
+      "FD 总数": "process.fd",
+      "接口 RX": "transport.rx_Bps",
+      "接口 TX": "transport.tx_Bps",
+      "遥测 RTT": "transport.rtt_ms",
+      采样抖动: "agent.jitter_ms",
+      "重连 / 发送错误": "agent.reconnects",
+      "队列 / 丢弃": "agent.queue_dropped",
+      "系统 CPU": "system.cpu_pct",
+      内存使用: "system.mem_pct",
+      "NPU 负载": "hardware.npu_pct",
+      最高温度: "hardware.temperature",
+      非回环吞吐: "transport.rx_Bps",
+      "心跳 RTT": "transport.rtt_ms",
+    }[label];
+    if (mid)
+      head.append(
+        metricHelp(mid, () => ({
+          window: "当前采样",
+          n: /[0-9]/.test(value.textContent) ? 1 : 0,
+        })),
+      );
     line.append(value, unit, spark);
     card.append(head, line, info);
     n.append(card);
@@ -211,7 +241,7 @@ export function cards(parent, specs) {
       const [v, u, sub, points = [], title = ""] = vals[i] || [];
       set(value, v);
       set(unit, u || "");
-      set(info, sub || "暂无采样");
+      set(info, sub || "暂无有效样本");
       card.title = title || sub || "";
       const ns = points.filter(Number.isFinite);
       spark.style.visibility = ns.length > 1 ? "visible" : "hidden";
@@ -268,4 +298,82 @@ export function ranks(parent) {
       ...(nodes.length ? nodes : [el("p", "note", "暂无可比较的观测值")]),
     );
   };
+}
+
+export const levelName = (code) =>
+  ({ INFO: "信息", WARN: "警告", ERROR: "错误", FATAL: "严重", DEBUG: "调试" })[
+    code
+  ] || code;
+export const unitName = (u) =>
+  ({ ratio: "比例", count: "次", "% stall": "%" })[u] || u;
+export function metricHelp(mid, context = () => ({}), label = "") {
+  const def = S.registry?.metrics[mid];
+  if (!def) return el("span");
+  const name = label || def.name_zh;
+  const help = el("span", "metric-help", "?");
+  help.tabIndex = 0;
+  help.setAttribute("role", "button");
+  help.setAttribute("aria-label", name + " 指标说明");
+  help.title = "查看" + name + "的统计口径";
+  const show = (e) => {
+    e.stopPropagation();
+    const c = context() || {},
+      range = c.range || within();
+    drawer(name + " · 指标说明", (body) => {
+      const box = panel(
+        body,
+        c.source ? name : def.name_zh,
+        12,
+        c.source || mid,
+      );
+      kv(box)([
+        ["含义", c.meaning || def.source_zh + "记录的" + def.name_zh],
+        ["计算公式", c.formula || def.formula],
+        ["单位", unitName(c.unit || def.unit)],
+        [
+          "数据来源",
+          c.source ||
+            def.source_zh +
+              " · " +
+              {
+                snapshot: "周期快照",
+                per_frame: "逐帧",
+                per_plan: "规划任务",
+                per_cycle: "控制周期",
+                per_message: "逐消息",
+                per_command: "逐命令",
+              }[def.sampling],
+        ],
+        [
+          "统计窗口",
+          c.window ||
+            (range.from ? ts(range.from) : "会话开始") +
+              " 至 " +
+              (range.to ? ts(range.to) : "会话结束"),
+        ],
+        ["有效样本数量", c.n ?? "暂无有效样本"],
+        [
+          "配置预算",
+          c.budget != null
+            ? fmt(c.budget, 3) + " ms"
+            : "未配置，不判断是否超限",
+        ],
+        ["可能原因", def.cause],
+        ["建议检查", def.module],
+        ["优化方向", def.advice],
+      ]);
+      note(
+        box,
+        "P50、P95、P99 分别对应第 50、95、99 百分位。CPU 负责通用计算，GPU 处理图形或并行计算，NPU 加速神经网络。ROS 2 是机器人操作系统第二代，DDS 是其常用的数据分发中间件。Trace ID 标识一次链路，Span 表示其中一段操作。",
+      );
+    });
+  };
+  help.onclick = show;
+  help.onkeydown = (e) => {
+    if (["Enter", " "].includes(e.key)) {
+      e.preventDefault();
+      show(e);
+    }
+  };
+  return help;
 }

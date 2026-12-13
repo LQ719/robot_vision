@@ -777,7 +777,7 @@ export function missionView(root, actions, kind) {
       tools.append(
         button("导出任务分析 JSON", () =>
           saveJson(m.id + "-analysis.json", {
-            product: "RobotScope 2.1",
+            product: "RobotScope 3.0",
             generated_utc: new Date().toISOString(),
             source: m.id,
             ...m,

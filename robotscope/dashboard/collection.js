@@ -54,7 +54,7 @@ export function collection(root) {
   const profile = kv(panel(root, "采集配置", 5));
   const sessions = table(
     panel(root, "采集会话", 12),
-    ["机器人", "Session", "环境", "模式", "数据来源", "状态"],
+    ["机器人", "会话", "环境", "模式", "数据来源", "状态"],
     {
       search: "搜索采集会话",
       key: (r) => r[0] + "/" + r[1].text,
@@ -233,7 +233,7 @@ export function collection(root) {
         ds = s.dataset || {},
         p = s.profile || {};
       info([
-        ["机器人 / 采集 Session", m.robot + " / " + m.session],
+        ["机器人 / 采集会话", m.robot + " / " + m.session],
         [
           "遥测会话关联",
           m.telemetry?.session ||
@@ -461,7 +461,7 @@ export function collection(root) {
         note(
           box,
           d.matching_sessions > 1
-            ? "此遥测会话关联了多个录制，请在上表选择机器人和采集 Session。"
+            ? "此遥测会话关联了多个录制，请在上表选择机器人和采集会话。"
             : "此遥测会话没有关联的传感器录制。可从采集会话表选择独立归档，查看话题质量、Episode、数据集及隔离回放。",
         );
       }

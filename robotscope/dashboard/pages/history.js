@@ -19,7 +19,7 @@ export function history(root, actions) {
   const list = table(
     listBox,
     [
-      "Session",
+      "会话",
       "开始 / 结束",
       "时长",
       "设备数",

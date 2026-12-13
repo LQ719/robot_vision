@@ -24,6 +24,8 @@ from sensor_msgs.msg import CameraInfo, CompressedImage, Image, LaserScan
 from std_msgs.msg import String
 from tf2_ros import Buffer, TransformException, TransformListener
 
+from vision.frame_trace import FrameTrace, publisher, quality
+from robotscope.clock_quality import stamp as clock_stamp
 from vision.detector import Detector, iou_one
 from vision.patrol_log import SystemStats
 from vision.patrol_sensors import laser_support
@@ -68,8 +70,10 @@ def calibrated(info, msg, width, height, tolerance, rectified=False):
 
 
 # 先在整帧找物体，再用局部放大补充小物体。局部框必须加回裁剪窗口偏移后才能与整图去重。
-def detect_room(engine, rgb, detail_classes, number):
+def detect_room(engine, rgb, detail_classes, number, trace=None):
     found, metrics = engine.detect(rgb)
+    if trace:
+        trace.detector(engine.stage_ns)
     if not detail_classes:
         return found, metrics
     height, width = rgb.shape[:2]
@@ -93,6 +97,8 @@ def detect_room(engine, rgb, detail_classes, number):
         y = min(height - th, max(0, round(top - th * 0.63)))
         region = "detected_table"
     extra, timings = engine.detect(np.ascontiguousarray(rgb[y : y + th, x : x + tw]))
+    if trace:
+        trace.detector(engine.stage_ns)
     base_ms = metrics["inference_ms"]
     for key in timings:
         metrics[key] = round(metrics[key] + timings[key], 2)
@@ -422,6 +428,7 @@ class SemanticCamera(Node):
                     state = None
                 if event and state is None:
                     state = Mission(event, model, cfg, error)
+                    initial_drops = self.slot.dropped
                 if state is None or msg is None or error:
                     continue
                 # 后续投影和记录都以消息的曝光戳为准，到达本机的时刻另用于性能统计。
@@ -444,19 +451,31 @@ class SemanticCamera(Node):
                 state.last_stamp = ns
                 next_frame = time.monotonic() + 1 / cfg["max_fps"]
                 try:
+                    start_decode = time.monotonic_ns()
                     rgb = rgb_image(msg)
+                    trace = None
+                    if publisher.enabled:
+                        trace = FrameTrace(state.measurements+1, arrival, start_decode, time.monotonic_ns(),
+                            engine.sha, engine.backend, self.get_name(), ns, state.event["id"])
+
                     found, metrics = detect_room(
-                        engine, rgb, spec.get("detail_classes", []), state.measurements
+                        engine, rgb, spec.get("detail_classes", []), state.measurements, trace
                     )
                     found = accepted_boxes(
                         found, model["classes"], model["min_confidence_by_class"], cfg["confidence"]
                     )
                     # 留出有限等待窗口，让曝光前后的轮里程计、IMU 与激光样本有机会到齐。
+                    wait_start = time.monotonic_ns()
                     time.sleep(max(0.0, 0.12 - (time.monotonic() - arrival)))
+                    if trace:
+                        trace.add("sensor_wait", wait_start, time.monotonic_ns())
                     camera, origin, status, calibration = self.geometry(
                         state, msg, found, rgb.shape[1], rgb.shape[0]
                     )
+                    tracking = time.monotonic_ns()
                     state.scene.update(found, ns, arrival, state.segment, camera)
+                    if trace:
+                        trace.add("tracking", tracking, time.monotonic_ns())
                     for d in found:
                         state.photo(rgb, d, ns)
                         for unused in ("object_id", "map_position", "stamp_ns"):
@@ -484,11 +503,24 @@ class SemanticCamera(Node):
                     review = state.review_image(rgb, ns)
                     if review:
                         frame["raw_image"] = review
+                    if trace:
+                        trace.link(frame)
+                    if trace:
+                        frame["trace_clock"] = clock_stamp(quality)
+                    serial = time.monotonic_ns()
                     data = json.dumps(frame, ensure_ascii=False, allow_nan=False, separators=(",", ":"))
+                    encoded = time.monotonic_ns()
                     state.log.write(data + "\n")
                     state.measurements += 1
                     if rclpy.ok():
+                        pub = time.monotonic_ns()
                         self.output.publish(String(data=data))
+                        if trace:
+                            end = time.monotonic_ns()
+                            trace.add("serialization", serial, encoded)
+                            trace.add("publish", pub, end)
+                            overwritten = self.slot.dropped - initial_drops
+                            trace.emit(end, overwritten, overwritten, self.slot.metrics()["queue_length"])
                 except Exception as exc:
                     state.log.write(json.dumps({"stamp_ns": ns, "error": str(exc)}) + "\n")
                     self.get_logger().error(str(exc), throttle_duration_sec=3)

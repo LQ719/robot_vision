@@ -1,0 +1,80 @@
+{
+  "kernel": "6.1.99-rk3576",
+  "started_utc": "2026-12-13T03:06:27.506683+00:00",
+  "python": "3.10.12",
+  "sqlite": "3.37.2",
+  "model": "yolov8n-rk3576.rknn",
+  "model_sha256": "dcd13f14741074625ffbedd7829eaceede3d3faab6cd6a333be616829ac2d197",
+  "image_sha256": "f90159f0241e3358ef8eed729247385f2e682eb48e803ddad9134f41b9d558f3",
+  "agent_sha256": "e6602856b38dc644efd507990cb5053f960f947e804c0fff23c8bcc6c73be522",
+  "architecture": "aarch64",
+  "backend": "npu",
+  "git": "432ddbf-dirty",
+  "image": "assets/meeting.jpg",
+  "domain": 162,
+  "input_hz_target": 15,
+  "output_limit_hz": 8,
+  "off": {
+    "seconds": 10,
+    "outputs": 79,
+    "received_hz": 7.983,
+    "fps_p50": 7.99,
+    "input_fps_p50": 12.742,
+    "inference_ms": [
+      46.78,
+      55.102,
+      58.609
+    ],
+    "vision_cpu_p50": 87.1,
+    "vision_peak_rss_mib": 201.57,
+    "local_latency_p95": 160.555
+  },
+  "on": {
+    "seconds": 10,
+    "outputs": 78,
+    "received_hz": 7.895,
+    "fps_p50": 7.905,
+    "input_fps_p50": 12.949,
+    "inference_ms": [
+      46.75,
+      57.701,
+      60.567
+    ],
+    "vision_cpu_p50": 88.25,
+    "vision_peak_rss_mib": 188.5,
+    "local_latency_p95": 170.291,
+    "storage": {
+      "state": "RUNNING",
+      "error": null,
+      "queue_depth": 0,
+      "dropped": 0,
+      "unflushed": 0,
+      "commits": 94,
+      "records": 16,
+      "last_write_ms": 3.707,
+      "trace_queue": 0,
+      "trace_batches_lost": 0,
+      "trace": [
+        {
+          "device": "RK3576-benchmark",
+          "instance": "3f7feea7-8fce-4fd6-a726-a803aeb64f08",
+          "process": "3560f92f403b4e9395c1437244de4885",
+          "received": 792,
+          "dropped": 0,
+          "depth": 0,
+          "receiver_dropped": 0,
+          "capacity": 2048,
+          "bytes": 466587,
+          "processing_ms": 0.384877
+        }
+      ]
+    },
+    "agent_cpu_mean": 2.286,
+    "agent_peak_rss_mib": 3.559,
+    "samples": 15,
+    "jitter_p95_ms": 3.3,
+    "queue_peak": 0,
+    "queue_dropped": 0,
+    "telemetry_Bps": 16315.0
+  }
+}

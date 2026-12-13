@@ -1,3 +1,4 @@
+#include "profile.hpp"
 #include "autonomous_exploration/ros_node.hpp"
 #include "autonomous_exploration/footprint.hpp"
 #include <ament_index_cpp/get_package_prefix.hpp>
@@ -137,11 +138,23 @@ bool ExplorationNode::inputReady(std::string& why) {
 void ExplorationNode::controlTick() {
   const auto wall = Steady::now();
   ControlProbe timing{control_timing_.get(),wall};
+  profile::Scope cycle("execution", "control",
+      std::chrono::duration_cast<std::chrono::nanoseconds>(wall.time_since_epoch()).count());
+  cycle.period = static_cast<int64_t>(1e9 / cfg_.control_frequency);
+  cycle.add("claimed", claimed_.load());
+  cycle.add("inhibited", inhibited_.load());
   const auto source_time = get_clock()->now();
   const double sim = source_time.seconds();
   bool reset = false;
   {
+    const auto lock_begin = profile::now();
     std::lock_guard<std::mutex> lock(sensor_mutex_);
+    cycle.interval("lock_wait",lock_begin,profile::now());
+    if (scan_arrival_.time_since_epoch().count()) {
+      const double seconds=age(scan_arrival_);
+      cycle.add("sensor_age_ms",seconds*1000);
+      cycle.add("sensor_stale",seconds>cfg_.scan_timeout);
+    }
     if (sim > clock_time_ + 1e-9) {
       clock_time_ = sim;
       clock_wall_ = wall;
@@ -185,7 +198,9 @@ void ExplorationNode::controlTick() {
   Guidance guide;
   Steady::time_point guide_wall;
   {
+    const auto lock_begin = profile::now();
     std::lock_guard<std::mutex> lock(sensor_mutex_);
+    cycle.interval("lock_wait",lock_begin,profile::now());
     if (!live_scan_) {
       publishZero();
       return;
@@ -208,6 +223,7 @@ void ExplorationNode::controlTick() {
   // 工作线程持有地图的唯一写锁；不能等待它而延误控制保护链的停车消息。
   // 控制周期不等待规划锁，拿不到一致的地图时先发零速。
   std::unique_lock<std::mutex> manager_lock(manager_mutex_, std::try_to_lock);
+  cycle.add("lock_busy",!manager_lock);
   if (!manager_lock || !manager_ || !manager_->grid()) {
     publishZero();
     return;
@@ -226,7 +242,9 @@ void ExplorationNode::controlTick() {
   bool emergency = false, safety_replan = false;
   BrakingEvent braking{sim, std::max(0., map_age), speed, pose, {}, {}, {}};
   {
+    const auto lock_begin = profile::now();
     std::lock_guard<std::mutex> lock(command_mutex_);
+    cycle.interval("lock_wait",lock_begin,profile::now());
     if (!running_ || inhibited_ || !claimed_)
       return;
     auto result = control(guide, pose, scan, body_, cfg_, previous_, dt, speed);
@@ -236,11 +254,14 @@ void ExplorationNode::controlTick() {
     safety_replan = guide.active && !emergency &&
                     !limitBrakingSpeed(*manager_->grid(), pose, cfg_, previous_, result.velocity, speed,
                                        braking.age, dt, braking.reason);
+    const auto decided=profile::now();
     previous_ = safety_replan ? Velocity{} : result.velocity;
     geometry_msgs::msg::Twist command;
     command.linear.x = previous_.linear;
     command.angular.z = previous_.angular;
     command_pub_->publish(command);
+    if ((emergency || safety_replan) && command.linear.x==0 && command.angular.z==0)
+      cycle.interval("brake_decision_to_command",decided,profile::now(),"actuation");
     observeCommand(command.linear.x == 0.0 && command.angular.z == 0.0);
     if (decision_tap_) sample.requested = {command.linear.x, command.angular.z};
   }
@@ -262,7 +283,9 @@ void ExplorationNode::controlTick() {
   if (safety_replan) {
     manager_->requestSafetyReplan(braking);
     {
+      const auto lock_begin = profile::now();
       std::lock_guard<std::mutex> lock(sensor_mutex_);
+      cycle.interval("lock_wait",lock_begin,profile::now());
       guidance_ = {};
       guidance_wall_ = Steady::now();
     }
@@ -294,7 +317,10 @@ void ExplorationNode::work() {
         fault = fault_;
     }
     try {
+      auto lock_start=profile::now();
       std::lock_guard<std::mutex> lock(manager_mutex_);
+      profile::Scope work("worker","planning",lock_start);
+      work.interval("lock_wait",lock_start,profile::now());
       if (!manager_) {
         if (age(last_output) >= 1) {
           std_msgs::msg::String waiting;

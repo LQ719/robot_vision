@@ -63,11 +63,13 @@ export function processes(root, actions) {
     ["RSS 最大", "memory", "amber"],
     ["FD 总数", "collection", "blue"],
   ]);
-  const cpu = ranks(panel(root, "Top CPU", 4, "一核 100% · 满刻度按整核扩展")),
-    rss = ranks(panel(root, "Top RSS", 4, "相对当前榜首 · MiB")),
-    fd = ranks(panel(root, "Top FD", 4, "相对当前榜首 · 个"));
+  const cpu = ranks(
+      panel(root, "CPU 使用排行", 4, "一核 100% · 满刻度按整核扩展"),
+    ),
+    rss = ranks(panel(root, "常驻内存排行", 4, "相对当前榜首 · MiB")),
+    fd = ranks(panel(root, "文件描述符排行", 4, "相对当前榜首 · 个"));
   let lifecycleRequest;
-  if (S.status.version === "2.1") {
+  if (["2.1", "3.0"].includes(S.status.version)) {
     const archive = panel(
       root,
       "历史进程生命周期",
@@ -96,6 +98,8 @@ export function processes(root, actions) {
       const ctrl = new AbortController();
       lifecycleRequest = ctrl;
       const end = current?.time;
+      set(message, "正在读取历史进程记录…");
+      load.disabled = true;
       try {
         const result = await api(
           "lifecycles",
@@ -127,6 +131,8 @@ export function processes(root, actions) {
         );
       } catch (e) {
         if (!ctrl.signal.aborted) set(message, e.message);
+      } finally {
+        if (!ctrl.signal.aborted) load.disabled = false;
       }
     };
   }
@@ -181,7 +187,7 @@ export function processes(root, actions) {
       root,
       "线程 CPU 热力图",
       12,
-      "最近 24 次采样 · 当前 Top 8 TID",
+      "最近 24 次采样 · 当前 前 8 个线程",
     ),
     heatBody = el("div", "heatmap");
   heat.append(heatBody);
@@ -214,6 +220,15 @@ export function processes(root, actions) {
         ],
         ["PID / start_ticks", p.pid + " / " + (p.start_ticks ?? "未采集")],
         ["状态", state(p.state)],
+        ["主线程累计执行 ms", fmt(scale(p.scheduler?.runtime_ns, 1e6), 3)],
+        [
+          "主线程累计排队 ms",
+          p.sched_wait_enabled
+            ? fmt(scale(p.scheduler?.wait_ns, 1e6), 3)
+            : "内核未启用或无权限",
+        ],
+        ["主线程 CPU 亲和性", p.context?.affinity],
+        ["深度调度采集", p.sched_deep ? "已开启" : "未开启或已到期"],
         ["命令行", p.cmdline ?? "未开启采集或不可读"],
         ["快照时刻", clock(c.last?.received_ms)],
         [
@@ -418,6 +433,22 @@ export function processes(root, actions) {
                   fmt(t.policy, 0) + " / " + fmt(t.priority, 0),
                 ],
                 ["实时优先级", t.rt_priority],
+                [
+                  "累计 CPU 执行 ms",
+                  fmt(scale(t.scheduler?.runtime_ns, 1e6), 3),
+                ],
+                [
+                  "累计运行队列等待 ms",
+                  valid(t.scheduler?.wait_ns)
+                    ? fmt(scale(t.scheduler.wait_ns, 1e6), 3)
+                    : "未提供",
+                ],
+                ["CPU 亲和性", t.context?.affinity],
+                ["累计迁核次数", t.scheduler?.migrations],
+                [
+                  "次要 / 主要缺页",
+                  fmt(t.minor_faults, 0) + " / " + fmt(t.major_faults, 0),
+                ],
               ]);
               const pl = plot(panel(b, "线程上下文切换", 12), {
                 unit: "累计次",

@@ -264,3 +264,247 @@ nav {
     height: 230px;
   }
 }
+#sections:empty {
+  display: none;
+}
+#sections {
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+}
+#sections [aria-pressed="true"] {
+  background: var(--accent, #4acbc0);
+  color: #071b25;
+  font-weight: 650;
+}
+.metric-help {
+  display: inline-grid;
+  place-content: center;
+  margin-left: 5px;
+  width: 16px;
+  height: 16px;
+  line-height: 1;
+  border: 1px solid var(--gray);
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--secondary);
+  border-radius: 50%;
+  cursor: help;
+}
+.metric-help:hover,
+.metric-help:focus {
+  border-color: var(--teal);
+  color: var(--teal);
+}
+.latency-tabs {
+  flex-wrap: wrap;
+  gap: 5px;
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 10px;
+}
+.latency-tabs button {
+  padding: 6px 14px;
+}
+.profile-controls {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.profile-controls .field {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.profile-controls select {
+  max-width: 370px;
+}
+.profile-warn,
+.score.risk strong {
+  color: var(--amber);
+}
+.profile-warn {
+  font-size: 12px;
+  margin-left: auto;
+}
+.scores {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(124px, 1fr));
+  gap: 8px;
+}
+.score {
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--panel);
+  padding: 12px;
+  min-height: 80px;
+}
+.score strong {
+  display: inline-block;
+  font: 600 clamp(16px, 1.3vw, 25px) var(--mono);
+  margin: 9px 3px 0 0;
+}
+.score small {
+  color: var(--muted);
+}
+.score.primary strong,
+.profile-plot .fraction-label {
+  color: var(--teal);
+  fill: var(--teal);
+}
+.profile-plot {
+  display: block;
+  width: 100%;
+  overflow: visible;
+}
+.profile-plot text {
+  font: 11px var(--sans);
+  fill: var(--secondary);
+}
+.profile-plot .count-label {
+  fill: var(--blue);
+}
+.profile-plot rect[data-count]:hover {
+  opacity: 1;
+}
+.profile-view > .panel {
+  align-self: stretch;
+}
+@media (max-width: 780px) {
+  .profile-controls .field,
+  .profile-controls select {
+    max-width: 100%;
+    min-width: 0;
+  }
+  .profile-controls .field {
+    display: grid;
+  }
+}
+.profile-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin: 4px 0 10px;
+}
+.profile-actions label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-right: 8px;
+}
+.profile-actions .meta {
+  margin-left: auto;
+}
+.profile-view .tail-dot {
+  cursor: pointer;
+  stroke: var(--panel);
+  stroke-width: 1.6px;
+}
+.profile-view .tail-dot:hover,
+.profile-view .tail-dot:focus {
+  stroke: white;
+  stroke-width: 3px;
+}
+.trace-focus[hidden] {
+  display: none;
+}
+.trace-focus {
+  scroll-margin-top: 135px;
+}
+.waterfall {
+  overflow: auto;
+}
+.span-line {
+  display: grid;
+  grid-template-columns: 205px 76px minmax(200px, 1fr) repeat(3, 92px);
+  align-items: center;
+  gap: 10px;
+  padding: 4px 0;
+  border-bottom: 1px solid var(--grid);
+  font: 12px var(--mono);
+  min-width: 810px;
+}
+.span-line > span:nth-last-child(-n + 3) {
+  text-align: right;
+}
+.span-caption {
+  font: 12px var(--sans);
+  color: var(--secondary);
+  padding: 8px 0;
+}
+.span-rail {
+  position: relative;
+  min-height: 18px;
+  padding: 0;
+  background: repeating-linear-gradient(
+    90deg,
+    var(--grid),
+    var(--grid) 1px,
+    transparent 1px,
+    transparent 10%
+  );
+  border: 0;
+}
+.span-rail i {
+  position: absolute;
+  height: 11px;
+  top: 3px;
+  min-width: 2px;
+  border-radius: 3px;
+  background: var(--teal);
+}
+.span-rail .child {
+  background: var(--blue);
+}
+.span-rail .wait {
+  background: var(--amber);
+}
+.exceeded .span-rail i {
+  background: var(--red);
+}
+.threads rect {
+  cursor: pointer;
+}
+.threads rect:hover {
+  stroke: var(--text);
+  stroke-width: 2px;
+}
+.profile-view .score strong.unavailable {
+  font: 13px var(--sans);
+  color: var(--muted);
+}
+.profile-view .score strong {
+  overflow-wrap: anywhere;
+  max-width: 100%;
+}
+.finding {
+  display: grid;
+  grid-template-columns: 110px 1fr;
+  gap: 8px;
+  padding: 9px 0;
+  border-bottom: 1px solid var(--border);
+  color: var(--secondary);
+}
+.finding strong {
+  color: var(--teal);
+  font-weight: 500;
+}
+.finding:nth-child(3) strong {
+  color: var(--amber);
+}
+.diagnosis .profile-actions {
+  margin: 14px 0 0;
+}
+.lab .scroller {
+  max-height: none;
+}
+td:has(.metric-help) > .cell-text {
+  display: inline-block;
+  vertical-align: middle;
+}
+td:has(.metric-help) > .metric-help {
+  vertical-align: middle;
+}
+.lab .profile-actions {
+  margin: 12px 0;
+}

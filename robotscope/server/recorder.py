@@ -2,8 +2,9 @@
 
 import collections
 import uuid
+from alerts import TYPES
 
-TRIGGERS = {
+TRIGGERS = set(TYPES) | {
     "process_exited",
     "process_disappeared",
     "cpu_high",

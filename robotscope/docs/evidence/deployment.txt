@@ -1,0 +1,8 @@
+RobotScope http://127.0.0.1:9410 history
+history launch on 9410, 50 samples, drilldown and 11 lab archives passed
+RobotScope http://127.0.0.1:9410 session=6369c9f1c04c47ffa1c98cf6a4eb7ba2
+RobotScope http://127.0.0.1:9410 history
+a8272ba7f3da4d61b4dfb7ef2465ba2f True 10
+live 3.0 rk3576 RUNNING
+RobotScope http://127.0.0.1:9410 session=3f3207a1ec8c4eeca67ba9581d14fa63
+latency config launch passed {'detail_every': 10, 'burst_ms': 10000, 'budgets_ms': {}, 'rules': {}}

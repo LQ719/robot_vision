@@ -1,0 +1,7 @@
+Git relative to 432ddbf: 65 modified, 106 new, 0 deleted
+Markdown documents: 16, local links: 259, shell blocks checked with bash -n: 13
+Screenshots with verified PNG dimensions: 10
+11 experiments, 22 groups: all raw sample counts and P50/P95/P99 independently verified
+vision SQLite quick_check OK, foreign keys OK, spans 496
+vision-long SQLite quick_check OK, foreign keys OK, spans 896
+motion SQLite quick_check OK, foreign keys OK, spans 2396

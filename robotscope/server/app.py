@@ -1,5 +1,10 @@
 #!/usr/bin/env python3
 import argparse
+import traces
+import profiler
+import correlation
+import alerts
+import retention
 import errno
 import json
 import os
@@ -14,13 +19,14 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, urlsplit
 
+from metrics import REGISTRY, ALIASES
 from history import Writer, encode, read_db, wall_ms
 from hub import Hub
 from query import query
 from collection_view import Collections
 from preview import Preview
 from missions import Missions
-from experiments import Experiments
+from experiments import Experiments, Lab
 
 ROOT = Path(__file__).resolve().parents[1]
 ASSETS = {
@@ -42,6 +48,10 @@ for asset in (
     "pages/experiments.js",
     "pages/missions.js",
     "pages/workbench.js",
+    "pages/latency.js",
+    "components/profileCharts.js",
+    "components/waterfall.js",
+    "components/correlation.js",
     "core/store.js",
     "core/metrics.js",
     "components/ui.js",
@@ -156,7 +166,7 @@ class Handler(BaseHTTPRequestHandler):
                     session=w.session if w else None,
                     mode="live" if w else "history",
                     server_ms=wall_ms(),
-                    version="2.1",
+                    version="3.0",
                     settings=getattr(self.server, "settings", {}),
                     db=str(self.server.path),
                     storage=w.status() if w else None,
@@ -166,6 +176,29 @@ class Handler(BaseHTTPRequestHandler):
                         and self.server.collection.child.poll() is None,
                     ),
                 )
+            elif url.path == "/api/trace-minutes":
+                with closing(read_db(self.server.path)) as con:
+                    result = retention.minutes(con, args)
+            elif url.path == "/api/profile":
+                with closing(read_db(self.server.path)) as con:
+                    if args.get("context") == "monitor":
+                        resources, partial = correlation.snapshots(con, args)
+                        result = dict(
+                            groups=[],
+                            resources=resources,
+                            sample_limit=partial,
+                            minutes=retention.minutes(con, args, 64),
+                        )
+                    else:
+                        result = profiler.profile(con, args, getattr(self.server, "override", None))
+            elif url.path == "/api/traces":
+                with closing(read_db(self.server.path)) as con:
+                    rows = traces.read(con, args)
+                    result = traces.reconstruct(rows) if args.get("trace") else rows
+                    if args.get("trace") and args.get("evidence") == "1":
+                        result["evidence"] = correlation.evidence(con, args, result["spans"])
+            elif url.path == "/api/metrics":
+                result = dict(metrics=REGISTRY, aliases=ALIASES)
             elif url.path == "/api/preview":
                 writer = self.server.writer
                 result = self.server.preview.frame(args, writer.session if writer else None)
@@ -222,7 +255,7 @@ class Handler(BaseHTTPRequestHandler):
                     )
                 }
                 report.update(
-                    product="RobotScope 2.1",
+                    product="RobotScope 3.0",
                     generated_ms=wall_ms(),
                     triggers=json.loads(data["triggers"]),
                     source="SQLite incident_records / records",
@@ -247,6 +280,10 @@ class Handler(BaseHTTPRequestHandler):
             elif url.path == "/api/detections":
                 result = self.server.missions.detections(
                     args.get("id"), args.get("offset", 0), args.get("limit", 12)
+                )
+            elif url.path == "/api/lab":
+                result = (
+                    self.server.lab.load(args["id"]) if "id" in args else self.server.lab.catalog()
                 )
             elif url.path == "/api/experiments":
                 result = self.server.experiments.catalog()
@@ -322,6 +359,8 @@ class Handler(BaseHTTPRequestHandler):
 def run(options):
     os.umask(0o077)
     path = options.db.resolve()
+    policy = profiler.config(getattr(options, "latency_config", None))
+    alerts.rules(policy)
     if options.session_id and path.exists():
         with closing(read_db(path)) as con:
             if (
@@ -353,6 +392,7 @@ def run(options):
     http.preview = Preview(options.preview_root if not options.history else None)
     http.missions = Missions(options.mission_root)
     http.experiments = Experiments(ROOT.parent)
+    http.lab = Lab(options.lab_root)
     http.settings = dict(
         mission_root=str(http.missions.files.root),
         collection_root=str(options.collection_root.resolve()),
@@ -363,6 +403,7 @@ def run(options):
         max_mib=None if options.history else options.max_mib,
         wire_version=1,
     )
+    http.override = policy if options.history else None
     http.path, http.writer, http.hub = path, None, None
     http.collection = Collections(
         options.collection_root,
@@ -403,6 +444,7 @@ def run(options):
                 wall_ms(),
                 options.max_mib,
                 options.keep_sessions,
+                profile=policy,
             )
             hub = Hub(writer, options.pre, options.post)
             http.writer, http.hub = writer, hub
@@ -449,6 +491,8 @@ def run(options):
 def main():
     p = argparse.ArgumentParser(description="Read-only RobotScope dashboard")
     p.add_argument("--db", type=Path, default=ROOT / "data/history.sqlite")
+    p.add_argument("--lab-root", type=Path, default=ROOT / "data/lab")
+    p.add_argument("--latency-config", type=Path)
     p.add_argument("--history", action="store_true")
     p.add_argument("--mission-root", type=Path, default=ROOT.parent / "ros2_ws/exploration_runs")
     p.add_argument("--preview-root", type=Path)

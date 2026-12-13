@@ -11,7 +11,7 @@
     <aside id="sidebar">
       <div class="brand">
         <span class="brand-mark" id="brand-mark"></span><b>RobotScope</b
-        ><small>V2</small>
+        ><small>V3.0</small>
       </div>
       <nav aria-label="监控视图">
         <h3>运行监控</h3>
@@ -50,7 +50,7 @@
       <div class="workspace">
         <div class="title-row">
           <div>
-            <div class="product">ROBOTICS OBSERVABILITY &amp; DIAGNOSTICS</div>
+            <div class="product">机器人观测与实时诊断</div>
             <h1 id="heading">运行总览</h1>
           </div>
           <div class="fresh">
@@ -71,7 +71,7 @@
             ><select id="device" aria-label="当前设备实例"></select
           ></label>
           <label class="field"
-            ><span>Session</span
+            ><span>会话</span
             ><select id="session"></select
           ></label>
           <label id="mission-field" class="field" hidden
@@ -96,11 +96,11 @@
               <label class="field" id="level-field"
                 >日志等级<select id="level">
                   <option value="">全部</option>
-                  <option>DEBUG</option>
-                  <option>INFO</option>
-                  <option>WARN</option>
-                  <option>ERROR</option>
-                  <option>FATAL</option>
+                  <option value="DEBUG">调试</option>
+                  <option value="INFO">信息</option>
+                  <option value="WARN">警告</option>
+                  <option value="ERROR">错误</option>
+                  <option value="FATAL">严重</option>
                 </select></label
               >
             </div>
@@ -113,6 +113,7 @@
           hidden
         ></section>
         <div id="notice" role="status"></div>
+        <div id="sections" class="tabs" aria-label="页内视图"></div>
         <section id="view" class="grid" aria-label="当前分析视图"></section>
         <footer id="footer"></footer>
       </div>

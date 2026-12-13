@@ -63,7 +63,9 @@ def measure(module, seconds):
             cdp.send("Performance.enable")
 
             def metrics():
-                return {m["name"]: m["value"] for m in cdp.send("Performance.getMetrics")["metrics"]}
+                return {
+                    m["name"]: m["value"] for m in cdp.send("Performance.getMetrics")["metrics"]
+                }
 
             pids = {}
             for pid in children(proc.pid):
@@ -78,13 +80,33 @@ def measure(module, seconds):
               }).observe(document.querySelector('#view'),{subtree:true,childList:true});}""")
             cdp.send("HeapProfiler.collectGarbage")
             start = time.monotonic()
+            req = []
+            page.on("request", lambda r: req.append(r.url.split("/api/")[-1].split("?")[0]))
+
+            def storage():
+                with urllib.request.urlopen(url + "/api/status") as resp:
+                    return json.load(resp)["storage"]
+
+            pre = storage()
             before, processes = metrics(), {k: resources(pid) for k, pid in pids.items()}
             page.wait_for_timeout(seconds * 1000)
             after, end = metrics(), {k: resources(pid) for k, pid in pids.items()}
             elapsed = time.monotonic() - start
             removed = page.evaluate("window.removed")
             cdp.send("HeapProfiler.collectGarbage")
+            post = storage()
+            import sqlite3
+            from contextlib import closing
+
+            with closing(sqlite3.connect(Path(temp) / "fixture.sqlite")) as db:
+                bps, collect = db.execute(
+                    "select sum(json_extract(payload,'$.wire_bytes'))*1000./(max(received_ms)-min(received_ms)),avg(json_extract(payload,'$.data.agent.collect_ms')) from records where kind='sample' and seq>1"
+                ).fetchone()
             result = dict(
+                http=req,
+                commits=post["commits"] - pre["commits"],
+                wire_Bps_est=round(bps, 2) if bps else None,
+                collect_mean_ms=round(collect, 3) if collect is not None else None,
                 seconds=round(elapsed, 3),
                 renderer_task_ms=round((after["TaskDuration"] - before["TaskDuration"]) * 1000, 2),
                 retained_js_mib=round(metrics()["JSHeapUsedSize"] / 1048576, 3),

@@ -13,6 +13,7 @@ import {
   raw,
   svg,
   badge,
+  levelName,
 } from "../components/ui.js";
 import { table } from "../components/tables.js";
 export function events(root, actions) {
@@ -117,7 +118,7 @@ export function events(root, actions) {
         ["接收时间", ts(e.at_ms)],
         ["设备 / 实例", e.device + " / " + e.instance],
         ["进程 PID", e.pid],
-        ["严重等级", e.level],
+        ["严重等级", levelName(e.level)],
         ["观测详情", e.detail],
         ["记录编号", e.id + " / " + e.ordinal],
       ]);
@@ -126,8 +127,29 @@ export function events(root, actions) {
         actions.jump(e.at_ms, e.device, e.instance, tab);
       };
       b.append(button("查看此刻资源", () => to("overview"), "primary"));
+      b.append(
+        button("进程与线程", () => {
+          S.pid = e.pid ? String(e.pid) : "";
+          to("process");
+        }),
+        button("业务通信", () => to("network")),
+        button("链路追踪", () => {
+          S.traceFocus = e.trace_id
+            ? {
+                trace: e.trace_id,
+                span: e.span_id,
+                t: e.at_ms,
+                device: e.device,
+                instance: e.instance,
+                session: e.session,
+              }
+            : null;
+          to("latency");
+        }),
+      );
       const hit = S.incidents.find(
         (i) =>
+          i.device === e.device &&
           i.instance === e.instance &&
           e.at_ms >= (i.start_ms ?? i.at_ms) &&
           e.at_ms <= (i.end_ms ?? i.at_ms),

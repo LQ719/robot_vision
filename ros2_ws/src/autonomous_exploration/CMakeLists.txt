@@ -14,10 +14,12 @@ foreach(dependency rclcpp sensor_msgs nav_msgs geometry_msgs visualization_msgs 
 endforeach()
 # 栅格、规划和状态机编入共享的算法目标，节点和离线回放程序链接同一套实现。
 add_library(exploration_core
-  src/types.cpp src/sensors.cpp src/grid.cpp src/navigation.cpp src/perception.cpp src/topology.cpp src/explorer.cpp src/visual_survey.cpp src/save.cpp src/recovery.cpp)
+  src/profile.cpp src/types.cpp src/sensors.cpp src/grid.cpp src/navigation.cpp src/perception.cpp src/topology.cpp src/explorer.cpp src/visual_survey.cpp src/save.cpp src/recovery.cpp)
 target_include_directories(exploration_core PUBLIC
   $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
   $<INSTALL_INTERFACE:include>)
+find_package(nlohmann_json 3.7 REQUIRED)
+target_include_directories(exploration_core PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/../../../robotscope/include" $<TARGET_PROPERTY:nlohmann_json::nlohmann_json,INTERFACE_INCLUDE_DIRECTORIES>)
 target_link_libraries(exploration_core yaml-cpp)
 # ROS 消息、TF、URDF 和回调线程放在节点目标内，纯算法测试可以单独链接核心库。
 add_executable(exploration_node src/ros_node.cpp src/ros_scan.cpp src/ros_control.cpp
@@ -29,7 +31,8 @@ install(PROGRAMS scripts/imu_odometry.py scripts/render_trajectory.py DESTINATIO
 set(vision_root "${CMAKE_CURRENT_SOURCE_DIR}/../../..")
 install(PROGRAMS scripts/semantic_camera.py scripts/semantic_map.py scripts/render_semantic.py DESTINATION lib/${PROJECT_NAME})
 # 安装 Python 依赖时使用显式模块列表。新增 import 也要核对这里，旧安装可能掩盖漏项。
-set(semantic_modules __init__ detector patrol_log patrol_sensors render rosio scene settings spatial
+install(FILES "${vision_root}/robotscope/tracing.py" "${vision_root}/robotscope/clock_quality.py" DESTINATION lib/${PROJECT_NAME}/robotscope)
+set(semantic_modules __init__ frame_trace detector patrol_log patrol_sensors render rosio scene settings spatial
     semantic_columns semantic_footprints semantic_fusion semantic_grid semantic_report)
 foreach(module IN LISTS semantic_modules)
   install(FILES "${vision_root}/vision/${module}.py" DESTINATION lib/${PROJECT_NAME}/vision)

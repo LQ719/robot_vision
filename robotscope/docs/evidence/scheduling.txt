@@ -1,0 +1,3 @@
+RobotScope http://127.0.0.1:53093 session=f369ecfe058b4fbdae1e194782b42290
+[(True, {'migrations': 0, 'runtime_ns': 16625448, 'slices': 1}, '0-7'), (True, {'migrations': 2, 'runtime_ns': 27588332, 'slices': 21}, '0-7'), (True, {'migrations': 2, 'runtime_ns': 38594905, 'slices': 43}, '0-7'), (True, {'migrations': 2, 'runtime_ns': 51432389, 'slices': 68}, '0-7'), (False, {'runtime_ns': 71762394, 'slices': 93}, '0-7'), (False, {'runtime_ns': 99155976, 'slices': 116}, '0-7'), (False, {'runtime_ns': 126122212, 'slices': 138}, '0-7')]
+pressure {'cpu': None, 'io': None, 'memory': None} mean cpu_pct 1.9998334998334997 collect_ms 17.065249142857144

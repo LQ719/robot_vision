@@ -1,4 +1,9 @@
 export const valid = Number.isFinite;
+export const exceeds = (mid, value, budget) =>
+  valid(value) &&
+  valid(budget) &&
+  (mid === "control.jitter_ms" ? Math.abs(value) : value) > budget;
+
 const formatters = new Map();
 export function fmt(n, digits = 1) {
   if (!valid(n)) return "—";
@@ -138,6 +143,18 @@ export function counterRate(previous, current, before, after) {
     : null;
 }
 export const names = {
+  latency_recovered: "时延告警恢复",
+  vision_latency_spike: "视觉端到端时延超限",
+  inference_latency_high: "推理调用超限",
+  queue_wait_high: "图像排队超限",
+  control_deadline_miss: "控制截止期违约",
+  control_jitter_high: "控制周期误差超限",
+  planning_timeout: "运动规划超时",
+  sensor_stale: "传感器数据过期",
+  dds_latency_high: "发布至回调时延超限",
+  clock_sync_invalid: "时钟同步无效",
+  trace_buffer_overflow: "追踪缓冲丢失",
+  agent_overhead_high: "采集耗时超限",
   agent_connected: "采集 Agent 已连接",
   agent_stopped: "采集 Agent 已停止",
   process_seen: "发现进程",
