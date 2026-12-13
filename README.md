@@ -54,12 +54,7 @@ python3 robotscope/showcase/build.py
 <img src="robotscope/docs/screenshots/stats.png" alt="RK3576 视觉回放的时延分布与异常帧" width="680">
 
 # 启动
-第0步：启动Robotscope探索
-```bash
-cd ~/robot_vision
 
-robotscope/build-v31/trace record --npu
-```
 第一步：电脑端（VS Code 的 WSL 终端）
 
 执行：
@@ -82,8 +77,15 @@ ros2 launch robot_bringup simulation.launch.py
 
 启动算法：
 
-打开两个终端。
-终端 1 在鲁班猫开发板的第一个终端启动探索和识别
+打开三个终端。
+
+终端 1 启动Robotscope探索
+```bash
+cd ~/robot_vision
+
+robotscope/build-v31/trace record --npu
+```
+终端 2 在鲁班猫开发板的第一个终端启动探索和识别
 
 ```bash
 cd ~/robot_vision/ros2_ws
@@ -92,7 +94,7 @@ source install/setup.bash
 export ROS_DOMAIN_ID=20 ROS_LOCALHOST_ONLY=0 RMW_IMPLEMENTATION=rmw_fastrtps_cpp
 ros2 launch autonomous_exploration exploration.launch.py
 ```
-终端 2 让小车开始按算法行动。
+终端 3 让小车开始按算法行动。
 ```bash
 source /opt/ros/humble/setup.bash
 export ROS_DOMAIN_ID=20
