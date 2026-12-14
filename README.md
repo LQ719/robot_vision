@@ -101,6 +101,14 @@ ros2 service call /exploration/start \
   std_srvs/srv/Trigger '{}'
 ```
 
+最后更新图像
+```bash
+scp cat@192.168.137.229:robot_vision/robotscope/build-edge/robotscope-auto.pyz ~/robotscope-auto.pyz
+```
+```bash
+python3 ~/robotscope-auto.pyz --enable-auto --board cat@192.168.137.229 --port 9412
+```
+
 脚本生成工程专用实例令牌。直接使用 ros2 launch 启动的实例，在其终端按 Ctrl+C 退出。关闭两个可视化客户端可执行 `./scripts/start_simulation.sh gui:=false rviz:=false`。相机和 GPU LiDAR 仍在服务端渲染。本机默认自动为 Gazebo 选用 llvmpipe。仿真时钟回拨后，保护节点在相机、雷达、IMU 恢复当前时间戳前保持零速。
 
 
