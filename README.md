@@ -44,9 +44,10 @@ kill -TERM PID
 ```
 生成html指令
 ```bash
-cd /home/cat/robot_vision
-
-python3 robotscope/showcase/build.py
+cd ~/rk3576_robot/.work/robotscope-publish/robot_vision/robotscope && \
+out="build-pc/github/$(date +%Y%m%d-%H%M%S)" && \
+./export-robotscope.sh --latest --approve-room-summary --out "$out" && \
+explorer.exe "$(wslpath -w "$PWD/$out")"
 ```
 
 启动后打开[本机监控界面](http://127.0.0.1:9410/#network)。停服后再次执行上面的命令即可回放同一份历史。
@@ -55,20 +56,21 @@ python3 robotscope/showcase/build.py
 
 # 启动
 
-第一步：电脑端（VS Code 的 WSL 终端）
+第一步：电脑端（VS Code 的 WSL 终端），打开两个终端。
 
+第一个终端
 执行：
 ```bash
-cd ~/rk3576_robot/simulation_ws
-
-source /opt/ros/humble/setup.bash
-source install/setup.bash
-
+cd ~/rk3576_robot
 export ROS_DOMAIN_ID=20
-export ROS_LOCALHOST_ONLY=0
 export RMW_IMPLEMENTATION=rmw_fastrtps_cpp
-
-ros2 launch robot_bringup simulation.launch.py
+./scripts/start_simulation.sh
+```
+第二个终端
+```bash
+cd ~/rk3576_robot/.work/robotscope
+./rs start
+./rs open
 ```
 
 保持仿真运行，不要关闭终端。
@@ -77,15 +79,10 @@ ros2 launch robot_bringup simulation.launch.py
 
 启动算法：
 
-打开三个终端。
+打开两个终端。
 
-终端 1 启动Robotscope探索
-```bash
-cd ~/robot_vision
 
-robotscope/build-v31/trace record --npu
-```
-终端 2 在鲁班猫开发板的第一个终端启动探索和识别
+终端 1 在鲁班猫开发板的第一个终端启动探索和识别
 
 ```bash
 cd ~/robot_vision/ros2_ws
@@ -94,11 +91,14 @@ source ../robotscope/build-v31/trace-env.bash
 
 ros2 launch autonomous_exploration exploration.launch.py
 ```
-终端 3 让小车开始按算法行动。
+终端 2 让小车开始按算法行动。
 ```bash
 source /opt/ros/humble/setup.bash
+
 export ROS_DOMAIN_ID=20
-ros2 service call /exploration/start std_srvs/srv/Trigger '{}'
+
+ros2 service call /exploration/start \
+  std_srvs/srv/Trigger '{}'
 ```
 
 脚本生成工程专用实例令牌。直接使用 ros2 launch 启动的实例，在其终端按 Ctrl+C 退出。关闭两个可视化客户端可执行 `./scripts/start_simulation.sh gui:=false rviz:=false`。相机和 GPU LiDAR 仍在服务端渲染。本机默认自动为 Gazebo 选用 llvmpipe。仿真时钟回拨后，保护节点在相机、雷达、IMU 恢复当前时间戳前保持零速。
