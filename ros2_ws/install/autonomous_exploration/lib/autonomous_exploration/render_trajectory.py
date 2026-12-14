@@ -8,6 +8,7 @@ import os
 import re
 import sys
 import tempfile
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 import yaml
@@ -18,7 +19,19 @@ PHASE_COLORS = {"DFS": "#216da8", "BACKTRACK": "#db8728", "FRONTIER": "#a147a7",
                 "HOME": "#198979", "VISUAL": "#a67523", "UNKNOWN": "#526079"}
 
 
-def labels(state, resolution, distance):
+def completion_label(snapshot, state, chinese):
+    """完成快照目录中的 Unix 纳秒来自 saveSnapshot 的系统时钟，重绘时保持不变。"""
+    match = re.fullmatch(r"completed-([1-9][0-9]{18})-[1-9][0-9]*", snapshot.name)
+    if state != "COMPLETED" or not match:
+        return None
+    seconds = int(match[1]) // 1_000_000_000
+    completed = datetime.fromtimestamp(seconds, timezone(timedelta(hours=8))).strftime("%Y-%m-%d %H:%M:%S")
+    if chinese:
+        return f"完成时间  {completed}（北京时间）"
+    return f"Completed  {completed} (UTC+8)"
+
+
+def labels(snapshot, state, resolution, distance):
     suffix = f"    {distance:.1f} m" if isinstance(distance, (int, float)) else ""
     for name in ("wqy-zenhei.ttc", "NotoSansCJK-Regular.ttc"):
         try:
@@ -29,7 +42,8 @@ def labels(state, resolution, distance):
         return (title, legend, f"房间探索轨迹  ·  {state}{suffix}",
                 {"DFS": "探索", "BACKTRACK": "回溯", "FRONTIER": "前沿补查", "HOME": "返航",
                  "VISUAL": "视觉补查", "UNKNOWN": "里程计"}, "圆圈为起点，叉号为末次位置。",
-                f"白色为已观测自由空间，黑色为障碍格，灰色为未知。每格 {resolution:g} 米。")
+                f"白色为已观测自由空间，黑色为障碍格，灰色为未知。每格 {resolution:g} 米。",
+                completion_label(snapshot, state, True))
     try:
         title = ImageFont.truetype("DejaVuSans.ttf", 23)
         legend = ImageFont.truetype("DejaVuSans.ttf", 17)
@@ -38,7 +52,8 @@ def labels(state, resolution, distance):
     return (title, legend, f"Room exploration  ·  {state}{suffix}",
             {"DFS": "DFS", "BACKTRACK": "Backtrack", "FRONTIER": "Frontier", "HOME": "Home",
              "VISUAL": "Survey", "UNKNOWN": "Odometry"}, "Circle = start, cross = last pose.",
-            f"White: observed free space. Black: obstacle. Gray: unknown. Cell: {resolution:g} m.")
+            f"White: observed free space. Black: obstacle. Gray: unknown. Cell: {resolution:g} m.",
+            completion_label(snapshot, state, False))
 
 
 def room_layer(snapshot, max_scale=3., max_edge=930, extra_xy=()):
@@ -104,13 +119,16 @@ def room_layer(snapshot, max_scale=3., max_edge=930, extra_xy=()):
 
 def render(snapshot):
     room, _, axes, yaw, resolution, phases, report = room_layer(snapshot)
-    title, legend, heading, names, marks, map_key = labels(report["state"], resolution,
-                                                          report.get("distance_m"))
-    result = Image.new("RGB", (max(685, room.width + 66), room.height + 158), "white")
-    x0, y0 = 46 + (result.width - room.width - 66) // 2, 52
+    title, legend, heading, names, marks, map_key, stamp = labels(
+        snapshot, report["state"], resolution, report.get("distance_m"))
+    header = 76 if stamp else 52
+    result = Image.new("RGB", (max(685, room.width + 66), room.height + header + 106), "white")
+    x0, y0 = 46 + (result.width - room.width - 66) // 2, header
     result.paste(room, (x0, y0))
     draw = ImageDraw.Draw(result)
     draw.text((14, 10), heading, font=title, fill="#233240")
+    if stamp:
+        draw.text((14, 41), stamp, font=legend, fill="#526679")
     if abs(yaw) < 1e-9:
         # The saved occupancy grid origin and pixel scale define these local-frame metre ticks.
         xmin, ymax, px, py = axes
@@ -126,7 +144,7 @@ def render(snapshot):
             draw.line((x0 - 4, y, x0, y), fill="#37424b")
             draw.text((x0 - 6, y), f"{i * step:g}", font=legend, anchor="rm", fill="#37424b")
         draw.text((x0 + room.width + 3, y0 + room.height + 4), "m", font=legend, fill="#37424b")
-    x, y = 14, room.height + 86
+    x, y = 14, y0 + room.height + 34
     for phase in PHASE_COLORS:
         if phase in phases:
             draw.line((x, y + 10, x + 23, y + 10), fill=PHASE_COLORS[phase], width=3)

@@ -35,18 +35,6 @@ export function saveJson(name, doc) {
   a.click();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
-let catalog = [],
-  catalogRequest = null;
-export async function missionsList(refresh = false) {
-  if (!refresh && catalog.length) return catalog;
-  if (!catalogRequest)
-    catalogRequest = api("missions")
-      .then((rows) => (catalog = rows))
-      .finally(() => {
-        catalogRequest = null;
-      });
-  return catalogRequest;
-}
 export function liveSpace(c) {
   const ros = c.data.ros || {},
     v = ros.values || {};
@@ -210,9 +198,11 @@ export function missionView(root, actions, kind) {
     facts = kv(side);
   const roomReport =
     kind === "exploration" ? el("figure", "room-report") : null;
+  const syncNote = el("div", "meta");
   if (roomReport) {
+    syncNote.hidden = true;
     roomReport.hidden = true;
-    archive.append(roomReport, el("h3", "", "交互地图与轨迹"));
+    archive.append(syncNote, roomReport, el("h3", "", "交互地图与轨迹"));
   }
   function showRoomReport(m) {
     if (!roomReport) return;
@@ -241,7 +231,9 @@ export function missionView(root, actions, kind) {
       link,
       el("figcaption", "meta", file.name + " · 点击图片查看原尺寸"),
     );
-    img.src = link.href;
+    img.src = S.missionRevision
+      ? asset("mission-asset", { id: m.id, kind: file.id, v: S.missionRevision })
+      : link.href;
   }
   let photoParent = side;
   if (kind === "vision") {
@@ -558,9 +550,20 @@ export function missionView(root, actions, kind) {
       );
   });
   async function read() {
+    if (roomReport) {
+      const message = {
+        connecting: "归档同步已启动，正在等待鲁班猫上的最新统计图。",
+        connected: "归档同步已连接，新图发布后会自动同步到电脑。",
+        retrying: "归档同步中断，正在自动重连。当前显示上次收到的结果。",
+        "config-error": "归档同步配置有误，请检查电脑端的同步设置。",
+      }[S.status.settings?.mission_sync];
+      syncNote.hidden = S.mode !== "live" || !message;
+      set(syncNote, message || "");
+    }
     const id = S.mission || "";
-    if (lastKey === id) return;
-    lastKey = id;
+    const key = id ? id + "/" + S.missionRevision : String(S.followMission);
+    if (lastKey === key) return;
+    lastKey = key;
     ctrl?.abort();
     ctrl = new AbortController();
     halt();
@@ -586,7 +589,12 @@ export function missionView(root, actions, kind) {
     detailHost.replaceChildren();
     set(caption, "");
     if (!id) {
-      set(scopeNote, "从顶部“任务归档”选择一个快照。归档结果与遥测光标独立。");
+      set(
+        scopeNote,
+        S.followMission
+          ? "等待最新任务归档。跨设备查看时请确认电脑端已开启归档同步。"
+          : "从顶部“任务归档”选择一个快照。归档结果与遥测光标独立。",
+      );
       return;
     }
     const signal = ctrl.signal;

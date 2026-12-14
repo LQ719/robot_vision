@@ -72,6 +72,8 @@ code -r exploration_runs/latest-trajectory.png
 readlink -f exploration_runs/latest-trajectory.png
 ```
 
+探索成功后，轨迹图和房间探索与物体统计图都会自动标注完成时间（北京时间，精确到秒）。时间取自 `completed-<Unix 纳秒>-<进程号>` 目录中的完成快照时间，与仿真耗时分开显示。复制归档后保留原目录名，重新出图也会沿用原完成时间。手动快照和未完成的任务不标注完成时间。
+
 每次结果都有独立的 PNG。已有地图和 `trajectory.csv` 的旧结果目录支持单独补图。
 
 ```bash

@@ -1,4 +1,5 @@
 import { latency } from "./latency.js";
+import { api } from "../core/api.js";
 import { S } from "../core/store.js";
 import { ts, fmt, gib, mib, valid } from "../core/metrics.js";
 import { el, panel, kv, set, button, note } from "../components/ui.js";
@@ -6,12 +7,7 @@ import { table } from "../components/tables.js";
 import { interpret } from "../core/interpret.js";
 import { distributionPanel } from "../components/distribution.js";
 import { guide } from "../components/business.js";
-import {
-  missionView,
-  overviewBusiness,
-  missionsList,
-  asset,
-} from "./missions.js";
+import { missionView, overviewBusiness, asset } from "./missions.js";
 import { experiments } from "./experiments.js";
 import { overview } from "./overview.js";
 
@@ -567,23 +563,94 @@ export function decorate(root, actions, page, view) {
     },
   };
 }
-export async function setupMissions(refresh) {
-  const field = document.getElementById("mission-field"),
-    sel = document.getElementById("mission");
-  field.hidden = false;
-  try {
-    const rows = await missionsList();
-    sel.replaceChildren(
-      new Option("独立任务归档…", ""),
-      ...rows.map(
-        (r) => new Option((r.fixture ? "测试夹具 · " : "") + r.id, r.id),
-      ),
-    );
-    sel.onchange = () => {
-      S.mission = sel.value;
-      refresh();
-    };
-  } catch (e) {
-    sel.replaceChildren(new Option(e.message, ""));
+// 完成快照的系统时钟随目录名一同复制。拷贝旧任务时文件修改时间可能更晚。
+function latestMission(rows) {
+  let latest,
+    timestamp = "";
+  for (const row of rows) {
+    if (row.fixture) continue;
+    const match = /^(?:completed|failure)-([0-9]{19})-[0-9]+$/.exec(row.id);
+    if (match && match[1] > timestamp) {
+      timestamp = match[1];
+      latest = row;
+    }
   }
+  return latest || rows.find((row) => !row.fixture);
+}
+
+export async function setupMissions(refresh, problem) {
+  const field = document.getElementById("mission-field"),
+    sel = document.getElementById("mission"),
+    follow = "@latest";
+  let rows = [],
+    options = "",
+    pending = false;
+  field.hidden = false;
+  sel.replaceChildren(
+    new Option("独立任务归档…", ""),
+    new Option("自动跟随最新任务", follow),
+  );
+  function select() {
+    const row =
+      sel.value === follow
+        ? latestMission(rows)
+        : rows.find((r) => r.id === sel.value);
+    const id = row?.id || "",
+      revision = row?.revision ?? row?.modified_ms ?? "";
+    if (id !== S.mission || revision !== S.missionRevision ||
+        S.followMission !== (sel.value === follow)) {
+      S.mission = id;
+      S.missionRevision = revision;
+      S.followMission = sel.value === follow;
+      refresh();
+    }
+    sel.title = S.followMission ? "自动跟随最新任务 · " + (id || "等待归档") : id;
+  }
+  sel.onchange = select;
+  const live = () => S.mode === "live" && !S.paused && !document.hidden;
+  async function poll(initial = false) {
+    if (pending || (!initial && !live())) return;
+    pending = true;
+    try {
+      const result = await api("missions");
+      if (!initial && !live()) return;
+      rows = result.filter((r) => !r.id.endsWith(".partial"));
+      const selected = sel.value;
+      const choices = rows.map((r) => [
+        r.id,
+        (r.fixture ? "测试夹具 · " : "") + r.id,
+      ]);
+      if (
+        selected && selected !== follow && !rows.some((r) => r.id === selected)
+      )
+        choices.unshift([selected, selected + " · 已移除"]);
+      const signature = JSON.stringify(choices);
+      if (options !== signature) {
+        options = signature;
+        sel.replaceChildren(
+          sel.options[0],
+          sel.options[1],
+          ...choices.map(([value, text]) => new Option(text, value)),
+        );
+        sel.value = selected;
+      }
+      select();
+      problem(null);
+    } catch (e) {
+      problem("任务归档刷新失败 · " + e.message);
+    } finally {
+      pending = false;
+    }
+  }
+  await poll(true);
+  return {
+    poll,
+    open() {
+      if (!sel.value) {
+        sel.value = S.mode === "live" ? follow : latestMission(rows)?.id || "";
+        select();
+      }
+      poll();
+    },
+  };
 }

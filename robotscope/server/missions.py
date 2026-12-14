@@ -3,6 +3,7 @@
 import io
 import json
 import os
+import stat
 from pathlib import Path
 
 from archive_io import Files, IDENT, MIB, checked_image, clean, finite, identity
@@ -34,6 +35,14 @@ def point(row):
     return isinstance(row, (list, tuple)) and len(row) >= 2 and all(finite(v) for v in row[:2])
 
 
+def file_stamp(path):
+    try:
+        info = path.lstat()
+    except FileNotFoundError:
+        return None
+    return info.st_mtime_ns if stat.S_ISREG(info.st_mode) else None
+
+
 class Missions:
     def __init__(self, root):
         self.files = Files(root)
@@ -48,17 +57,24 @@ class Missions:
             for index, item in enumerate(entries):
                 if index >= 8192:
                     raise ValueError("任务目录项超过 8192 项，请选择较小的任务根目录")
-                if not IDENT.fullmatch(item.name) or not item.is_dir(follow_symlinks=False):
+                if (
+                    item.name.endswith(".partial")
+                    or not IDENT.fullmatch(item.name)
+                    or not item.is_dir(follow_symlinks=False)
+                ):
                     continue
                 directory = Path(item.path)
-                if (directory / "summary.yaml").is_symlink() or not (
-                    directory / "summary.yaml"
-                ).is_file():
+                modified = file_stamp(directory / "summary.yaml")
+                if modified is None:
                     continue
+                # 目录先提交，两张 PNG 随后原子发布。仅比较文件版本，避免反复读图。
+                trajectory = file_stamp(directory / "trajectory-map.png")
+                room = file_stamp(directory / "room-summary.png")
                 rows.append(
                     dict(
                         id=item.name,
-                        modified_ms=(directory / "summary.yaml").stat().st_mtime_ns // 1000000,
+                        modified_ms=modified // 1000000,
+                        revision=f"{modified}-{trajectory or 0}-{room or 0}",
                         fixture="fixture" in item.name.lower(),
                     )
                 )

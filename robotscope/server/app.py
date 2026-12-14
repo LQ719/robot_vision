@@ -27,6 +27,7 @@ from query import query
 from collection_view import Collections
 from preview import Preview
 from missions import Missions
+from mission_sync import MissionSync
 from experiments import Experiments, Lab
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -426,6 +427,7 @@ def run(options):
         options.enable_replay,
     )
     receiver = reader = writer = hub = None
+    sync = None
 
     def receive():
         for line in receiver.stdout:
@@ -472,6 +474,8 @@ def run(options):
             writer.start()
             reader = threading.Thread(target=receive, name="telemetry-input")
             reader.start()
+            sync = MissionSync(http.missions.files.root, ROOT / "data/mission-sync.json")
+            http.settings["mission_sync"] = sync.poll()
         print(
             f"RobotScope http://127.0.0.1:{http.server_port} "
             + (f"session={writer.session}" if writer else "history"),
@@ -484,8 +488,12 @@ def run(options):
             http.handle_request()
             if hub:
                 hub.expire()
+            if sync:
+                http.settings["mission_sync"] = sync.poll()
     finally:
         stop.set()
+        if sync:
+            sync.close()
         http.collection.close()
         if receiver:
             receiver.terminate()

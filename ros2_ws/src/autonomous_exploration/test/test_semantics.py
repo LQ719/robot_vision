@@ -13,7 +13,7 @@ from PIL import Image
 
 pkg = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(pkg / "scripts"), str(pkg.parents[2])]
-from render_trajectory import publish_latest, room_layer  # noqa: E402
+from render_trajectory import completion_label, publish_latest, room_layer  # noqa: E402
 from vision.semantic_footprints import measured_shapes  # noqa: E402
 from vision.semantic_fusion import fuse, stable_ids  # noqa: E402
 from vision.semantic_grid import OccupancySupport  # noqa: E402
@@ -216,6 +216,23 @@ class Association(unittest.TestCase):
 
 
 class Report(unittest.TestCase):
+    def test_completion_label_uses_final_snapshot_clock(self):
+        snapshot = Path("completed-1797226327325544288-126038")
+        self.assertEqual(
+            completion_label(snapshot, "COMPLETED", True),
+            "完成时间  2026-12-14 13:32:07（北京时间）",
+        )
+        # 整数纳秒截到秒，避免浮点舍入把跨日之前的时刻算入次日。
+        self.assertEqual(
+            completion_label(Path("completed-1797263999999999999-1"), "COMPLETED", False),
+            "Completed  2026-12-14 23:59:59 (UTC+8)",
+        )
+        for state in ("INCOMPLETE", "ERROR", "BACKTRACKING"):
+            self.assertIsNone(completion_label(snapshot, state, True))
+        for name in ("failure-1797226327325544288-1", "manual-1797226327325544288-1",
+                     "completed-105-7", "renamed", snapshot.name + ".partial"):
+            self.assertIsNone(completion_label(Path(name), "COMPLETED", True))
+
     def test_two_camera_confirmed_lidar_footprints(self):
         centre_y = [-0.85, 0.85]
         grid_origin = np.array([-0.5, -3.0])

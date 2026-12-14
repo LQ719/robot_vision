@@ -184,7 +184,7 @@ def summarize(frames, segments, errors, summary, grid):
 
 
 def render_summary(snapshot, data):
-    from render_trajectory import PHASE_COLORS, room_layer
+    from render_trajectory import PHASE_COLORS, completion_label, room_layer
 
     try:
         font = next(name for name in ("wqy-zenhei.ttc", "NotoSansCJK-Regular.ttc") if _font_available(name))
@@ -212,6 +212,10 @@ def render_summary(snapshot, data):
         canvas.text((x, y), str(val), font=fonts[size], fill=fill, anchor=anchor)
 
     label(50, 27, tr("房间探索与物体统计", "Room exploration and object inventory"), 44)
+    stamp = completion_label(snapshot, meta["state"], cn)
+    if stamp:
+        label(1668, 47, stamp, 29, MUTED, "rt")
+        canvas.line((1695, 40, 1695, 77), fill=RULE, width=2)
     label(1900, 49, meta["state"], 29, "#18624f" if meta["state"] == "COMPLETED" else INK, "rt")
     canvas.line((48, 92, 1902, 92), fill=RULE, width=2)
     ox = 78 + (1010 - room.width) // 2

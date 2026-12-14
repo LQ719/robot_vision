@@ -47,7 +47,8 @@ let stream = null,
   playTimer = 0,
   supportTimer = 0,
   seekToken = 0;
-let workbench = null;
+let workbench = null,
+  missions = null;
 let booting = true,
   lastEventId = 0,
   eventsSince = 0,
@@ -291,19 +292,8 @@ function navigate(tab) {
     bar.append(b);
   }
   S.tab = tab;
-  if (
-    workbench &&
-    ["map", "exploration", "plans", "vision"].includes(tab) &&
-    !S.mission
-  ) {
-    const opt = [...$("mission").options].find(
-      (o) => o.value && !o.text.startsWith("测试夹具"),
-    );
-    if (opt) {
-      S.mission = opt.value;
-      $("mission").value = opt.value;
-    }
-  }
+  if (["map", "exploration", "plans", "vision"].includes(tab))
+    missions?.open();
   if (workbench && location.hash !== "#" + tab)
     window.history.replaceState(null, "", "#" + tab);
   document.querySelectorAll("nav button[data-tab]").forEach((n) => {
@@ -797,7 +787,9 @@ async function pollStatus() {
     S.syncWall = response.server_ms;
     S.syncPerf = performance.now();
     const previous = S.status.session;
+    const syncChanged = S.status.settings?.mission_sync !== response.settings?.mission_sync;
     S.status = response;
+    if (!booting && syncChanged) queueRender();
     problem("status", response.storage?.error);
     if (
       !booting &&
@@ -823,7 +815,9 @@ async function bootstrap() {
     workbench = await import("./pages/workbench.js");
     workbench.install(pages);
     buildNav();
-    await workbench.setupMissions(queueRender);
+    missions = await workbench.setupMissions(queueRender, (message) =>
+      problem("missions", message),
+    );
   }
   if (["3.0", "3.1"].includes(S.status.version))
     S.registry ??= await api("metrics");
@@ -920,6 +914,7 @@ $("pause").onclick = () => {
     S.frozenRows = null;
     refreshSupport();
     loadTrend();
+    missions?.poll();
   }
   queueRender();
 };
@@ -961,6 +956,7 @@ document.addEventListener("rs-notice", (e) => problem("action", e.detail));
 document.addEventListener("visibilitychange", () => {
   if (!document.hidden) {
     pollStatus();
+    missions?.poll();
     queueRender();
   }
 });
@@ -973,6 +969,7 @@ const ticker = setInterval(() => {
     pollStatus();
     if (S.tab === "collection") emit("collection-refresh");
     if (S.mode === "live" && !S.paused) {
+      missions?.poll();
       if (S.fleet) loadFleet();
       if (S.tab === "incidents" || eventsSince) {
         eventsSince = 0;
