@@ -324,7 +324,26 @@ function settings(root) {
         ["当前服务数据库配额", fmt(v.max_mib) + " MiB"],
       ]);
       config([
-        ["采样周期", fmt(m.interval_ms) + " ms"],
+        ["采样周期", fmt(c.data.agent?.interval_ms ?? m.interval_ms) + " ms"],
+        [
+          "资源保护",
+          [c.data.agent?.level, c.data.agent?.pressure]
+            .filter(Boolean)
+            .join(" · ") || "未报告",
+        ],
+        [
+          "观察器订阅数 / 图扫描 ms",
+          fmt(c.data.ros?.subscription_count) +
+            " / " +
+            fmt(c.data.ros?.graph?.scan_ms),
+        ],
+        [
+          "Trace 帧 / 批次",
+          fmt(c.data.agent?.trace_frames) +
+            " / " +
+            fmt(c.data.agent?.trace_batches),
+        ],
+        ["板端告警队列丢弃", fmt(c.data.agent?.alert_dropped)],
         ["匹配进程名", (m.names || []).join(", ") || "未记录名称"],
         ["显式 PID", (m.pids || []).join(", ") || "无已记录 PID"],
         [

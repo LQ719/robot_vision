@@ -543,7 +543,38 @@ export function latency(root, actions) {
       field("分析指标", ms),
       metricHelp(mid, () => context(s, d)),
     );
+    const q = d.integrity,
+      losses = q?.losses;
+    const limited =
+      q?.incomplete ||
+      q?.unknown ||
+      (losses &&
+        Object.entries(losses).some(([k, v]) => k !== "as_of_ms" && v > 0));
     const message = [
+      q
+        ? "窗口内关系完整 " +
+          q.complete +
+          "/" +
+          q.traces +
+          " · 不完整 " +
+          q.incomplete +
+          " · 未知 " +
+          q.unknown
+        : "",
+      losses?.as_of_ms
+        ? "截至最近快照累计丢失 · 探针 " +
+          (losses.producer_spans ?? "未知") +
+          " 段 · 转发丢弃 " +
+          (losses.agent_frames ?? "未知") +
+          " 帧 · 通道缺口 " +
+          (losses.transport_frames ?? "未知") +
+          " 帧 · 接收器 " +
+          (losses.receiver_frames ?? "未知") +
+          " 帧 · 写库 " +
+          (losses.storage_batches ?? "未知") +
+          " 批"
+        : "无同期丢失计数",
+      limited ? "有缺失或窗口截断，分位数仅描述有效阶段" : "",
       s.n < 100 ? "样本量不足，分位数可信度有限" : "近秩法 · 接收时间窗口",
       d.truncated ? "窗口已截取，请缩小时间范围" : "",
       d.override ? "使用指定回放预算" : "",
@@ -558,7 +589,11 @@ export function latency(root, actions) {
       .filter(Boolean)
       .join(" · ");
     controls.append(
-      el("span", s.n < 100 || d.truncated ? "profile-warn" : "meta", message),
+      el(
+        "span",
+        s.n < 100 || d.truncated || limited ? "profile-warn" : "meta",
+        message,
+      ),
     );
     if (tab === 1 && valid(g.rates?.["vision.deadline_miss_rate"])) {
       const e2e = g.stats["vision.local_e2e_ms"];

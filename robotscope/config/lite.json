@@ -1,0 +1,15 @@
+{
+  "interval_ms": 1000, "host": "127.0.0.1", "port": 9411,
+  "self": true, "critical_names": ["exploration_node"],
+  "cpu_every": 1, "memory_every": 1, "process_every": 2,
+  "network_every": 2, "sockets_every": 0, "disk_every": 5,
+  "hardware_every": 3, "thermal_every": 5, "threads_every": 0,
+  "fd_every": 30, "discover_every": 30,
+  "queue": 8, "alerts": 8, "adaptive": true,
+  "trigger": 3, "recover": 6, "dwell_ms": 10000,
+  "cpu_warn": 90, "core_warn": 98, "psi_warn": 20,
+  "mem_warn": 90, "temp_warn": 80, "agent_warn": 5,
+  "fps_min": 0, "plan_warn_ms": 0, "control_warn_ms": 0,
+  "batch_ms": 100, "batch_bytes": 65536, "batch_frames": 16,
+  "retry_ms": 100, "max_age_ms": 5000, "compress_min": 4096
+}

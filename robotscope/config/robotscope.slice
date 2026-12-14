@@ -1,0 +1,9 @@
+[Unit]
+Description=RobotScope monitoring budget
+[Slice]
+CPUWeight=20
+CPUQuota=40%
+MemoryHigh=160M
+MemoryMax=256M
+IOWeight=20
+TasksMax=64

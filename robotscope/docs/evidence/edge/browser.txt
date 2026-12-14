@@ -1,0 +1,10 @@
+5 groups, 10 entries, all hashes twice [[2, 1], [2, 1]]
+stats API, Chromium, Chinese text, layout and JS runtime passed
+trend API, Chromium, Chinese text, layout and JS runtime passed
+waterfall API, Chromium, Chinese text, layout and JS runtime passed
+diagnosis API, Chromium, Chinese text, layout and JS runtime passed
+correlation API, Chromium, Chinese text, layout and JS runtime passed
+control API, Chromium, Chinese text, layout and JS runtime passed
+budget API, Chromium, Chinese text, layout and JS runtime passed
+13 measured hash spans, paused window frozen, resumed, one SSE, no JS errors
+one incident, one recovery, same trace through both directions

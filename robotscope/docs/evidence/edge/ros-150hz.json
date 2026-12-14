@@ -1,0 +1,1 @@
+{"domain": "188", "counts": {"/clock": {"published": 1500, "observed": 1500, "summary": 1500, "details": 10}, "/joint_states": {"published": 1500, "observed": 1500, "summary": 1500, "details": 10}}, "cpu_seconds": 8.19, "capture_nice": 5, "trace_wire_bytes": 205021, "lost": 0, "restored": 0, "database_bytes": 667648, "integrity": "ok"}

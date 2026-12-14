@@ -31,7 +31,7 @@ def free_port():
         return sock.getsockname()[1]
 
 
-def stage(args, monitored, folder):
+def stage(args, monitored, folder, experiment=None):
     import rclpy
     from sensor_msgs.msg import Image
     from std_msgs.msg import String
@@ -65,15 +65,24 @@ def stage(args, monitored, folder):
                 command,
                 stdout=f,
                 stderr=subprocess.STDOUT,
-                env=dict(os.environ, VISION_PYTHON=sys.executable,
-                         ROBOTSCOPE_TRACE=os.getenv("ROBOTSCOPE_TRACE","") if monitored else ""),
+                env=dict(
+                    os.environ,
+                    VISION_PYTHON=sys.executable,
+                    ROBOTSCOPE_TRACE=os.getenv("ROBOTSCOPE_TRACE", "") if monitored else "",
+                ),
             )
 
             def close():
                 if child.poll() is None:
                     child.send_signal(signal.SIGTERM)
                     try:
-                        child.wait(8)
+                        child.wait(
+                            40
+                            if name == "bag"
+                            else 15
+                            if name in ("server", "local", "edge")
+                            else 8
+                        )
                     except subprocess.TimeoutExpired:
                         child.kill()
                         child.wait()
@@ -91,7 +100,9 @@ def stage(args, monitored, folder):
         http, port = free_port(), free_port()
         while port == http:
             port = free_port()
-        if monitored:
+        if experiment is not None:
+            experiment.start(launch, board, folder, http, port)
+        elif monitored:
             launch(
                 "observer",
                 [
@@ -140,18 +151,37 @@ def stage(args, monitored, folder):
             if now >= due:
                 image.header.stamp = node.get_clock().now().to_msg()
                 cam.publish(image)
+                if experiment is not None and window is not None:
+                    experiment.sent += 1
                 due = now + 1 / 15
             rclpy.spin_once(node, timeout_sec=0.009)
             if board.poll() is not None or (window is None and now - started > 30):
                 raise RuntimeError(f"no working detector; see {folder}")
-            if window is None and len(seen) >= 10:
+            if window is None and len(seen) >= (48 if experiment is not None else 10):
                 seen.clear()
                 window = time.monotonic()
+                if experiment is not None:
+                    experiment.measure()
         if len(seen) < 3:
             raise RuntimeError("too few detection results")
         duration = seen[-1][0] - seen[0][0]
-        samples=[dict(offset_s=t-seen[0][0],**{k:m.get(k) for k in ("inference_ms","local_arrival_to_result_ms","process_cpu_percent","process_rss_mib","local_dropped")}) for t,m in seen]
-        (folder/"measurements.json").write_text(json.dumps(samples,allow_nan=False))
+        samples = [
+            dict(
+                offset_s=t - seen[0][0],
+                **{
+                    k: m.get(k)
+                    for k in (
+                        "inference_ms",
+                        "local_arrival_to_result_ms",
+                        "process_cpu_percent",
+                        "process_rss_mib",
+                        "local_dropped",
+                    )
+                },
+            )
+            for t, m in seen
+        ]
+        (folder / "measurements.json").write_text(json.dumps(samples, allow_nan=False))
 
         def q(key, p):
             data = [m[key] for _, m in seen if m.get(key) is not None]
@@ -168,7 +198,11 @@ def stage(args, monitored, folder):
             vision_peak_rss_mib=q("process_rss_mib", 100),
             local_latency_p95=q("local_arrival_to_result_ms", 95),
         )
-        if monitored:
+        if experiment is not None:
+            result["local_latency_p99"] = q("local_arrival_to_result_ms", 99)
+            result["input_sent"] = experiment.sent
+            result.update(experiment.finish())
+        elif monitored:
             with urllib.request.urlopen(
                 f"http://127.0.0.1:{http}/api/status", timeout=2
             ) as response:

@@ -10,6 +10,7 @@ CREATE TABLE IF NOT EXISTS spans(
  start_ns INTEGER, payload TEXT NOT NULL,
  UNIQUE(session,device,instance,process,trace,span));
 CREATE INDEX IF NOT EXISTS span_window ON spans(session,device,instance,received_ms);
+CREATE INDEX IF NOT EXISTS span_event_window ON spans(session,device,instance,start_ns);
 CREATE INDEX IF NOT EXISTS span_lookup ON spans(session,trace);
 """
 

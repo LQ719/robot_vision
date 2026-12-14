@@ -470,6 +470,9 @@ def record(args):
         m["state"] = "recording"
         atomic(folder / "manifest.json", m)
         print(str(folder), flush=True)
+        if getattr(args, "ready_fd", None) is not None:
+            with os.fdopen(args.ready_fd, "wb") as ready:
+                ready.write(b"1")
         subs = {}
         next_check = 0
         while not stop.is_set() and not rec.error and not rec.writer_stop:

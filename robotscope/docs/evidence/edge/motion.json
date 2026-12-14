@@ -1,0 +1,134 @@
+{
+  "session": "a2c1f3f57c454867a75d9c4ebce5a156",
+  "devices": [
+    {
+      "device": "local-ros-fixture",
+      "samples": 32,
+      "queue_peak": 0,
+      "last_agent": {
+        "alert_dropped": 0,
+        "collect_ms": 12.547658,
+        "cpu_single_pct": 2.2416,
+        "expired": 0,
+        "heartbeats": 32,
+        "interval_ms": 1000,
+        "jitter_ms": 2.598176,
+        "level": "NORMAL",
+        "oversize_dropped": 0,
+        "pressure": "",
+        "priority": false,
+        "queue_depth": 0,
+        "queue_dropped": 0,
+        "reconnects": 0,
+        "recovery_ms": null,
+        "rtt_ms": 0,
+        "samples_sent": 31,
+        "send_errors": 0,
+        "state": "RUNNING",
+        "trace_batches": 260,
+        "trace_bound": true,
+        "trace_discarded": 0,
+        "trace_errors": 0,
+        "trace_frames": 526,
+        "trace_retries": 0
+      },
+      "npu_mean_pct": null,
+      "observed_vision_samples": 0,
+      "trace_count": 812,
+      "complete": 812,
+      "complete_ratio": 1.0,
+      "telemetry_gap_ratio": 0.0,
+      "monitor": {
+        "sources": [
+          {
+            "device": "local-ros-fixture",
+            "instance": "42855a18-7a56-4c6c-9e8b-576f21af49f3",
+            "process": "18055380368255023607-2349552794804845748",
+            "received": 411,
+            "dropped": 0,
+            "transport_gaps": 0,
+            "transport_duplicates": 0,
+            "depth": 0,
+            "receiver_dropped": 0,
+            "capacity": 2048,
+            "bytes": 46457,
+            "processing_ms": 0.321005
+          },
+          {
+            "device": "local-ros-fixture",
+            "instance": "42855a18-7a56-4c6c-9e8b-576f21af49f3",
+            "process": "3123156999938934824-9083472443373597381",
+            "received": 264,
+            "dropped": 0,
+            "transport_gaps": 0,
+            "transport_duplicates": 0,
+            "depth": 0,
+            "receiver_dropped": 0,
+            "capacity": 2048,
+            "bytes": 29388,
+            "processing_ms": 1.056406
+          },
+          {
+            "device": "local-ros-fixture",
+            "instance": "42855a18-7a56-4c6c-9e8b-576f21af49f3",
+            "process": "5113706909669840754-16894053472138002831",
+            "received": 1705,
+            "dropped": 1,
+            "transport_gaps": 0,
+            "transport_duplicates": 0,
+            "depth": 0,
+            "receiver_dropped": 0,
+            "capacity": 2048,
+            "bytes": 220581,
+            "processing_ms": 2.220748
+          }
+        ],
+        "transport_gaps": 0,
+        "write_ms": 6.728,
+        "trace_queue": 0,
+        "trace_batches_lost": 0,
+        "trace_sampled_out": 0,
+        "trace_pre_buffered": 0,
+        "trace_pre_evicted": 0,
+        "trace_pre_requeued": 0,
+        "trace_recovery_lost": 0
+      },
+      "deadline_miss": null,
+      "series": {
+        "control.execution": {
+          "n": 533,
+          "mean": 0.2765182926829267,
+          "max": 1.404274,
+          "percentiles": {
+            "50": 0.278111,
+            "90": 0.551204,
+            "95": 0.679692,
+            "99": 0.880951
+          }
+        },
+        "period_ms": {
+          "n": 530,
+          "mean": 50.00172218113211,
+          "max": 61.177546,
+          "percentiles": {
+            "50": 50.001736,
+            "90": 50.205317,
+            "95": 50.289364,
+            "99": 51.28068
+          }
+        },
+        "planning.execution": {
+          "n": 7,
+          "mean": 0.043641714285714284,
+          "max": 0.06027,
+          "percentiles": {
+            "50": 0.048842,
+            "90": 0.06027,
+            "95": 0.06027,
+            "99": 0.06027
+          }
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,25 @@
+driver: st_gmac
+version: 6.1.99-rk3576
+rx-checksumming: on
+tx-checksumming: on
+scatter-gather: on
+tcp-segmentation-offload: on
+generic-segmentation-offload: on
+generic-receive-offload: on
+highdma: on [fixed]
+Pre-set maximums:
+RX:		1024
+TX:		1024
+Current hardware settings:
+RX:		512
+TX:		512
+     napi_poll: 8125879
+     tx_tso_frames: 9956
+platform driver rk_gmac-dwmac
+device tree rockchip,rk3576-gmac snps,dwmac-4.20a
+cpu_capacity {'cpu0': 442, 'cpu1': 442, 'cpu2': 442, 'cpu3': 442, 'cpu4': 1024, 'cpu5': 1024, 'cpu6': 1024, 'cpu7': 1024}
+cpufreq/cpuinfo_max_freq {'cpu0': 2016000, 'cpu1': 2016000, 'cpu2': 2016000, 'cpu3': 2016000, 'cpu4': 2208000, 'cpu5': 2208000, 'cpu6': 2208000, 'cpu7': 2208000}
+/proc/pressure/cpu 不可用
+/proc/pressure/io 不可用
+/proc/self/io 不可用
+/sys/fs/cgroup/cgroup.controllers 可用

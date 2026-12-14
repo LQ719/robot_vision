@@ -8,6 +8,35 @@
 
 [操作与预算配置](docs/latency_profiler.md) · [部署、迁移与回滚](docs/v3_architecture.md) · [链路与 API](docs/trace_protocol.md) · [时钟可信度](docs/clock_sync.md) · [实验方法](docs/latency_benchmark.md) · [运行开销](docs/performance_optimization.md) · [验收报告](docs/v3_acceptance_report.md)
 
+## 分布式低开销运行
+
+推荐把接收、SQLite、分析和 Dashboard 放在 PC。板端运行 Remote Lite，按需加 ROS 观察器，录制和预览在 PC 独立加入 DDS。默认使用 SSH 反向转发，旧 Local 仍可用。主工程中原有的 trace record 是另一套同机启动方式，选择其一即可。
+
+**[从两端未启动开始逐条操作](docs/delivery_report.md#修改完成后我应该怎么操作)** · [首次部署及参数](docs/deployment_guide.md) · [每日操作](docs/user_guide.md) · [排障](docs/troubleshooting.md) · [迁移与回滚](docs/migration_guide.md)
+
+[迁移前后架构和线程](docs/distributed_architecture.md) · [A–G 对照方法](docs/benchmark_guide.md) · [实测与局限](docs/performance_optimization.md) · [变更清单与交付报告](docs/delivery_report.md)
+
+两端完成 Release 构建后，可从各自工程根目录运行。PC 启动 Server 后，按[部署指南](docs/deployment_guide.md#3-首选-ssh)建立 SSH 隧道，再运行板端命令。PC 和板端分别在各自终端导出 ROBOTSCOPE_BIN。使用 ROS 的板端先加载与业务相同的域和 RMW。
+
+```bash
+# PC
+export ROBOTSCOPE_BIN="$PWD/robotscope/build-edge"
+robotscope/scripts/run start server --server-config robotscope/config/server.json --db "$PWD/robotscope/data/edge.sqlite" --preview-root "$PWD/robotscope/data/preview"
+```
+
+```bash
+# 板端
+source /opt/ros/humble/setup.bash
+export ROBOTSCOPE_BIN="$PWD/robotscope/build-edge"
+export ROS_DOMAIN_ID=20 ROS_LOCALHOST_ONLY=0 RMW_IMPLEMENTATION=rmw_fastrtps_cpp
+export ROBOTSCOPE_TRACE="rs-$(id -u)-exploration-$ROS_DOMAIN_ID"
+robotscope/scripts/run check --port 19411
+robotscope/scripts/run start remote --device rk3576 --profile lite --ros --port 19411
+robotscope/scripts/run status remote
+```
+
+浏览器打开 [全链路时延](http://127.0.0.1:9410/#latency)。逐帧业务须在启动前设置相同的 ROBOTSCOPE_TRACE。板上 `robotscope/scripts/run stop remote`，再停隧道和 PC 的 `robotscope/scripts/run stop server`。旧测试和旧部署示例见下文。
+
 ## V3.1 数据准确性
 
 [低开销采集、异常前后追踪与板上测试](docs/monitor_overhead.md)
@@ -121,7 +150,7 @@ Dashboard 默认使用 9410，实时接收器默认使用 9411。若已有服务
 
 历史页面可选会话、设备实例和接收时间范围。拖动时间轴可从整个会话定位，蓝色条带表示已加载的明细。上个 / 下个样本逐条检查，“播放”按记录间隔推进，可选 0.5×、1×、2×、5× 和 10×。点击事件详情可在触发时刻查看资源。故障工作台保留翻页前的证据，分别给出已保存记录和采样的覆盖时长。命令行 JSON、CSV 和 report 导出支持 `--session`、`--device`、`--instance`、`--pid`、`--from-ms` 和 `--to-ms`。
 
-## PC / WSL 与 RK3576
+## 旧版可选拓扑，板端 SSH 连接 PC
 
 两端各自构建相同版本。PC 的 Server 创建 Session ID，接收所有设备的样本。示例中 PC 运行 SSH 服务，板端能连接到它。把 PC_USER、PC_HOST 替换为实际账户和主机。WSL 的端口可达性需按现场网络核实。
 
@@ -150,7 +179,7 @@ robotscope/scripts/run ros --output "$snapshot"
 robotscope/scripts/run agent --device rk3576 --port 19411 --ros-file "${XDG_RUNTIME_DIR:-/tmp}/robotscope-$(id -u)/ros.json"
 ```
 
-观察器发现实际发布者后订阅已识别的消息类型。默认从视觉节点读取相机输入 FPS，并从 DDS 图查看图像、点云、地图和控制指令的端点。使用 `--camera-topic` 或 `--business-topics` 后，还能查看所选相机或业务控制话题在观察器处的实际接收情况。传感器从订阅建立后开始判断超时。`/robot_vision/results`、`/vision/performance` 和 `/exploration/semantic_detections` 共享已有逐帧时间字段，按话题独立计算最近 120 条接收结果的分位数。探索状态复用已有 YAML，巡检复用已有 JSON。迁移到其他机器人时可单独替换观察器的话题与解码表。[ROS 2 观察器](adapters/ros2/adapter.py) · [接口和 QoS](../docs/learning/RobotScope/12_ROS2与DDS诊断.md)
+裸 run ros 默认使用 config/ros-lite.json，仅订阅白名单中有发布者的已识别摘要和结果，优先从视觉节点读取输入 FPS。Standard 或显式业务模式可查看更多 DDS 端点。使用 `--camera-topic` 或 `--business-topics` 后，还能查看所选相机或业务控制话题在观察器处的实际接收情况。传感器从订阅建立后开始判断超时。`/robot_vision/results`、`/vision/performance` 和 `/exploration/semantic_detections` 共享已有逐帧时间字段，按话题独立计算最近 120 条接收结果的分位数，受管 Remote 将排序和统计交给 PC。探索状态复用已有 YAML，巡检复用已有 JSON。迁移到其他机器人时可单独替换观察器的话题与解码表。[ROS 2 观察器](adapters/ros2/adapter.py) · [接口和 QoS](../docs/learning/RobotScope/12_ROS2与DDS诊断.md)
 
 ## 存储与故障
 

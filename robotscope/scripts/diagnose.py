@@ -27,6 +27,8 @@ def command(a, out):
         a.pid is None or a.pid <= 1
     ):
         raise ValueError("choose the monitored test PID with --pid")
+    if a.tool in ("strace", "perf-record") and not a.safe_stopped:
+        raise ValueError("--safe-stopped required for intrusive sampling on a test process")
     if a.tool == "gdb":
         if not a.safe_stopped:
             raise ValueError(

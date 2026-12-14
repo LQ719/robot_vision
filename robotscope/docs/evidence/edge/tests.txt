@@ -1,0 +1,76 @@
+      Start  1: quality
+ 1/27 Test  #1: quality ..........................   Passed    0.02 sec
+      Start  2: core
+ 2/27 Test  #2: core .............................   Passed    0.04 sec
+      Start  3: probe
+ 3/27 Test  #3: probe ............................   Passed    0.03 sec
+      Start  4: realtime
+ 4/27 Test  #4: realtime .........................   Passed    0.02 sec
+      Start  5: motion
+ 5/27 Test  #5: motion ...........................   Passed    0.19 sec
+      Start  6: feedback
+ 6/27 Test  #6: feedback .........................   Passed    0.21 sec
+      Start  7: clock
+ 7/27 Test  #7: clock ............................   Passed    0.37 sec
+      Start  8: frame
+ 8/27 Test  #8: frame ............................   Passed    0.16 sec
+      Start  9: trace
+ 9/27 Test  #9: trace ............................   Passed    4.10 sec
+      Start 10: metrics
+10/27 Test #10: metrics ..........................   Passed    0.22 sec
+      Start 11: profile
+11/27 Test #11: profile ..........................   Passed    0.25 sec
+      Start 12: alerts
+12/27 Test #12: alerts ...........................   Passed    0.22 sec
+      Start 13: storage
+13/27 Test #13: storage ..........................   Passed    4.51 sec
+      Start 14: overhead
+14/27 Test #14: overhead .........................   Passed    2.64 sec
+      Start 15: observations
+15/27 Test #15: observations .....................   Passed    0.52 sec
+      Start 16: missions
+16/27 Test #16: missions .........................   Passed    0.88 sec
+      Start 17: ros
+17/27 Test #17: ros ..............................   Passed    0.31 sec
+      Start 18: integration
+18/27 Test #18: integration ......................   Passed   20.98 sec
+      Start 19: edge
+19/27 Test #19: edge .............................   Passed   18.83 sec
+      Start 20: ros_loop
+20/27 Test #20: ros_loop .........................   Passed    8.46 sec
+      Start 21: preview_loop
+21/27 Test #21: preview_loop .....................   Passed    8.72 sec
+      Start 22: collection_session
+22/27 Test #22: collection_session ...............   Passed    1.36 sec
+      Start 23: collection_dataset
+23/27 Test #23: collection_dataset ...............   Passed    0.58 sec
+      Start 24: collection_spool
+24/27 Test #24: collection_spool .................   Passed    2.12 sec
+      Start 25: collection_ros
+25/27 Test #25: collection_ros ...................   Passed    7.90 sec
+      Start 26: collection_replay
+26/27 Test #26: collection_replay ................   Passed   19.06 sec
+      Start 27: collection_limits
+27/27 Test #27: collection_limits ................   Passed    4.55 sec
+
+100% tests passed, 0 tests failed out of 27
+
+Total Test time (real) = 107.30 sec
+
+test_config_and_network_validation (__main__.Edge) ... ok
+test_expired_data_is_counted (__main__.Edge) ... ok
+test_lite_semantic_results (__main__.Edge) ... ok
+test_managed_local_lifecycle (__main__.Edge) ... ok
+test_protect_faults_and_round_trip_percentiles (__main__.Edge) ... ok
+test_reconnect_and_priority (__main__.Edge) ... telemetry degraded: connect: Connection refused
+ok
+test_reordered_trace_frames_and_counting (__main__.Edge) ... ok
+test_repeated_reconnect_resources (__main__.Edge) ... ok
+test_standalone_and_pid_safety (__main__.Edge) ... ok
+test_trace_batch_statistics (__main__.Edge) ... ok
+test_trace_retry_keeps_frame_id (__main__.Edge) ... ok
+
+----------------------------------------------------------------------
+Ran 11 tests in 17.814s
+
+OK

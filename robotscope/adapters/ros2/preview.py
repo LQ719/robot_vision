@@ -74,12 +74,22 @@ def main():
                     msg.step,
                 )
             with im:
-                im.thumbnail(
-                    (args.width, args.width),
-                    Image.Resampling.BILINEAR if hasattr(Image, "Resampling") else Image.BILINEAR,
-                )
-                out = io.BytesIO()
-                im.convert("RGB").save(out, "JPEG", quality=args.quality)
+                if (
+                    isinstance(msg, CompressedImage)
+                    and max(im.size) <= args.width
+                    and len(msg.data) <= 2 * 1024 * 1024
+                ):
+                    jpg = bytes(msg.data)
+                else:
+                    im.thumbnail(
+                        (args.width, args.width),
+                        Image.Resampling.BILINEAR
+                        if hasattr(Image, "Resampling")
+                        else Image.BILINEAR,
+                    )
+                    out = io.BytesIO()
+                    im.convert("RGB").save(out, "JPEG", quality=args.quality)
+                    jpg = out.getvalue()
                 stamp = msg.header.stamp
                 meta = dict(
                     **identity,
@@ -93,7 +103,7 @@ def main():
                 atomic(
                     args.output,
                     kind + ".packet",
-                    json.dumps(meta).encode() + b"\n" + out.getvalue(),
+                    json.dumps(meta).encode() + b"\n" + jpg,
                 )
         except (ValueError, OSError, RuntimeError) as exc:
             node.get_logger().warning(str(exc), throttle_duration_sec=5)

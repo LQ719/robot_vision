@@ -44,12 +44,14 @@ static Json counters(const fs::path& file, const std::vector<std::string>& keys)
   while (std::getline(input, line)) {
     auto cut = line.find(':');
     if (cut == std::string::npos) continue;
-    if(line.compare(0,cut,"Cpus_allowed_list")!=0 &&
-       std::none_of(keys.begin(),keys.end(),[&](const auto& k){return line.compare(0,cut,k)==0;}))continue;
+    if (line.compare(0, cut, "Cpus_allowed_list") != 0 &&
+        std::none_of(keys.begin(), keys.end(),
+                     [&](const auto& k) { return line.compare(0, cut, k) == 0; }))
+      continue;
     auto key = line.substr(0, cut);
     if (key == "Cpus_allowed_list") {
       std::string list;
-      if (std::istringstream(line.substr(cut+1)) >> list) out["affinity"] = list;
+      if (std::istringstream(line.substr(cut + 1)) >> list) out["affinity"] = list;
       continue;
     }
     uint64_t n;
@@ -70,10 +72,10 @@ static Json scheduling(const fs::path& dir, bool wait_enabled, bool deep) {
   if (deep) {
     std::ifstream sched(dir / "sched");
     std::string line;
-    while (std::getline(sched,line)) {
-      if (line.rfind("se.nr_migrations",0) == 0 && line.find(':') != std::string::npos) {
+    while (std::getline(sched, line)) {
+      if (line.rfind("se.nr_migrations", 0) == 0 && line.find(':') != std::string::npos) {
         uint64_t count;
-        if (std::istringstream(line.substr(line.find(':')+1)) >> count) s["migrations"] = count;
+        if (std::istringstream(line.substr(line.find(':') + 1)) >> count) s["migrations"] = count;
         break;
       }
     }
@@ -129,7 +131,7 @@ ProcessCollector::ProcessCollector(Config cfg, fs::path proc)
     }
   }
 }
-Json ProcessCollector::sample(int64_t now, Json& events) {
+Json ProcessCollector::sample(int64_t now, Json& events, int level) {
   std::error_code ec;
   if (!cfg_.names.empty() && cycle_ % cfg_.discover_every == 0) {
     std::set<int> found;
@@ -150,16 +152,20 @@ Json ProcessCollector::sample(int64_t now, Json& events) {
   targets.insert(named_.begin(), named_.end());
   if (cfg_.self) targets.insert(getpid());
   for (const auto& item : tracked_) targets.insert(item.first);
-  const auto knob = read_text(proc_ / "sys/kernel/sched_schedstats", 16);
+  const bool scan_threads = level == 0 && cfg_.threads_every && cycle_ % cfg_.threads_every == 0;
+  const bool scan_metrics = cycle_ % cfg_.process_every == 0;
+  const auto knob = (scan_threads || scan_metrics)
+                        ? read_text(proc_ / "sys/kernel/sched_schedstats", 16)
+                        : std::nullopt;
   const bool wait_enabled = knob && *knob == "1";
   static const int64_t deep_until = []() -> int64_t {
     const char* seconds = std::getenv("ROBOTSCOPE_SCHED_SECONDS");
     if (!seconds) return 0;
     char* end = nullptr;
     auto n = std::strtol(seconds, &end, 10);
-    return *end || n < 1 || n > 3600 ? 0 : mono_ms()+n*1000;
+    return *end || n < 1 || n > 3600 ? 0 : mono_ms() + n * 1000;
   }();
-  const bool deep = mono_ms() < deep_until;
+  const bool deep = !level && mono_ms() < deep_until;
   auto exit_event = [&](int pid, const Instance& prior) {
     Json e = event("process_disappeared", prior.critical ? "WARN" : "INFO",
                    "last start_ticks=" + std::to_string(prior.main.start), pid);
@@ -176,6 +182,7 @@ Json ProcessCollector::sample(int64_t now, Json& events) {
       if (!exists && !ec && old != tracked_.end()) {
         exit_event(pid, old->second);
         tracked_.erase(old);
+        named_.erase(pid);
       }
       if (exists || ec)
         processes.push_back({{"pid", pid}, {"reason", "stat unreadable or changing"}});
@@ -200,7 +207,8 @@ Json ProcessCollector::sample(int64_t now, Json& events) {
     }
     bool fresh = !tracked_.count(pid);
     // Stage deltas until a second stat read confirms that all files belong to this instance.
-    Instance state = fresh ? Instance{} : tracked_.at(pid);
+    Instance initial;
+    auto& state = fresh ? initial : tracked_.at(pid);
     if (fresh) {
       std::error_code err;
       const auto exe = fs::read_symlink(dir / "exe", err).filename().string();
@@ -228,32 +236,39 @@ Json ProcessCollector::sample(int64_t now, Json& events) {
       return cpu;
     };
     const int64_t rss = std::max<int64_t>(0, stat->rss_pages) * page_size_;
-    Json item = {
-        {"pid", pid},
-        {"ppid", stat->parent},
-        {"cmdline", state.command_line},
-        {"critical", state.critical},
-        {"name", stat->name},
-        {"state", stat->state},
-        {"start_ticks", stat->start},
-        {"start_since_boot_s", double(stat->start) / hz_},
-        {"start_epoch_ms",
-         boot_epoch_s_ ? Json(*boot_epoch_s_ * 1000 + stat->start * 1000 / hz_) : Json(nullptr)},
-        {"cpu_pct", update(*stat, state.main)},
-        {"rss", rss},
-        {"vsize", stat->vbytes},
-        {"threads", stat->threads},
-        {"minor_faults", stat->minor},
-        {"major_faults", stat->major},
-        {"io", counters(dir / "io", {"read_bytes", "write_bytes"})}};
-    static const std::vector<std::string> switches{"voluntary_ctxt_switches",
-                                            "nonvoluntary_ctxt_switches"};
-    item["context"] = counters(dir / "status", switches);
-    item["scheduler"] = scheduling(dir,wait_enabled,deep);
-    item["sched_wait_enabled"] = wait_enabled;
-    item["sched_deep"] = deep;
-    item["priority"] = stat->priority;
-    item["policy"] = stat->policy < 0 ? Json(nullptr) : Json(stat->policy);
+    if (fresh || scan_metrics) {
+      Json item = {
+          {"sample_mono_ms", now},
+          {"pid", pid},
+          {"ppid", stat->parent},
+          {"cmdline", state.command_line},
+          {"critical", state.critical},
+          {"name", stat->name},
+          {"state", stat->state},
+          {"start_ticks", stat->start},
+          {"start_since_boot_s", double(stat->start) / hz_},
+          {"start_epoch_ms",
+           boot_epoch_s_ ? Json(*boot_epoch_s_ * 1000 + stat->start * 1000 / hz_) : Json(nullptr)},
+          {"cpu_pct", update(*stat, state.main)},
+          {"rss", rss},
+          {"vsize", stat->vbytes},
+          {"threads", stat->threads},
+          {"minor_faults", stat->minor},
+          {"major_faults", stat->major},
+          {"io", counters(dir / "io", {"read_bytes", "write_bytes"})}};
+      static const std::vector<std::string> switches{"voluntary_ctxt_switches",
+                                                     "nonvoluntary_ctxt_switches"};
+      item["context"] = counters(dir / "status", switches);
+      item["scheduler"] = scheduling(dir, wait_enabled, deep);
+      item["sched_wait_enabled"] = wait_enabled;
+      item["sched_deep"] = deep;
+      item["priority"] = stat->priority;
+      item["policy"] = stat->policy < 0 ? Json(nullptr) : Json(stat->policy);
+      state.metrics = std::move(item);
+    }
+    auto item = state.metrics;
+    item["state"] = stat->state;
+    item["age_ms"] = now - state.main.time;
     if (fresh || cycle_ % cfg_.fd_every == 0) {
       state.fds = descriptors(dir);
       state.fd_at = now;
@@ -288,42 +303,70 @@ Json ProcessCollector::sample(int64_t now, Json& events) {
       state.growth_at = now;
       state.rss_base = rss;
     }
-    Json tasks = Json::array();
-    std::map<int, Tick> next;
-    fs::directory_iterator it(dir / "task", ec), end;
-    for (; !ec && it != end && tasks.size() < 256; it.increment(ec)) {
-      auto t = stat_at(it->path());
-      if (!t) continue;
-      Tick prev;
-      auto before = state.threads.find(t->id);
-      if (before != state.threads.end()) prev = before->second;
-      if (!fresh && (before == state.threads.end() || prev.start != t->start))
-        changes.push_back(event("thread_created", "INFO", std::to_string(t->id), pid));
-      tasks.push_back({{"tid", t->id},
-                       {"name", t->name},
-                       {"state", t->state},
-                       {"start_ticks", t->start},
-                       {"priority", t->priority},
-                       {"policy", t->policy < 0 ? Json(nullptr) : Json(t->policy)},
-                       {"rt_priority", t->rt_priority},
-                       {"cpu_pct", update(*t, prev)},
-                       {"minor_faults", t->minor}, {"major_faults", t->major},
-                       {"scheduler", t->id==pid ? item["scheduler"] : scheduling(it->path(),wait_enabled,deep)},
-                       {"context", t->id==pid ? item["context"] : counters(it->path() / "status", switches)}});
-      next[t->id] = prev;
+    if (scan_threads) {
+      static const std::vector<std::string> switches{"voluntary_ctxt_switches",
+                                                     "nonvoluntary_ctxt_switches"};
+      Json tasks = Json::array();
+      std::map<int, Tick> next;
+      fs::directory_iterator it(dir / "task", ec), end;
+      for (; !ec && it != end && tasks.size() < 256; it.increment(ec)) {
+        auto t = stat_at(it->path());
+        if (!t) continue;
+        Tick prev;
+        auto before = state.threads.find(t->id);
+        if (before != state.threads.end()) prev = before->second;
+        if (state.tasks_at && (before == state.threads.end() || prev.start != t->start))
+          changes.push_back(event("thread_created", "INFO", std::to_string(t->id), pid));
+        tasks.push_back({{"tid", t->id},
+                         {"name", t->name},
+                         {"state", t->state},
+                         {"start_ticks", t->start},
+                         {"priority", t->priority},
+                         {"policy", t->policy < 0 ? Json(nullptr) : Json(t->policy)},
+                         {"rt_priority", t->rt_priority},
+                         {"cpu_pct", update(*t, prev)},
+                         {"minor_faults", t->minor},
+                         {"major_faults", t->major},
+                         {"scheduler", t->id == pid && state.main.time == now
+                                           ? item["scheduler"]
+                                           : scheduling(it->path(), wait_enabled, deep)},
+                         {"context", t->id == pid && state.main.time == now
+                                         ? item["context"]
+                                         : counters(it->path() / "status", switches)}});
+        next[t->id] = prev;
+      }
+      item["tasks_partial"] = bool(ec) || it != end;
+      if (!item["tasks_partial"].get<bool>()) {
+        for (auto& [tid, previous] : state.threads) {
+          if (!next.count(tid) || next.at(tid).start != previous.start)
+            changes.push_back(event("thread_exited", "INFO", std::to_string(tid), pid));
+        }
+      }
+      state.threads.swap(next);
+      state.tasks = std::move(tasks);
+      state.tasks_at = now;
+      state.partial = item["tasks_partial"].get<bool>();
     }
-    item["tasks_partial"] = bool(ec) || it != end;
-    if (!item["tasks_partial"].get<bool>()) {
-      for (auto& [tid, previous] : state.threads) {
-        if (!next.count(tid) || next.at(tid).start != previous.start)
-          changes.push_back(event("thread_exited", "INFO", std::to_string(tid), pid));
+    const bool included =
+        !level && state.tasks_at && cfg_.threads_every &&
+        now - state.tasks_at <= int64_t(cfg_.interval_ms) * cfg_.threads_every * 2;
+    if (included) {
+      item["tasks"] = state.tasks;
+      item["tasks_age_ms"] = now - state.tasks_at;
+    }
+    item["tasks_partial"] = !included || state.partial;
+    item["tasks_enabled"] = !level && cfg_.threads_every > 0;
+    if (fresh || scan_metrics || scan_threads || cycle_ % cfg_.fd_every == 0) {
+      auto confirm = stat_at(dir);
+      if (!confirm || confirm->start != stat->start) {
+        if (!fresh && (confirm || (!fs::exists(dir, ec) && !ec))) {
+          exit_event(pid, state);
+          tracked_.erase(pid);
+        }
+        continue;
       }
     }
-    state.threads.swap(next);
-    item["tasks"] = std::move(tasks);
-    auto confirm = stat_at(dir);
-    if (!confirm || confirm->start != stat->start) continue;
-    tracked_[pid] = std::move(state);
+    if (fresh) tracked_.emplace(pid, std::move(initial));
     for (auto& e : changes)
       if (events.size() < 256) events.push_back(std::move(e));
     processes.push_back(std::move(item));

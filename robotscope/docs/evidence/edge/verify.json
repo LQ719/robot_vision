@@ -1,0 +1,50 @@
+{
+  "ok": true,
+  "has_data": true,
+  "errors": [],
+  "topics": {
+    "/vision/status": {
+      "count": 19,
+      "first_ns": 1797219011155759305,
+      "last_ns": 1797219012969599549,
+      "bytes": 532
+    }
+  },
+  "files": [
+    {
+      "name": "sensor_bag_0.db3",
+      "bytes": 24576,
+      "sha256": "ca99f278fb0b0ef7e97f1623fb14c7c262e4fdd8ac62b534c580f285a46ee79e"
+    }
+  ],
+  "total": 19,
+  "missing_roles": [
+    "clock",
+    "status",
+    "scan",
+    "wheel",
+    "fused",
+    "imu",
+    "joints",
+    "tf",
+    "tf_static",
+    "description",
+    "goal",
+    "decision",
+    "decision_scan",
+    "camera",
+    "camera_info",
+    "camera_compressed",
+    "preview",
+    "annotated",
+    "results",
+    "scene",
+    "detections",
+    "performance",
+    "map",
+    "path",
+    "trajectory",
+    "topology",
+    "frontiers"
+  ]
+}

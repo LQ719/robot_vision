@@ -1,0 +1,5 @@
+{
+  "port": 9410, "telemetry_bind": "127.0.0.1", "telemetry_port": 9411,
+  "timeout_ms": 5000, "pre": 60, "post": 30,
+  "max_mib": 2048, "keep_sessions": 20, "stale_periods": 3
+}

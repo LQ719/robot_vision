@@ -58,20 +58,29 @@ class Mailbox:
     def __init__(self, capacity=256, byte_limit=12 << 20):
         self.capacity, self.byte_limit = capacity, byte_limit
         self.items = collections.deque()
-        self.total = self.drops = 0
+        self.total = self.drops = self.critical_drops = 0
         self.cv = threading.Condition()
 
-    def put(self, item, size):
+    def put(self, item, size, critical=False):
         with self.cv:
             if size > self.byte_limit:
                 self.drops += 1
+                self.critical_drops += int(critical)
                 return
             while self.items and (
                 len(self.items) >= self.capacity or self.total + size > self.byte_limit
             ):
-                self.total -= self.items.popleft()[0]
+                # Keep FIFO transaction order (incident open before include/close).
+                victim = next((i for i, entry in enumerate(self.items) if not entry[2]), None)
                 self.drops += 1
-            self.items.append((size, item))
+                if victim is None:
+                    if not critical:
+                        return
+                    self.critical_drops += 1
+                    victim = 0
+                self.total -= self.items[victim][0]
+                del self.items[victim]
+            self.items.append((size, item, critical))
             self.total += size
             self.cv.notify()
 
@@ -81,7 +90,7 @@ class Mailbox:
                 self.cv.wait(wait)
             result = []
             while self.items and len(result) < limit:
-                size, item = self.items.popleft()
+                size, item, _ = self.items.popleft()
                 self.total -= size
                 result.append(item)
             return result
@@ -386,6 +395,7 @@ class Writer(threading.Thread):
             error=self.error,
             queue_depth=depth,
             dropped=dropped,
+            critical_dropped=self.inbox.critical_drops,
             unflushed=self.lost,
             commits=self.commits,
             records=self.rows,

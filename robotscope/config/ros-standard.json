@@ -1,0 +1,13 @@
+{
+  "graph_seconds": 10, "snapshot_ms": 1000, "selected_graph": false,
+  "deny": [],
+  "topics": {
+    "/vision/status": {"essential": true},
+    "/vision/performance": {"essential": true},
+    "/exploration/semantic_detections": {"essential": true, "depth": 2},
+    "/robot_vision/results": {"essential": true},
+    "/exploration/status": {"essential": true},
+    "/tf_static": {"depth": 1, "durability": "auto"},
+    "/imu": {"depth": 2, "reliability": "best_effort"}
+  }
+}

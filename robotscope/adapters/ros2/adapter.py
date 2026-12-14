@@ -14,6 +14,7 @@ from pathlib import Path
 
 import yaml
 from business_rules import BusinessRules
+from subscriptions import Policy, limited
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "server"))
 from metrics import quantiles
@@ -50,8 +51,12 @@ BUSINESS_TYPES = {
 
 
 class Observer:
-    def __init__(self, timeout, rules=(), camera_topics=(), compact_callbacks=False):
+    def __init__(
+        self, timeout, rules=(), camera_topics=(), compact_callbacks=False, remote_stats=False
+    ):
         self.timeout = timeout
+        self.remote_stats = remote_stats
+        self.callback_ns = collections.Counter()
         self.compact_callbacks = compact_callbacks
         self.camera_topics = set(camera_topics)
         self.business_rules = BusinessRules(rules)
@@ -104,6 +109,7 @@ class Observer:
         self.link = None
         self._accept(topic, msg, now)
         end = time.monotonic_ns()
+        self.callback_ns[topic] += end - start
         times = self.arrivals[topic]
         interval = (times[-1] - times[-2]) * 1000 if len(times) > 1 else None
         jitter = (
@@ -177,9 +183,7 @@ class Observer:
                     self.header_clock,
                 )
                 return
-            attrs = dict(
-                details, topic=topic, interval_ms=interval, header_clock=self.header_clock
-            )
+            attrs = dict(details, topic=topic, interval_ms=interval, header_clock=self.header_clock)
             publisher.record(
                 trace or new_id(),
                 "ros",
@@ -258,13 +262,18 @@ class Observer:
                 }
                 if isinstance(d.get("detections"), list):
                     fields["detection_count"] = len(d["detections"])
-                source = (d.get("session"), d.get("model"), d.get("backend"), d.get("epoch"))
+                source = (
+                    d.get("session", d.get("mission_id")),
+                    d.get("model"),
+                    d.get("backend"),
+                    d.get("epoch", d.get("segment")),
+                )
                 if source != self.vision_sources.get(topic):
                     self.vision_sources[topic] = source
                     self.headers.pop(topic, None)
                     self.latencies.pop(topic, None)
                 self.header(topic, d.get("stamp_ns"), d.get("frame_id") or d.get("optical_frame"))
-                for key in ("image_topic", "frame_id", "model", "backend", "session"):
+                for key in ("image_topic", "frame_id", "model", "backend", "session", "mission_id"):
                     if isinstance(d.get(key), str):
                         fields[key] = d[key][:160]
                 if isinstance(d.get("image_size"), list):
@@ -273,9 +282,10 @@ class Observer:
                 if latency is not None:
                     window = self.latencies[topic]
                     window.append(latency)
-                    for p, v in quantiles(sorted(window)).items():
-                        fields[f"inference_p{p}_ms"] = v
-                    fields["inference_samples"] = len(window)
+                    if not self.remote_stats:
+                        for p, v in quantiles(sorted(window)).items():
+                            fields[f"inference_p{p}_ms"] = v
+                        fields["inference_samples"] = len(window)
                 self.business_rules.observe(
                     topic, fields, self.arrivals[topic][-1], source, self.log
                 )
@@ -302,6 +312,8 @@ class Observer:
                     "planning_failures",
                     "planning_successes",
                     "last_plan_ms",
+                    "control_period_ms",
+                    "deadline_miss",
                     "input_ready",
                     "input_reason",
                     "home_error_m",
@@ -431,7 +443,8 @@ class Observer:
     def snapshot(self, now):
         for topic, delta in self.dds_delta.items():
             self.log(
-                "dds_message_lost", "WARN",
+                "dds_message_lost",
+                "WARN",
                 f"{topic} · middleware total={self.dds_lost[topic]} delta={delta}",
             )
         self.dds_delta.clear()
@@ -469,6 +482,7 @@ class Observer:
                 interval_ms=(times[-1] - times[-2]) * 1000 if len(times) > 1 else None,
                 age_s=round(age, 3),
                 received=self.received[topic],
+                processing_ms_total=self.callback_ns[topic] / 1e6,
                 last_rx_mono_ms=round(times[-1] * 1000) if times else None,
                 timeout=topic in self.timed_out,
             )
@@ -502,7 +516,12 @@ class Observer:
             mono_ms=int(now * 1000),
             rates=rates,
             values={k: v for k, v in self.values.items() if not rates.get(k, {}).get("timeout")},
-            vision=self.vision,
+            vision={
+                k: dict(v, inference_window_ms=list(self.latencies[k]))
+                if self.remote_stats and k in self.latencies
+                else v
+                for k, v in self.vision.items()
+            },
             events=list(self.events),
         )
 
@@ -529,6 +548,15 @@ def main():
 
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--output", type=Path, required=True)
+    p.add_argument("--subscriptions", type=Path, help="topic/QoS JSON, reloaded on replacement")
+    p.add_argument(
+        "--agent-status", type=Path, help="pause nonessential subscriptions under pressure"
+    )
+    p.add_argument(
+        "--remote-stats",
+        action="store_true",
+        help="send bounded inference window for Server quantiles",
+    )
     p.add_argument("--timeout", type=float, default=2)
     p.add_argument(
         "--compact-callbacks",
@@ -559,6 +587,13 @@ def main():
         p.error("--camera-topic requires up to two absolute topic names")
     cameras = set(args.camera_topic)
     observed_types = {**TYPES, **(BUSINESS_TYPES if args.business_topics else {})}
+    known = set(observed_types) | cameras
+    try:
+        policy = Policy(args.subscriptions, known)
+    except (OSError, ValueError) as exc:
+        p.error(str(exc))
+    restricted = limited(args.agent_status)
+    version = args.subscriptions.stat().st_mtime_ns if args.subscriptions else None
     if not math.isfinite(args.timeout) or args.timeout <= 0:
         p.error("timeout must be positive")
     args.output.parent.mkdir(parents=True, exist_ok=True)
@@ -571,7 +606,7 @@ def main():
         if args.rules.stat().st_size > 65536:
             p.error("rules file exceeds 64 KiB")
         rules = json.loads(args.rules.read_text())
-    observer = Observer(args.timeout, rules, cameras, args.compact_callbacks)
+    observer = Observer(args.timeout, rules, cameras, args.compact_callbacks, args.remote_stats)
     observer.header_clock = args.header_clock
     observer.quality.start()
     subs, previous = {}, {}
@@ -588,9 +623,33 @@ def main():
             depth=q.depth,
         )
 
+    def drop(name):
+        node.destroy_subscription(subs.pop(name))
+        observer.timed_out.discard(name)
+        for store in (
+            observer.watched,
+            observer.arrivals,
+            observer.values,
+            observer.vision,
+            observer.headers,
+            observer.latencies,
+            observer.details,
+            observer.dds_lost,
+            observer.decode_errors,
+            observer.last_sequence,
+        ):
+            store.pop(name, None)
+        if name == "/scan":
+            observer.scan = None
+
     def discover():
+        started = time.monotonic()
         topics = {}
-        for name, types in sorted(node.get_topic_names_and_types())[:128]:
+        names = node.get_topic_names_and_types()
+        names.sort(key=lambda item: (item[0] not in policy.allow, item[0]))
+        for name, types in names[:128]:
+            if (policy.selected or restricted) and not policy.enabled(name, restricted):
+                continue
             pubs = node.get_publishers_info_by_topic(name)
             sinks = node.get_subscriptions_info_by_topic(name)
             info = dict(
@@ -635,7 +694,12 @@ def main():
                     ),
                     None,
                 )
+            if not policy.enabled(name, restricted):
+                continue
+            if name in subs and (not message_type or message_type not in types):
+                drop(name)
             if message_type and message_type in types and pubs and name not in subs:
+                spec = policy.topics.get(name, {})
                 durability = (
                     DurabilityPolicy.TRANSIENT_LOCAL
                     if name in ("/tf_static", "/exploration/status", "/vision/status")
@@ -645,9 +709,14 @@ def main():
                     else DurabilityPolicy.VOLATILE
                 )
                 qos = QoSProfile(
-                    depth=1 if name in cameras else 8,
-                    reliability=ReliabilityPolicy.BEST_EFFORT,
-                    durability=durability,
+                    depth=spec.get("depth", 1 if name in cameras else 8),
+                    reliability=ReliabilityPolicy.RELIABLE
+                    if spec.get("reliability") == "reliable"
+                    else ReliabilityPolicy.BEST_EFFORT,
+                    durability={
+                        "transient_local": DurabilityPolicy.TRANSIENT_LOCAL,
+                        "volatile": DurabilityPolicy.VOLATILE,
+                    }.get(spec.get("durability"), durability),
                 )
                 from rclpy.qos_event import SubscriptionEventCallbacks, UnsupportedEventTypeError
 
@@ -679,8 +748,14 @@ def main():
                 ns.rstrip("/") + "/" + n for n, ns in node.get_node_names_and_namespaces()[:128]
             ],
             topics=topics,
-            services=node.get_service_names_and_types()[:128],
-            actions=get_action_names_and_types(node)[:64],
+            services=[]
+            if policy.selected or restricted
+            else node.get_service_names_and_types()[:128],
+            actions=[] if policy.selected or restricted else get_action_names_and_types(node)[:64],
+            topic_count=len(names),
+            selected=policy.selected or restricted,
+            sampled_mono_ms=int(started * 1000),
+            scan_ms=(time.monotonic() - started) * 1000,
         )
 
     # Keep the same executor across callbacks. rclpy.spin_once(node)
@@ -689,21 +764,51 @@ def main():
     executor.add_node(node)
     try:
         next_graph = next_write = 0
+        warmup = iter((0.7, 2.5, 3.0))
         while rclpy.ok():
-            executor.spin_once(timeout_sec=0.15)
+            executor.spin_once(timeout_sec=max(0.0, min(next_graph, next_write) - time.monotonic()))
             now = time.monotonic()
+            if now >= next_write:
+                current = limited(args.agent_status)
+                changed = False
+                if args.subscriptions:
+                    try:
+                        stamp_ns = args.subscriptions.stat().st_mtime_ns
+                        if stamp_ns != version:
+                            policy = Policy(args.subscriptions, known)
+                            version = stamp_ns
+                            changed = True
+                    except (OSError, ValueError) as exc:
+                        observer.log("subscription_error", "WARN", str(exc))
+                if changed or current != restricted:
+                    restricted = current
+                    for name in list(subs):
+                        if changed or not policy.enabled(name, restricted):
+                            drop(name)
+                    next_graph = 0
             if now >= next_graph:
                 try:
                     graph = discover()
                 except (RuntimeError, ValueError, ImportError) as e:
                     observer.log("graph_error", "WARN", str(e))
-                next_graph = now + 3
+                    graph = {}
+                # DDS endpoint GUIDs can arrive before their node names.
+                # Cover late publishers during startup, then use the slow cache.
+                next_graph = now + min(policy.graph, next(warmup, policy.graph))
             if now >= next_write:
                 try:
-                    atomic_snapshot(args.output, dict(graph=graph, **observer.snapshot(now)))
+                    atomic_snapshot(
+                        args.output,
+                        dict(
+                            graph=graph,
+                            subscription_count=len(subs),
+                            limited=restricted,
+                            **observer.snapshot(time.monotonic()),
+                        ),
+                    )
                 except (ValueError, OSError) as e:
                     observer.log("snapshot_error", "WARN", str(e))
-                next_write = now + 1
+                next_write = now + policy.interval / 1000
     except (KeyboardInterrupt, ExternalShutdownException):
         pass
     finally:

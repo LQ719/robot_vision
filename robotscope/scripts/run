@@ -14,6 +14,8 @@ ROOT = Path(__file__).resolve().parents[1]
 BIN = Path(os.environ.get("ROBOTSCOPE_BIN", ROOT / "build"))
 PY = sys.executable
 commands = {
+    "check": [PY, ROOT / "scripts/check.py"],
+    "bench": [PY, ROOT / "scripts/edge_bench.py"],
     "lab": [PY, ROOT / "scripts/latency_lab.py"],
     "collection": [PY, ROOT / "scripts/collection.py"],
     "agent": [BIN / "robotscope-agent"],
@@ -24,23 +26,45 @@ commands = {
     "export": [PY, ROOT / "scripts/export.py"],
     "diagnose": [PY, ROOT / "scripts/diagnose.py"],
 }
-if len(sys.argv) < 2 or sys.argv[1] not in {"local", *commands}:
-    print(
-        "robotscope/scripts/run {lab,local,agent,server,history,ros,preview,export,diagnose,collection} [--help]",
-        file=sys.stderr,
-    )
-    sys.exit(2)
-mode = sys.argv[1]
+managed = {"start", "stop", "status", "remote", "standalone", "recording"}
+profiles = ("lite", "standard", "diagnostic")
+mode = sys.argv[1] if len(sys.argv) > 1 else "--help"
+if mode not in {"local", *managed, *profiles, *commands}:
+    print("""robotscope/scripts/run COMMAND [--help]
+  server | agent | local | history | ros | preview | export | diagnose | collection | lab
+  remote [--profile lite|standard|diagnostic] [--ros] [--host IPv4] [--port 9411]
+  lite | standard | diagnostic | standalone | recording
+  start {server,remote,standalone,recording,local} ...   后台运行
+  status [ROLE] | stop ROLE | check | bench""")
+    sys.exit(0 if mode in ("--help", "-h") else 2)
+if mode in profiles:
+    sys.argv[1:2] = ["remote", "--profile", mode]
+    mode = "remote"
+if mode in managed:
+    os.execv(PY, [PY, str(ROOT / "scripts/manage.py"), *sys.argv[1:]])
+if mode == "agent" and "--config" not in sys.argv and "--help" not in sys.argv:
+    commands["agent"].extend(["--config", ROOT / "config/lite.json"])
+if mode == "ros" and not set(sys.argv).intersection(
+    {"--subscriptions", "--business-topics", "--camera-topic", "--compact-callbacks"}
+):
+    commands["ros"].extend(["--subscriptions", ROOT / "config/ros-lite.json"])
+if mode == "bench" and sys.argv[2:3] == ["vision"] and (ROOT.parent / ".venv/bin/python").is_file():
+    commands["bench"][0] = ROOT.parent / ".venv/bin/python"
 if mode != "local":
     cmd = [str(a) for a in commands[mode] + sys.argv[2:]]
-    os.execvp(cmd[0], cmd)
+    try:
+        os.execvp(cmd[0], cmd)
+    except OSError as exc:
+        sys.exit(f"{exc}，请检查构建和 ROBOTSCOPE_BIN")
 p = argparse.ArgumentParser(
     description="Run one local agent, receiver, history writer and dashboard"
 )
+p.add_argument("--ready-fd", type=int, help=argparse.SUPPRESS)
 p.add_argument("--db", default=ROOT / "data/history.sqlite")
 p.add_argument("--port", type=int, default=9410)
 p.add_argument("--telemetry-port", type=int, default=9411)
-p.add_argument("--config", default=ROOT / "config/agent.json")
+p.add_argument("--config", type=Path)
+p.add_argument("--profile", choices=profiles)
 p.add_argument("--device")
 p.add_argument("--session-id")
 p.add_argument("--latency-config")
@@ -58,6 +82,11 @@ p.add_argument("--mission-root", type=Path, default=ROOT.parent / "ros2_ws/explo
 p.add_argument("--preview-root", type=Path)
 p.add_argument("--pid", type=int, action="append", default=[])
 args = p.parse_args(sys.argv[2:])
+if args.config and args.profile:
+    p.error("choose --config or --profile")
+args.config = args.config or ROOT / ("config/" + (args.profile or "agent") + ".json")
+if args.profile == "diagnostic":
+    os.environ["ROBOTSCOPE_SCHED_SECONDS"] = "60"
 agent = [
     BIN / "robotscope-agent",
     "--config",
@@ -89,8 +118,8 @@ rc = 0
 server_command = (
     commands["server"]
     + ["--db", args.db, "--port", str(args.port), "--telemetry-port", str(args.telemetry_port)]
-    + (["--lab-root",args.lab_root] if args.lab_root else [])
-    + (["--latency-config",args.latency_config] if args.latency_config else [])
+    + (["--lab-root", args.lab_root] if args.lab_root else [])
+    + (["--latency-config", args.latency_config] if args.latency_config else [])
     + (["--session-id", args.session_id] if args.session_id else [])
     + [
         "--collection-root",
@@ -120,12 +149,15 @@ try:
             if select.select([ready], [], [], 0.12)[0]:
                 if ready.read(1) == b"1":
                     children.append(subprocess.Popen(agent, start_new_session=True))
+                    if args.ready_fd is not None:
+                        with os.fdopen(args.ready_fd, "wb") as outer:
+                            outer.write(b"1")
                 else:
                     rc = 1
                 break
     while not stopped and not rc:
         if any(child.poll() is not None for child in children):
-            rc = 1
+            rc = 0 if args.profile == "diagnostic" and children[-1].poll() == 0 else 1
             break
         time.sleep(0.12)
 finally:

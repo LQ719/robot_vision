@@ -457,7 +457,8 @@ function connect() {
       pollStatus();
       return;
     }
-    if (lastEventId && r.id > lastEventId + 1) refreshSupport();
+    if (lastEventId && r.id > lastEventId + 1 && !document.hidden)
+      supportSoon();
     lastEventId = Math.max(lastEventId, r.id);
     observeDevice(r);
     ingest(r, e.data.length);

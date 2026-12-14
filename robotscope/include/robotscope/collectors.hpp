@@ -7,9 +7,11 @@
 namespace scope {
 class SystemCollector {
  public:
-  Json sample(const fs::path& disk_path = "/");
+  Json sample(const fs::path& disk_path = "/", bool cpu = true, bool memory = true,
+              bool disk = true);
 
  private:
+  Json cache_;
   std::map<std::string, std::pair<uint64_t, uint64_t>> cpu_;
 };
 struct TaskStat {
@@ -22,7 +24,7 @@ std::optional<TaskStat> parse_stat(const std::string& line);
 class ProcessCollector {
  public:
   explicit ProcessCollector(Config cfg, fs::path proc = "/proc");
-  Json sample(int64_t now, Json& events);
+  Json sample(int64_t now, Json& events, int level = 0);
 
  private:
   struct Tick {
@@ -32,7 +34,9 @@ class ProcessCollector {
   struct Instance {
     Tick main;
     std::map<int, Tick> threads;
-    Json fds;
+    Json fds, metrics, tasks;
+    int64_t tasks_at{};
+    bool partial{};
     int64_t fd_at{}, growth_at{}, rss_base{};
     bool fd_alert{}, thread_alert{}, exit_seen{}, critical{};
     Json command_line = nullptr;
@@ -47,9 +51,11 @@ class ProcessCollector {
 };
 class NetworkCollector {
  public:
-  Json sample(int64_t now, Json& events);
+  Json sample(int64_t now, Json& events, bool sockets = true);
 
  private:
+  Json sockets_;
+  int64_t sockets_at_{};
   struct Link {
     uint64_t rx{}, tx{}, errors{}, drops{};
     std::string state;
@@ -57,7 +63,9 @@ class NetworkCollector {
   std::map<std::string, Link> previous_;
   int64_t previous_ms_ = 0;
 };
-Json hardware();
-Json hardware_at(const fs::path& sys_class, const fs::path& debug, const fs::path& snapshot);
+Json hardware(bool thermal = true);
+Json thermal_at(const fs::path& sys_class);
+Json hardware_at(const fs::path& sys_class, const fs::path& debug, const fs::path& snapshot,
+                 bool thermal = true);
 Json metadata(const Config& cfg);
 }  // namespace scope

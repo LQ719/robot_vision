@@ -54,11 +54,11 @@ Socket dial(const std::string& ipv4, int port) {
   }
   return s;
 }
-Socket listen_local(int port) {
+Socket listen_local(int port, const std::string& bind_ip) {
   auto s = make_socket();
   int yes = 1;
   setsockopt(s.get(), SOL_SOCKET, SO_REUSEADDR, &yes, sizeof(yes));
-  auto addr = address("127.0.0.1", port);
+  auto addr = address(bind_ip, port);
   if (bind(s.get(), reinterpret_cast<sockaddr*>(&addr), sizeof(addr)) < 0) system_failure("bind");
   if (listen(s.get(), 16) < 0) system_failure("listen");
   return s;
@@ -77,23 +77,51 @@ static void transfer(int fd, char* data, size_t size, bool sending, int64_t dead
   }
 }
 constexpr uint32_t magic = 0x52534350;  // RSCP, then version/type, length and 64-bit sequence.
-void send_frame(int fd, const Frame& f, int timeout_ms) {
-  if (f.body.size() > max_body) throw std::length_error("frame too large");
-  std::array<uint32_t, 5> header{htonl(magic), htonl((1u << 16) | static_cast<uint16_t>(f.kind)),
-                                 htonl(static_cast<uint32_t>(f.body.size())),
-                                 htonl(static_cast<uint32_t>(f.seq >> 32)),
-                                 htonl(static_cast<uint32_t>(f.seq))};
-  auto until = mono_ms() + timeout_ms;
-  transfer(fd, reinterpret_cast<char*>(header.data()), sizeof(header), true, until);
-  transfer(fd, const_cast<char*>(f.body.data()), f.body.size(), true, until);
+void send_frames(int fd, const Frame* frames, size_t count, int timeout_ms) {
+  if (!count || count > 65) throw std::length_error("invalid batch");
+  std::array<std::array<uint32_t, 5>, 65> headers;
+  std::array<iovec, 130> parts;
+  size_t n = 0;
+  for (size_t i = 0; i < count; ++i) {
+    const auto& f = frames[i];
+    if (f.body.size() > max_body) throw std::length_error("frame too large");
+    auto& h = headers[i];
+    h = {htonl(magic), htonl((1u << 16) | static_cast<uint16_t>(f.kind)),
+         htonl(static_cast<uint32_t>(f.body.size())), htonl(static_cast<uint32_t>(f.seq >> 32)),
+         htonl(static_cast<uint32_t>(f.seq))};
+    parts[n++] = {h.data(), sizeof(h)};
+    if (!f.body.empty()) parts[n++] = {const_cast<char*>(f.body.data()), f.body.size()};
+  }
+  const auto until = mono_ms() + timeout_ms;
+  size_t first = 0;
+  while (first < n) {
+    msghdr msg{};
+    msg.msg_iov = parts.data() + first;
+    msg.msg_iovlen = n - first;
+    auto written = sendmsg(fd, &msg, MSG_NOSIGNAL | MSG_DONTWAIT);
+    if (written < 0) {
+      if (errno != EINTR && errno != EAGAIN && errno != EWOULDBLOCK) system_failure("sendmsg");
+      wait_io(fd, POLLOUT, until);
+      continue;
+    }
+    if (!written) throw std::runtime_error("peer closed");
+    size_t used = static_cast<size_t>(written);
+    while (first < n && used >= parts[first].iov_len) used -= parts[first++].iov_len;
+    if (used) {
+      parts[first].iov_base = static_cast<char*>(parts[first].iov_base) + used;
+      parts[first].iov_len -= used;
+    }
+  }
 }
+void send_frame(int fd, const Frame& f, int timeout_ms) { send_frames(fd, &f, 1, timeout_ms); }
 Frame recv_frame(int fd, int timeout_ms) {
   std::array<uint32_t, 5> h{};
   auto until = mono_ms() + timeout_ms;
   transfer(fd, reinterpret_cast<char*>(h.data()), sizeof(h), false, until);
   for (auto& n : h) n = ntohl(n);
   uint32_t type = h[1] & 0xffff;
-  if (h[0] != magic || (h[1] >> 16) != 1 || type < 1 || type > static_cast<uint32_t>(Kind::Trace) || h[2] > max_body)
+  if (h[0] != magic || (h[1] >> 16) != 1 || type < 1 || type > static_cast<uint32_t>(Kind::Trace) ||
+      h[2] > max_body)
     throw std::runtime_error("invalid frame header");
   Frame f{static_cast<Kind>(type), (uint64_t(h[3]) << 32) | h[4], std::string(h[2], '\0')};
   transfer(fd, f.body.data(), f.body.size(), false, until);

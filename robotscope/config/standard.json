@@ -1,0 +1,7 @@
+{
+  "interval_ms": 1000, "self": true, "critical_names": ["exploration_node"],
+  "process_every": 2, "network_every": 2, "sockets_every": 10,
+  "disk_every": 2, "hardware_every": 3, "thermal_every": 5,
+  "threads_every": 10, "fd_every": 30, "discover_every": 30,
+  "adaptive": true, "queue": 16, "alerts": 16, "batch_ms": 100
+}

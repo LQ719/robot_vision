@@ -1,0 +1,18 @@
+[Unit]
+Description=RobotScope Edge over a local SSH reverse tunnel
+After=network.target
+[Service]
+Type=simple
+WorkingDirectory=%h/robot_vision
+Environment=ROBOTSCOPE_BIN=%h/robot_vision/robotscope/build-edge
+Environment=ROBOTSCOPE_TRACE=rs-%U-exploration-20 ROS_DOMAIN_ID=20 ROS_LOCALHOST_ONLY=0
+ExecStart=/bin/bash -c 'source /opt/ros/humble/setup.bash && exec robotscope/scripts/run remote --ros --device rk3576 --port 19411'
+Slice=robotscope.slice
+Nice=5
+IOSchedulingClass=idle
+KillMode=mixed
+TimeoutStopSec=35
+Restart=on-failure
+RestartSec=10
+[Install]
+WantedBy=default.target

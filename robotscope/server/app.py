@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 import argparse
+import ipaddress
 import traces
 import profiler
 import correlation
@@ -203,6 +204,11 @@ class Handler(BaseHTTPRequestHandler):
                 result = dict(metrics=REGISTRY, aliases=ALIASES)
             elif url.path == "/api/preview":
                 writer = self.server.writer
+                if self.server.hub and not self.server.hub.preview_allowed(
+                    (args.get("device"), args.get("instance"))
+                ):
+                    self.reply(204, "image/jpeg", b"")
+                    return
                 result = self.server.preview.frame(args, writer.session if writer else None)
                 if not result:
                     self.reply(204, "image/jpeg", b"")
@@ -406,6 +412,8 @@ def run(options):
         post_s=None if options.history else options.post,
         max_mib=None if options.history else options.max_mib,
         wire_version=1,
+        telemetry_bind=options.telemetry_bind,
+        telemetry_port=options.telemetry_port,
         stale_periods=getattr(options, "stale_periods", 3),
     )
     http.override = policy if options.history else None
@@ -423,7 +431,14 @@ def run(options):
         for line in receiver.stdout:
             try:
                 hub.ingest(json.loads(line))
-            except (KeyError, TypeError, ValueError, AttributeError) as e:
+            except (
+                KeyError,
+                TypeError,
+                ValueError,
+                AttributeError,
+                RecursionError,
+                OverflowError,
+            ) as e:
                 print(f"discarded invalid telemetry: {e}", file=sys.stderr)
         if not stop.is_set():
             reason[0] = "receiver exited"
@@ -435,12 +450,13 @@ def run(options):
                 query(con, "sessions", {})
         else:
             receiver = subprocess.Popen(
-                [options.receiver, str(options.telemetry_port), str(options.timeout_ms)],
+                [options.receiver, str(options.telemetry_port), str(options.timeout_ms)]
+                + ([options.telemetry_bind, options.allow_peer] if options.allow_peer else []),
                 stdout=subprocess.PIPE,
             )
             if receiver.stdout.readline() != b'{"kind":"ready"}\n':
                 raise RuntimeError(
-                    f"Telemetry receiver could not start on 127.0.0.1:{options.telemetry_port}. "
+                    f"Telemetry receiver could not start on {options.telemetry_bind}:{options.telemetry_port}. "
                     "If the port is in use, select another with --telemetry-port."
                 )
             writer = Writer(
@@ -498,7 +514,9 @@ def main():
     p.add_argument("--db", type=Path, default=ROOT / "data/history.sqlite")
     p.add_argument("--lab-root", type=Path, default=ROOT / "data/lab")
     p.add_argument("--latency-config", type=Path)
-    p.add_argument("--stale-periods", type=int, choices=range(1, 31), default=3, help="实时值过期的采样周期数")
+    p.add_argument(
+        "--stale-periods", type=int, choices=range(1, 31), default=3, help="实时值过期的采样周期数"
+    )
     p.add_argument("--history", action="store_true")
     p.add_argument("--mission-root", type=Path, default=ROOT.parent / "ros2_ws/exploration_runs")
     p.add_argument("--preview-root", type=Path)
@@ -525,7 +543,58 @@ def main():
     p.add_argument("--post", type=int, default=30)
     p.add_argument("--max-mib", type=int, default=256)
     p.add_argument("--keep-sessions", type=int, default=20)
+    p.add_argument(
+        "--telemetry-bind", default="127.0.0.1", help="指定遥测 IPv4，非回环须配合 --allow-peer"
+    )
+    p.add_argument("--allow-peer", help="仅接受该可信局域网 IPv4 的遥测连接")
+    p.add_argument("--server-config", type=Path, help="JSON 格式的监听和历史配额参数")
+    preliminary, _ = p.parse_known_args()
+    allowed = {
+        "port",
+        "telemetry_port",
+        "telemetry_bind",
+        "allow_peer",
+        "timeout_ms",
+        "pre",
+        "post",
+        "max_mib",
+        "keep_sessions",
+        "stale_periods",
+    }
+    if preliminary.server_config:
+        try:
+            settings = json.loads(preliminary.server_config.read_text())
+            if (
+                not isinstance(settings, dict)
+                or settings.keys() - allowed
+                or any(
+                    type(v) is not (str if name in {"allow_peer", "telemetry_bind"} else int)
+                    for name, v in settings.items()
+                )
+            ):
+                p.error("invalid server configuration key or type")
+            p.set_defaults(**settings)
+        except (OSError, ValueError) as exc:
+            p.error(str(exc))
     o = p.parse_args()
+    try:
+        bind = ipaddress.IPv4Address(o.telemetry_bind)
+        peer = ipaddress.IPv4Address(o.allow_peer) if o.allow_peer else None
+    except ValueError as exc:
+        p.error(str(exc))
+    private = [
+        ipaddress.ip_network(net) for net in ("10.0.0.0/8", "172.16.0.0/12", "192.168.0.0/16")
+    ]
+    if bind != ipaddress.IPv4Address("127.0.0.1") or peer:
+        if not peer or not all(any(addr in net for net in private) for addr in (bind, peer)):
+            p.error("trusted LAN requires private --telemetry-bind and --allow-peer IPv4 addresses")
+    if not (
+        0 <= o.port <= 65535
+        and 1 <= o.telemetry_port <= 65535
+        and 200 <= o.timeout_ms <= 60000
+        and 1 <= o.stale_periods <= 30
+    ):
+        p.error("invalid port, timeout or stale periods")
     if not (0 <= o.pre <= 3600 and 0 <= o.post <= 3600 and 1 <= o.max_mib and 1 <= o.keep_sessions):
         p.error("invalid window or history quota")
     try:

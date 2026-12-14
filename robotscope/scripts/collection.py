@@ -18,6 +18,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     sub = parser.add_subparsers(dest="cmd", required=True)
     p = sub.add_parser("record")
+    p.add_argument("--ready-fd", type=int, help=argparse.SUPPRESS)
     p.add_argument("--config", type=Path, default=DEFAULT)
     p.add_argument("--root", type=Path, default=ROOT / "data/sessions")
     p.add_argument("--robot", default="robot01")
@@ -55,7 +56,9 @@ def main():
     p.add_argument("id")
     p.add_argument("--start-ns", type=int, required=True)
     p.add_argument("--end-ns", type=int, required=True)
-    p.add_argument("--outcome", choices=("success", "failure", "aborted", "unknown"), default="unknown")
+    p.add_argument(
+        "--outcome", choices=("success", "failure", "aborted", "unknown"), default="unknown"
+    )
     p.add_argument("--reason")
     p.add_argument("--epoch", type=int)
     p = sub.add_parser("compress")

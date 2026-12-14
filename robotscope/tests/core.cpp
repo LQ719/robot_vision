@@ -1,4 +1,5 @@
 #include "robotscope/compression.hpp"
+#include "robotscope/protection.hpp"
 #include <arpa/inet.h>
 #include <sys/socket.h>
 #include <unistd.h>
@@ -78,7 +79,17 @@ void processes() {
   e.clear();
   collector.sample(2500, e);
   CHECK(e.size() == 1 && e[0]["type"] == "process_exited");
+  Config lite = cfg;
+  lite.process_every = 2;
+  lite.threads_every = 0;
+  ProcessCollector light(lite, root.p);
+  auto initial = light.sample(2500, e).at(0);
+  CHECK(!initial.contains("tasks") && initial["tasks_enabled"] == false);
+  CHECK(light.sample(2600, e).at(0)["age_ms"] == 100);
   write(500, 2);
+  auto reused = light.sample(2800, e).at(0);
+  CHECK(reused["age_ms"] == 0 && reused["cpu_pct"].is_null());
+  CHECK(reused["start_ticks"] == 500);
   e.clear();
   auto third = collector.sample(3000, e).at(0);
   CHECK(!third["scheduler"].contains("wait_ns"));
@@ -89,6 +100,21 @@ void processes() {
   CHECK(!parse_stat("42 (broken) S"));
 }
 void queue_test() {
+  BoundedQueue<int> fifo(2);
+  auto normal = [](int n) { return n > 1; };
+  fifo.push_preserving(1, normal);
+  fifo.push_preserving(2, normal);
+  fifo.push_preserving(3, normal);
+  CHECK(fifo.pop(Millis(0)) == 1 && fifo.pop(Millis(0)) == 3);
+  BoundedQueue<int> faults(2, 2);
+  faults.push(1);
+  faults.push(2, true);
+  faults.push(3, true);
+  faults.push(4, true);
+  for (int i = 5; i <= 12; ++i) faults.push(i);
+  CHECK(faults.stats().first == 4 && faults.priority_dropped() == 1);
+  CHECK(faults.pop(Millis(0)) == 3 && faults.pop(Millis(0)) == 4);
+  CHECK(faults.pop(Millis(0)) == 11 && faults.pop(Millis(0)) == 12);
   BoundedQueue<int> q(2);
   q.push(1);
   q.push(2);
@@ -106,6 +132,30 @@ void queue_test() {
   producer.join();
   CHECK(last == 999 && q.stats().first == 0);
 }
+void protection() {
+  auto cfg = configure({{"adaptive", true}, {"trigger", 2}, {"recover", 2}, {"dwell_ms", 1000}});
+  Protection p;
+  CHECK(!p.update(cfg, 1, true, false));
+  CHECK(!p.update(cfg, 2, false, false));
+  CHECK(!p.update(cfg, 3, true, false));
+  CHECK(p.update(cfg, 4, true, false) && p.level == 1);
+  CHECK(!p.update(cfg, 5, true, false));
+  CHECK(!p.update(cfg, 6, true, false));
+  CHECK(p.update(cfg, 1004, true, false) && p.level == 2);
+  CHECK(!p.update(cfg, 2005, true, false));
+  CHECK(p.update(cfg, 2006, true, false) && p.level == 3);
+  for (int i = 1; i <= 3; ++i) {
+    CHECK(!p.update(cfg, 2006 + i * 1000, false, true));
+    CHECK(p.update(cfg, 2007 + i * 1000, false, true) && p.level == 3 - i);
+  }
+  bool refused = false;
+  try {
+    configure({{"batch_bytes", 2048}});
+  } catch (const std::invalid_argument&) {
+    refused = true;
+  }
+  CHECK(refused);
+}
 void protocol() {
   int fd[2];
   CHECK(socketpair(AF_UNIX, SOCK_STREAM | SOCK_NONBLOCK, 0, fd) == 0);
@@ -113,6 +163,21 @@ void protocol() {
   send_frame(a.get(), {Kind::Sample, 1ULL << 35, "{}"});
   auto f = recv_frame(b.get(), 500);
   CHECK(f.seq == (1ULL << 35) && f.kind == Kind::Sample && f.body == "{}");
+  int small = 1024;
+  CHECK(setsockopt(a.get(), SOL_SOCKET, SO_SNDBUF, &small, sizeof(small)) == 0);
+  std::array<Frame, 3> frames{{{Kind::Trace, 2, std::string(48000, 'x')},
+                               {Kind::Trace, 3, std::string(32768, 'y')},
+                               {Kind::Ping, 4, {}}}};
+  std::thread reader([&] {
+    std::this_thread::sleep_for(Millis(30));
+    for (const auto& original : frames) {
+      auto frame = recv_frame(b.get(), 3000);
+      CHECK(frame.body == original.body && frame.seq == original.seq &&
+            frame.kind == original.kind);
+    }
+  });
+  send_frames(a.get(), frames.data(), frames.size(), 3000);
+  reader.join();
   uint32_t bad[] = {htonl(0x52534350), htonl(0x10002), htonl(max_body + 1), 0, 0};
   CHECK(write(a.get(), bad, sizeof(bad)) == sizeof(bad));
   bool failed = false;
@@ -125,22 +190,27 @@ void protocol() {
 }
 }  // namespace
 int main() {
-  std::string raw(24000,'x'), data=raw;
+  std::string raw(24000, 'x'), data = raw;
   scope::compress_body(data);
   if (*scope::codec) {
-    CHECK(data.size()<raw.size());
-    auto corrupt=data;
-    bool rejected=false;
-    try { scope::expand_body(corrupt,16); } catch (const std::runtime_error&) {rejected=true;}
+    CHECK(data.size() < raw.size());
+    auto corrupt = data;
+    bool rejected = false;
+    try {
+      scope::expand_body(corrupt, 16);
+    } catch (const std::runtime_error&) {
+      rejected = true;
+    }
     CHECK(rejected);
   }
-  scope::expand_body(data,raw.size());
-  CHECK(data==raw);
+  scope::expand_body(data, raw.size());
+  CHECK(data == raw);
   try {
     CHECK(std::abs(cpu_percent(200, 120, 100, 50).get<double>() - 30) < 1e-8);
     CHECK(cpu_percent(1, 0, 2, 0) == nullptr && counter_rate(2, 5, 1) == nullptr);
     processes();
     queue_test();
+    protection();
     protocol();
     return 0;
   } catch (const std::exception& e) {

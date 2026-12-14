@@ -1,0 +1,916 @@
+{
+  "host": "aarch64",
+  "kernel": "6.1.99-rk3576",
+  "backend": "npu",
+  "transport": "loopback",
+  "input_sha256": "f90159f0241e3358ef8eed729247385f2e682eb48e803ddad9134f41b9d558f3",
+  "model_sha256": "dcd13f14741074625ffbedd7829eaceede3d3faab6cd6a333be616829ac2d197",
+  "agent_sha256": "4ce219ac9548fd7266ba19c026f17875615d280be42c93935a35a647c2a7d3e3",
+  "cpu_basis": "one core = 100%",
+  "domain": 209,
+  "old_sha256": "e6b1a733855a96de38533f00fc7a60eede335361c5e807b2cbb44bb912e9403e",
+  "governor": [
+    "schedutil",
+    "schedutil"
+  ],
+  "trials": [
+    {
+      "group": "C",
+      "round": 1,
+      "seconds": 20,
+      "outputs": 159,
+      "received_hz": 7.943,
+      "fps_p50": 7.96,
+      "input_fps_p50": 13.204,
+      "inference_ms": [
+        46.32,
+        56.851,
+        60.683
+      ],
+      "vision_cpu_p50": 89.2,
+      "vision_peak_rss_mib": 202.06,
+      "local_latency_p95": 172.589,
+      "local_latency_p99": 197.144,
+      "input_sent": 280,
+      "window_s": 20.00406559699968,
+      "measured_names": [
+        "python3",
+        "robotscope-agen"
+      ],
+      "board_monitor_cpu_pct": 9.398089557764564,
+      "board_monitor_peak_pct": 12.005719284561078,
+      "observer_cpu_pct": 5.348912673834088,
+      "agent_cpu_pct": 4.049176883930477,
+      "agent_peak_pct": 6.003010173435163,
+      "peak_rss_mib": 58.1484375,
+      "switches": 2446,
+      "wakeups": null,
+      "read_bytes": null,
+      "write_bytes": null,
+      "ssh_cpu_pct": null,
+      "changed_pids": 0,
+      "system_cpu_pct": {
+        "cpu": 20.59528313784841,
+        "cpu0": 26.656472986748213,
+        "cpu1": 27.789046653144013,
+        "cpu2": 26.72718103883005,
+        "cpu3": 28.520949015648668,
+        "cpu4": 21.580547112462,
+        "cpu5": 15.789473684210531,
+        "cpu6": 12.7382146439318,
+        "cpu7": 5.355355355355352
+      },
+      "system_net_rx_tx_Bps": {
+        "lo": [
+          34377.2,
+          34377.2
+        ],
+        "dummy0": [
+          0.0,
+          0.0
+        ],
+        "eth0": [
+          5142.4,
+          4768.6
+        ],
+        "usb0": [
+          0.0,
+          0.0
+        ]
+      },
+      "end_mem_pct": 44.487345605962744,
+      "psi": {
+        "cpu": null,
+        "io": null,
+        "memory": null
+      },
+      "initial_temp": {
+        "little-core-thermal": 42.538,
+        "soc-thermal": 40.692,
+        "gpu-thermal": 41.615,
+        "ddr-thermal": 41.615,
+        "bigcore-thermal": 42.538,
+        "npu-thermal": 39.769
+      },
+      "final_temp": {
+        "little-core-thermal": 37.922,
+        "soc-thermal": 38.846,
+        "gpu-thermal": 37.922,
+        "ddr-thermal": 38.845,
+        "bigcore-thermal": 38.846,
+        "npu-thermal": 37.922
+      },
+      "telemetry": {
+        "device": "bench",
+        "samples": 30,
+        "queue_peak": 0,
+        "last_agent": {
+          "collect_ms": 18.171874,
+          "heartbeats": 27,
+          "interval_ms": 1000,
+          "jitter_ms": 1.109753,
+          "oversize_dropped": 0,
+          "queue_depth": 0,
+          "queue_dropped": 0,
+          "reconnects": 0,
+          "recovery_ms": null,
+          "rtt_ms": 0,
+          "send_errors": 2,
+          "state": "RUNNING"
+        },
+        "npu_mean_pct": null,
+        "observed_vision_samples": 25,
+        "trace_count": 213,
+        "complete": 213,
+        "complete_ratio": 1.0,
+        "telemetry_gap_ratio": 0.0,
+        "monitor": {
+          "sources": [
+            {
+              "device": "bench",
+              "instance": "2888835d-1bae-44a3-a346-3cca13f5ab40",
+              "process": "6c93727db23b4cb7b33762bd4d014538",
+              "received": 201,
+              "dropped": 0,
+              "depth": 0,
+              "receiver_dropped": 0,
+              "capacity": 2048,
+              "bytes": 161150,
+              "processing_ms": 1.080484
+            },
+            {
+              "device": "bench",
+              "instance": "2888835d-1bae-44a3-a346-3cca13f5ab40",
+              "process": "cc8590e0dcae407ca64b5aad7d609cff",
+              "received": 1845,
+              "dropped": 0,
+              "depth": 0,
+              "receiver_dropped": 0,
+              "capacity": 2048,
+              "bytes": 223203,
+              "processing_ms": 1.742342
+            }
+          ],
+          "write_ms": 6.712,
+          "trace_queue": 2,
+          "trace_batches_lost": 0,
+          "trace_sampled_out": 0,
+          "trace_pre_buffered": 0,
+          "trace_pre_evicted": 0,
+          "trace_pre_requeued": 0,
+          "trace_recovery_lost": 0
+        },
+        "deadline_miss": null,
+        "series": {
+          "vision.inference": {
+            "n": 208,
+            "mean": 44.50483524519231,
+            "max": 68.728704,
+            "percentiles": {
+              "50": 45.663644,
+              "90": 55.264028,
+              "95": 57.14794,
+              "99": 64.579251
+            }
+          },
+          "vision.local_e2e": {
+            "n": 208,
+            "mean": 132.03856211057686,
+            "max": 213.452459,
+            "percentiles": {
+              "50": 127.703583,
+              "90": 166.248607,
+              "95": 175.020131,
+              "99": 202.153462
+            }
+          }
+        }
+      }
+    },
+    {
+      "group": "D",
+      "round": 1,
+      "seconds": 20,
+      "outputs": 159,
+      "received_hz": 7.949,
+      "fps_p50": 7.96,
+      "input_fps_p50": 13.51,
+      "inference_ms": [
+        44.09,
+        57.381,
+        60.916
+      ],
+      "vision_cpu_p50": 86.0,
+      "vision_peak_rss_mib": 197.16,
+      "local_latency_p95": 166.565,
+      "local_latency_p99": 174.467,
+      "input_sent": 280,
+      "window_s": 20.00384847299938,
+      "measured_names": [
+        "python3",
+        "python3",
+        "robotscope-agen"
+      ],
+      "board_monitor_cpu_pct": 6.698711009577453,
+      "board_monitor_peak_pct": 8.991368169671913,
+      "observer_cpu_pct": 4.749086163506403,
+      "agent_cpu_pct": 1.9496248460710488,
+      "agent_peak_pct": 2.9971227232239714,
+      "peak_rss_mib": 69.7578125,
+      "switches": 1986,
+      "wakeups": null,
+      "read_bytes": null,
+      "write_bytes": null,
+      "ssh_cpu_pct": null,
+      "changed_pids": 0,
+      "system_cpu_pct": {
+        "cpu": 20.88252004292658,
+        "cpu0": 26.707755521314848,
+        "cpu1": 30.182926829268297,
+        "cpu2": 28.269617706237426,
+        "cpu3": 26.25189681335357,
+        "cpu4": 23.758865248226947,
+        "cpu5": 15.072608913370056,
+        "cpu6": 9.433015554440537,
+        "cpu7": 7.719298245614037
+      },
+      "system_net_rx_tx_Bps": {
+        "lo": [
+          31601.3,
+          31601.3
+        ],
+        "dummy0": [
+          0.0,
+          0.0
+        ],
+        "eth0": [
+          6777.0,
+          4586.2
+        ],
+        "usb0": [
+          0.0,
+          0.0
+        ]
+      },
+      "end_mem_pct": 45.02469101134864,
+      "psi": {
+        "cpu": null,
+        "io": null,
+        "memory": null
+      },
+      "initial_temp": {
+        "little-core-thermal": 41.615,
+        "soc-thermal": 40.692,
+        "gpu-thermal": 41.615,
+        "ddr-thermal": 41.615,
+        "bigcore-thermal": 42.538,
+        "npu-thermal": 39.769
+      },
+      "final_temp": {
+        "little-core-thermal": 38.846,
+        "soc-thermal": 38.846,
+        "gpu-thermal": 38.846,
+        "ddr-thermal": 39.769,
+        "bigcore-thermal": 38.846,
+        "npu-thermal": 38.846
+      },
+      "telemetry": {
+        "device": "bench",
+        "samples": 30,
+        "queue_peak": 0,
+        "last_agent": {
+          "alert_dropped": 0,
+          "collect_ms": 4.646319,
+          "cpu_single_pct": 1.6845536609829488,
+          "expired": 0,
+          "heartbeats": 29,
+          "interval_ms": 1000,
+          "jitter_ms": 2.444802,
+          "level": "NORMAL",
+          "oversize_dropped": 0,
+          "pressure": "",
+          "priority": false,
+          "queue_depth": 0,
+          "queue_dropped": 0,
+          "reconnects": 0,
+          "recovery_ms": null,
+          "rtt_ms": 5,
+          "samples_sent": 29,
+          "send_errors": 1,
+          "state": "RUNNING",
+          "trace_batches": 183,
+          "trace_bound": true,
+          "trace_discarded": 0,
+          "trace_errors": 1,
+          "trace_frames": 400,
+          "trace_retries": 0
+        },
+        "npu_mean_pct": null,
+        "observed_vision_samples": 25,
+        "trace_count": 208,
+        "complete": 208,
+        "complete_ratio": 1.0,
+        "telemetry_gap_ratio": 0.0,
+        "monitor": {
+          "sources": [
+            {
+              "device": "bench",
+              "instance": "164f09d0-fd52-417a-9acb-5082af178554",
+              "process": "388229aaaf7d4c2aa1e2c0fa94ba3055",
+              "received": 1845,
+              "dropped": 0,
+              "transport_gaps": 0,
+              "transport_duplicates": 0,
+              "depth": 0,
+              "receiver_dropped": 0,
+              "capacity": 2048,
+              "bytes": 222968,
+              "processing_ms": 1.578511
+            },
+            {
+              "device": "bench",
+              "instance": "164f09d0-fd52-417a-9acb-5082af178554",
+              "process": "db0e3fa682f34544915738ac36509c0d",
+              "received": 195,
+              "dropped": 0,
+              "transport_gaps": 0,
+              "transport_duplicates": 0,
+              "depth": 0,
+              "receiver_dropped": 0,
+              "capacity": 2048,
+              "bytes": 158465,
+              "processing_ms": 0.352101
+            }
+          ],
+          "transport_gaps": 0,
+          "write_ms": 6.243,
+          "trace_queue": 2,
+          "trace_batches_lost": 0,
+          "trace_sampled_out": 0,
+          "trace_pre_buffered": 0,
+          "trace_pre_evicted": 0,
+          "trace_pre_requeued": 0,
+          "trace_recovery_lost": 0
+        },
+        "deadline_miss": null,
+        "series": {
+          "vision.inference": {
+            "n": 208,
+            "mean": 43.59778045673076,
+            "max": 68.979986,
+            "percentiles": {
+              "50": 45.67912,
+              "90": 55.921264,
+              "95": 59.206618,
+              "99": 62.627499
+            }
+          },
+          "vision.local_e2e": {
+            "n": 208,
+            "mean": 126.82881425961533,
+            "max": 185.680334,
+            "percentiles": {
+              "50": 122.894425,
+              "90": 164.48959,
+              "95": 170.107389,
+              "99": 179.375333
+            }
+          }
+        }
+      }
+    },
+    {
+      "group": "A",
+      "round": 1,
+      "seconds": 20,
+      "outputs": 159,
+      "received_hz": 7.944,
+      "fps_p50": 7.97,
+      "input_fps_p50": 13.616,
+      "inference_ms": [
+        47.66,
+        55.063,
+        61.439
+      ],
+      "vision_cpu_p50": 88.9,
+      "vision_peak_rss_mib": 209.95,
+      "local_latency_p95": 172.461,
+      "local_latency_p99": 180.41,
+      "input_sent": 280,
+      "window_s": 20.001358172000437,
+      "measured_names": [],
+      "board_monitor_cpu_pct": 0.0,
+      "board_monitor_peak_pct": 0,
+      "observer_cpu_pct": 0.0,
+      "agent_cpu_pct": 0.0,
+      "agent_peak_pct": 0,
+      "peak_rss_mib": 0,
+      "switches": null,
+      "wakeups": null,
+      "read_bytes": null,
+      "write_bytes": null,
+      "ssh_cpu_pct": null,
+      "changed_pids": 0,
+      "system_cpu_pct": {
+        "cpu": 17.16592041369742,
+        "cpu0": 20.449897750511248,
+        "cpu1": 26.417004048582992,
+        "cpu2": 22.071392659627953,
+        "cpu3": 19.919719016557956,
+        "cpu4": 22.40853658536586,
+        "cpu5": 12.004018081366151,
+        "cpu6": 9.483191169091821,
+        "cpu7": 4.864593781344029
+      },
+      "system_net_rx_tx_Bps": {
+        "lo": [
+          4717.1,
+          4717.1
+        ],
+        "dummy0": [
+          0.0,
+          0.0
+        ],
+        "eth0": [
+          3999.0,
+          1271.9
+        ],
+        "usb0": [
+          0.0,
+          0.0
+        ]
+      },
+      "end_mem_pct": 43.6507395268793,
+      "psi": {
+        "cpu": null,
+        "io": null,
+        "memory": null
+      },
+      "initial_temp": {
+        "little-core-thermal": 41.615,
+        "soc-thermal": 39.769,
+        "gpu-thermal": 40.692,
+        "ddr-thermal": 40.692,
+        "bigcore-thermal": 41.615,
+        "npu-thermal": 39.769
+      },
+      "final_temp": {
+        "little-core-thermal": 37.922,
+        "soc-thermal": 38.846,
+        "gpu-thermal": 37.922,
+        "ddr-thermal": 38.845,
+        "bigcore-thermal": 38.846,
+        "npu-thermal": 37.922
+      }
+    },
+    {
+      "group": "A",
+      "round": 2,
+      "seconds": 20,
+      "outputs": 159,
+      "received_hz": 7.937,
+      "fps_p50": 7.95,
+      "input_fps_p50": 13.405,
+      "inference_ms": [
+        46.57,
+        57.534,
+        60.901
+      ],
+      "vision_cpu_p50": 86.7,
+      "vision_peak_rss_mib": 210.64,
+      "local_latency_p95": 174.641,
+      "local_latency_p99": 178.972,
+      "input_sent": 279,
+      "window_s": 20.001465356000153,
+      "measured_names": [],
+      "board_monitor_cpu_pct": 0.0,
+      "board_monitor_peak_pct": 0,
+      "observer_cpu_pct": 0.0,
+      "agent_cpu_pct": 0.0,
+      "agent_peak_pct": 0,
+      "peak_rss_mib": 0,
+      "switches": null,
+      "wakeups": null,
+      "read_bytes": null,
+      "write_bytes": null,
+      "ssh_cpu_pct": null,
+      "changed_pids": 0,
+      "system_cpu_pct": {
+        "cpu": 17.921914357682624,
+        "cpu0": 23.3739837398374,
+        "cpu1": 28.232323232323232,
+        "cpu2": 21.30325814536341,
+        "cpu3": 19.236564540431942,
+        "cpu4": 20.884146341463417,
+        "cpu5": 14.522613065326627,
+        "cpu6": 9.94974874371859,
+        "cpu7": 6.056056056056058
+      },
+      "system_net_rx_tx_Bps": {
+        "lo": [
+          9838.4,
+          9838.4
+        ],
+        "dummy0": [
+          0.0,
+          0.0
+        ],
+        "eth0": [
+          6047.9,
+          4606.8
+        ],
+        "usb0": [
+          0.0,
+          0.0
+        ]
+      },
+      "end_mem_pct": 43.50732707266097,
+      "psi": {
+        "cpu": null,
+        "io": null,
+        "memory": null
+      },
+      "initial_temp": {
+        "little-core-thermal": 41.615,
+        "soc-thermal": 39.769,
+        "gpu-thermal": 40.692,
+        "ddr-thermal": 40.692,
+        "bigcore-thermal": 40.692,
+        "npu-thermal": 38.846
+      },
+      "final_temp": {
+        "little-core-thermal": 38.846,
+        "soc-thermal": 38.846,
+        "gpu-thermal": 37.922,
+        "ddr-thermal": 38.845,
+        "bigcore-thermal": 38.846,
+        "npu-thermal": 38.846
+      }
+    },
+    {
+      "group": "C",
+      "round": 2,
+      "seconds": 20,
+      "outputs": 159,
+      "received_hz": 7.948,
+      "fps_p50": 7.96,
+      "input_fps_p50": 13.368,
+      "inference_ms": [
+        44.92,
+        58.006,
+        63.131
+      ],
+      "vision_cpu_p50": 85.4,
+      "vision_peak_rss_mib": 195.74,
+      "local_latency_p95": 169.432,
+      "local_latency_p99": 188.288,
+      "input_sent": 279,
+      "window_s": 20.003864930999953,
+      "measured_names": [
+        "python3",
+        "robotscope-agen"
+      ],
+      "board_monitor_cpu_pct": 9.198222475240554,
+      "board_monitor_peak_pct": 11.001302862294834,
+      "observer_cpu_pct": 5.198995312092486,
+      "agent_cpu_pct": 3.999227163148066,
+      "agent_peak_pct": 6.000710652160818,
+      "peak_rss_mib": 58.1953125,
+      "switches": 2442,
+      "wakeups": null,
+      "read_bytes": null,
+      "write_bytes": null,
+      "ssh_cpu_pct": null,
+      "changed_pids": 0,
+      "system_cpu_pct": {
+        "cpu": 20.28373266078184,
+        "cpu0": 26.350662589194695,
+        "cpu1": 28.564206268958547,
+        "cpu2": 27.878787878787882,
+        "cpu3": 25.590749120160883,
+        "cpu4": 24.645748987854255,
+        "cpu5": 15.29175050301811,
+        "cpu6": 8.320802005012528,
+        "cpu7": 5.9619238476953935
+      },
+      "system_net_rx_tx_Bps": {
+        "lo": [
+          33160.3,
+          33160.3
+        ],
+        "dummy0": [
+          0.0,
+          0.0
+        ],
+        "eth0": [
+          5517.1,
+          3343.0
+        ],
+        "usb0": [
+          0.0,
+          0.0
+        ]
+      },
+      "end_mem_pct": 44.80806800357829,
+      "psi": {
+        "cpu": null,
+        "io": null,
+        "memory": null
+      },
+      "initial_temp": {
+        "little-core-thermal": 41.615,
+        "soc-thermal": 40.692,
+        "gpu-thermal": 40.692,
+        "ddr-thermal": 41.615,
+        "bigcore-thermal": 41.615,
+        "npu-thermal": 39.769
+      },
+      "final_temp": {
+        "little-core-thermal": 39.769,
+        "soc-thermal": 38.846,
+        "gpu-thermal": 39.769,
+        "ddr-thermal": 40.692,
+        "bigcore-thermal": 39.769,
+        "npu-thermal": 38.846
+      },
+      "telemetry": {
+        "device": "bench",
+        "samples": 30,
+        "queue_peak": 0,
+        "last_agent": {
+          "collect_ms": 16.647499,
+          "heartbeats": 27,
+          "interval_ms": 1000,
+          "jitter_ms": 0.766171,
+          "oversize_dropped": 0,
+          "queue_depth": 0,
+          "queue_dropped": 0,
+          "reconnects": 0,
+          "recovery_ms": null,
+          "rtt_ms": 1,
+          "send_errors": 2,
+          "state": "RUNNING"
+        },
+        "npu_mean_pct": null,
+        "observed_vision_samples": 25,
+        "trace_count": 213,
+        "complete": 213,
+        "complete_ratio": 1.0,
+        "telemetry_gap_ratio": 0.0,
+        "monitor": {
+          "sources": [
+            {
+              "device": "bench",
+              "instance": "42ff64a0-5876-449d-b340-8fad06640369",
+              "process": "2787ecfcd27847eead307b7138e58f0e",
+              "received": 1845,
+              "dropped": 0,
+              "depth": 0,
+              "receiver_dropped": 0,
+              "capacity": 2048,
+              "bytes": 222841,
+              "processing_ms": 2.265293
+            },
+            {
+              "device": "bench",
+              "instance": "42ff64a0-5876-449d-b340-8fad06640369",
+              "process": "969291dcbbb0416d99e0d29f4dd92045",
+              "received": 202,
+              "dropped": 0,
+              "depth": 0,
+              "receiver_dropped": 0,
+              "capacity": 2048,
+              "bytes": 161978,
+              "processing_ms": 9.014339
+            }
+          ],
+          "write_ms": 10.191,
+          "trace_queue": 1,
+          "trace_batches_lost": 0,
+          "trace_sampled_out": 0,
+          "trace_pre_buffered": 0,
+          "trace_pre_evicted": 0,
+          "trace_pre_requeued": 0,
+          "trace_recovery_lost": 0
+        },
+        "deadline_miss": null,
+        "series": {
+          "vision.inference": {
+            "n": 208,
+            "mean": 43.72358032692311,
+            "max": 84.430261,
+            "percentiles": {
+              "50": 45.577263,
+              "90": 56.352884,
+              "95": 59.388557,
+              "99": 64.03122
+            }
+          },
+          "vision.local_e2e": {
+            "n": 208,
+            "mean": 129.6335706730769,
+            "max": 211.173523,
+            "percentiles": {
+              "50": 126.418688,
+              "90": 165.252488,
+              "95": 170.211886,
+              "99": 182.369454
+            }
+          }
+        }
+      }
+    },
+    {
+      "group": "D",
+      "round": 2,
+      "seconds": 20,
+      "outputs": 159,
+      "received_hz": 7.95,
+      "fps_p50": 7.96,
+      "input_fps_p50": 13.46,
+      "inference_ms": [
+        48.02,
+        59.059,
+        63.182
+      ],
+      "vision_cpu_p50": 88.4,
+      "vision_peak_rss_mib": 198.05,
+      "local_latency_p95": 166.973,
+      "local_latency_p99": 180.37,
+      "input_sent": 280,
+      "window_s": 20.00313860999995,
+      "measured_names": [
+        "python3",
+        "python3",
+        "robotscope-agen"
+      ],
+      "board_monitor_cpu_pct": 6.798933040038579,
+      "board_monitor_peak_pct": 9.991453660244382,
+      "observer_cpu_pct": 4.899231161204271,
+      "agent_cpu_pct": 1.899701878834309,
+      "agent_peak_pct": 3.0008859005288873,
+      "peak_rss_mib": 69.55078125,
+      "switches": 1942,
+      "wakeups": null,
+      "read_bytes": null,
+      "write_bytes": null,
+      "ssh_cpu_pct": null,
+      "changed_pids": 0,
+      "system_cpu_pct": {
+        "cpu": 21.15627366826559,
+        "cpu0": 26.891615541922288,
+        "cpu1": 26.168699186991873,
+        "cpu2": 29.736575481256335,
+        "cpu3": 25.829145728643223,
+        "cpu4": 24.8989898989899,
+        "cpu5": 18.37865055387714,
+        "cpu6": 9.122807017543854,
+        "cpu7": 8.534136546184733
+      },
+      "system_net_rx_tx_Bps": {
+        "lo": [
+          33505.8,
+          33505.8
+        ],
+        "dummy0": [
+          0.0,
+          0.0
+        ],
+        "eth0": [
+          7142.3,
+          5710.7
+        ],
+        "usb0": [
+          0.0,
+          0.0
+        ]
+      },
+      "end_mem_pct": 44.81308242505445,
+      "psi": {
+        "cpu": null,
+        "io": null,
+        "memory": null
+      },
+      "initial_temp": {
+        "little-core-thermal": 42.538,
+        "soc-thermal": 40.692,
+        "gpu-thermal": 41.615,
+        "ddr-thermal": 41.615,
+        "bigcore-thermal": 41.615,
+        "npu-thermal": 39.769
+      },
+      "final_temp": {
+        "little-core-thermal": 39.769,
+        "soc-thermal": 39.769,
+        "gpu-thermal": 39.769,
+        "ddr-thermal": 40.692,
+        "bigcore-thermal": 39.769,
+        "npu-thermal": 38.846
+      },
+      "telemetry": {
+        "device": "bench",
+        "samples": 30,
+        "queue_peak": 0,
+        "last_agent": {
+          "alert_dropped": 0,
+          "collect_ms": 6.283001,
+          "cpu_single_pct": 2.2549,
+          "expired": 0,
+          "heartbeats": 29,
+          "interval_ms": 1000,
+          "jitter_ms": 6.177531,
+          "level": "NORMAL",
+          "oversize_dropped": 0,
+          "pressure": "",
+          "priority": false,
+          "queue_depth": 0,
+          "queue_dropped": 0,
+          "reconnects": 0,
+          "recovery_ms": null,
+          "rtt_ms": 1,
+          "samples_sent": 29,
+          "send_errors": 1,
+          "state": "RUNNING",
+          "trace_batches": 194,
+          "trace_bound": true,
+          "trace_discarded": 0,
+          "trace_errors": 1,
+          "trace_frames": 405,
+          "trace_retries": 0
+        },
+        "npu_mean_pct": null,
+        "observed_vision_samples": 25,
+        "trace_count": 209,
+        "complete": 209,
+        "complete_ratio": 1.0,
+        "telemetry_gap_ratio": 0.0,
+        "monitor": {
+          "sources": [
+            {
+              "device": "bench",
+              "instance": "f450d313-5301-43e6-bce0-da15bc540740",
+              "process": "9206cc3335e34ff3a88b196d942e68f0",
+              "received": 197,
+              "dropped": 0,
+              "transport_gaps": 0,
+              "transport_duplicates": 0,
+              "depth": 0,
+              "receiver_dropped": 0,
+              "capacity": 2048,
+              "bytes": 160119,
+              "processing_ms": 0.895603
+            },
+            {
+              "device": "bench",
+              "instance": "f450d313-5301-43e6-bce0-da15bc540740",
+              "process": "b601d68169db4d77866fa6add49d6213",
+              "received": 1872,
+              "dropped": 0,
+              "transport_gaps": 0,
+              "transport_duplicates": 0,
+              "depth": 0,
+              "receiver_dropped": 0,
+              "capacity": 2048,
+              "bytes": 226422,
+              "processing_ms": 1.702459
+            }
+          ],
+          "transport_gaps": 0,
+          "write_ms": 11.003,
+          "trace_queue": 4,
+          "trace_batches_lost": 0,
+          "trace_sampled_out": 0,
+          "trace_pre_buffered": 0,
+          "trace_pre_evicted": 0,
+          "trace_pre_requeued": 0,
+          "trace_recovery_lost": 0
+        },
+        "deadline_miss": null,
+        "series": {
+          "vision.inference": {
+            "n": 209,
+            "mean": 46.21724976076555,
+            "max": 75.340191,
+            "percentiles": {
+              "50": 48.482163,
+              "90": 57.920983,
+              "95": 59.138063,
+              "99": 63.46269
+            }
+          },
+          "vision.local_e2e": {
+            "n": 209,
+            "mean": 130.81226071291866,
+            "max": 226.960946,
+            "percentiles": {
+              "50": 128.606753,
+              "90": 162.398419,
+              "95": 170.852691,
+              "99": 185.428017
+            }
+          }
+        }
+      }
+    }
+  ]
+}

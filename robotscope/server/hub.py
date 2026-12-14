@@ -1,5 +1,6 @@
 import collections
 from quality import qualify
+from metrics import number, quantiles
 import traces
 from alerts import Detector
 from retention import Detail, rollup
@@ -22,6 +23,7 @@ class Hub:
         self.instances = collections.OrderedDict()
         self.done = False
         self.sources = collections.OrderedDict()
+        self.channels = collections.OrderedDict()
 
     def ingest(self, record):
         start = time.perf_counter_ns()
@@ -31,13 +33,51 @@ class Hub:
             spans = traces.decode(record, self.writer.session)
             batch = record["data"]
             origin = (*key, batch["process_instance_id"])
+            channel = self.channels.setdefault(
+                key,
+                {
+                    "high": 0,
+                    "missing": set(),
+                    "seen": collections.OrderedDict(),
+                    "gaps": 0,
+                    "duplicates": 0,
+                },
+            )
+            self.channels.move_to_end(key)
+            if len(self.channels) > 128:
+                self.channels.popitem(last=False)
+            seq = record.get("seq")
+            if type(seq) is int and seq > 0:
+                last = channel["high"]
+                if seq in channel["seen"]:
+                    channel["duplicates"] += 1
+                    if origin in self.sources:
+                        self.sources[origin]["transport_duplicates"] = channel["duplicates"]
+                    return
+                channel["seen"][seq] = True
+                if len(channel["seen"]) > 512:
+                    channel["seen"].popitem(last=False)
+                if seq > last:
+                    channel["gaps"] += max(0, seq - last - 1) if last else 0
+                    if seq > last + 1 and last:
+                        channel["missing"].update(range(max(last + 1, seq - 512), seq))
+                    if channel["missing"]:
+                        channel["missing"] = {i for i in channel["missing"] if i > seq - 512}
+                    channel["high"] = seq
+                elif seq in channel["missing"]:
+                    channel["missing"].remove(seq)
+                    channel["gaps"] -= 1
             prev = self.sources.get(origin, {})
             self.sources[origin] = dict(
                 device=key[0],
                 instance=key[1],
                 process=origin[-1],
                 received=prev.get("received", 0) + len(spans),
-                dropped=batch.get("dropped"),
+                dropped=max(batch.get("dropped", 0), prev.get("dropped") or 0)
+                if "dropped" in batch
+                else prev.get("dropped"),
+                transport_gaps=channel["gaps"],
+                transport_duplicates=channel["duplicates"],
                 depth=batch.get("depth"),
                 receiver_dropped=record.get("receiver_dropped"),
                 capacity=batch.get("capacity"),
@@ -49,10 +89,11 @@ class Hub:
                 self.sources.popitem(last=False)
             self.writer.trace_status = list(self.sources.values())
             old = prev.get("dropped", 0)
-            drops = batch.get("dropped")
+            drops = self.sources[origin]["dropped"]
             loss = max(0, drops - old) if type(old) is int and type(drops) is int else None
             unique = []
             new_events = self.detector.batch(spans, record["receiver_mono_ms"], loss, unique)
+            self.sources[origin]["received"] = prev.get("received", 0) + len(unique)
             # The recorder below owns the trigger decision for both trace and
             # telemetry events. Only first delivery contributes to minute totals.
             details = self.detail.select(
@@ -88,12 +129,32 @@ class Hub:
             kind = record["kind"]
             if kind == "sample":
                 data = qualify(record["data"])
+                vision = (data.get("ros") or {}).get("vision")
+                if isinstance(vision, dict):
+                    for fields in vision.values():
+                        if not isinstance(fields, dict):
+                            continue
+                        window = fields.pop("inference_window_ms", None)
+                        if (
+                            isinstance(window, list)
+                            and 0 < len(window) <= 120
+                            and all(map(number, window))
+                        ):
+                            for percentile, value in quantiles(sorted(window)).items():
+                                fields[f"inference_p{percentile}_ms"] = value
+                            fields["inference_samples"] = len(window)
                 record["monitor"] = dict(
                     sources=[s for k, s in self.sources.items() if k[:2] == key],
+                    transport_gaps=self.channels.get(key, {}).get("gaps"),
                     write_ms=self.writer.write_ms,
                     **self.writer.trace_stats(),
                 )
+                state["level"] = (data.get("agent") or {}).get("level", "NORMAL")
+                state["interval"] = (data.get("agent") or {}).get("interval_ms", 1000)
                 seq = record["seq"]
+                if seq <= state["seq"] and (data.get("agent") or {}).get("priority"):
+                    # An acknowledgement may have been lost after receiving an alert.
+                    return
                 if seq <= state["seq"]:
                     log(
                         "sequence_duplicate" if seq == state["seq"] else "sequence_out_of_order",
@@ -169,16 +230,31 @@ class Hub:
             while len(self.recent) > 256 or self.bytes > 8 << 20:
                 self.bytes -= self.recent.popleft()[2]
             changes = self.recorder.observe(record)
-            self.writer.inbox.put((record, payload, changes), size + len(changes) * 100)
+            critical = any(e.get("level") in {"WARN", "ERROR", "FATAL"} for e in events) or any(
+                change[0] != "include" for change in changes
+            )
+            self.writer.inbox.put((record, payload, changes), size + len(changes) * 100, critical)
             if any(change[0] in ("open", "merge") for change in changes):
                 self.writer.recover(self.detail.trigger(key, now))
             self.cv.notify_all()
+
+    def preview_allowed(self, key):
+        with self.cv:
+            state = self.instances.get(key)
+            if not state or "sample_ms" not in state:
+                return True
+            age = time.monotonic_ns() // 1000000 - state["sample_ms"]
+            return (
+                state.get("level") == "NORMAL"
+                and state["lost_at"] is None
+                and age <= max(4000, 3 * state["interval"])
+            )
 
     def expire(self, finish=False):
         with self.cv:
             changes = self.recorder.expire(time.monotonic_ns() // 1_000_000, finish)
             if changes:
-                self.writer.inbox.put((None, None, changes), len(changes) * 100)
+                self.writer.inbox.put((None, None, changes), len(changes) * 100, True)
             if finish:
                 self.detail.close()
                 self.done = True

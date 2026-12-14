@@ -221,6 +221,7 @@ export function processes(root, actions) {
         ],
         ["PID / start_ticks", p.pid + " / " + (p.start_ticks ?? "未采集")],
         ["状态", state(p.state)],
+        ["资源 / 线程采样时龄 ms", fmt(p.age_ms) + " / " + fmt(p.tasks_age_ms)],
         ["主线程累计执行 ms", fmt(scale(p.scheduler?.runtime_ns, 1e6), 3)],
         [
           "主线程累计排队 ms",
@@ -234,9 +235,11 @@ export function processes(root, actions) {
         ["快照时刻", clock(c.last?.received_ms)],
         [
           "线程采样覆盖",
-          p.tasks_partial
-            ? "部分线程"
-            : "已返回 " + (p.tasks?.length ?? "—") + " 个线程",
+          p.tasks_enabled === false
+            ? "已暂停或未启用"
+            : p.tasks_partial
+              ? "部分线程"
+              : "已返回 " + (p.tasks?.length ?? "—") + " 个线程",
         ],
       ]);
       if (p.start_ticks == null) {

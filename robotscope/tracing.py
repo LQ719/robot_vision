@@ -142,16 +142,24 @@ class Publisher:
         try:
             with socket.socket(socket.AF_UNIX, socket.SOCK_DGRAM) as sock:
                 sock.setblocking(False)
-                while not self.stop.is_set() or not self.buf.empty():
+                while True:
+                    # Sleep indefinitely while idle. The sentinel wakes this
+                    # worker on close, even when there has never been a span.
+                    if self.stop.is_set() and self.buf.empty():
+                        return
+                    first = self.buf.get()
+                    if first is None:
+                        return
                     self.stop.wait(0.05)
-                    batch = []
-                    for _ in range(64):
+                    batch = [first]
+                    for _ in range(63):
                         try:
-                            batch.append(self.buf.get_nowait())
+                            item = self.buf.get_nowait()
                         except queue.Empty:
                             break
-                    if not batch:
-                        continue
+                        if item is None:
+                            break
+                        batch.append(item)
                     self._flush(sock, batch)
         except OSError:
             self.enabled = False
@@ -161,6 +169,10 @@ class Publisher:
         self.enabled = False
         self.stop.set()
         if self.worker:
+            try:
+                self.buf.put_nowait(None)
+            except queue.Full:
+                pass
             self.worker.join(1)
             atexit.unregister(self.close)
 

@@ -202,13 +202,10 @@ Json accelerator(const fs::path &p, const std::string &name,
   return a;
 }
 } // namespace
-Json hardware_at(const fs::path &sys_class, const fs::path &debug,
-                 const fs::path &snapshot) {
+Json thermal_at(const fs::path &sys_class) {
   Json result = {{"temperatures", Json::array()},
                  {"cooling", Json::array()},
-                 {"accelerators", Json::array()},
-                 {"driver_faults", nullptr},
-                 {"driver_faults_reason", "内核日志需单独授权读取"}};
+                 {"thermal_mono_ms", mono_ms()}};
   for (const auto &p : paths(sys_class / "thermal")) {
     auto type = read_text(p / "type", 256);
     if (!type)
@@ -228,6 +225,14 @@ Json hardware_at(const fs::path &sys_class, const fs::path &debug,
                                    {"max", number_file(p / "max_state")}});
     }
   }
+  return result;
+}
+Json hardware_at(const fs::path &sys_class, const fs::path &debug,
+                 const fs::path &snapshot, bool thermal) {
+  Json result = thermal ? thermal_at(sys_class) : Json::object();
+  result["driver_faults"] = nullptr;
+  result["driver_faults_reason"] = "内核日志需单独授权读取";
+  result["accelerators"] = Json::array();
   std::set<fs::path> seen;
   std::map<std::string, std::vector<Json>> groups;
   for (const auto &p : paths(sys_class / "devfreq")) {
@@ -262,9 +267,9 @@ Json hardware_at(const fs::path &sys_class, const fs::path &debug,
   }
   return result;
 }
-Json hardware() {
-  static const auto debug = debug_load();
+Json hardware(bool thermal) {
+  const auto debug = debug_load();
   auto path = std::getenv("ROBOTSCOPE_RKNPU_SNAPSHOT");
-  return hardware_at("/sys/class", debug, path ? path : "");
+  return hardware_at("/sys/class", debug, path ? path : "", thermal);
 }
 } // namespace scope

@@ -142,6 +142,41 @@ def point(s, v):
     )
 
 
+def loss_snapshot(con, args):
+    # Cumulative counters at the last telemetry sample of the receive window.
+    # Keep spans, transport frames and write batches in separate units.
+    where = ["session=?", "device=?", "instance=?", "kind='sample'"]
+    values = [args[k] for k in ("session", "device", "instance")]
+    for k, op in (("from", ">="), ("to", "<=")):
+        if args.get(k) not in ("", None):
+            where.append("received_ms" + op + "?")
+            values.append(int(args[k]))
+    row = con.execute(
+        "SELECT payload FROM records WHERE "
+        + " AND ".join(where)
+        + " ORDER BY received_ms DESC,id DESC LIMIT 1",
+        values,
+    ).fetchone()
+    if not row:
+        return {}
+    r = json.loads(row[0])
+    monitor = r.get("monitor") or {}
+    sources = monitor.get("sources") or []
+
+    def counter(key, fn):
+        counts = [s[key] for s in sources if type(s.get(key)) is int]
+        return fn(counts) if counts else None
+
+    return dict(
+        producer_spans=counter("dropped", sum),
+        transport_frames=monitor.get("transport_gaps", counter("transport_gaps", max)),
+        agent_frames=(r["data"].get("agent") or {}).get("trace_discarded"),
+        receiver_frames=counter("receiver_dropped", max),
+        storage_batches=monitor.get("trace_batches_lost"),
+        as_of_ms=r["received_ms"],
+    )
+
+
 def profile(con, args, override=None):
     rows = traces.read(con, {**args, "limit": MAX_ROWS + 1})
     truncated = len(rows) > MAX_ROWS
@@ -172,9 +207,14 @@ def profile(con, args, override=None):
     for s in rows:
         linked[s["trace_id"]].append(s)
     grouped = {}
+    incomplete = unknown = 0
     for spans in linked.values():
-        if any(s["pipeline"] == "ros" for s in spans):
-            traces.reconstruct(spans)
+        if not all("parent_span_id" in s and "end_ns" in s for s in spans):
+            unknown += 1
+        elif len(spans) == 1 and not spans[0]["parent_span_id"]:
+            incomplete += bool(spans[0]["attributes"].get("expected"))
+        else:
+            incomplete += not traces.reconstruct(spans)["complete"]
         for s in spans:
             key = identity(s)
             if len(grouped) >= 48 and key not in grouped:
@@ -199,6 +239,13 @@ def profile(con, args, override=None):
     )
     response = dict(
         groups=groups,
+        integrity=dict(
+            traces=len(linked),
+            incomplete=incomplete,
+            unknown=unknown,
+            complete=len(linked) - incomplete - unknown,
+            losses=loss_snapshot(con, args),
+        ),
         truncated=truncated,
         axis="event" if event else "received",
         window=[rows[-1]["_axis_ms"], rows[0]["_axis_ms"]] if rows else [],
@@ -262,7 +309,5 @@ def profile(con, args, override=None):
                 key=lambda p: p["t"],
             )
             response["lines"][k] = [[p["t"], p["v"]] for p in compact(pts)]
-    response.update(
-        group=focus["id"], metric=mid, points=compact(points), tail=tail, normal=normal
-    )
+    response.update(group=focus["id"], metric=mid, points=compact(points), tail=tail, normal=normal)
     return response

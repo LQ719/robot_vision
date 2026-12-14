@@ -9,7 +9,7 @@
 #include "robotscope/collectors.hpp"
 
 namespace scope {
-Json NetworkCollector::sample(int64_t now, Json& events) {
+Json NetworkCollector::sample(int64_t now, Json& events, bool socket_scan) {
   std::map<std::string, Json> ips;
   ifaddrs* raw = nullptr;
   bool have_ips = getifaddrs(&raw) == 0;
@@ -72,22 +72,29 @@ Json NetworkCollector::sample(int64_t now, Json& events) {
   }
   previous_.swap(next);
   previous_ms_ = now;
-  for (const char* protocol : {"tcp", "tcp6", "udp", "udp6"}) {
-    std::ifstream table(fs::path("/proc/net") / protocol);
-    if (!table) {
-      sockets[protocol] = nullptr;
-      continue;
+  if (socket_scan) {
+    for (const char* protocol : {"tcp", "tcp6", "udp", "udp6"}) {
+      std::ifstream table(fs::path("/proc/net") / protocol);
+      if (!table) {
+        sockets[protocol] = nullptr;
+        continue;
+      }
+      std::getline(table, line);
+      std::map<std::string, int> counts;
+      int rows = 0;
+      while (rows < 8192 && std::getline(table, line)) {
+        std::string slot, local, remote, state;
+        if (std::istringstream(line) >> slot >> local >> remote >> state) ++counts[state];
+        ++rows;
+      }
+      sockets[protocol] = {{"states_hex", counts}, {"truncated", rows == 8192}};
     }
-    std::getline(table, line);
-    std::map<std::string, int> counts;
-    int rows = 0;
-    while (rows < 8192 && std::getline(table, line)) {
-      std::string slot, local, remote, state;
-      if (std::istringstream(line) >> slot >> local >> remote >> state) ++counts[state];
-      ++rows;
-    }
-    sockets[protocol] = {{"states_hex", counts}, {"truncated", rows == 8192}};
+    sockets_ = std::move(sockets);
+    sockets_at_ = now;
   }
-  return {{"interfaces", links}, {"sockets", sockets}};
+  return {{"interfaces", std::move(links)},
+          {"sockets", sockets_},
+          {"sample_mono_ms", now},
+          {"sockets_mono_ms", sockets_at_ ? Json(sockets_at_) : Json(nullptr)}};
 }
 }  // namespace scope

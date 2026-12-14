@@ -1,0 +1,12 @@
+{
+  "graph_seconds": 15, "snapshot_ms": 1000, "selected_graph": true,
+  "allow": ["/vision/status", "/vision/performance", "/exploration/status", "/robot_vision/results", "/exploration/semantic_detections"],
+  "deny": ["/imu", "/scan", "/tf", "/odom"],
+  "topics": {
+    "/vision/status": {"essential": true, "depth": 2},
+    "/vision/performance": {"essential": true, "depth": 2},
+    "/exploration/status": {"essential": true, "depth": 2},
+    "/exploration/semantic_detections": {"essential": true, "depth": 2},
+    "/robot_vision/results": {"essential": true, "depth": 2, "reliability": "best_effort"}
+  }
+}
