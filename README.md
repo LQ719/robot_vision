@@ -108,6 +108,8 @@ source /opt/ros/humble/setup.bash
 export ROS_DOMAIN_ID=20
 export ROS_LOCALHOST_ONLY=0
 export RMW_IMPLEMENTATION=rmw_fastrtps_cpp
+ros2 service call /exploration/start \
+  std_srvs/srv/Trigger '{}'
 ```
 
 最后更新图像，wsl终端
