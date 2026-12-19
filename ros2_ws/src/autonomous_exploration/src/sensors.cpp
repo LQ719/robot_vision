@@ -18,6 +18,18 @@ std::optional<Pose> poseAt(const std::deque<TimedPose>& history, double stamp, d
   return interpolate(before->pose, after->pose, (stamp - before->stamp) / gap);
 }
 
+std::optional<double> travelAt(const std::deque<TimedPose>& history, double t, double max_gap) {
+  auto next = std::lower_bound(history.begin(), history.end(), t,
+                                [](const TimedPose& s, double at) { return s.stamp < at; });
+  if (next == history.end()) return {};
+  if (next->stamp == t) return next->travel;
+  if (next == history.begin()) return {};
+  const auto& prev = *std::prev(next);
+  const double dt = next->stamp - prev.stamp;
+  if (dt <= 0 || dt > max_gap) return {};
+  return prev.travel + (next->travel - prev.travel) * ((t - prev.stamp) / dt);
+}
+
 // 把驱动的量程上限、无穷、过近及无效读数映射成不同回波语义，供投图和近障保护分别使用。
 Reading decodeRange(double raw, double sensor_min, double sensor_max, const Config& cfg) {
   const double limit = std::min(sensor_max, cfg.lidar_max_range);

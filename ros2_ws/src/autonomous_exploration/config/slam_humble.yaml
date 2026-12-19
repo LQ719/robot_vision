@@ -1,0 +1,50 @@
+# ROS 2 Humble 2.6.10，async_slam_toolbox_node，Fortress 360 束 / 10 Hz
+slam_toolbox:
+  ros__parameters:
+    use_sim_time: true
+    mode: mapping
+    map_frame: map
+    odom_frame: odom
+    base_frame: base_link
+    scan_topic: /scan
+    map_name: /map
+    solver_plugin: solver_plugins::CeresSolver
+    ceres_linear_solver: SPARSE_NORMAL_CHOLESKY
+    ceres_preconditioner: SCHUR_JACOBI
+    ceres_trust_strategy: LEVENBERG_MARQUARDT
+    ceres_loss_function: None
+    resolution: 0.05
+    min_laser_range: 0.12
+    max_laser_range: 8.0
+    use_scan_matching: true
+    use_scan_barycenter: true
+    do_loop_closing: true
+    use_map_saver: true
+    enable_interactive_mode: false
+    stack_size_to_use: 40000000  # 入口进程在建节点前读取，无法通过参数服务回读
+    throttle_scans: 1
+    scan_queue_size: 2
+    transform_publish_period: 0.04
+    transform_timeout: 0.16
+    tf_buffer_duration: 10.0
+    map_update_interval: 1.0
+    # Humble 的外层距离门限也会丢掉纯旋转扫描。仅按时间限频，维持静止定位心跳。
+    minimum_travel_distance: 0.0
+    minimum_travel_heading: 0.08
+    minimum_time_interval: 0.4
+    scan_buffer_size: 10
+    scan_buffer_maximum_scan_distance: 8.0
+    link_scan_maximum_distance: 1.0
+    link_match_minimum_response_fine: 0.1
+    loop_search_maximum_distance: 1.5
+    loop_search_space_dimension: 2.0
+    loop_search_space_resolution: 0.05
+    loop_match_minimum_chain_size: 10
+    loop_match_maximum_variance_coarse: 3.0
+    loop_match_minimum_response_coarse: 0.50
+    loop_match_minimum_response_fine: 0.60
+    coarse_search_angle_offset: 0.175
+    coarse_angle_resolution: 0.01745
+    fine_search_angle_offset: 0.001745
+    min_pass_through: 2
+    occupancy_threshold: 0.1

@@ -6,16 +6,25 @@
 namespace ae {
 // 把车体外接圆和安全余量换算成栅格偏移核，后续可快速判断某个格心能否容纳整车。
 Grid::Grid(const Config& cfg, Footprint body, Point first)
-    : cfg_(cfg), body_(body), size_(cfg.map_cells) {
+    : Grid(cfg, body, cfg.map_cells, cfg.map_cells, cfg.map_resolution) {
+  const double r = resolution();
+  if ((body.radius + cfg.safety_margin) * 4 > width() * r)
+    throw std::invalid_argument("足迹超出地图适用范围");
+  origin_ = {std::floor(first.x / r) * r - width() * r / 2,
+             std::floor(first.y / r) * r - height() * r / 2};
+  votes_.assign(count(), 0);
+}
+
+Grid::Grid(const Config& cfg, Footprint body, int w, int h, double r)
+    : cfg_(cfg), body_(body), width_(w), height_(h) {
   cfg_.validate();
   body_.validate();
-  const double r = resolution(), radius = body.radius + cfg.safety_margin;
-  if (radius / r > 100 || radius * 4 > size() * r)
-    throw std::invalid_argument("足迹超出地图适用范围");
-  origin_ = {std::floor(first.x / r) * r - size() * r / 2,
-             std::floor(first.y / r) * r - size() * r / 2};
+  const double radius = body.radius + cfg.safety_margin;
+  if (!std::isfinite(r) || r < .00999999 || r > .5 || radius / r > 100 ||
+      w < 1 || h < 1 || w > cfg.map_max_cells || h > cfg.map_max_cells)
+    throw std::invalid_argument("地图尺寸、分辨率或足迹超出适用范围");
+  cfg_.map_resolution = r;
   odds_.assign(count(), 0);
-  votes_.assign(count(), 0);
   free_cover_.assign(count(), 0);
   const int n = static_cast<int>(std::ceil(radius / r + 0.5));
   for (int y = -n; y <= n; ++y)
@@ -27,7 +36,7 @@ Grid::Grid(const Config& cfg, Footprint body, Point first)
 }
 // 先覆盖这次扫描需要的范围再投射，扩图时同时平移旧数据的索引，使同一世界坐标仍对应原证据。
 void Grid::expandFor(const Scan& scan) {
-  int min_x = 0, min_y = 0, max_x = size() - 1, max_y = size() - 1;
+  int min_x = 0, min_y = 0, max_x = width() - 1, max_y = height() - 1;
   for (const auto& ray : scan.rays) {
     if (ray.echo == Echo::Invalid)
       continue;
@@ -42,24 +51,24 @@ void Grid::expandFor(const Scan& scan) {
     }
   }
   const int required = std::max(max_x - min_x + 1, max_y - min_y + 1);
-  if (required <= size())
+  if (required <= width())
     return;
-  int next_size = size();
+  int next_size = width();
   while (next_size < required && next_size < cfg_.map_max_cells)
     next_size = std::min(cfg_.map_max_cells, next_size * 2);
-  if (next_size == size())
+  if (next_size == width())
     return;
 
   // 保留旧地图的所有世界坐标，优先让本帧两端全部进入新地图。
   // 达到上限时仍保留旧图，实际出界由 cast() 设置截断标记。
-  const int added = next_size - size();
+  const int added = next_size - width();
   auto offset = [&](int low, int high) {
     const int lower = std::max(0, -low);
     const int upper = std::min(added, next_size - 1 - high);
     return lower <= upper ? std::clamp(added / 2, lower, upper) : std::clamp(added / 2, 0, added);
   };
   const int shift_x = offset(min_x, max_x), shift_y = offset(min_y, max_y);
-  const int old_size = size();
+  const int old_size = width();
   const std::size_t new_count = static_cast<std::size_t>(next_size) * next_size;
   std::vector<std::int8_t> odds(new_count, 0), votes(new_count, 0);
   std::vector<int> coverage(new_count, 0);
@@ -80,14 +89,24 @@ void Grid::expandFor(const Scan& scan) {
   }
   origin_.x -= shift_x * resolution();
   origin_.y -= shift_y * resolution();
-  size_ = next_size;
+  width_ = height_ = next_size;
   odds_.swap(odds);
   votes_.swap(votes);
   free_cover_.swap(coverage);
   ++revision_;
 }
 // 原点是地图边界。向下取整后，负方向和正方向的点都按所在格归类。
-Cell Grid::cell(Point p) const {
+Point Grid::local(Point p) const {
+  if (yaw_ == 0) return p;
+  return transform({origin_, -yaw_}, {p.x - origin_.x, p.y - origin_.y});
+}
+Cell Grid::cell(Point p) const { return localCell(local(p)); }
+Point Grid::point(Cell c) const {
+  const auto p = localPoint(c);
+  if (yaw_ == 0) return p;
+  return transform({origin_, yaw_}, {p.x - origin_.x, p.y - origin_.y});
+}
+Cell Grid::localCell(Point p) const {
   if (!std::isfinite(p.x) || !std::isfinite(p.y))
     return {-1, -1};
   auto axis = [this](double d) {
@@ -95,7 +114,7 @@ Cell Grid::cell(Point p) const {
   };
   return {axis(p.x - origin_.x), axis(p.y - origin_.y)};
 }
-Point Grid::point(Cell c) const {
+Point Grid::localPoint(Cell c) const {
   return {origin_.x + (c.x + 0.5) * resolution(), origin_.y + (c.y + 0.5) * resolution()};
 }
 Space Grid::classify(int v) const {
@@ -114,15 +133,16 @@ bool Grid::comfortable(Cell c) const {
 }
 // 当前位姿可落在格子任意位置，用圆与邻近完整方格的距离核查实际足迹。
 bool Grid::clearFootprint(Point p) const {
+  p = local(p);
   const double radius = body_.radius + cfg_.safety_margin, r = resolution();
-  const Cell lo = cell({p.x - radius, p.y - radius}), hi = cell({p.x + radius, p.y + radius});
+  const Cell lo = localCell({p.x - radius, p.y - radius}), hi = localCell({p.x + radius, p.y + radius});
   if (!contains(lo) || !contains(hi))
     return false;
   for (int y = lo.y; y <= hi.y; ++y)
     for (int x = lo.x; x <= hi.x; ++x) {
       if (at({x, y}) == Space::Free)
         continue;
-      Point center = point({x, y});
+      Point center = localPoint({x, y});
       const double dx = std::max(0., std::abs(center.x - p.x) - r / 2);
       const double dy = std::max(0., std::abs(center.y - p.y) - r / 2);
       if (dx * dx + dy * dy <= radius * radius)
@@ -132,12 +152,14 @@ bool Grid::clearFootprint(Point p) const {
 }
 // 将沿线运动视为圆盘扫过一段线段，核查包围框内每个未知或占据方格。
 bool Grid::clearSegment(Point from, Point to, double extra_radius) const {
+  from = local(from);
+  to = local(to);
   if (!std::isfinite(from.x) || !std::isfinite(from.y) || !std::isfinite(to.x) ||
       !std::isfinite(to.y) || !std::isfinite(extra_radius) || extra_radius < 0)
     return false;
   const double radius = body_.radius + cfg_.safety_margin + extra_radius, r = resolution();
-  const Cell lo = cell({std::min(from.x, to.x) - radius, std::min(from.y, to.y) - radius});
-  const Cell hi = cell({std::max(from.x, to.x) + radius, std::max(from.y, to.y) + radius});
+  const Cell lo = localCell({std::min(from.x, to.x) - radius, std::min(from.y, to.y) - radius});
+  const Cell hi = localCell({std::max(from.x, to.x) + radius, std::max(from.y, to.y) + radius});
   if (!contains(lo) || !contains(hi))
     return false;
   const double vx = to.x - from.x, vy = to.y - from.y, length2 = vx * vx + vy * vy;
@@ -152,7 +174,7 @@ bool Grid::clearSegment(Point from, Point to, double extra_radius) const {
     for (int x = lo.x; x <= hi.x; ++x) {
       if (at({x, y}) == Space::Free)
         continue;
-      const Point c = point({x, y});
+      const Point c = localPoint({x, y});
       const double x0 = c.x - r / 2, x1 = c.x + r / 2, y0 = c.y - r / 2, y1 = c.y + r / 2;
       auto endpoint2 = [&](Point p) {
         const double dx = std::max({x0 - p.x, 0., p.x - x1});
@@ -183,6 +205,8 @@ bool Grid::clearSegment(Point from, Point to, double extra_radius) const {
   return true;
 }
 bool Grid::safeDeparture(Point from, Point to) const {
+  from = local(from);
+  to = local(to);
   // 只接到邻格。用覆盖两端圆盘的轴对齐包络检查整个短位移，
   // 在起点靠近格界而所属格心不安全时也能给出可验证的出发段。
   if (distance(from, to) > 2 * resolution())
@@ -190,14 +214,14 @@ bool Grid::safeDeparture(Point from, Point to) const {
   const double radius = body_.radius + cfg_.safety_margin, r = resolution();
   double x0 = std::min(from.x, to.x), x1 = std::max(from.x, to.x);
   double y0 = std::min(from.y, to.y), y1 = std::max(from.y, to.y);
-  Cell lo = cell({x0 - radius, y0 - radius}), hi = cell({x1 + radius, y1 + radius});
+  Cell lo = localCell({x0 - radius, y0 - radius}), hi = localCell({x1 + radius, y1 + radius});
   if (!contains(lo) || !contains(hi))
     return false;
   for (int y = lo.y; y <= hi.y; ++y)
     for (int x = lo.x; x <= hi.x; ++x) {
       if (at({x, y}) == Space::Free)
         continue;
-      Point c = point({x, y});
+      Point c = localPoint({x, y});
       double dx = std::max({x0 - c.x - r / 2, c.x - r / 2 - x1, 0.});
       double dy = std::max({y0 - c.y - r / 2, c.y - r / 2 - y1, 0.});
       if (dx * dx + dy * dy <= radius * radius)
@@ -221,7 +245,10 @@ bool Grid::seesUnknown(Point from, Cell unknown) const {
 // 按下一条横、纵格线的交点向前走。恰好穿过格角时，两侧格也会影响可视或可行判定。
 bool Grid::traceLine(Point from, Point to, bool inflated, bool allow_unknown_end) const {
   // 遍历线段实际穿过的格子。恰过格角时同时检查两个侧格，避免抄近路切墙角。
-  Cell a = cell(from), b = cell(to);
+  const auto world_from = from, world_to = to;
+  from = local(from);
+  to = local(to);
+  Cell a = localCell(from), b = localCell(to);
   const auto pass = [&](Cell c) {
     return inflated ? safe(c) : (at(c) == Space::Free || (allow_unknown_end && c == b));
   };
@@ -256,7 +283,7 @@ bool Grid::traceLine(Point from, Point to, bool inflated, bool allow_unknown_end
     if (!pass(a))
       return false;
   }
-  return !inflated || clearSegment(from, to);
+  return !inflated || clearSegment(world_from, world_to);
 }
 int Grid::unknownNear(Point center, double radius) const {
   const Cell c = cell(center);
@@ -369,10 +396,11 @@ static std::optional<Point> surfaceInterior(const Ray& before, const Ray& ray, c
 
 // 先汇总各束端点和相邻束之间的补充观测，再统一更新本帧触及的格子。
 void Grid::integrate(const Scan& scan) {
+  if (external()) throw std::logic_error("禁止对 SLAM 栅格进行射线积分");
   if (!scan.reliable)
     return;
   profile::Scope update("map_update");
-  update.add("width",size()); update.add("height",size());
+  update.add("width",width()); update.add("height",height());
   update.add("rays",scan.rays.size());
   last_scan_clipped_ = false;
   expandFor(scan);
@@ -429,17 +457,18 @@ void Grid::save(const std::filesystem::path& dir) const {
   std::ofstream image(dir / "map.pgm", std::ios::binary), yaml(dir / "map.yaml");
   image.exceptions(std::ios::badbit | std::ios::failbit);
   yaml.exceptions(std::ios::badbit | std::ios::failbit);
-  image << "P5\n" << size() << " " << size() << "\n255\n";
-  for (int y = size() - 1; y >= 0; --y)
-    for (int x = 0; x < size(); ++x) {
+  image << "P5\n" << width() << " " << height() << "\n255\n";
+  for (int y = height() - 1; y >= 0; --y)
+    for (int x = 0; x < width(); ++x) {
       const auto s = at({x, y});
       image.put(static_cast<char>(s == Space::Occupied ? 0 : (s == Space::Free ? 254 : 205)));
     }
   yaml << std::setprecision(16) << "image: map.pgm\nmode: trinary\nresolution: " << resolution()
        << "\norigin: [" << origin_.x << ", " << origin_.y
-       << ", 0]\nnegate: 0\noccupied_thresh: 0.65\nfree_thresh: 0.196\n";
+       << ", " << yaw_ << "]\nnegate: 0\noccupied_thresh: 0.65\nfree_thresh: 0.196\n";
   image.close();
   yaml.close();
+  if (external()) return;
   // 保存原始证据以支持断点恢复。PGM 只有三值分类，不能还原多帧融合权重。
   std::ofstream raw(dir / "map_odds.bin", std::ios::binary);
   raw.exceptions(std::ios::badbit | std::ios::failbit);

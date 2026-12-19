@@ -22,6 +22,8 @@ from rclpy.node import Node
 from rclpy.time import Time
 from sensor_msgs.msg import CameraInfo, CompressedImage, Image, LaserScan
 from std_msgs.msg import String
+from visualization_msgs.msg import MarkerArray
+from vision.slam_anchors import anchor_for, vertices
 from tf2_ros import Buffer, TransformException, TransformListener
 
 from vision.frame_trace import FrameTrace, publisher, quality
@@ -230,12 +232,22 @@ class SemanticCamera(Node):
             CameraInfo, cfg["info_topic"], lambda m: self.remember(self.infos, m), SENSOR_QOS
         )
         self.create_subscription(LaserScan, args.scan, lambda m: self.remember(self.scans, m), SENSOR_QOS)
-        self.create_subscription(Odometry, args.odom, self.odometry, SENSOR_QOS)
+        self.graphs = deque(maxlen=5)
+        if args.slam:
+            self.create_subscription(MarkerArray, "/slam_toolbox/graph_visualization", self.graph, 1)
+        else:
+            self.create_subscription(Odometry, args.odom, self.odometry, SENSOR_QOS)
         image_type = {"raw": Image, "compressed": CompressedImage}[cfg.get("camera_transport", "raw")]
         self.create_subscription(image_type, cfg["camera_topic"], self.image, SENSOR_QOS)
         self.create_subscription(String, "/exploration/semantic_mission", self.mission, SCENE_QOS)
         self.worker = threading.Thread(target=self.run, name="semantic-inference")
         self.worker.start()
+
+    def graph(self, msg):
+        if msg.markers:
+            graph = vertices(msg)
+            with self.lock:
+                self.graphs.append((stamp_ns(msg.markers[0].header), graph))
 
     def remember(self, history, msg):
         with self.lock:
@@ -276,6 +288,8 @@ class SemanticCamera(Node):
 
     # 优先按曝光时间从 TF 查询，不足时用带戳底盘位姿和传感器外参拼接。
     def transform(self, frame, header):
+        if stamp_ns(header) <= 0:
+            return None
         when = Time.from_msg(header.stamp)
 
         def lookup(buffer, target, source):
@@ -290,6 +304,8 @@ class SemanticCamera(Node):
             pass
         # 图像偶尔早于对应的桥接 TF 到达。可以使用导航节点自己的里程计插值，
         # 前提是曝光时刻前后都有位姿测量。
+        if frame == "map":
+            return None
         with self.lock:
             stamps = tuple(self.pose_stamps)
         ns = when.nanoseconds
@@ -500,6 +516,11 @@ class SemanticCamera(Node):
                         detections=found,
                         metrics=metrics,
                     )
+                    if args.slam:
+                        with self.lock:
+                            graph = next((g for t, g in reversed(self.graphs)
+                                          if 0 <= ns - t <= 2_000_000_000), None)
+                        frame["slam_anchors"] = anchor_for(origin, graph)
                     review = state.review_image(rgb, ns)
                     if review:
                         frame["raw_image"] = review
@@ -537,6 +558,7 @@ def main():
     parser.add_argument("--profile", required=True)
     parser.add_argument("--backend", choices=["npu", "cpu"], required=True)
     parser.add_argument("--scan", default="/scan")
+    parser.add_argument("--slam", action="store_true")
     parser.add_argument("--odom", default="/odom")
     parser.add_argument("--base", default="base_link")
     args, ros_args = parser.parse_known_args()

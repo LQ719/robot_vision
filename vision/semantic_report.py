@@ -18,6 +18,7 @@ from PIL import Image, ImageDraw, ImageFont
 
 from .semantic_fusion import fuse, stable_ids
 from .semantic_grid import from_snapshot
+from .slam_anchors import read_vertices, reproject
 from .settings import atomic_json
 
 NAMES = {
@@ -412,6 +413,8 @@ def export_report(snapshot, latest=False):
             os.replace(tmp / "first-lidar-scan.json", snapshot / "first-lidar-scan.json")
         z = scan["origin"][2] if scan else archived.get("laser_height_m")
         grid = from_snapshot(snapshot, load_yaml(snapshot / "map.yaml"), z) if z is not None else None
+        if summary.get("map_source") == "slam_toolbox":
+            reproject(frames, read_vertices(snapshot / "anchors.csv"))
         data = summarize(frames, segments, errors, summary, grid)
         registry = stable_ids(
             data["objects"],

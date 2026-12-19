@@ -161,13 +161,21 @@ void Explorer::recordTravel(bool force) {
   if (trajectory_.empty())
     return;
   const Point previous = trajectory_.back(), p = scan_.base.p;
-  const double d = distance(previous, p);
+  const double d = scan_.local ? scan_.local->distance - traveled_at_sample_ : distance(previous, p);
   if (d <= 1e-9 || (!force && d < cfg_.trajectory_spacing))
     return;
   const int pieces = std::max(1, static_cast<int>(std::ceil(2 * d / grid_->resolution())));
   for (int i = 0; i < pieces; ++i) {
     const double t = (i + .5) / pieces;
     noteVisited({previous.x + t * (p.x - previous.x), previous.y + t * (p.y - previous.y)}, d / pieces);
+  }
+  if (scan_.local) {
+    traveled_at_sample_ = scan_.local->distance;
+    if (active_path_ >= 0 && motion_ == Motion::Branch) {
+      auto& path = graph_.paths.at(active_path_);
+      path.length += d;
+      path.trajectory.push_back(p);
+    }
   }
   stats_.distance += d;
   switch (phase_) {
@@ -199,23 +207,44 @@ void Explorer::ingest(const Scan& scan) {
   if (!scan.reliable || clock_invalid_ || terminal(state_) || scan.stamp <= 0 ||
       (grid_ && scan.stamp <= scan_.stamp))
     return;
+  if (cfg_.use_slam) {
+    if (!grid_ || !grid_->external() || !scan.local || !std::isfinite(scan.local->distance) ||
+        (scan_.local && scan.local->distance < scan_.local->distance))
+      return;
+    if (scan_.local && (corrected(scan_, scan, cfg_) ||
+        (reference_scan_ && corrected(*reference_scan_, scan, cfg_)))) {
+      correction_stamp_ = scan.stamp;
+      invalidateRoute(true);
+      reference_scan_.reset();
+    }
+    if (!reference_scan_) {
+      reference_scan_ = Scan{};
+      reference_scan_->local = scan.local;
+      reference_scan_->base = scan.base;
+    }
+  } else {
+    if (!grid_) grid_ = std::make_shared<Grid>(cfg_, body_, scan.base.p);
+    grid_->integrate(scan);
+  }
   scan_ = scan;
-  if (!grid_)
-    grid_ = std::make_unique<Grid>(cfg_, body_, scan.base.p);
-  grid_->integrate(scan);
+  if (correction_stamp_ > 0 && grid_->stamp() >= correction_stamp_ &&
+      scan.stamp > std::max(correction_stamp_, grid_->stamp()) && grid_->clearFootprint(scan.base.p))
+    correction_stamp_ = 0;
   if (state_ == State::Initializing)
     transition(State::Idle);
   if (state_ == State::Idle || state_ == State::Paused || state_ == State::EmergencyStop)
     return;
+  if (awaitingCorrection()) return;
+  if (scan_.local && scan_.local->distance >= arrival_min_travel_) arrival_min_travel_ = 0;
   recordTravel();
   max_known_on_goal_ = std::max(max_known_on_goal_, grid_->known());
-  if (active_path_ >= 0 && (motion_ == Motion::Branch || motion_ == Motion::Frontier))
+  if (!cfg_.use_slam && active_path_ >= 0 && (motion_ == Motion::Branch || motion_ == Motion::Frontier))
     graph_.record(active_path_, scan.base.p, cfg_.trajectory_spacing);
 }
 
 // 接管前验证扫描与起点足迹，并保存当下位姿供返航核对。
 bool Explorer::start(double now, std::string& reason) {
-  if (state_ != State::Idle || !grid_ || clock_invalid_) {
+  if (state_ != State::Idle || !grid_ || clock_invalid_ || awaitingCorrection()) {
     reason = "等待同一时段的有效地图与定位";
     return false;
   }
@@ -228,6 +257,10 @@ bool Explorer::start(double now, std::string& reason) {
     return false;
   }
   home_pose_ = scan_.base;
+  if (scan_.local) {
+    traveled_at_sample_ = scan_.local->distance;
+    home_signature_ = signature(scan_, *grid_, cfg_);
+  }
   wall_start_ = std::chrono::steady_clock::now();
   cpu_start_ = std::clock();
   transition(State::FindingNode);
@@ -257,6 +290,10 @@ bool Explorer::pause(std::string& why) {
 
 // 恢复时要补偿暂停占用的计时，再按中断前的运动目的恢复引导或规划。
 bool Explorer::resume(std::string& why) {
+  if (awaitingCorrection() || (cfg_.use_slam && (!grid_ || !grid_->clearFootprint(scan_.base.p)))) {
+    why = "SLAM 校正尚未通过地图和足迹复核";
+    return false;
+  }
   if (clock_invalid_) {
     why = "仿真时钟已回退，需要停止旧任务并重新启动";
     return false;
@@ -378,6 +415,7 @@ void Explorer::dispatch(Point goal, Motion purpose, double now) {
   recordTravel(true);  // 在任务用途变化处截断轨迹，避免把回程计入探索距离。
   if (motion_ != purpose || distance(target_, goal) > 1e-9 || !goal_serial_) {
     ++goal_serial_;
+    arrival_min_travel_ = 0;
     repeated_goal_distance_ = 0;
     known_at_departure_ = max_known_on_goal_ = grid_->known();
     reobservation_attempts_ = 0;
@@ -433,7 +471,7 @@ void Explorer::planTick(double now) {
   stats_.last_plan_ms = std::chrono::duration<double, std::milli>(plan_end - plan_start).count();
   if (planning.id) {
     planning.add("success",!route_.empty());
-    planning.add("width",grid_->size()); planning.add("height",grid_->size());
+    planning.add("width",grid_->width()); planning.add("height",grid_->height());
     planning.add("retries",plan_attempts_-1);
     double length=0;
     for (size_t i=1;i<route_.size();++i) length+=distance(route_[i-1],route_[i]);
@@ -543,8 +581,10 @@ void Explorer::motionTick(double now) {
                                         : std::nullopt;
   const bool at_position = distance(scan_.base.p, target_) <= cfg_.goal_position_tolerance;
   const double yaw_error = yaw ? std::abs(wrap(*yaw - scan_.base.yaw)) : 0;
+  // 先在校正后仍有余量的位置停靠，最终复核保持原始安全容差。
+  const double settle_yaw = cfg_.goal_yaw_tolerance * (cfg_.use_slam ? .75 : 1.);
   if ((returning() || motion_ == Motion::Home) && at_position && grid_->clearFootprint(scan_.base.p)) {
-    if (!yaw || yaw_error <= cfg_.goal_yaw_tolerance) {
+    if (!yaw || yaw_error <= settle_yaw) {
       reached(now);
       return;
     }
@@ -588,7 +628,7 @@ void Explorer::motionTick(double now) {
                           reobserving_ ? std::nullopt : yaw);
   guidance_.tolerance = tracking.goal_position_tolerance;
   if (guidance_.active && at_position && grid_->clearFootprint(scan_.base.p) &&
-      yaw_error <= cfg_.goal_yaw_tolerance) {
+      yaw_error <= settle_yaw) {
     reached(now);
     return;
   }
@@ -633,6 +673,13 @@ void Explorer::finishHome() {
   if (distance(scan_.base.p, home.p) > cfg_.goal_position_tolerance ||
       (cfg_.require_home_yaw && std::abs(wrap(scan_.base.yaw - home.yaw)) > cfg_.goal_yaw_tolerance) ||
       !grid_->clearFootprint(scan_.base.p)) {
+    if (cfg_.use_slam && final_home_check_ && grid_->clearFootprint(scan_.base.p) &&
+        grid_->clearFootprint(home.p) && plan_attempts_ < cfg_.max_path_retry) {
+      motion_ = Motion::Home;
+      target_ = home.p;
+      retryRoute(last_tick_, "停靠后 SLAM 位姿超出返航容差，重新规划并复核");
+      return;
+    }
     finish(State::Error, "返航停靠复核时位姿或安全足迹失效");
     return;
   }
@@ -642,6 +689,7 @@ void Explorer::finishHome() {
 }
 // 运动目的决定到达后的动作。只有已确认的父节点回溯才消耗对应栈帧。
 void Explorer::reached(double now) {
+  if (cfg_.use_slam && !checkArrival()) return;
   if ((returning() || motion_ == Motion::Home) &&
       (distance(scan_.base.p, target_) > cfg_.goal_position_tolerance ||
        !grid_->clearFootprint(scan_.base.p) ||
@@ -843,6 +891,7 @@ int Explorer::matchObservation(const Signature& feature) {
 void Explorer::matchNode(double now) {
   if (scan_.stamp <= arrival_stamp_)
     return;  // 等到停靠后的扫描，再比较特征。
+  if (cfg_.use_slam) recordTravel(true);
   const Signature f = signature(scan_, *grid_, cfg_);
   const int parent = current();
   const bool frontier_transfer = motion_ == Motion::Frontier && active_path_ < 0;
@@ -919,7 +968,11 @@ void Explorer::matchNode(double now) {
     for (std::size_t i = frontier_trace_begin_; i < trajectory_.size(); ++i)
       graph_.record(active_path_, trajectory_[i], cfg_.trajectory_spacing);
   }
-  graph_.record(active_path_, scan_.base.p, 0);
+  if (!cfg_.use_slam) {
+    graph_.record(active_path_, scan_.base.p, 0);
+  } else if (frontier_transfer) {
+    graph_.paths.at(active_path_).length = stats_.frontier_distance - frontier_distance_begin_;
+  }
   inspecting_ = id;
   if (frontier_transfer) {
     // 发起全局补查时上一棵 DFS 树已经回到其根。到达视点后终结已遍历的单帧，
@@ -941,6 +994,7 @@ void Explorer::matchNode(double now) {
 
 void Explorer::visitFrontier(Point view, double now) {
   ++stats_.frontier_visits;
+  frontier_distance_begin_ = stats_.frontier_distance;
   frontier_trace_begin_ = trajectory_.empty() ? 0 : trajectory_.size() - 1;
   dispatch(view, Motion::Frontier, now);
 }
@@ -949,6 +1003,8 @@ void Explorer::visitFrontier(Point view, double now) {
 void Explorer::checkFrontiers(double now) {
   if (scan_.stamp <= frontier_check_stamp_)
     return;
+  if (cfg_.use_slam && checked_revision_ == grid_->revision()) return;
+  checked_revision_ = grid_->revision();
   frontier_check_stamp_ = scan_.stamp;
   auto costs = travelCosts(*grid_, scan_.base.p);
   std::vector<Point> tried;
@@ -1060,6 +1116,7 @@ void Explorer::checkFrontiers(double now) {
 void Explorer::tick(double now) {
   if (!grid_ || terminal(state_) || state_ == State::Idle || state_ == State::Initializing)
     return;
+  if (awaitingCorrection() || (cfg_.use_slam && scan_.stamp <= verify_after_)) return;
   if (now < last_tick_) {
     clockReset();
     return;

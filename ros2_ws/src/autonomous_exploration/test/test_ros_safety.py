@@ -80,11 +80,13 @@ class RosSafety(unittest.TestCase):
         self.bridge.create_timer(.025, self.sensors)
         self.log = tempfile.TemporaryFile(mode="w+")
         self.semantics = self._testMethodName != "test_completed_snapshot"
-        self.proc = subprocess.Popen([BINARY, "--ros-args", "--params-file", PARAMS,
-                                      "-p", "room_semantics:=" + str(self.semantics).lower(),
-                                      "-p", "map_cells:=128", "-p", "save_directory:=" + self.temp.name,
-                                      *getattr(self, "extra_node_args", ())],
-                                     stdout=self.log, stderr=subprocess.STDOUT)
+        command = [BINARY, "--ros-args", "--params-file", PARAMS,
+                   "-p", "room_semantics:=" + str(self.semantics).lower(),
+                   "-p", "map_cells:=128", "-p", "save_directory:=" + self.temp.name,
+                   *getattr(self, "extra_node_args", ())]
+        if hasattr(self, "launch_command"):
+            command = self.launch_command(command)
+        self.proc = subprocess.Popen(command, stdout=self.log, stderr=subprocess.STDOUT)
         self.addCleanup(self.shutdown)
 
     def shutdown(self):

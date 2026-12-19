@@ -75,7 +75,7 @@ struct BrakingEvent {
   std::string reason;
 };
 
-// 单写者状态机。ingest 输入同一里程计坐标系下、已按采集时刻变换的扫描。
+// 单写者状态机。ingest 输入同一规划坐标系下、已按采集时刻变换的扫描。
 // tick 只推进一个决策或导航步骤。图、栈、规划结果由同一个工作线程管理。
 // 核心状态机持有地图、拓扑和路线。ROS 层送入扫描，并定时取出跟踪引导。
 struct StateChange {
@@ -83,11 +83,17 @@ struct StateChange {
   int64_t monotonic_ns;
   State from, to;
 };
+using Anchors = std::map<int, Point>;  // Humble graph_visualization 的 Karto 顶点 ID
 class Explorer {
  public:
   Explorer(Config, Footprint);
   static std::unique_ptr<Explorer> recover(Config, Footprint, const std::filesystem::path&,
-                                           const Scan& current, double now);
+                                           const Scan& current, double now,
+                                           std::shared_ptr<Grid> live = {}, const Anchors& anchors = {});
+  void setSlamMap(std::shared_ptr<Grid>, const Anchors&);
+  bool awaitingCorrection() const { return correction_stamp_ > 0; }
+  const Anchors& anchors() const { return anchors_; }
+  std::uint64_t corrections() const { return corrections_; }
   void ingest(const Scan&);
   void observeTableCentres(std::vector<Point> centres) { visual_surfaces_ = std::move(centres); }
   bool start(double now, std::string& reason);
@@ -98,6 +104,12 @@ class Explorer {
   void requestSafetyReplan(const BrakingEvent&);
   void clockReset();
   void tick(double now);
+  Explorer snapshot() const {
+    Explorer result(*this);
+    // SLAM 地图发布后不再写入。旧模式需要复制下一帧会修改的证据。
+    if (grid_ && !grid_->external()) result.grid_ = std::make_shared<Grid>(*grid_);
+    return result;
+  }
   void save(const std::filesystem::path&) const;
   State state() const { return state_; }
   const std::string& reason() const { return reason_; }
@@ -171,7 +183,16 @@ class Explorer {
 
   Config cfg_;
   Footprint body_;
-  std::unique_ptr<Grid> grid_;
+  void invalidateRoute(bool correction);
+  bool checkArrival();
+  std::shared_ptr<Grid> grid_;
+  Anchors anchors_;
+  // 每次接收图时的最大 Karto ID，限定历史观测可用的顶点区间。
+  std::map<double, int> anchor_epochs_;
+  std::optional<Signature> home_signature_;
+  std::optional<Scan> reference_scan_;
+  double frontier_distance_begin_{}, traveled_at_sample_{}, correction_stamp_{}, verify_after_{}, arrival_min_travel_{};
+  std::uint64_t corrections_{}, checked_revision_{};
   Scan scan_;
   Topology graph_;
   std::vector<Frontier> fronts_;

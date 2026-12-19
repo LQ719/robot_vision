@@ -39,7 +39,8 @@ void ExplorationNode::processScan() {
     RCLCPP_WARN_THROTTLE(get_logger(), *get_clock(), 3000, "%s", why.c_str());
   };
   // 先验证整圈覆盖、角分辨率和量程。字段彼此矛盾时无法可靠解释某一束的方向。
-  if (n < 32 || n > 20000 || !std::isfinite(step) || std::abs(step) < 1e-6 ||
+  if (msg->header.stamp.sec < 0 || msg->header.stamp.nanosec >= 1000000000u ||
+      n < 32 || n > 20000 || !std::isfinite(step) || std::abs(step) < 1e-6 ||
       !std::isfinite(msg->angle_min) || !std::isfinite(msg->angle_max) ||
       std::abs(msg->angle_min + (n - 1) * step - msg->angle_max) > std::abs(step) * 1.1 ||
       std::abs(span - 2 * pi) > cfg_.max_blind_angle || !std::isfinite(msg->range_min) ||
@@ -66,6 +67,7 @@ void ExplorationNode::processScan() {
     }
     // 首束和末束各需要一个能由历史插值得到的位姿，缺少后端样本时等下一次回调。
     std::optional<Pose> first, last;
+    std::optional<LocalMotion> local;
     {
       std::lock_guard<std::mutex> lock(sensor_mutex_);
       if (live_scan_ && t0.seconds() <= live_scan_->stamp) {
@@ -74,9 +76,30 @@ void ExplorationNode::processScan() {
       }
       first = poseAt(odometry_, t0.seconds(), cfg_.odom_timeout);
       last = poseAt(odometry_, t1.seconds(), cfg_.odom_timeout);
+      if (cfg_.use_slam && first && last) {
+        const double tm = (t0.seconds() + t1.seconds()) / 2;
+        const auto travel = travelAt(odometry_, tm, cfg_.odom_timeout);
+        if (!travel) return;
+        local = LocalMotion{interpolate(*first,*last,.5), *travel};
+      }
     }
     if (!first || !last)
       return;
+    if (cfg_.use_slam) {
+      // 必须在光束实际采集时间获得完整 TF 链，拒绝把零时间当成替代值。
+      auto at = [&](const rclcpp::Time& t, Pose odom) {
+        auto read = [&](const std::string& frame) {
+          auto tf = tf_->lookupTransform(frame, base_frame_, t).transform;
+          return Pose{{tf.translation.x,tf.translation.y},tf2::getYaw(tf.rotation)};
+        };
+        const auto wheel = read(odom_frame_);
+        if (distance(wheel.p,odom.p) > .05 || std::abs(wrap(wheel.yaw-odom.yaw)) > .08)
+          throw tf2::TransformException("odom TF 与里程计不一致");
+        return read(fixed_frame_);
+      };
+      first = at(t0,*first);
+      last = t1 == t0 ? *first : at(t1,*last);
+    }
     // 当前定位源提供位姿，TF2 取传感器安装变换。每帧两端分别取样，
     // 在其间插值，既支持固定雷达，也能保留安装姿态的三维投影。
     auto laserPose = [&](Pose base, const rclcpp::Time& t) {
@@ -96,6 +119,7 @@ void ExplorationNode::processScan() {
       return result;
     };
     Scan scan;
+    scan.local = local;
     scan.base = interpolate(*first, *last, .5);
     // base 是首末位姿的中点，因此其时间戳也必须对应扫描中点。
     scan.stamp = (t0.seconds() + t1.seconds()) / 2;
@@ -147,6 +171,10 @@ void ExplorationNode::processScan() {
       if (epoch != epoch_)
         return;
       pop();
+      if (cfg_.use_slam && live_scan_ && corrected(*live_scan_, scan, cfg_)) {
+        jump_stamp_ = scan.stamp;
+        correction_pending_ = true;
+      }
       live_scan_ = scan;
       if (features) decision_scan_ = std::move(features);
       pending_core_scan_ = std::move(scan);
@@ -156,8 +184,7 @@ void ExplorationNode::processScan() {
   } catch (const tf2::ExtrapolationException& e) {
     RCLCPP_DEBUG_THROTTLE(get_logger(), *get_clock(), 2000, "等待安装变换与扫描时间对齐: %s", e.what());
   } catch (const tf2::TransformException& e) {
-    reject(std::string("激光安装 TF 不可用: ") + e.what());
-    // 桥接的 TF 可能比扫描晚到；保留最新扫描等待同一时间戳的 TF，旧扫描不会用于建图。
+    reject(std::string("采样时刻的定位或雷达 TF 不可用: ") + e.what());
     RCLCPP_DEBUG_THROTTLE(get_logger(), *get_clock(), 2000, "等待扫描时间的 TF: %s", e.what());
   }
 }

@@ -8,8 +8,10 @@ namespace ae {
 struct TimedPose {
   double stamp;
   Pose pose;
+  double travel{};
 };
 std::optional<Pose> poseAt(const std::deque<TimedPose>& history, double stamp, double max_gap);
+std::optional<double> travelAt(const std::deque<TimedPose>& history, double stamp, double max_gap);
 struct Reading {
   Echo echo;
   double range;

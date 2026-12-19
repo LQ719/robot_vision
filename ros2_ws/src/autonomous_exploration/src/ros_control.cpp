@@ -18,12 +18,12 @@ double age(std::chrono::steady_clock::time_point point) {
   return std::chrono::duration<double>(std::chrono::steady_clock::now() - point).count();
 }
 
-void renderTrajectory(const std::filesystem::path& dir) {
+void runExporter(const std::filesystem::path& dir, std::string action = "--latest") {
+  const bool render = action == "--latest";
   auto script = ament_index_cpp::get_package_prefix("autonomous_exploration") +
-                "/lib/autonomous_exploration/render_trajectory.py";
-  auto snapshot = dir.string();
-  char latest[] = "--latest";
-  char* args[] = {script.data(), snapshot.data(), latest, nullptr};
+                "/lib/autonomous_exploration/" + (render ? "render_trajectory.py" : "slam_snapshot.py");
+  auto snapshot = std::filesystem::absolute(dir).string();
+  char* args[] = {script.data(), snapshot.data(), action.data(), nullptr};
   // 将 PNG 导出子进程放进独立进程组，终端发送 Ctrl+C 时仍能完成正在写入的图片。
   posix_spawnattr_t attr;
   int error = posix_spawnattr_init(&attr);
@@ -42,7 +42,8 @@ void renderTrajectory(const std::filesystem::path& dir) {
       throw std::system_error(errno, std::generic_category(), "等待轨迹图导出");
   }
   if (!WIFEXITED(status) || WEXITSTATUS(status) != 0)
-    throw std::runtime_error("轨迹图导出失败，可在已保存的目录重新运行 render_trajectory.py");
+    throw std::runtime_error(render ? "轨迹图导出失败，可重新运行 render_trajectory.py" :
+                             "SLAM 位姿图操作失败 " + action);
 }
 }  // namespace
 // 用任务 ID、起始时间与工作目录把异步相机和统计节点关联到同一次探索。
@@ -122,10 +123,22 @@ bool ExplorationNode::inputReady(std::string& why) {
     details << "里程计缺失、超时或坐标系不符 (valid=" << odom_valid_ << ", wall_age_s="
             << age(odom_wall_) << ", sensor_age_s=" << sim - odom_stamp_ << ")";
     why = details.str();
-  } else if (!live_scan_ || age(scan_arrival_) > cfg_.scan_timeout ||
-           age(scan_tf_wall_) > cfg_.scan_timeout || sim - live_scan_->stamp > cfg_.scan_timeout ||
-           live_scan_->stamp - sim > cfg_.scan_timeout)
-    why = "激光或扫描时刻的 TF 缺失或超时";
+  } else if (age(scan_arrival_) > cfg_.scan_timeout)
+    why = "激光雷达断流";
+  else if (!live_scan_ || age(scan_tf_wall_) > cfg_.tf_timeout ||
+           std::abs(sim - live_scan_->stamp) > cfg_.tf_timeout)
+    why = "采集时刻的定位或 TF 缺失或超时";
+  else if (std::abs(sim - live_scan_->stamp) > cfg_.scan_timeout)
+    why = "激光数据超时";
+  else if (cfg_.use_slam && slam_reset_)
+    why = "仿真时钟回退，请重启 SLAM 与探索节点";
+  else if (cfg_.use_slam && (!valid_pose_ || age(pose_wall_) > cfg_.slam_pose_timeout ||
+                            std::abs(sim - pose_stamp_) > cfg_.slam_pose_timeout))
+    why = "SLAM 尚未匹配、匹配心跳超时或定位协方差异常";
+  else if (cfg_.use_slam && (!map_error_.empty() || !applied_map_ ||
+           age(map_wall_) > cfg_.slam_map_timeout || std::abs(sim-map_stamp_) > cfg_.slam_map_timeout ||
+           age(anchors_wall_) > cfg_.slam_map_timeout || std::abs(sim-graph_stamp_) > cfg_.slam_map_timeout))
+    why = map_error_.empty() ? "SLAM 地图或位姿图尚未就绪或已超时" : map_error_;
   else if (!live_scan_->reliable || live_scan_->near_return)
     why = "雷达数据异常或机器人过于接近障碍物";
   else {
@@ -168,6 +181,11 @@ void ExplorationNode::controlTick() {
       epoch_changed_ = true;
       odom_valid_ = false;
       odometry_.clear();
+      odom_travel_ = 0;
+      slam_reset_ = cfg_.use_slam;
+      pending_map_.reset();
+      pending_anchors_.reset();
+      valid_pose_ = false;
       scans_.clear();
       pending_core_scan_.reset();
       live_scan_.reset();
@@ -206,7 +224,8 @@ void ExplorationNode::controlTick() {
       return;
     }
     scan = *live_scan_;
-    pose = odom_pose_;
+    // 以已对时的 map 扫描为锚，只用之后的 odom 增量补偿控制延迟。
+    pose = scan.local ? advance(scan.base, scan.local->pose, odom_pose_) : odom_pose_;
     speed = odom_speed_;
     if (decision_tap_) {
       sample.scan = decision_scan_;
@@ -216,7 +235,7 @@ void ExplorationNode::controlTick() {
     guide = guidance_;
     guide_wall = guidance_wall_;
   }
-  if (age(guide_wall) > std::max(1.5, 3 * cfg_.scan_timeout)) {
+  if (slamBlocked() || age(guide_wall) > std::max(1.5, 3 * cfg_.scan_timeout)) {
     publishZero();
     return;
   }
@@ -230,6 +249,7 @@ void ExplorationNode::controlTick() {
   }
   // 在同一管理器锁内读取当前引导和地图；上一周期的目标可能已完成或被判受阻。
   guide = manager_->guidance();
+  // 全局地图独立检查发布周期。制动反应取最新局部观测与引导所依据的扫描龄期。
   const double map_age = sim - manager_->lastScanStamp();
   if (manager_->lastScanStamp() <= 0 || map_age < -cfg_.scan_timeout || map_age > cfg_.scan_timeout) {
     publishZero();
@@ -247,6 +267,12 @@ void ExplorationNode::controlTick() {
     cycle.interval("lock_wait",lock_begin,profile::now());
     if (!running_ || inhibited_ || !claimed_)
       return;
+    if (slamBlocked()) {
+      previous_ = {};
+      command_pub_->publish(geometry_msgs::msg::Twist{});
+      observeCommand(true);
+      return;
+    }
     auto result = control(guide, pose, scan, body_, cfg_, previous_, dt, speed);
     emergency = result.emergency;
     braking.previous = previous_;
@@ -300,17 +326,25 @@ void ExplorationNode::work() {
   auto last_tick = Steady::now(), last_output = Steady::time_point{};
   while (running_) {
     std::optional<Scan> scan;
+    std::shared_ptr<Grid> map;
+    std::shared_ptr<const Anchors> anchors;
+    Steady::time_point map_wall;
     std::string fault;
     bool reset = false;
     {
       std::unique_lock<std::mutex> lock(sensor_mutex_);
       wake_.wait_for(lock, std::chrono::milliseconds(100), [this] {
-        return !running_ || pending_core_scan_ || fault_pending_ || epoch_changed_;
+        return !running_ || pending_core_scan_ || fault_pending_ || epoch_changed_ || mapPairReady();
       });
       if (!running_)
         break;
       reset = epoch_changed_;
       epoch_changed_ = false;
+      if (mapPairReady()) {
+        map = std::move(pending_map_);
+        anchors = pending_anchors_;
+        map_wall = pending_map_wall_;
+      }
       scan = std::move(pending_core_scan_);
       pending_core_scan_.reset();
       if (fault_pending_.exchange(false))
@@ -338,8 +372,22 @@ void ExplorationNode::work() {
       }
       if (!fault.empty())
         manager_->emergency(fault, fault.find("障碍") != std::string::npos);
-      if (scan)
-        manager_->ingest(*scan);
+      if (map && map->revision() == received_map_ && model_valid_ &&
+          map->footprint().radius == body_.radius && map->footprint().width == body_.width) {
+        if (!terminal(manager_->state())) manager_->setSlamMap(map,*anchors);
+        live_map_ = map;
+        live_anchors_ = anchors;
+        std::lock_guard<std::mutex> guard(sensor_mutex_);
+        map_wall_ = map_wall;
+        map_stamp_ = map->stamp();
+        map_error_.clear();
+        applied_map_ = map->revision();
+      }
+      if (scan) manager_->ingest(*scan);
+      if (cfg_.use_slam) {
+        std::lock_guard<std::mutex> guard(sensor_mutex_);
+        correction_pending_ = manager_->awaitingCorrection() || jump_stamp_ > map_stamp_;
+      }
       const auto wall = Steady::now();
       if (std::chrono::duration<double>(wall - last_tick).count() >= .15) {
         std::string why;
@@ -348,7 +396,7 @@ void ExplorationNode::work() {
           publishZero();
           manager_->emergency(why);
         }
-        manager_->tick(get_clock()->now().seconds());
+        if (!slamBlocked()) manager_->tick(get_clock()->now().seconds());
         last_tick = wall;
         {
           std::lock_guard<std::mutex> sensor_lock(sensor_mutex_);
@@ -369,6 +417,10 @@ void ExplorationNode::work() {
         last_output = Steady::now();
       }
     } catch (const std::exception& e) {
+      if (map) {
+        std::lock_guard<std::mutex> guard(sensor_mutex_);
+        map_error_ = e.what();
+      }
       if (running_) {
         signalFault(std::string("探索线程异常: ") + e.what());
         if (claimed_)
@@ -395,8 +447,8 @@ void ExplorationNode::start(const std::shared_ptr<Trigger::Request>,
   if (!claimed_ && !model_valid_ && !description_.empty()) {
     try {
       auto replacement = footprintFromUrdf(description_, base_frame_);
-      manager_ = std::make_unique<Explorer>(cfg_, replacement);
       body_ = replacement;
+      resetManager();
       model_valid_ = true;
       if (scan)
         manager_->ingest(*scan);
@@ -419,11 +471,44 @@ void ExplorationNode::start(const std::shared_ptr<Trigger::Request>,
   }
   if (manager_->state() == State::Completed || manager_->state() == State::Incomplete ||
       manager_->state() == State::Error) {
-    manager_ = std::make_unique<Explorer>(cfg_, body_);
-    manager_->ingest(*scan);
+    resetManager();
+  }
+  if (slamBlocked() || !inputReady(why) ||
+      control({},scan->base,*scan,body_,cfg_,{},0).emergency) {
+    response->message = why.empty() ? "地图校正或激光紧停，拒绝启动" : why;
+    return;
   }
   manager_->ingest(*scan);
-  if (!manager_->start(get_clock()->now().seconds(), why)) {
+  const bool recovered = staged_recovery_;
+  if (cfg_.use_slam && !loaded_snapshot_.empty() && !recovered) {
+    response->message = "已加载位姿图，请先调用 /exploration/recover 验证任务现场";
+    return;
+  }
+  if (recovered && cfg_.use_slam) {
+    try {
+      auto verified = Explorer::recover(cfg_, body_, loaded_snapshot_, *scan, get_clock()->now().seconds(),
+                                        live_map_, *live_anchors_);
+      if (!verified->pause(why)) throw std::invalid_argument(why);
+      manager_ = std::move(verified);
+    } catch (const std::exception& e) {
+      response->message = e.what();
+      return;
+    }
+  }
+  // 恢复会重新读取任务文件和搜索路径。期间若发生校正、运动或断流，继续停车。
+  if (recovered) {
+    if (!inputReady(response->message)) return;
+    std::lock_guard<std::mutex> guard(sensor_mutex_);
+    if (slamBlocked() || !live_scan_ || fault_pending_ || epoch_changed_ ||
+        std::abs(odom_speed_) > .025 || std::abs(observed_yaw_rate_) > .045 ||
+        distance(live_scan_->base.p, scan->base.p) > cfg_.goal_position_tolerance ||
+        std::abs(wrap(live_scan_->base.yaw - scan->base.yaw)) > cfg_.goal_yaw_tolerance ||
+        control({}, live_scan_->base, *live_scan_, body_, cfg_, {}, 0, odom_speed_).emergency) {
+      response->message = "恢复复核期间安全状态发生变化，仍保持停车";
+      return;
+    }
+  }
+  if (!(recovered ? manager_->resume(why) : manager_->start(get_clock()->now().seconds(), why))) {
     response->message = why;
     return;
   }
@@ -436,7 +521,8 @@ void ExplorationNode::start(const std::shared_ptr<Trigger::Request>,
   inhibited_ = false;
   response->success = true;
   response->message = "探索启动";
-  beginSemanticSession(false);
+  staged_recovery_ = false;
+  beginSemanticSession(recovered);
 }
 void ExplorationNode::pause(const std::shared_ptr<Trigger::Request>,
                             std::shared_ptr<Trigger::Response> response) {
@@ -466,11 +552,11 @@ void ExplorationNode::resume(const std::shared_ptr<Trigger::Request>,
     return;
   }
   std::lock_guard<std::mutex> guard(sensor_mutex_);
-  if (!live_scan_ || fault_pending_ || epoch_changed_) {
+  if (!claimed_ || staged_recovery_ || slamBlocked() || !live_scan_ || fault_pending_ || epoch_changed_) {
     response->message = "安全状态更新中";
     return;
   }
-  if (control({}, odom_pose_, *live_scan_, body_, cfg_, {}, 0, odom_speed_).emergency) {
+  if (control({}, live_scan_->local ? live_scan_->base : odom_pose_, *live_scan_, body_, cfg_, {}, 0, odom_speed_).emergency) {
     response->message = "机器人仍处于激光紧停范围";
     return;
   }
@@ -484,8 +570,18 @@ void ExplorationNode::resume(const std::shared_ptr<Trigger::Request>,
 // 从快照重建的是导航状态。重新接管前还须让存档与此刻机器人观测对上。
 void ExplorationNode::recover(const std::shared_ptr<Trigger::Request>,
                               std::shared_ptr<Trigger::Response> response) {
-  if (!inputReady(response->message))
-    return;
+  if (!inputReady(response->message)) return;
+  const auto path = get_parameter("recovery_directory").as_string();
+  if (cfg_.use_slam) {
+    try {
+      if (loaded_snapshot_.empty() || !std::filesystem::equivalent(loaded_snapshot_,path))
+        throw std::invalid_argument("请用 slam_snapshot 加载同一个任务快照");
+      runExporter(path, "verify");
+    } catch (const std::exception& e) {
+      response->message = e.what();
+      return;
+    }
+  }
   std::lock_guard<std::mutex> lock(manager_mutex_);
   if (claimed_ || !model_valid_ || !manager_) {
     response->message = "已有活动任务或机器人碰撞模型无效";
@@ -496,7 +592,6 @@ void ExplorationNode::recover(const std::shared_ptr<Trigger::Request>,
     response->message = "当前状态不允许替换探索任务";
     return;
   }
-  const auto path = get_parameter("recovery_directory").as_string();
   if (path.empty()) {
     response->message = "请设置 recovery_directory 指向完整故障快照";
     return;
@@ -515,23 +610,26 @@ void ExplorationNode::recover(const std::shared_ptr<Trigger::Request>,
     }
     if (!scan || control({}, scan->base, *scan, body_, cfg_, {}, 0, speed).emergency)
       throw std::invalid_argument("当前激光或紧急停止检查未通过");
-    auto restored = Explorer::recover(cfg_, body_, path, *scan, get_clock()->now().seconds());
+    if (slamBlocked()) throw std::invalid_argument("地图或位姿校正更新中，暂不能恢复");
+    auto restored = Explorer::recover(cfg_, body_, path, *scan, get_clock()->now().seconds(),
+                                      live_map_, live_anchors_ ? *live_anchors_ : Anchors{});
     if (!inputReady(response->message))
       return;
     {
       std::lock_guard<std::mutex> guard(sensor_mutex_);
-      if (!live_scan_ || fault_pending_ || epoch_changed_ ||
+      if (slamBlocked() || !live_scan_ || fault_pending_ || epoch_changed_ ||
+          std::abs(odom_speed_) > .025 || std::abs(observed_yaw_rate_) > .045 ||
           distance(live_scan_->base.p, scan->base.p) > cfg_.goal_position_tolerance ||
           std::abs(wrap(live_scan_->base.yaw - scan->base.yaw)) > cfg_.goal_yaw_tolerance)
         throw std::invalid_argument("恢复期间机器人位姿或安全状态发生变化");
       guidance_ = {};
     }
+    if (!restored->pause(response->message)) return;
     manager_ = std::move(restored);
-    claimed_ = true;
-    inhibited_ = false;
+    staged_recovery_ = true;
+    inhibited_ = true;
     response->success = true;
-    response->message = "已恢复故障地图和 DFS 栈，开始安全重规划";
-    beginSemanticSession(true);
+    response->message = "现场和 DFS 栈复核通过，仍停车，调用 /exploration/start 后重规划";
   } catch (const std::exception& e) {
     response->message = e.what();
   }
@@ -546,6 +644,10 @@ void ExplorationNode::stop(const std::shared_ptr<Trigger::Request>,
   if (!manager_) {
     response->message = "探索节点未初始化";
     return;
+  }
+  if (staged_recovery_) {
+    staged_recovery_ = false;
+    resetManager();
   }
   if (!claimed_ || terminal(manager_->state())) {
     response->success = true;
@@ -570,7 +672,7 @@ std::filesystem::path ExplorationNode::saveFinalSnapshot() {
     const auto dir = saveSnapshot(*manager_,
                                   manager_->state() == State::Completed ? "completed" : "failure");
     RCLCPP_INFO(get_logger(), "已保存任务结果: %s", dir.c_str());
-    renderTrajectory(dir);
+    runExporter(dir);
     return dir / "trajectory-map.png";
   } catch (const std::exception& e) {
     RCLCPP_ERROR(get_logger(), "保存任务结果失败: %s", e.what());
@@ -580,7 +682,14 @@ std::filesystem::path ExplorationNode::saveFinalSnapshot() {
 
 // 将一整套快照先写到临时目录，再提交为最终目录，读者只应消费提交后的结果。
 std::filesystem::path ExplorationNode::saveSnapshot(const Explorer& explorer,
-                                                    const std::string& prefix) {
+                                                    const std::string& prefix,
+                                                    std::unique_lock<std::mutex>* capture) {
+  const auto session = semantic_id_;
+  const auto started = semantic_start_ns_;
+  const auto cutoff = semantic_end_ns_ ? semantic_end_ns_ : get_clock()->now().nanoseconds();
+  const auto recovered = semantic_recovered_;
+  // 手动保存的调用者已冻结算法状态。先释放管理锁，再写文件、序列化和导出图片。
+  if (capture) capture->unlock();
   const auto stamp = std::chrono::duration_cast<std::chrono::nanoseconds>(
                          std::chrono::system_clock::now().time_since_epoch())
                          .count();
@@ -598,11 +707,12 @@ std::filesystem::path ExplorationNode::saveSnapshot(const Explorer& explorer,
     auto summary = YAML::LoadFile(summary_path.string());
     summary["fixed_frame"] = fixed_frame_;
     summary["base_frame"] = base_frame_;
-    if (!semantic_id_.empty()) {
-      summary["semantic_session_id"] = semantic_id_;
-      summary["semantic_start_ns"] = semantic_start_ns_;
-      summary["semantic_recovered_segment"] = semantic_recovered_;
-      summary["semantic_cutoff_ns"] = semantic_end_ns_ ? semantic_end_ns_ : get_clock()->now().nanoseconds();
+    summary["odom_frame"] = odom_frame_;
+    if (!session.empty()) {
+      summary["semantic_session_id"] = session;
+      summary["semantic_start_ns"] = started;
+      summary["semantic_recovered_segment"] = recovered;
+      summary["semantic_cutoff_ns"] = cutoff;
     }
     // 附加诊断传感器各自的时间戳；它们是保存时最新值，未声称与故障扫描同步。
     YAML::Node sensors;
@@ -635,6 +745,14 @@ std::filesystem::path ExplorationNode::saveSnapshot(const Explorer& explorer,
     output.exceptions(std::ios::failbit | std::ios::badbit);
     output << summary << '\n';
     output.close();
+    if (cfg_.use_slam) {
+      try {
+        runExporter(staging, "serialize");
+      } catch (const std::exception& e) {
+        // 即使 Toolbox 已随 launch 退出，也提交诊断数据。没有 manifest 的目录不能恢复。
+        RCLCPP_ERROR(get_logger(), "%s，保留诊断快照，禁止恢复", e.what());
+      }
+    }
     std::filesystem::rename(staging, dir);
   } catch (...) {
     std::filesystem::remove_all(staging);
@@ -647,14 +765,17 @@ void ExplorationNode::save(const std::shared_ptr<Trigger::Request>,
   std::filesystem::path dir;
   try {
     {
-      std::lock_guard<std::mutex> lock(manager_mutex_);
+      std::unique_lock<std::mutex> lock(manager_mutex_);
       if (!manager_ || !manager_->grid()) {
         response->message = "尚无地图";
         return;
       }
-      dir = saveSnapshot(*manager_, "manual");
+      auto frozen = manager_->snapshot();
+      dir = saveSnapshot(frozen, "manual", &lock);
     }
-    renderTrajectory(dir);
+    runExporter(dir);
+    if (cfg_.use_slam && !std::filesystem::exists(dir / "slam_manifest.json"))
+      throw std::runtime_error("SLAM 位姿图未保存，不能用于恢复");
     response->message = dir.string();
     response->success = true;
   } catch (const std::exception& e) {

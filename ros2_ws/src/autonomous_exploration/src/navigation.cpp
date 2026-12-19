@@ -342,7 +342,7 @@ std::vector<Point> planReobservation(const Grid& g, Point start, Point goal, con
 // 占据方格的距离也不大于该半径。只用占据证据，不把未知当障碍。
 static bool cannotFitInCell(const Grid& grid, Cell cell) {
   const double radius = grid.footprint().radius / grid.resolution();
-  const int extent = std::min(grid.size(), static_cast<int>(std::floor(radius)));
+  const int extent = std::min(std::max(grid.width(), grid.height()), static_cast<int>(std::floor(radius)));
   for (int dy = -extent; dy <= extent; ++dy)
     for (int dx = -extent; dx <= extent; ++dx) {
       const Cell nearby{cell.x + dx, cell.y + dy};
@@ -370,7 +370,7 @@ std::vector<Frontier> frontiers(const Grid& g, Point start, const Config& cfg,
     queue.assign(1, i);
     for (std::size_t k = 0; k < queue.size(); ++k) {
       const Cell c = g.cell(queue[k]);
-      touches_border |= c.x == 0 || c.y == 0 || c.x == g.size() - 1 || c.y == g.size() - 1;
+      touches_border |= c.x == 0 || c.y == 0 || c.x == g.width() - 1 || c.y == g.height() - 1;
       for (int j = 0; j < 4; ++j) {
         Cell v{c.x + neighbors[j].x, c.y + neighbors[j].y};
         if (!g.contains(v))
@@ -462,7 +462,7 @@ std::vector<Frontier> frontiers(const Grid& g, Point start, const Config& cfg,
     auto evaluate = [&](Cell edge, int stride, double range) {
       // 搜索由相邻自由格起算。多查一格，才能覆盖量程边缘所有能照到未知格心的视点。
       const double search_range = confined ? range + r : range;
-      const int extent = static_cast<int>(std::min(std::ceil(search_range / r), double(g.size())));
+      const int extent = static_cast<int>(std::min(std::ceil(search_range / r), double(std::max(g.width(), g.height()))));
       const Point b = g.point(edge);
       for (int dy = -extent; dy <= extent; dy += stride)
         for (int dx = -extent; dx <= extent; dx += stride) {
@@ -666,7 +666,9 @@ ControlResult control(const Guidance& guide, Pose pose, const Scan& scan, Footpr
   const bool at_goal = guide.remaining <= tolerance;
   const double error = at_goal && guide.final_yaw ? wrap(*guide.final_yaw - pose.yaw)
                                                   : wrap(bearing(pose.p, guide.carrot) - pose.yaw);
-  if (at_goal && (!guide.final_yaw || std::abs(error) <= c.goal_yaw_tolerance))
+  // SLAM 在停车后仍会细化航向。控制死区小于状态机的停靠门限，避免卡在验收边界。
+  const double yaw_deadband = c.goal_yaw_tolerance * (c.use_slam ? .5 : 1.);
+  if (at_goal && (!guide.final_yaw || std::abs(error) <= yaw_deadband))
     return {};
   const double v = std::max(previous.linear, std::abs(measured));
   if (forward <= v * c.reaction_time + v * v / (2 * c.brake_deceleration))

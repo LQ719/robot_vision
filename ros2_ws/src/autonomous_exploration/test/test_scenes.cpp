@@ -4,6 +4,7 @@
 #include "autonomous_exploration/explorer.hpp"
 #include <cstdlib>
 #include <fstream>
+#include <unistd.h>
 #include <iomanip>
 #include <iostream>
 #include <queue>
@@ -131,6 +132,8 @@ const std::vector<Scene> scenes{
     {"room", {-2, -1.6, 2, 1.6}, {{0, 0}, 0}, {}, 8, 0},
     {"survey", {-2, -1.6, 2, 1.6}, {{0, 0}, 0}, {}, 8, 0},
     {"table_views", {-3.8, -2.9, 3.8, 2.9}, {{-.7, .5}, 0}, {}, 8, 0},
+    {"external_rooms", {-3, -2, 3, 2}, {{-1.8, -.9}, 0},
+     {{-.08, -2, .08, -.5}, {-.08, .5, .08, 2}}, 3, 0},
     {"rooms", {-3, -2, 3, 2}, {{-1.8, -.9}, 0}, {{-.08, -2, .08, -.5}, {-.08, .5, .08, 2}}, 3, 0},
     {"junction",
      {-3, -2, 3, 2},
@@ -166,6 +169,7 @@ class SceneTest : public testing::TestWithParam<Scene> {};
 TEST_P(SceneTest, SensorOnlyClosedLoop) {
   const Scene scene = GetParam();
   Config cfg;
+  cfg.use_slam = scene.name == "external_rooms";
   cfg.map_cells = scene.name == "bounded" ? 96 : 256;
   cfg.visual_survey = scene.name == "survey" || scene.name == "table_views";
   if (scene.name == "bounded")
@@ -177,7 +181,26 @@ TEST_P(SceneTest, SensorOnlyClosedLoop) {
   std::string why;
   Velocity speed;
   int collisions = 0;
-  robot.ingest(scanAt(scene, truth, odom, 1));
+  // 测试夹具只把传感器生成的三值数据交给外部地图接口，不向规划器提供场景几何。
+  std::unique_ptr<Grid> fixture;
+  std::shared_ptr<Grid> packet;
+  Anchors vertices{{0, odom.p}};
+  bool recovered = false;
+  auto ingest = [&](Scan scan, int step, double length) {
+    if (cfg.use_slam) {
+      if (!fixture) fixture = std::make_unique<Grid>(cfg, body, odom.p);
+      fixture->integrate(scan);
+      if (step % 10 == 0) {
+        vertices[step/10] = odom.p;
+        packet = Grid::fromOccupancy(cfg,body,fixture->width(),fixture->height(),
+            fixture->resolution(),{fixture->origin(),0},fixture->data(),step+1,scan.stamp);
+        robot.setSlamMap(packet,vertices);
+      }
+      scan.local = LocalMotion{odom,length};
+    }
+    robot.ingest(scan);
+  };
+  ingest(scanAt(scene, truth, odom, 1),0,0);
   ASSERT_TRUE(robot.start(1, why)) << why;
   const Point semantic_table{.25, .15};
   if (scene.name == "table_views")
@@ -194,7 +217,46 @@ TEST_P(SceneTest, SensorOnlyClosedLoop) {
     const double t = 1 + i * .05;
     auto scan = scanAt(scene, truth, odom, t);
     if (i % 2 == 0) {
-      robot.ingest(scan);
+      ingest(scan,i,traveled);
+      if (cfg.use_slam && !recovered && robot.state() == State::Backtracking &&
+          robot.topology().stack.size() >= 2 && distance(robot.target(),odom.p) > .5) {
+        const auto dir = std::filesystem::temp_directory_path()/("slam-stack-"+std::to_string(getpid()));
+        ASSERT_TRUE(robot.pause(why));
+        robot.save(dir);
+        auto meta = YAML::LoadFile((dir/"summary.yaml").string());
+        meta["fixed_frame"] = "map";
+        meta["base_frame"] = "base_link";
+        meta["odom_frame"] = "odom";
+        std::ofstream(dir/"summary.yaml") << meta;
+        scan.local = LocalMotion{odom,traveled};
+        scan.stamp += .01;
+        EXPECT_THROW(Explorer::recover(cfg,body,dir,scan,scan.stamp,packet,{{0,{99,0}}}),
+                     std::invalid_argument);
+        auto restored = Explorer::recover(cfg,body,dir,scan,scan.stamp,packet,vertices);
+        auto depth = restored->topology().stack.size();
+        auto jump = scan;
+        jump.base.p = robot.target();
+        jump.stamp += .1;
+        restored->ingest(jump);
+        restored->tick(jump.stamp);
+        EXPECT_TRUE(restored->awaitingCorrection());
+        EXPECT_EQ(restored->topology().stack.size(),depth);
+        EXPECT_FALSE(restored->guidance().active);
+        auto next = Grid::fromOccupancy(cfg,body,packet->width(),packet->height(),packet->resolution(),
+            {packet->origin(),0},packet->data(),packet->revision()+1,jump.stamp);
+        restored->setSlamMap(std::move(next),vertices);
+        for(int k=0;k<6;++k) {
+          jump.stamp += .2;
+          restored->ingest(jump);
+          restored->tick(jump.stamp);
+        }
+        EXPECT_EQ(restored->state(),State::EmergencyStop);
+        EXPECT_EQ(restored->topology().stack.size(),depth);
+        EXPECT_NEAR(restored->statistics().distance,robot.statistics().distance,1e-6);
+        std::filesystem::remove_all(dir);
+        ASSERT_TRUE(robot.resume(why));
+        recovered = true;
+      }
     }
     if (i % 3 == 0)
       robot.tick(t);
@@ -293,7 +355,8 @@ TEST_P(SceneTest, SensorOnlyClosedLoop) {
   if (scene.name == "bounded") {
     EXPECT_LT(fraction, .40);
   }
-  if (scene.name == "rooms" || scene.name == "ring" || scene.name == "junction") {
+  if (cfg.use_slam) { EXPECT_TRUE(recovered); }
+  if (cfg.use_slam || scene.name == "rooms" || scene.name == "ring" || scene.name == "junction") {
     EXPECT_GE(depth, 2);
     EXPECT_GT(stats.backtracks, 0);
   }

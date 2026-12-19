@@ -9,11 +9,11 @@ std::vector<Point> stations(const Grid& grid, Point origin, const Config& cfg) {
   const auto travel = travelCosts(grid, origin);
   const int stride = std::max(1, static_cast<int>(std::round(0.35 / grid.resolution())));
   const auto sample_radius = std::ceil(cfg.visual_station_radius / (stride * grid.resolution()));
-  const int radius = static_cast<int>(std::min(sample_radius, double(grid.size() / stride + 1)));
+  const int radius = static_cast<int>(std::min(sample_radius, double(std::max(grid.width(), grid.height()) / stride + 1)));
   std::vector<Cell> cells;
   std::vector<int> lookup(grid.count(), -1);
-  for (int y = 0; y < grid.size(); y += stride)
-    for (int x = 0; x < grid.size(); x += stride) {
+  for (int y = 0; y < grid.height(); y += stride)
+    for (int x = 0; x < grid.width(); x += stride) {
       const Cell c{x, y};
       if (std::isfinite(travel[grid.index(c)]) && grid.safe(c)) {
         lookup[grid.index(c)] = static_cast<int>(cells.size());

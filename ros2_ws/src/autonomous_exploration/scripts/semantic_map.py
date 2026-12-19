@@ -20,6 +20,7 @@ from robotscope.tracing import publisher, new_id
 from vision.semantic_fusion import fuse, stable_ids
 from vision.semantic_grid import OccupancySupport
 from vision.semantic_report import COLORS, load_frames
+from vision.slam_anchors import reproject, vertices
 
 
 # 独立进程读取同一任务的逐帧文件，将多视角融合结果发布成可查询物体和 RViz 标记。
@@ -30,6 +31,8 @@ class SemanticMap(Node):
         self.markers = self.create_publisher(MarkerArray, "/exploration/semantic_markers", qos)
         self.objects = self.create_publisher(String, "/exploration/semantic_objects", qos)
         self.event = None
+        self.vertices = {}
+        self.create_subscription(MarkerArray, "/slam_toolbox/graph_visualization", self.graph, 1)
         self.grid = None
         self.final = False
         self.create_subscription(String, "/exploration/semantic_mission", self.mission, qos)
@@ -37,6 +40,13 @@ class SemanticMap(Node):
             OccupancyGrid, "/exploration/map", lambda msg: setattr(self, "grid", msg), qos
         )
         self.create_timer(25.0, self.refresh)
+
+    def graph(self, msg):
+        latest = vertices(msg)
+        if self.event and self.event["frame"] == "map" and self.event["active"]:
+            if any(i not in latest or math.dist(p, latest[i]) >= .08 for i, p in self.vertices.items()):
+                self.publish(self.event, [], [])
+        self.vertices = latest
 
     # 任务 ID 改变时切换数据范围，防止两个房间的检测记录被合并。
     def mission(self, msg):
@@ -89,6 +99,8 @@ class SemanticMap(Node):
             frames, _ = load_frames(
                 sorted(directory.glob("frames-*.jsonl")), event["start_ns"], event.get("end_ns", 2**63 - 1)
             )
+            if event["frame"] == "map":
+                reproject(frames, self.vertices)
             grid = None
             scans = sorted(directory.glob("scan-*.json"))
             m = self.grid

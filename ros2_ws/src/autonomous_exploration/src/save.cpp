@@ -38,7 +38,7 @@ void Explorer::save(const std::filesystem::path& dir) const {
   std::filesystem::create_directories(dir);
   grid_->save(dir);
   graph_.save(dir / "topology.yaml");
-  // 连同投图时实际使用的逐束结果一起保存：坐标与 scan_.base 同属于里程计系。
+  // 连同投图时实际使用的逐束结果一起保存：坐标与 scan_.base 同属于规划系。
   // 这不是未经变换的 LaserScan；每束原点也被保留，以支持检查运动补偿。
   std::ofstream rays(dir / "scan.csv");
   rays.exceptions(std::ios::failbit | std::ios::badbit);
@@ -60,7 +60,30 @@ void Explorer::save(const std::filesystem::path& dir) const {
   config << parameters << '\n';
   config.close();
   YAML::Node report;
-  report["snapshot_version"] = 1;
+  report["snapshot_version"] = cfg_.use_slam ? 2 : 1;
+  if (cfg_.use_slam) {
+    report["correction_pending"] = awaitingCorrection() || arrival_min_travel_ > 0;
+    report["slam_corrections"] = corrections_;
+    report["graph_vertices"] = anchors_.size();
+    report["active_path"] = active_path_;
+    report["resume_state"] = stateName(saved_state_);
+    std::ofstream points(dir / "anchors.csv");
+    points.exceptions(std::ios::badbit | std::ios::failbit);
+    points << "id,x_m,y_m\n" << std::setprecision(17);
+    for (const auto& [id,p] : anchors_) points << id << ',' << p.x << ',' << p.y << '\n';
+    points.close();
+    std::ofstream epochs(dir / "anchor_epochs.csv");
+    epochs.exceptions(std::ios::badbit | std::ios::failbit);
+    epochs << "map_stamp_s,last_id\n" << std::setprecision(17);
+    for (const auto& [stamp,id] : anchor_epochs_) epochs << stamp << ',' << id << '\n';
+    epochs.close();
+    if (home_signature_) {
+      for (auto range : home_signature_->ranges) report["home_signature"]["ranges"].push_back(range);
+      report["home_signature"]["openings"] = home_signature_->openings;
+      report["home_signature"]["free_mask"] = home_signature_->free_mask;
+      report["home_signature"]["known_mask"] = home_signature_->known_mask;
+    }
+  }
   report["state"] = stateName(state_);
   report["reason"] = reason_;
   report["previous_state"] = stateName(previous_state_);
@@ -143,7 +166,13 @@ void Explorer::save(const std::filesystem::path& dir) const {
   report["frontier_visits"] = stats_.frontier_visits;
   report["map_clipped"] = grid_->clipped();
   report["last_scan_clipped"] = grid_->lastScanClipped();
-  report["map_cells"] = grid_->size();
+  report["map_cells"] = grid_->width();
+  report["map_width"] = grid_->width();
+  report["map_height"] = grid_->height();
+  report["map_resolution"] = grid_->resolution();
+  report["map_revision"] = grid_->revision();
+  report["map_stamp"] = grid_->stamp();
+  report["map_source"] = grid_->external() ? "slam_toolbox" : "ray_integration";
   report["map_origin_x"] = grid_->origin().x;
   report["map_origin_y"] = grid_->origin().y;
   report["unknown_cells_in_map"] = grid_->count() - grid_->known();

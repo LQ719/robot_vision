@@ -24,6 +24,12 @@ ExplorationNode::ExplorationNode(const rclcpp::NodeOptions& options)
   rcl_interfaces::msg::ParameterDescriptor startup_only;
   startup_only.read_only = true;
   const bool use_imu_odometry = declare_parameter<bool>("use_imu_odometry", false, startup_only);
+  odom_frame_ = cfg_.use_slam ? "odom" : fixed_frame_;
+  loaded_snapshot_ = declare_parameter<std::string>("loaded_snapshot", "", startup_only);
+  if (cfg_.use_slam && (use_imu_odometry || fixed_frame_ != "map" || base_frame_ != "base_link"))
+    throw std::invalid_argument("SLAM 必须使用 map → odom → base_link 且停用 IMU 独立定位");
+  if (!cfg_.use_slam && !use_imu_odometry && fixed_frame_ == "map")
+    throw std::invalid_argument("禁止将原始里程计指定为 map");
   const auto imu_topic = declare_parameter<std::string>("imu_topic", "/imu");
   const auto joints_topic = declare_parameter<std::string>("joints_topic", "/joint_states");
   const auto description_topic =
@@ -63,6 +69,7 @@ ExplorationNode::ExplorationNode(const rclcpp::NodeOptions& options)
     semantic_objects_sub_ = create_subscription<std_msgs::msg::String>(
         "/exploration/semantic_objects", rclcpp::QoS(1).reliable().transient_local(),
         std::bind(&ExplorationNode::onSemanticObjects, this, std::placeholders::_1), io);
+  if (cfg_.use_slam) subscribeSlam();
   scan_sub_ = create_subscription<sensor_msgs::msg::LaserScan>(
       scan_topic_, rclcpp::SensorDataQoS(),
       [this](sensor_msgs::msg::LaserScan::SharedPtr msg) {
@@ -180,9 +187,11 @@ void ExplorationNode::onDescription(const std_msgs::msg::String::SharedPtr msg) 
   }
   try {
     Footprint measured = footprintFromUrdf(msg->data, base_frame_);
-    auto next = std::make_unique<Explorer>(cfg_, measured);
-    manager_ = std::move(next);
     body_ = measured;
+    live_map_.reset();
+    live_anchors_.reset();
+    staged_recovery_ = false;
+    manager_ = std::make_unique<Explorer>(cfg_, body_);
     description_ = msg->data;
     model_valid_ = true;
     RCLCPP_INFO(get_logger(), "碰撞模型宽 %.3f m，转动外接半径上界 %.3f m", body_.width, body_.radius);
@@ -197,38 +206,51 @@ void ExplorationNode::onOdom(const nav_msgs::msg::Odometry::SharedPtr msg) {
   const auto& p = msg->pose.pose.position;
   const auto& q = msg->pose.pose.orientation;
   const double qnorm = q.x * q.x + q.y * q.y + q.z * q.z + q.w * q.w;
-  const bool valid = msg->header.frame_id == fixed_frame_ && msg->child_frame_id == base_frame_ &&
+  const bool valid = msg->header.frame_id == odom_frame_ && msg->child_frame_id == base_frame_ &&
                      std::isfinite(p.x) && std::isfinite(p.y) && std::isfinite(qnorm) && qnorm > 0.9 &&
                      qnorm < 1.1 && std::isfinite(msg->twist.twist.linear.x) &&
-                     std::isfinite(msg->twist.twist.angular.z);
-  const auto stamp = rclcpp::Time(msg->header.stamp, get_clock()->get_clock_type()).seconds();
-  std::lock_guard<std::mutex> lock(sensor_mutex_);
-  odom_valid_ = valid && stamp > 0;
-  if (odom_valid_) {
-    if (!odometry_.empty() && stamp <= odometry_.back().stamp)
-      return;
-    const double yaw = tf2::getYaw(q);
-    if (!odometry_.empty()) {
-      const double dt = stamp - odom_stamp_;
-      const double max_travel =
-          cfg_.node_match_distance + 2 * std::max(cfg_.max_linear_velocity, std::abs(odom_speed_)) * dt;
-      const double max_turn = cfg_.odom_jump_angle + 2 * cfg_.max_angular_velocity * dt;
-      if (distance({p.x, p.y}, odom_pose_.p) > max_travel ||
-          std::abs(wrap(yaw - odom_pose_.yaw)) > max_turn) {
-        odom_valid_ = false;
-        return;
-      }
+                     std::isfinite(msg->twist.twist.angular.z) &&
+                     std::abs(msg->twist.twist.linear.x) <= std::max(.6, 2*cfg_.max_linear_velocity) &&
+                     std::abs(msg->twist.twist.angular.z) <= std::max(2., 2*cfg_.max_angular_velocity);
+  const auto& time = msg->header.stamp;
+  const double stamp = time.sec >= 0 && time.nanosec < 1000000000u
+                           ? rclcpp::Time(time, get_clock()->get_clock_type()).seconds() : 0.;
+  std::unique_lock<std::mutex> lock(sensor_mutex_);
+  auto reject = [&](const std::string& why) {
+    odom_valid_ = false;
+    lock.unlock();
+    if (claimed_) signalFault(why);
+  };
+  if (!valid || stamp <= 0)
+    return reject("里程计坐标系、位姿、时间或速度无效");
+  if (!odometry_.empty() && stamp < odometry_.back().stamp)
+    return reject("里程计时间倒退");
+  if (!odometry_.empty() && stamp == odometry_.back().stamp) return;
+  const double yaw = tf2::getYaw(q);
+  if (!odometry_.empty()) {
+    const double dt = stamp - odom_stamp_;
+    // 单帧轮速连续性独立于全局节点匹配半径，避免短时跳变误计入行程。
+    const double drift = cfg_.use_slam ? .025 : cfg_.node_match_distance;
+    const double turn = cfg_.use_slam ? std::min(.05,cfg_.odom_jump_angle) : cfg_.odom_jump_angle;
+    const double max_travel =
+        drift + 2 * std::max(cfg_.max_linear_velocity, std::abs(odom_speed_)) * dt;
+    const double max_turn = turn + 2 * cfg_.max_angular_velocity * dt;
+    if (distance({p.x, p.y}, odom_pose_.p) > max_travel ||
+        std::abs(wrap(yaw - odom_pose_.yaw)) > max_turn) {
+      return reject("里程计位姿不连续");
     }
-    odom_pose_ = {{p.x, p.y}, yaw};
-    odom_stamp_ = stamp;
-    odom_speed_ = msg->twist.twist.linear.x;
-    observed_yaw_rate_ = msg->twist.twist.angular.z;
-    odom_wall_ = Steady::now();
-    odometry_.push_back({stamp, odom_pose_});
-    while (odometry_.size() > 2 &&
-           (stamp - odometry_[1].stamp > 2 * cfg_.scan_timeout || odometry_.size() > 512))
-      odometry_.pop_front();
   }
+  if (!odometry_.empty()) odom_travel_ += distance(odom_pose_.p, {p.x, p.y});
+  odom_pose_ = {{p.x, p.y}, yaw};
+  odom_stamp_ = stamp;
+  odom_valid_ = true;
+  odom_speed_ = msg->twist.twist.linear.x;
+  observed_yaw_rate_ = msg->twist.twist.angular.z;
+  odom_wall_ = Steady::now();
+  odometry_.push_back({stamp, odom_pose_, odom_travel_});
+  while (odometry_.size() > 2 &&
+         (stamp - odometry_[1].stamp > 2 * cfg_.scan_timeout || odometry_.size() > 512))
+    odometry_.pop_front();
 }
 // 核对请求速度、保护速度的实际收发端以及 guard 参数，发现竞争速度源时拒绝接管。
 void ExplorationNode::checkGraph() {
@@ -248,11 +270,20 @@ void ExplorationNode::checkGraph() {
     return std::any_of(endpoints.begin(), endpoints.end(),
                        [&](const auto& p) { return belongs(p, name); });
   };
+  const auto safe_sources = get_publishers_info_by_topic(guarded_topic_);
   bool graph = !other && has(get_subscriptions_info_by_topic(command_topic_), guard_node_) &&
-               has(get_publishers_info_by_topic(guarded_topic_), guard_node_) &&
+               safe_sources.size() == 1 && has(safe_sources, guard_node_) &&
                has(get_subscriptions_info_by_topic(guarded_topic_), bridge_node_) &&
                has(get_publishers_info_by_topic(scan_topic_), bridge_node_) &&
                has(get_publishers_info_by_topic(odom_topic_), bridge_node_);
+  if (cfg_.use_slam) {
+    for (const auto topic : {"/map", "/pose", "/slam_toolbox/graph_visualization"}) {
+      const auto publishers = get_publishers_info_by_topic(topic);
+      graph = graph && publishers.size() == 1 && has(publishers, "/slam_toolbox");
+    }
+    graph = graph && get_publishers_info_by_topic(odom_topic_).size() == 1 &&
+            get_publishers_info_by_topic(scan_topic_).size() == 1;
+  }
   if (get_parameter("use_imu_odometry").as_bool()) {
     const auto poses = get_publishers_info_by_topic("/exploration/imu_odom");
     graph = graph && poses.size() == 1 && has(poses, "/exploration_imu_odometry") &&
@@ -262,7 +293,7 @@ void ExplorationNode::checkGraph() {
     std::lock_guard<std::mutex> lock(sensor_mutex_);
     graph_ok_ = graph;
     graph_wall_ = Steady::now();
-    graph_reason_ = other ? "检测到其他速度指令发布者" : "仿真桥或控制保护节点的连接不完整";
+    graph_reason_ = other ? "检测到其他速度指令发布者" : "仿真桥、SLAM 数据源或控制保护节点的连接不完整或重复";
   }
   if (!guard_client_->service_is_ready()) {
     std::lock_guard<std::mutex> lock(sensor_mutex_);

@@ -28,10 +28,13 @@ static FailureContext loadFailure(const YAML::Node& failure) {
 // 用当前姿态、扫描和外形逐项核对旧快照，只有受支持的回溯或返航现场才能重建。
 std::unique_ptr<Explorer> Explorer::recover(Config cfg, Footprint body,
                                             const std::filesystem::path& dir, const Scan& current,
-                                            double now) {
+                                            double now, std::shared_ptr<Grid> live,
+                                            const Anchors& anchors) {
   const auto saved = YAML::LoadFile((dir / "summary.yaml").string());
-  if (saved["snapshot_version"].as<int>(0) != 1 || saved["state"].as<std::string>() != "ERROR")
-    throw std::invalid_argument("快照不是可恢复的探索错误状态");
+  const auto state = saved["state"].as<std::string>();
+  if (saved["snapshot_version"].as<int>(0) != (cfg.use_slam ? 2 : 1) ||
+      (state != "ERROR" && !(cfg.use_slam && state == "PAUSED")))
+    throw std::invalid_argument("快照版本不符或没有可验证的故障或暂停上下文");
   auto equal = [&](const char* key, double value) {
     return saved[key] && std::abs(saved[key].as<double>() - value) <= 1e-9;
   };
@@ -43,10 +46,20 @@ std::unique_ptr<Explorer> Explorer::recover(Config cfg, Footprint body,
       !equal("evidence_limit", cfg.evidence_limit))
     throw std::invalid_argument("快照与当前机器人外形、容差或地图证据参数不一致");
 
-  const auto failure = saved["last_failure"];
-  if (!failure)
-    throw std::invalid_argument("快照缺少失败时的运动上下文");
-  auto context = loadFailure(failure);
+  FailureContext context;
+  if (state == "PAUSED") {
+    const auto p = saved["robot_pose"], goal = saved["target"];
+    context.time = saved["last_scan_stamp"].as<double>();
+    context.robot = {{p["x"].as<double>(),p["y"].as<double>()},p["yaw"].as<double>()};
+    context.motion = saved["current_motion"].as<std::string>();
+    context.goal = {goal["x"].as<double>(),goal["y"].as<double>()};
+    context.active_path = saved["active_path"].as<int>();
+    context.stack_depth = saved["dfs_stack"].size();
+    context.reason = "暂停快照";
+  } else {
+    if (!saved["last_failure"]) throw std::invalid_argument("快照缺少失败时的运动上下文");
+    context = loadFailure(saved["last_failure"]);
+  }
   for (double v :
        {context.time, context.robot.p.x, context.robot.p.y, context.robot.yaw, context.goal.x,
         context.goal.y, current.stamp, current.base.p.x, current.base.p.y, current.base.yaw, now})
@@ -60,10 +73,75 @@ std::unique_ptr<Explorer> Explorer::recover(Config cfg, Footprint body,
     throw std::invalid_argument("机器人已离开故障位姿，无法直接恢复旧 DFS 栈");
 
   auto explorer = std::make_unique<Explorer>(cfg, body);
-  explorer->grid_ = Grid::loadSnapshot(cfg, body, dir, saved["map_clipped"].as<bool>());
+  if (cfg.use_slam) {
+    if (!live || !live->external() || !current.local || anchors.empty() ||
+        saved["map_source"].as<std::string>() != "slam_toolbox" ||
+        saved["map_revision"].as<uint64_t>() == 0 || saved["correction_pending"].as<bool>() ||
+        saved["fixed_frame"].as<std::string>() != "map" || saved["odom_frame"].as<std::string>() != "odom" ||
+        saved["base_frame"].as<std::string>() != "base_link" ||
+        now - live->stamp() > cfg.slam_map_timeout || live->stamp() < saved["map_stamp"].as<double>() ||
+        !equal("map_resolution",live->resolution()))
+      throw std::invalid_argument("SLAM 快照、实时地图或时序不兼容");
+    std::ifstream vertices(dir / "anchors.csv");
+    std::string line;
+    std::getline(vertices,line);
+    std::size_t count = 0;
+    while (std::getline(vertices,line)) {
+      std::istringstream row(line);
+      int id;
+      char a,b;
+      Point p;
+      if (!(row >> id >> a >> p.x >> b >> p.y) || a != ',' || b != ',' || !anchors.count(id) ||
+          !(distance(p,anchors.at(id)) < cfg.correction_distance))
+        throw std::invalid_argument("SLAM 历史顶点与加载的位姿图不符");
+      ++count;
+    }
+    if (!count || count != saved["graph_vertices"].as<std::size_t>())
+      throw std::invalid_argument("SLAM 位姿图锚点不完整");
+    std::ifstream epochs(dir / "anchor_epochs.csv");
+    if (!std::getline(epochs,line) || line != "map_stamp_s,last_id")
+      throw std::invalid_argument("SLAM 顶点时序缺失");
+    while (std::getline(epochs,line)) {
+      std::istringstream row(line);
+      int last;
+      char comma;
+      double stamp;
+      const auto& history = explorer->anchor_epochs_;
+      if (!(row >> stamp >> comma >> last) || comma != ',' || !anchors.count(last) ||
+          !std::isfinite(stamp) || stamp <= 0 || stamp > saved["map_stamp"].as<double>() ||
+          (!history.empty() && (history.rbegin()->first >= stamp || history.rbegin()->second >= last)))
+        throw std::invalid_argument("SLAM 顶点时序与存档不一致");
+      explorer->anchor_epochs_[stamp] = last;
+    }
+    if (explorer->anchor_epochs_.empty()) throw std::invalid_argument("SLAM 顶点时序为空");
+    explorer->setSlamMap(std::move(live),anchors);
+    explorer->traveled_at_sample_ = current.local->distance;
+    explorer->corrections_ = saved["slam_corrections"].as<uint64_t>();
+    const auto home = saved["home_signature"];
+    if (home["ranges"].size() != 16) throw std::invalid_argument("缺少启动地点的激光特征");
+    Signature sig;
+    for (std::size_t i=0;i<16;++i) sig.ranges[i]=home["ranges"][i].as<double>();
+    sig.openings = home["openings"].as<unsigned>();
+    sig.free_mask = home["free_mask"].as<unsigned>();
+    sig.known_mask = home["known_mask"].as<unsigned>();
+    explorer->home_signature_ = sig;
+  } else {
+    explorer->grid_ = Grid::loadSnapshot(cfg, body, dir, saved["map_clipped"].as<bool>());
+  }
   explorer->graph_ = Topology::load(dir / "topology.yaml");
   if (explorer->graph_.stack.empty() || explorer->graph_.stack.size() != context.stack_depth)
     throw std::invalid_argument("快照 DFS 栈与故障记录不一致");
+  if (cfg.use_slam) {
+    if (!saved["home_pose"].IsMap() || saved["dfs_stack"].size() != context.stack_depth)
+      throw std::invalid_argument("SLAM 快照缺少启动位姿或完整 DFS 栈");
+    for (std::size_t i=0; i<context.stack_depth; ++i) {
+      const auto& f = explorer->graph_.stack[i];
+      const auto item = saved["dfs_stack"][i];
+      if (item["node_id"].as<int>() != f.node || item["entered_path_id"].as<int>() != f.entered ||
+          !explorer->grid_->clearFootprint(explorer->graph_.nodes.at(f.node).pose.p))
+        throw std::invalid_argument("实时地图与 DFS 栈节点或来边不符");
+    }
+  }
   if (auto home = saved["home_pose"]; home && home.IsMap()) {
     explorer->home_pose_ =
         Pose{{home["x"].as<double>(), home["y"].as<double>()}, home["yaw"].as<double>()};
@@ -76,7 +154,16 @@ std::unique_ptr<Explorer> Explorer::recover(Config cfg, Footprint body,
   }
   // 旧版只保存 N0，无法恢复启动航向，故继续执行原会话的 N0 返航语义。
   int expected = -1;
-  if (context.motion == "BACKTRACK") {
+  const bool checking = cfg.use_slam && state == "PAUSED" && context.motion == "NONE" &&
+                        saved["resume_state"].as<std::string>() == "CHECKING_FRONTIER";
+  if (checking) {
+    if (context.stack_depth != 1 || explorer->graph_.hasPending(explorer->current()))
+      throw std::invalid_argument("全局补查仍存在未完成的 DFS 栈帧");
+    expected = explorer->current();
+    context.goal = explorer->graph_.nodes.at(expected).pose.p;
+    if (distance(current.base.p,context.goal) > cfg.goal_position_tolerance)
+      throw std::invalid_argument("补查恢复需要机器人位于已验证的 DFS 根节点");
+  } else if (context.motion == "BACKTRACK") {
     if (explorer->graph_.stack.size() < 2)
       throw std::invalid_argument("回溯快照缺少父节点");
     expected = explorer->graph_.stack[explorer->graph_.stack.size() - 2].node;
@@ -84,6 +171,12 @@ std::unique_ptr<Explorer> Explorer::recover(Config cfg, Footprint body,
   } else if (context.motion == "LOOP_RETURN" || context.motion == "FAILED_RETURN") {
     expected = explorer->graph_.stack.back().node;
     explorer->motion_ = context.motion == "LOOP_RETURN" ? Motion::LoopReturn : Motion::FailedReturn;
+  } else if (cfg.use_slam && state == "PAUSED" && context.motion == "BRANCH") {
+    const auto& edge = explorer->graph_.paths.at(context.active_path);
+    if (edge.from != explorer->current() || edge.state != PathState::Exploring ||
+        distance(edge.entrance.goal,context.goal) > 1e-6)
+      throw std::invalid_argument("暂停分支和 DFS 当前帧不符");
+    explorer->motion_ = Motion::Branch;
   } else if (context.motion == "HOME") {
     expected = explorer->graph_.nodes.front().id;
     explorer->motion_ = Motion::Home;
@@ -91,6 +184,7 @@ std::unique_ptr<Explorer> Explorer::recover(Config cfg, Footprint body,
     throw std::invalid_argument("该错误类型没有可验证的回溯或返航上下文");
   }
   const auto expected_goal =
+      context.motion == "BRANCH" ? explorer->graph_.paths.at(context.active_path).entrance.goal :
       context.motion == "HOME" ? explorer->returnPose().p : explorer->graph_.nodes.at(expected).pose.p;
   if (distance(expected_goal, context.goal) > 1e-6)
     throw std::invalid_argument("快照目标与 DFS 栈中的回溯节点不一致");
@@ -112,7 +206,10 @@ std::unique_ptr<Explorer> Explorer::recover(Config cfg, Footprint body,
   const auto current_feature = signature(current, *explorer->grid_, cfg);
   if (signatureDifference(previous, current_feature) > cfg.feature_tolerance)
     throw std::invalid_argument("当前扫描与故障现场不一致，不能直接恢复旧地图");
-  explorer->grid_->integrate(current);
+  if (!cfg.use_slam) explorer->grid_->integrate(current);
+  if (cfg.use_slam && (!explorer->grid_->clearFootprint(explorer->returnPose().p) ||
+      planWithinTolerance(*explorer->grid_,current.base.p,expected_goal,cfg.goal_position_tolerance).empty()))
+    throw std::invalid_argument("SLAM 实时地图的返航位置或目标路径不可用");
   if (!explorer->grid_->clearFootprint(current.base.p))
     throw std::invalid_argument("恢复位置不满足完整足迹与安全余量");
 
@@ -177,7 +274,8 @@ std::unique_ptr<Explorer> Explorer::recover(Config cfg, Footprint body,
   if (has_modes && std::getline(modes, line))
     throw std::invalid_argument("快照轨迹模式有多余行");
   explorer->goal_serial_ = 1;
-  explorer->phase_ = explorer->returning() ? TravelPhase::Backtrack : TravelPhase::Home;
+  explorer->phase_ = explorer->returning() ? TravelPhase::Backtrack :
+                     (context.motion == "BRANCH" ? TravelPhase::Dfs : TravelPhase::Home);
   auto& stats = explorer->stats_;
   stats.elapsed = saved["elapsed_sim_s"].as<double>();
   stats.start_time = now - stats.elapsed;
@@ -288,10 +386,10 @@ std::unique_ptr<Explorer> Explorer::recover(Config cfg, Footprint body,
   explorer->active_path_ = context.active_path;
   explorer->previous_state_ = State::Error;
   // 校验完成后从规划阶段重新求路，旧引导不能直接恢复为速度输出。
-  explorer->state_ = State::Planning;
+  explorer->state_ = checking ? State::CheckingFrontier : State::Planning;
   explorer->last_tick_ = explorer->last_map_progress_ = explorer->retry_at_ = now;
   explorer->max_known_ = explorer->grid_->known();
-  explorer->last_failure_ = context;
+  if (state == "ERROR") explorer->last_failure_ = context;
   explorer->wall_start_ = std::chrono::steady_clock::now();
   explorer->cpu_start_ = std::clock();
   return explorer;

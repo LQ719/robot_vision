@@ -537,7 +537,7 @@ TEST(Grid, ExpandsBeforeIntegratingAndPreservesSafeWorldCells) {
   scan.reliable = true;
   scan.rays = {{{0, 0}, {4.5, 0}, 0, 4.5, Echo::Hit}};
   grid.integrate(scan);
-  EXPECT_GT(grid.size(), c.map_cells);
+  EXPECT_GT(grid.width(), c.map_cells);
   EXPECT_FALSE(grid.clipped());
   EXPECT_FALSE(grid.lastScanClipped());
   EXPECT_EQ(grid.at(grid.cell(old_point)), Space::Free);
@@ -552,7 +552,7 @@ TEST(Grid, ReportsClippingAtConfiguredExpansionLimit) {
   scan.reliable = true;
   scan.rays = {{{0, 0}, {4.5, 0}, 0, 4.5, Echo::Clear}};
   grid.integrate(scan);
-  EXPECT_EQ(grid.size(), c.map_cells);
+  EXPECT_EQ(grid.width(), c.map_cells);
   EXPECT_TRUE(grid.clipped());
   EXPECT_TRUE(grid.lastScanClipped());
 }

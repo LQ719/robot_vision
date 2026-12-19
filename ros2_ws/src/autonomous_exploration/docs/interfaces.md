@@ -14,6 +14,18 @@
 
 雷达安装位置、底盘宽度、ROS 域和时钟信息均可在新部署时重新核对。从 URDF 所有碰撞体计算足迹，支持盒体、球体与圆柱，支持当前车轮的同轴转动。遇到缺失模型、未知网格外形或无法确定的可动包络会报告原因。默认运动只通过仿真保护链接，真实电机部署需另行提供与验证驱动保护接口。[Fortress ROS 2 桥文档](https://gazebosim.org/docs/fortress/ros2_integration/)
 
+## SLAM 的附加接口
+
+`localization:=slam` 单独启动 /slam_toolbox，使用标准 map → odom → base_link → laser_link。仿真侧独占后两段，探索与相机节点只查 TF。不要再启动 IMU 融合或第二个 map → odom 发布者。详见 [部署与恢复](slam.md)。
+
+| 输入或服务 | 类型与用途 |
+| --- | --- |
+| /map | nav_msgs/msg/OccupancyGrid，可靠、transient-local、深度 1，唯一规划图来源 |
+| /pose | geometry_msgs/msg/PoseWithCovarianceStamped，成功匹配心跳、时间及协方差检查 |
+| /slam_toolbox/graph_visualization | visualization_msgs/msg/MarkerArray，提取 slam_toolbox 命名空间的稳定顶点 ID 和优化位置 |
+| /slam_toolbox/serialize_map | slam_toolbox/srv/SerializePoseGraph，写出位姿图和传感器数据 |
+| /exploration/status | 增加 map_source、map_width、map_height、map_stamp、map_revision 和 slam_corrections。旧 map_cells 保留为宽度 |
+
 ## 输入输出
 
 | 输入 | 类型与处理 |
@@ -33,7 +45,7 @@
 | /exploration/frontiers | visualization_msgs/msg/MarkerArray。显示最近一次全局检查的紫色边界栅格。状态话题给出该次检查的扫描时间。 |
 | /exploration/target | geometry_msgs/msg/PoseStamped。有活动导航目标时发布。 |
 | /exploration/status | std_msgs/msg/String，可靠、transient-local。内容是 YAML，包括当前和前一状态、节点、父节点、路径、DFS 栈、规划尝试次数、已完成路径数、最后一次全局检查时间和可达前沿数、最近错误与任务耗时。 |
-| /exploration/start、pause、resume、recover、stop、save | 均为 std_srvs/srv/Trigger，完整路径以 /exploration/ 开头。`recover` 读取 `recovery_directory`，对故障现场、地图和 DFS 栈复核后重新规划。响应 success 与 message 说明是否生效、失败原因或保存位置。 |
+| /exploration/start、pause、resume、recover、stop、save | 均为 std_srvs/srv/Trigger，完整路径以 /exploration/ 开头。`recover` 读取 `recovery_directory`，复核现场、地图和 DFS 栈，成功后仍需 start 才能行驶。响应 success 与 message 说明是否生效、失败原因或保存位置。 |
 
 默认入口用 `/exploration/imu_odom` 为地图、规划和轨迹提供统一位姿。IMU 绝对航向经安装变换校正，在轮式测量时间插值。车体的平移增量按同一时间段的中点航向积分。每次启动定位节点均建立独立固定系，可用 `ros2 param get /autonomous_exploration fixed_frame` 查询。选用 `localization:=wheel` 时，固定系由原始轮式里程计提供。仿真速度链存在其他指令发布者时，启动会拒绝接管；运行中失去时钟、模型或有效数据会制动。更换命名空间时同时配置节点全名、话题、frame ID 和 RViz 显示项。
 

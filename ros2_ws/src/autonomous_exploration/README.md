@@ -1,8 +1,20 @@
 # 移动机器人动态节点 DFS 自主探索
 
-在 ROS 2 Humble 中运行的 C++17 功能包。机器人从单帧整圈雷达建立里程计栅格，从开口生成拓扑边，优先探索当前节点的顺时针分支。走到遮挡后再观察，实际到达父节点后弹栈。局部 DFS 返回根节点后检查全图前沿，补查到达后从新视点继续 DFS。默认返航到启动时记录的位置和朝向。首个观察节点 N0 单独保存，可用 YAML 选择为返航目标。
+在 ROS 2 Humble 中运行的 C++17 功能包。机器人可用 SLAM Toolbox 异步建图，也能使用 IMU 或轮式里程计栅格。探索器从开口生成拓扑边，优先探索当前节点的顺时针分支。走到遮挡后再观察，实际到达父节点后弹栈。局部 DFS 返回根节点后检查全图前沿，补查到达后从新视点继续 DFS。默认返航到启动时记录的位置和朝向。首个观察节点 N0 单独保存，可用 YAML 选择为返航目标。
 
 [算法、状态与参数](docs/algorithm.md) · [原工程接口、部署和故障诊断](docs/interfaces.md) · [实验记录与已知限制](docs/experiments.md) · [历史 N5 回溯记录](docs/failure-analysis-20261204.md) · [最新 N16 故障、复测命令与实验对比](docs/dfs-validation.md)
+
+## SLAM Toolbox 入口
+
+[Humble 双机部署、TF、调参、快照与验证](docs/slam.md)。完成依赖安装并加载工作区后执行下列命令。仿真安全回归完成前，省略定位参数仍选用 IMU。
+
+```bash
+ros2 launch autonomous_exploration exploration.launch.py localization:=slam semantics:=false
+# 另一个已加载环境的终端，确认 /exploration/status 显示 input_ready
+ros2 service call /exploration/start std_srvs/srv/Trigger '{}'
+```
+
+SLAM 模式仅使用 Toolbox 的 /map，保存 slam.posegraph 和 slam.data。下文的 map_odds.bin、首帧定中心及按射线扩展地图适用于 imu 和 wheel。SLAM 下重新 start 保留正在运行的位姿图，新建空图需要重新启动 launch。
 
 ## 在鲁班猫上编译与测试
 
@@ -58,7 +70,7 @@ ros2 service call /exploration/save   std_srvs/srv/Trigger '{}'
 ros2 service call /exploration/stop   std_srvs/srv/Trigger '{}'
 ```
 
-`save` 在响应中返回绝对目录。默认保存在启动目录的 `exploration_runs/` 下，包含三值地图、原始栅格证据 `map_odds.bin`、拓扑及 DFS 栈、轨迹、规划事件、故障扫描 `scan.csv` 和算法参数。`sensor_diagnostics.yaml` 是保存时最新的里程计与 IMU，时间戳可能与故障扫描不同。COMPLETED、ERROR、INCOMPLETE 都会停车并自动保存。成功目录以 `completed-` 开头，其他终态以 `failure-` 开头，原子提交后可见。每次保存另有 `metrics.csv` 和分模式的 `trajectory_modes.csv`。下一次调用 `start` 会建立新任务和新地图。
+`save` 在响应中返回绝对目录。默认保存在启动目录的 `exploration_runs/` 下，包含三值地图、定位源对应的数据（SLAM 位姿图或 IMU 和 wheel 的 `map_odds.bin`）、拓扑及 DFS 栈、轨迹、规划事件、故障扫描 `scan.csv` 和算法参数。`sensor_diagnostics.yaml` 是保存时最新的里程计与 IMU，时间戳可能与故障扫描不同。COMPLETED、ERROR、INCOMPLETE 都会停车并自动保存。成功目录以 `completed-` 开头，其他终态以 `failure-` 开头，原子提交后可见。每次保存另有 `metrics.csv` 和分模式的 `trajectory_modes.csv`。下一次调用 `start` 会建立新任务。IMU 和 wheel 同时建立新地图。SLAM 模式复用当前 Toolbox 图，重新建空图请重启 launch。
 
 ### 查看每次探索的轨迹图
 
@@ -83,11 +95,12 @@ ros2 run autonomous_exploration render_trajectory.py /旧任务结果目录的�
 如需继续原来的回溯或返航，可在机器人保持故障现场、传感器和保护链均有效时，显式指定完整快照：
 
 ```bash
+# IMU / wheel 旧流程。SLAM 先用 slam_snapshot 重启，见 docs/slam.md
 ros2 param set /autonomous_exploration recovery_directory /故障快照的绝对路径
 ros2 service call /exploration/recover std_srvs/srv/Trigger '{}'
 ```
 
-恢复会核对坐标系、外形与安全参数、原始栅格证据、拓扑栈、现场位姿和激光特征，然后重新规划；只有真实到达父节点才弹栈。如果当前地图不能提供安全路线，仍会停车并报告 ERROR。`resume` 是恢复暂停或紧停，`recover` 用于符合条件的回溯或返航故障快照。
+恢复成功后保持停车，显式调用 `/exploration/start` 才继续运动。恢复会核对坐标系、外形与安全参数、原始栅格证据、拓扑栈、现场位姿和激光特征，然后重新规划；只有真实到达父节点才弹栈。如果当前地图不能提供安全路线，仍会停车并报告 ERROR。`resume` 是恢复暂停或紧停，`recover` 用于符合条件的回溯或返航故障快照。
 
 ## 配置和调试
 

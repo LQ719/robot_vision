@@ -3,6 +3,11 @@ autonomous_exploration:
     # 仿真时间用于对齐带戳传感器，控制器另用本地单调时钟检查收包是否及时。
     use_sim_time: true
     fixed_frame: odom
+    slam_map_timeout: 3.5  # 地图与图节点的仿真时间和接收墙钟上限，秒
+    slam_pose_timeout: 1.6  # 成功匹配的 /pose 心跳，秒
+    tf_timeout: 0.4  # 最近成功对时的激光 TF，秒
+    correction_distance: 0.08  # 扣除里程计运动的全局校正门限，米
+    correction_angle: 0.08  # 弧度
     base_frame: base_link
     scan_topic: /scan
     odom_topic: /odom

@@ -14,7 +14,7 @@ foreach(dependency rclcpp sensor_msgs nav_msgs geometry_msgs visualization_msgs 
 endforeach()
 # 栅格、规划和状态机编入共享的算法目标，节点和离线回放程序链接同一套实现。
 add_library(exploration_core
-  src/profile.cpp src/types.cpp src/sensors.cpp src/grid.cpp src/navigation.cpp src/perception.cpp src/topology.cpp src/explorer.cpp src/visual_survey.cpp src/save.cpp src/recovery.cpp)
+  src/profile.cpp src/types.cpp src/sensors.cpp src/grid.cpp src/occupancy.cpp src/slam.cpp src/navigation.cpp src/perception.cpp src/topology.cpp src/explorer.cpp src/visual_survey.cpp src/save.cpp src/recovery.cpp)
 target_include_directories(exploration_core PUBLIC
   $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
   $<INSTALL_INTERFACE:include>)
@@ -22,18 +22,18 @@ find_package(nlohmann_json 3.7 REQUIRED)
 target_include_directories(exploration_core PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/../../../robotscope/include" $<TARGET_PROPERTY:nlohmann_json::nlohmann_json,INTERFACE_INCLUDE_DIRECTORIES>)
 target_link_libraries(exploration_core yaml-cpp)
 # ROS 消息、TF、URDF 和回调线程放在节点目标内，纯算法测试可以单独链接核心库。
-add_executable(exploration_node src/ros_node.cpp src/ros_scan.cpp src/ros_control.cpp
+add_executable(exploration_node src/ros_node.cpp src/ros_slam.cpp src/ros_scan.cpp src/ros_control.cpp
   src/ros_output.cpp src/footprint.cpp src/decision_tap.cpp src/main.cpp)
 target_link_libraries(exploration_node exploration_core)
 ament_target_dependencies(exploration_node ament_index_cpp rclcpp sensor_msgs nav_msgs geometry_msgs visualization_msgs std_msgs std_srvs tf2 tf2_ros tf2_geometry_msgs urdf)
 install(TARGETS exploration_node DESTINATION lib/${PROJECT_NAME})
-install(PROGRAMS scripts/imu_odometry.py scripts/render_trajectory.py DESTINATION lib/${PROJECT_NAME})
+install(PROGRAMS scripts/slam_snapshot.py scripts/imu_odometry.py scripts/render_trajectory.py DESTINATION lib/${PROJECT_NAME})
 set(vision_root "${CMAKE_CURRENT_SOURCE_DIR}/../../..")
 install(PROGRAMS scripts/semantic_camera.py scripts/semantic_map.py scripts/render_semantic.py DESTINATION lib/${PROJECT_NAME})
 # 安装 Python 依赖时使用显式模块列表。新增 import 也要核对这里，旧安装可能掩盖漏项。
 install(FILES "${vision_root}/robotscope/tracing.py" "${vision_root}/robotscope/clock_quality.py" DESTINATION lib/${PROJECT_NAME}/robotscope)
 set(semantic_modules __init__ frame_trace detector patrol_log patrol_sensors render rosio scene settings spatial
-    semantic_columns semantic_footprints semantic_fusion semantic_grid semantic_report)
+    slam_anchors semantic_columns semantic_footprints semantic_fusion semantic_grid semantic_report)
 foreach(module IN LISTS semantic_modules)
   install(FILES "${vision_root}/vision/${module}.py" DESTINATION lib/${PROJECT_NAME}/vision)
 endforeach()
@@ -65,6 +65,10 @@ if(BUILD_TESTING)
     COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/test/test_ros_safety.py
       $<TARGET_FILE:exploration_node> ${CMAKE_CURRENT_SOURCE_DIR}/config/exploration.yaml
     GENERATE_RESULT_FOR_RETURN_CODE_ZERO)
+  ament_add_test(test_ros_slam TIMEOUT 150
+    COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/test/test_ros_slam.py
+      $<TARGET_FILE:exploration_node> ${CMAKE_CURRENT_SOURCE_DIR}/config/exploration.yaml
+    GENERATE_RESULT_FOR_RETURN_CODE_ZERO)
   foreach(replay replay_braking room_replay)
     add_executable(${replay} test/${replay}.cpp)
     target_link_libraries(${replay} exploration_core)
@@ -86,6 +90,8 @@ if(BUILD_TESTING)
       "${braking_snapshot}" 0.30 "${CMAKE_CURRENT_BINARY_DIR}/braking-replay.csv"
       GENERATE_RESULT_FOR_RETURN_CODE_ZERO)
   endif()
+  ament_add_gtest(test_slam test/test_slam.cpp)
+  target_link_libraries(test_slam exploration_core)
   ament_add_gtest(test_core test/test_core.cpp)
   target_link_libraries(test_core exploration_core)
   ament_add_gtest(test_footprint test/test_footprint.cpp src/footprint.cpp)

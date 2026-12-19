@@ -1,5 +1,7 @@
 """启动自主探索节点，并按配置选择定位来源、室内识别和 RViz。"""
 
+import json
+import subprocess
 import os  # 拼接安装目录中的资源路径，并读取环境变量。
 import sys  # sys.executable 是运行当前启动文件的 Python 解释器。
 import uuid  # 为每次启动的融合定位坐标系生成独立的名称。
@@ -35,7 +37,36 @@ def nodes(context, share):
     actions = []  # 收集本次需要交给 ROS 2 Launch 执行的启动动作。
     # 命令行启动参数在此处是字符串，比较后得到供 Python 分支和 ROS 节点使用的布尔值。
     semantic = LaunchConfiguration("semantics").perform(context) == "true"
-    use_imu = LaunchConfiguration("localization").perform(context) == "imu"
+    localization = LaunchConfiguration("localization").perform(context)
+    use_imu, use_slam = localization == "imu", localization == "slam"
+    snapshot = LaunchConfiguration("slam_snapshot").perform(context)
+    overrides = {}
+    if snapshot and not use_slam:
+        raise ValueError("slam_snapshot 只允许用于 localization:=slam")
+    if use_slam:
+        if settings.get("base_frame", "base_link") != "base_link" or frame != "odom":
+            raise ValueError("SLAM 需要原始轮式 odom 和 base_link")
+        frame = "map"
+        slam_path = LaunchConfiguration("slam_params_file").perform(context)
+        with open(slam_path, encoding="utf-8") as stream:
+            params = yaml.safe_load(stream)["slam_toolbox"]["ros__parameters"]
+        for key, value in {"map_frame": frame, "odom_frame": "odom", "base_frame": "base_link",
+                           "scan_topic": settings.get("scan_topic", "/scan"), "map_name": "/map",
+                           "use_sim_time": True, "mode": "mapping"}.items():
+            if params.get(key) != value:
+                raise ValueError(f"SLAM 参数 {key} 应为 {value}")
+        if params.get("map_file_name"):
+            raise ValueError("请通过 slam_snapshot 加载经校验的位姿图")
+        slam_params = [slam_path]
+        if snapshot:
+            folder = Path(snapshot).expanduser().resolve(strict=True)
+            helper = Path(get_package_prefix("autonomous_exploration")) / "lib/autonomous_exploration/slam_snapshot.py"
+            pose = json.loads(subprocess.check_output([str(helper), str(folder), "verify"], text=True))
+            slam_params.append({"map_file_name": str(folder / "slam"), "map_start_pose": pose})
+            overrides.update(loaded_snapshot=str(folder), recovery_directory=str(folder))
+        actions.append(Node(package="slam_toolbox", executable="async_slam_toolbox_node",
+                            name="slam_toolbox", output="screen", parameters=slam_params,
+                            additional_env={"OMP_NUM_THREADS": "1", "OPENBLAS_NUM_THREADS": "1"}))
 
     if use_imu:
         # 只传递融合节点支持且在 YAML 中出现的参数，缺省项沿用 imu_odometry.py 的默认值。
@@ -52,13 +83,14 @@ def nodes(context, share):
         # 下方的探索主节点和 RViz 共用这个坐标系，使规划与显示的位置一致。
         frame = local_frame
 
-    # 两种定位方式都启动同一个 C++ 探索主节点。显式节点名对应 YAML 中的参数段。
+    # 三种定位方式都启动同一个 C++ 探索主节点。显式节点名对应 YAML 中的参数段。
     actions.append(Node(package="autonomous_exploration", executable="exploration_node",
                         name="autonomous_exploration", output="screen",
                         # 关闭时为任务快照留出写盘时间。收到 SIGINT 后满 30 秒仍未退出才发送 SIGTERM。
                         sigterm_timeout="30",
                         # 先加载完整 YAML，再用本次选择的坐标系和功能开关覆盖其中的同名参数。
-                        parameters=[path, {"fixed_frame": frame, "use_imu_odometry": use_imu,
+                        parameters=[path, {**overrides, "fixed_frame": frame, "use_imu_odometry": use_imu,
+                                           "use_slam": use_slam,
                                            # 主节点据此启用与语义识别进程的任务通信。
                                            "room_semantics": semantic,
                                            # 开启后发布控制决策和对应的雷达特征，供 RobotScope 订阅录制。
@@ -81,6 +113,7 @@ def nodes(context, share):
             "--profile", LaunchConfiguration("vision_model"), "--backend", LaunchConfiguration("vision_backend"),
             # 视觉节点结合激光和机器人位姿定位物体，所以这里沿用探索节点的激光话题、基座坐标系和里程计。
             "--scan", settings.get("scan_topic", "/scan"), "--base", settings.get("base_frame", "base_link"),
+            *(["--slam"] if use_slam else []),
             "--odom", "/exploration/imu_odom" if use_imu else settings.get("odom_topic", "/odom")],
             name="room_semantics", output="screen",  # 用此进程名在启动终端中显示相机日志。
             # 相机推理进程单独设置数值库线程上限，与语义地图进程的设置一致。
@@ -123,8 +156,10 @@ def generate_launch_description():
         DeclareLaunchArgument("vision_python", default_value=os.environ.get("VISION_PYTHON", python)),
         # 相机输入、同步容差、检测阈值及各模型配置所在的 YAML 文件。
         DeclareLaunchArgument("semantic_config", default_value=os.path.join(share, "config", "semantics.yaml")),
+        DeclareLaunchArgument("slam_params_file", default_value=os.path.join(share, "config", "slam_humble.yaml")),
+        DeclareLaunchArgument("slam_snapshot", default_value=""),
         # imu 使用 IMU 航向与轮式位移融合定位，wheel 直接使用配置的轮式里程计。
-        DeclareLaunchArgument("localization", default_value="imu", choices=["imu", "wheel"]),
+        DeclareLaunchArgument("localization", default_value="imu", choices=["slam", "imu", "wheel"]),
         # Launch 执行到这里时调用 nodes(context, share)，展开本次选中的节点。
         OpaqueFunction(function=nodes, args=[share]),
     ])

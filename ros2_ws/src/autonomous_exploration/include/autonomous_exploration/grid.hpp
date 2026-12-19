@@ -8,16 +8,24 @@ enum class Space : std::int8_t { Unknown = -1, Free = 0, Occupied = 100 };
 class Grid {
  public:
   Grid(const Config&, Footprint, Point first_position);
-  int size() const { return size_; }
-  int count() const { return size() * size(); }
+  // 外部栅格按消息几何完整替换。仅旧模式拥有射线积分缓冲区。
+  static std::unique_ptr<Grid> fromOccupancy(const Config&, Footprint, int width, int height,
+      double resolution, Pose origin, const std::vector<std::int8_t>& data,
+      std::uint64_t revision, double stamp);
+  int width() const { return width_; }
+  int height() const { return height_; }
+  bool external() const { return stamp_ > 0; }
+  double stamp() const { return stamp_; }
+  double yaw() const { return yaw_; }
+  int count() const { return width() * height(); }
   double resolution() const { return cfg_.map_resolution; }
   Point origin() const { return origin_; }
   double shortcutLength() const { return cfg_.shortcut_length; }
   Footprint footprint() const { return body_; }
-  bool contains(Cell c) const { return c.x >= 0 && c.y >= 0 && c.x < size() && c.y < size(); }
+  bool contains(Cell c) const { return c.x >= 0 && c.y >= 0 && c.x < width() && c.y < height(); }
   // 展平时横坐标变化最快。点转格与格中心转世界坐标是独立的两步。
-  int index(Cell c) const { return c.y * size() + c.x; }
-  Cell cell(int i) const { return {i % size(), i / size()}; }
+  int index(Cell c) const { return c.y * width() + c.x; }
+  Cell cell(int i) const { return {i % width(), i / width()}; }
   Cell cell(Point) const;
   Point point(Cell) const;
   Space at(Cell) const;
@@ -51,7 +59,12 @@ class Grid {
   Config cfg_;
   Footprint body_;
   Point origin_;
-  int size_{};
+  int width_{}, height_{};
+  double yaw_{}, stamp_{};
+  Grid(const Config&, Footprint, int width, int height, double resolution);
+  Point local(Point) const;
+  Point localPoint(Cell) const;
+  Cell localCell(Point) const;
   // odds_ 跨帧积累证据，votes_ 和 touched_ 只描述当前扫描，free_cover_ 用于快速查足迹。
   std::vector<std::int8_t> odds_, votes_;
   std::vector<int> touched_, free_cover_;

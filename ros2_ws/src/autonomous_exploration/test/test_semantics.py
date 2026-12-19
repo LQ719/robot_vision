@@ -78,6 +78,26 @@ class MeasuredFurniture(unittest.TestCase):
         self.assertFalse(list(measured_shapes(parts[:2], "cabinet", 0.05)))
 
 
+class SlamSemantics(unittest.TestCase):
+    def test_per_exposure_anchors_and_fused_yolo_positions(self):
+        from vision.slam_anchors import anchor_for, reproject
+        frames = exposures([[2., .1, .2]], [-.4, -.2, 0., .2, .4])
+        before = {0: (0., -.4), 1: (0., 0.), 2: (0., .4)}
+        for frame in frames:
+            frame["slam_anchors"] = anchor_for(frame["origin"], before)
+            frame["detections"][0]["laser_xyz_m"] = [2., .1, .2]
+            frame["calibration"] = {"rotation_map_from_optical": np.eye(3).ravel().tolist()}
+        rotated = {k: (1.-p[1], -1.) for k,p in before.items()}
+        reproject(frames, rotated)
+        objects, _, _ = fuse(frames)
+        self.assertEqual(len(objects), 1)
+        np.testing.assert_allclose(objects[0]["map_xy_m"], [.9, 1.], atol=.05)
+        reproject(frames, rotated)
+        np.testing.assert_allclose(frames[0]["detections"][0]["laser_xyz_m"], [.9, 1., .2])
+        reproject(frames, {})
+        self.assertTrue(all(f["origin"] is None for f in frames))
+
+
 class Association(unittest.TestCase):
     # 把瓶子裁到画面上沿，检查算法仅使用仍完整的水平观测约束。
     def test_top_cropped_bottle_uses_only_intact_horizontal_bearing(self):

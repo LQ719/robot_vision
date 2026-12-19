@@ -69,11 +69,28 @@ struct Ray {
   double angle{}, range{};
   Echo echo{Echo::Invalid};
 };
+// 与全局位姿对时的里程计样本，distance 为 odom 累计弧长。
+struct LocalMotion {
+  Pose pose;
+  double distance{};
+};
+inline Pose advance(Pose global, Pose from, Pose to) {
+  return {transform({global.p, global.yaw - from.yaw}, {to.p.x-from.p.x, to.p.y-from.p.y}),
+          wrap(global.yaw + wrap(to.yaw-from.yaw))};
+}
 struct Scan {
   Pose base;
   double stamp{};
   std::vector<Ray> rays;
   bool reliable{}, near_return{};
+  std::optional<LocalMotion> local{};
+};
+// 对相同物理运动比较两个坐标系的残差，避免把正常转弯当成闭环。
+inline bool corrected(const Scan& a, const Scan& b, const Config& cfg) {
+  if (!a.local || !b.local) return false;
+  auto predicted = advance(a.base, a.local->pose, b.local->pose);
+  return distance(predicted.p, b.base.p) >= cfg.correction_distance ||
+         std::abs(wrap(predicted.yaw - b.base.yaw)) >= cfg.correction_angle;
 };
 struct Entrance {
   Point center, goal;

@@ -20,11 +20,16 @@ void ExplorationNode::publishOutputs(const Explorer& explorer) {
   map.header = header;
   map.info.map_load_time = stamp;
   map.info.resolution = grid->resolution();
-  map.info.width = grid->size();
-  map.info.height = grid->size();
+  map.info.width = grid->width();
+  map.info.height = grid->height();
   map.info.origin.position.x = grid->origin().x;
   map.info.origin.position.y = grid->origin().y;
-  map.info.origin.orientation.w = 1;
+  map.info.origin.orientation.z = std::sin(grid->yaw()/2);
+  map.info.origin.orientation.w = std::cos(grid->yaw()/2);
+  if (grid->external()) {
+    map.header.stamp = rclcpp::Time(static_cast<int64_t>(grid->stamp() * 1e9));
+    map.info.map_load_time = map.header.stamp;
+  }
   map.data = grid->data();
   map_pub_->publish(map);
   auto path = [&](const std::vector<Point>& points) {
@@ -244,7 +249,11 @@ void ExplorationNode::publishOutputs(const Explorer& explorer) {
   topology_pub_->publish(markers);
   frontier_pub_->publish(front_markers);
   std::string input_reason;
-  const bool ready = inputReady(input_reason);
+  bool ready = inputReady(input_reason);
+  if (ready && (slamBlocked() || (cfg_.use_slam && !grid->clearFootprint(explorer.robotPose().p)))) {
+    ready = false;
+    input_reason = "等待 SLAM 地图、位姿校正或安全足迹";
+  }
   YAML::Emitter out;
   std::vector<int> stack;
   for (const auto& frame : graph.stack) stack.push_back(frame.node);
@@ -272,7 +281,12 @@ void ExplorationNode::publishOutputs(const Explorer& explorer) {
       << YAML::Key << "input_reason" << YAML::Value << input_reason << YAML::Key << "known_cells"
       << YAML::Value << grid->known() << YAML::Key << "map_clipped" << YAML::Value << grid->clipped()
       << YAML::Key << "last_scan_clipped" << YAML::Value << grid->lastScanClipped() << YAML::Key
-      << "map_cells" << YAML::Value << grid->size() << YAML::Key << "nodes" << YAML::Value
+      << "map_cells" << YAML::Value << grid->width()
+      << YAML::Key << "map_width" << YAML::Value << grid->width()
+      << YAML::Key << "map_height" << YAML::Value << grid->height()
+      << YAML::Key << "map_revision" << YAML::Value << grid->revision()
+      << YAML::Key << "map_stamp" << YAML::Value << grid->stamp()
+      << YAML::Key << "nodes" << YAML::Value
       << graph.nodes.size() << YAML::Key << "paths" << YAML::Value << graph.paths.size() << YAML::Key
       << "node_matches" << YAML::Value << graph.matches << YAML::Key << "backtracks" << YAML::Value
       << explorer.statistics().backtracks << YAML::Key << "match_attempts" << YAML::Value
@@ -300,7 +314,9 @@ void ExplorationNode::publishOutputs(const Explorer& explorer) {
               << "\ndecision_queue_dropped: " << decision_tap_->dropped()
               << "\ndecision_first_drop_mono_ns: " << decision_tap_->firstDrop()
               << "\ndecision_last_drop_mono_ns: " << decision_tap_->lastDrop();
-  auxiliary << "\nplanning_failures: " << stats.planning_failures
+  auxiliary << "\nmap_source: " << (cfg_.use_slam ? "slam_toolbox" : "ray_integration")
+            << "\nslam_corrections: " << explorer.corrections()
+            << "\nplanning_failures: " << stats.planning_failures
             << "\nplanning_successes: " << stats.plans - stats.planning_failures;
   if (stats.last_plan_ms)
     auxiliary << "\nlast_plan_ms: " << *stats.last_plan_ms;

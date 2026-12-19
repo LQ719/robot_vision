@@ -2,7 +2,7 @@
 <package format="3">
   <name>autonomous_exploration</name>
   <version>0.1.0</version>
-  <description>基于实时激光和里程计的动态拓扑 DFS 探索</description>
+  <description>SLAM Toolbox、IMU 与轮式定位的动态拓扑 DFS 探索</description>
   <maintainer email="maintainer@example.org">Maintainer</maintainer>
   <license>Apache-2.0</license>
   <buildtool_depend>ament_cmake</buildtool_depend>
@@ -22,6 +22,7 @@
   <exec_depend>ament_index_python</exec_depend>
   <exec_depend>launch</exec_depend>
   <exec_depend>launch_ros</exec_depend>
+  <exec_depend>slam_toolbox</exec_depend>
   <exec_depend>rviz2</exec_depend>
   <exec_depend>rclpy</exec_depend>
   <exec_depend>tf2_ros_py</exec_depend>
@@ -29,6 +30,10 @@
   <exec_depend>python3-yaml</exec_depend>
   <exec_depend>python3-numpy</exec_depend>
   <exec_depend>rosgraph_msgs</exec_depend>
+  <test_depend>rcl_interfaces</test_depend>
+  <test_depend>tf2_msgs</test_depend>
+  <test_depend>python3-scipy</test_depend>
+  <test_depend>python3-psutil</test_depend>
   <test_depend>ament_cmake_test</test_depend>
   <test_depend>ament_cmake_gtest</test_depend>
   <export><build_type>ament_cmake</build_type></export>

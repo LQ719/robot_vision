@@ -11,6 +11,7 @@
 #include "nav_msgs/msg/path.hpp"
 #include "geometry_msgs/msg/twist.hpp"
 #include "geometry_msgs/msg/pose_stamped.hpp"
+#include "geometry_msgs/msg/pose_with_covariance_stamped.hpp"
 #include "visualization_msgs/msg/marker_array.hpp"
 #include "std_msgs/msg/string.hpp"
 #include "std_srvs/srv/trigger.hpp"
@@ -36,6 +37,13 @@ class ExplorationNode : public rclcpp::Node {
   void onSemanticObjects(std_msgs::msg::String::ConstSharedPtr);
   void onOdom(const nav_msgs::msg::Odometry::SharedPtr);
   void processScan();
+  void subscribeSlam();
+  void onMap(nav_msgs::msg::OccupancyGrid::ConstSharedPtr);
+  void onGraph(visualization_msgs::msg::MarkerArray::ConstSharedPtr);
+  void onSlamPose(geometry_msgs::msg::PoseWithCovarianceStamped::ConstSharedPtr);
+  bool mapPairReady() const;
+  void resetManager();
+  bool slamBlocked() const;
   void checkGraph();
   void controlTick();
   void work();
@@ -52,10 +60,12 @@ class ExplorationNode : public rclcpp::Node {
   void recover(const std::shared_ptr<Trigger::Request>, std::shared_ptr<Trigger::Response>);
   void stop(const std::shared_ptr<Trigger::Request>, std::shared_ptr<Trigger::Response>);
   void save(const std::shared_ptr<Trigger::Request>, std::shared_ptr<Trigger::Response>);
-  std::filesystem::path saveSnapshot(const Explorer&, const std::string& prefix);
+  std::filesystem::path saveSnapshot(const Explorer&, const std::string& prefix,
+                                     std::unique_lock<std::mutex>* capture = nullptr);
   std::filesystem::path saveFinalSnapshot();
   Config cfg_;
   Footprint body_;
+  std::string odom_frame_, loaded_snapshot_;
   std::string fixed_frame_, base_frame_, scan_topic_, odom_topic_, command_topic_, guarded_topic_,
       guard_node_, bridge_node_, save_dir_;
   std::shared_ptr<tf2_ros::Buffer> tf_;
@@ -71,6 +81,10 @@ class ExplorationNode : public rclcpp::Node {
   std::string semantic_id_;
   int64_t semantic_start_ns_{}, semantic_end_ns_{};
   bool semantic_recovered_{};
+  rclcpp::CallbackGroup::SharedPtr mapping_group_;
+  rclcpp::Subscription<nav_msgs::msg::OccupancyGrid>::SharedPtr map_sub_;
+  rclcpp::Subscription<visualization_msgs::msg::MarkerArray>::SharedPtr graph_sub_;
+  rclcpp::Subscription<geometry_msgs::msg::PoseWithCovarianceStamped>::SharedPtr slam_pose_sub_;
   rclcpp::Subscription<sensor_msgs::msg::LaserScan>::SharedPtr scan_sub_;
   rclcpp::Subscription<nav_msgs::msg::Odometry>::SharedPtr odom_sub_;
   rclcpp::Subscription<sensor_msgs::msg::Imu>::SharedPtr imu_sub_;
@@ -96,6 +110,16 @@ class ExplorationNode : public rclcpp::Node {
   std::unique_ptr<Explorer> manager_;
   std::string description_, fault_, graph_reason_;
   Pose odom_pose_;
+  double odom_travel_{}, map_stamp_{}, graph_stamp_{}, pose_stamp_{};
+  Steady::time_point map_wall_{}, pending_map_wall_{}, pose_wall_{}, anchors_wall_{};
+  // 回调只交换完成的版本。live_map_ 与 live_anchors_ 由 manager_mutex_ 保护。
+  std::shared_ptr<Grid> pending_map_, live_map_;
+  std::shared_ptr<const Anchors> pending_anchors_, live_anchors_;
+  std::atomic<uint64_t> received_map_{0}, applied_map_{0};
+  std::atomic<bool> correction_pending_{false};
+  bool valid_pose_{}, slam_reset_{}, staged_recovery_{};
+  std::string map_error_;
+  double jump_stamp_{};
   double odom_stamp_{}, odom_speed_{}, clock_time_{};
   Steady::time_point scan_arrival_{}, scan_tf_wall_{}, odom_wall_{}, clock_wall_{}, graph_wall_{},
       guard_wall_{}, guidance_wall_{}, control_wall_{};
