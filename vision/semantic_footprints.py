@@ -254,8 +254,34 @@ def locate_footprints(pool, parts, grid):
             len(supports & previous) >= 2 for previous in prior_supports
         ):
             continue
-        groups.append({"tracks": list(strong), "estimate": estimate})
+        groups.append({"tracks": list(strong), "estimate": estimate, "supports": supports})
         prior_supports.append(supports)
         taken.update(strong)
         possible.update(weak)
     return groups, taken | possible
+
+
+def carton_contour(estimate, parts, grid):
+    """Only an isolated, enclosing lidar contour can replace a visual box centre."""
+    centre, w, h = estimate["point"], estimate["width"], estimate.get("height", 0.)
+    if h <= 0 or abs(centre[2] - grid.z) > .5 * h:
+        return None
+    candidates = []
+    for component in parts:
+        if len(component) < 8:
+            continue
+        lo, hi = component.min(axis=0), component.max(axis=0)
+        measured = .5 * (lo + hi)
+        if np.linalg.norm(measured - centre[:2]) > .30 * w + grid.resolution:
+            continue
+        if min(hi - lo) < .4 * w or not .65 * w < max(hi - lo) < 1.55 * w:
+            continue
+        # 单边墙面、门框、残缺的 L 形轮廓不能提供箱体中心。
+        delta = component - measured
+        angles = np.sort(np.arctan2(delta[:, 1], delta[:, 0]))
+        if np.max(np.diff(np.r_[angles, angles[0] + 2 * np.pi])) > np.pi / 2 + np.arctan2(grid.resolution, .5 * w):
+            continue
+        if np.percentile(np.linalg.norm(delta, axis=1), 10) < .20 * w:
+            continue
+        candidates.append((measured, component))
+    return candidates[0] if len(candidates) == 1 else None

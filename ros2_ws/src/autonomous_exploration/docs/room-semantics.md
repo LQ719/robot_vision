@@ -37,7 +37,7 @@ ros2 service call /exploration/start std_srvs/srv/Trigger '{}'
 ```
 
 - 默认 `vision_model:=indoor vision_backend:=npu` 使用仿真专用五类模型，支持桌子、椅子、纸箱、柜子、瓶子。
-- `visual_survey:=true` 为默认设置。前沿确认后，导航从实测栅格选出分布在不同区域、可以安全抵达的观察点。每到一处，用原控制器转动一周，实际转角由定位量测。路上的平移也为物体三角定位提供基线。默认覆盖半径 1.45 米，最多选 48 站，实际数量取决于地图。报告的 `visual_stations_completed`、`visual_stations_skipped` 和 `visual_distance_m` 记录补查代价。加 `visual_survey:=false` 可沿原探索路线采集视觉。
+- `visual_survey:=true` 为默认设置。前沿确认后，导航从实测栅格选出分布在不同区域、可以安全抵达的观察点。每到一处，用原控制器转动一周，实际转角由定位量测。路上的平移也为物体三角定位提供基线。默认覆盖半径 2.15 米，最多选 48 站，实际数量取决于地图。报告的 `visual_stations_completed`、`visual_stations_skipped` 和 `visual_distance_m` 记录补查代价。加 `visual_survey:=false` 可沿原探索路线采集视觉。
 - `vision_model:=coco vision_backend:=npu` 选择通用 YOLOv8n。当前配置保留 18 类室内物体，包含餐桌、椅子、沙发、床、电视、笔记本电脑、瓶子。两套已部署权重都缺少垃圾桶类。“电脑”在 COCO 配置中对应笔记本电脑。每次报告记录实际模型、哈希、后端和类别。
 - 在带 ROS Humble 的 x86 电脑上可用项目安装器 `scripts/install cpu`，启动时加 `vision_model:=coco vision_backend:=cpu`。专用五类发布包只有 RKNN 权重。显式传 `vision_python:=/绝对路径/bin/python` 可选用其他已装 ROS 与视觉依赖的环境。
 - `rviz:=true` 打开地图、原有轨迹及 Semantic objects 标记。通过 `/exploration/semantic_detections` 可实时取得带采集时间的类别、分数和像素框。`/exploration/semantic_objects` 和 `/exploration/semantic_markers` 约每 25 秒墙钟时间刷新。后者为 RViz MarkerArray。
@@ -59,7 +59,7 @@ ls "$run_dir"
 
 | 文件 | 内容 |
 | --- | --- |
-| room-summary.png | 左侧占据栅格、完整分阶段轨迹、类别与编号。右侧二维框数、已定位实例数、柱状图。下方距离、仿真耗时、状态与返航误差。 |
+| room-summary.png | 左侧显示占据栅格、类别和编号。右侧列出坐标、有效视点数与分类数量。完整实走路线单独保存在 trajectory-map.png。下方距离、仿真耗时、状态与返航误差。 |
 | objects.json | 任务和地图坐标系、实际处理帧数、类别计数、模型信息和性能。每个已定位物体记录 OBJ 编号、类别、最高/平均置信度、米制平面坐标、定位方法、几何误差尺度、观测帧数、时间范围、来源轨迹和截图。地图上的数字是 OBJ 编号末尾的数字。 |
 | objects/*.jpg | 当前物体的较高置信度带框相机原图。选择截图时优先考虑完整出现在画面内的物体。JSON 给出了该帧的检测框和置信度。 |
 | detections.jsonl | 逐帧传感器证据，包括未能定位的框、图像尺寸、来源轨迹、可用时的地图系视线/相机位置、激光支撑和推理性能。像素框顺序为左、上、右、下。 |
@@ -67,17 +67,30 @@ ls "$run_dir"
 | semantic-capture.json | 视觉分段、任务 ID、标定相关参数、固定系和已分配的物体编号，可随快照一起归档。 |
 | trajectory-map.png、map.pgm、trajectory_modes.csv、summary.yaml | 原有的探索轨迹图、占据栅格、各阶段实走轨迹及任务状态。 |
 
-正常返航会自动导出。需要提前结束时使用 `ros2 service call /exploration/stop std_srvs/srv/Trigger '{}'`。在探索 launch 的终端按一次 Ctrl+C 并等待进程退出，也会保存当前任务。提前结束的目录前缀为 `failure-`，图中的 `INCOMPLETE` 表示该次任务提前停止。在运行中调用 `/exploration/save` 可以保存该时刻的快照。已经保存快照时，可以用以下命令离线重画。
+正常返航会自动导出。需要提前结束时使用 `ros2 service call /exploration/stop std_srvs/srv/Trigger '{}'`。在探索 launch 的终端按一次 Ctrl+C 并等待进程退出，也会保存当前任务。提前结束的目录前缀为 `failure-`，图中的 `INCOMPLETE` 表示该次任务提前停止。在运行中调用 `/exploration/save` 可以保存该时刻的快照。如需原地重导，可对工作副本执行以下命令。
 
 ```bash
 ros2 run autonomous_exploration render_semantic.py "$run_dir"
 ```
 
+### 将完成的 SLAM 任务复核并发布到 RobotScope
+
+在已经加载新版包的板端，选择包含原始检测、地图、位姿图和轨迹的已完成目录。以下命令校验 SLAM 清单并在同一父目录创建独立归档。运行前确认磁盘可容纳一份完整副本。
+
+```bash
+cd ~/robot_vision/ros2_ws
+source ../robotscope/build-v31/trace-env.bash
+run_dir=$(dirname "$(readlink -f exploration_runs/latest-room-summary.png)")
+ros2 run autonomous_exploration render_semantic.py "$run_dir" --review --latest
+```
+
+`--review` 只在副本中重新融合，不写原任务的语义身份记录。`--latest` 在核验通过后更新两个最新图片链接，省略时只创建副本。复核目录名用于同步排序，`review.json` 与 `objects.json` 中的 `review_of` 指向原始快照。图中的完成时间、地图、实走轨迹、里程及任务 ID 沿用原任务。复核不启动机器人。自动同步只读取已发布的结果文件。PC 打开“导航与控制 → 自主探索”并选择“自动跟随最新任务”查看图片。若要恢复未完成的任务，请按 [SLAM 快照恢复流程](slam.md) 使用原始停车快照。
+
 运行中的观测以行缓冲日志写在 `exploration_runs/.semantic-sessions/<任务编号>/`。报告只纳入与任务编号、固定坐标系、起止时间匹配的观测。保留此目录可复核所有候选截图和初始实测激光。物体身份由 mission_id 和 OBJ 编号共同确定。早期候选撤回后编号可以跳号。复制完整快照后，报告可用其中的 detections.jsonl、已有截图和归档信息离线重建。一次新的 start 重新清点。从故障快照调用 recover 时报告中的 scope 为 since_recovery，物体清点从此次恢复起算，距离和轨迹沿用导航的累计记录。
 
 ## 位姿、关联与计数口径
 
-640 × 480 为本次仿真提供的 RGB 图像尺寸。程序从匹配消息读取图像尺寸和相机投影矩阵。图像须与 CameraInfo 的光学坐标系和尺寸一致，当前实现支持无畸变的单目相机或已经校正的图像。同步窗口默认为 80 ms。相机和激光分别在各自采集时刻变换到**本任务的探索地图系**。默认使用 IMU 修正里程计；视觉和导航使用相同的米制坐标轴。图像新鲜度以本地到达时间和同期激光时间戳核对，视觉推理无需订阅仿真每个物理步的时钟。某一帧缺少标定或采集时刻位姿时，二维检测仍会保存。新实物相机需要提供其实际内参、相机/激光外参以及对应的定位和时钟。
+640 × 480 为本次仿真提供的 RGB 图像尺寸。程序从匹配消息读取图像尺寸和相机投影矩阵。图像须与 CameraInfo 的光学坐标系和尺寸一致，当前实现支持无畸变的单目相机或已经校正的图像。同步窗口默认为 80 ms。相机和激光分别在各自采集时刻变换到**本任务的探索地图系**。默认采用 SLAM Toolbox。视觉按曝光时刻查询 map TF，用图顶点锚点重投影历史观测，和导航共用 map。仅 `localization:=imu` 使用独立的航向校正里程计。图像新鲜度以本地到达时间和同期激光时间戳核对，视觉推理无需订阅仿真每个物理步的时钟。某一帧缺少标定或采集时刻位姿时，二维检测仍会保存。新实物相机需要提供其实际内参、相机/激光外参以及对应的定位和时钟。
 
 1. RKNN 在独立进程中对最新帧推理，配置上限为每墙钟秒 5 帧。室内模型每次对整帧和一个局部窗口各推理一次。局部窗口轮换覆盖画面，在已检出桌子的帧里，每三帧有一次着重放大桌板上方。局部模型必须独立检出瓶子才输出瓶子框。坐标换回原图后剔除被窗口裁切的框，并按同类重叠框去重。椅子、桌子、柜子的分数下限分别为 0.75、0.70、0.60，其余类别为 0.35。短期图像轨迹使用同类别、一对一的检测框关联，并用已知相机旋转补偿。
 2. 当激光扫过物体，先把回波投到图像，仅接受框内独占、前后景有深度边缘、角跨度足够的回波簇。平面雷达通常扫不到高处瓶子。对于完整框，利用多个有平移的相机位置所测视线估算位置；约束正深度、视差、重投影残差、尺寸一致性及相机视点覆盖。几何候选覆盖激光高度时，再用探索实际测得的栅格验证附近是否存在支撑。
@@ -86,6 +99,8 @@ ros2 run autonomous_exploration render_semantic.py "$run_dir"
 5. 对桌面瓶子，完整观测提供三维视线。如果另一处观测只在图像顶边或底边截断，左右两边仍完整，程序可用其标定像列与完整视线求交。两处相机位置须相距至少 0.45 m，且有足够的视差、重复观测、一致的投影宽度和高度范围。只有单一拍摄位置、两侧截边或匹配有歧义时，观测继续等待定位。该方法在 JSON 中记为 `multiview_image_columns`。
 6. 对门边只露出一小部分的纸箱，程序检查它和较完整的观测是否位于同一条实测激光轮廓内。轮廓跨度、投影宽度差异、扫描高度和时间上的共同可见性共同决定是否合并。相邻物体在同一画面中同时出现时保留不同身份。
 7. confirmed_total 统计已获得空间证据的独立物体。detections_2d 表示检测框总数。laser_surface 标记测到的表面，multiview_bearings 估计可见框中心，multiview_lidar_footprint 标记实测支撑区域中心。uncertainty_m 是视差和残差推算的几何尺度。遮挡、里程计漂移、目标移动和模型漏检都可能改变结果。房间清点假定物体静止。
+
+SLAM 的额外核验只依据检测、相机和测量地图。纸箱必须有唯一包围轮廓且框内测距一致，才用 `multiview_lidar_contour` 校正中心。若同一区域的柜子候选仅借用该轮廓且缺少测距，或窄框只看到门洞墙端，暂缓定位。对同一画面里的箱体与瓶子，使用多个不同方向的相对方位约束减少共同航向误差。同帧可见的两个瓶子保留独立身份。证据不足时保留二维记录。复核不按预期类别数量截断，仿真物体真值只提供给独立评分脚本。
 
 ## 重复验证
 

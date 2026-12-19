@@ -87,7 +87,7 @@ ROS 的激光失效、近距障碍、定位/TF 超时、控制链中断及仿真
 
 ## 工程核查
 
-ROS 外壳在 `ros_node.cpp/ros_scan.cpp/ros_control.cpp/ros_output.cpp`。订阅、话题类型、保护链与 TF 见接口表。核心库中，节点生成与入口几何在 `perception.cpp`，拓扑在 `topology.cpp`，DFS 与任务管理共用 `explorer.cpp`，前沿、规划和控制在 `navigation.cpp`。原始占据证据和增量膨胀分别存储，`grid.cpp` 使用连续坐标 DDA，射线同帧命中优先。`sensors.cpp` 区分无回波、无效、近距和有效命中。扫描按首末时刻插值，ROS 适配器使用实际雷达安装 TF 和 URDF 完整外形。原场景雷达截面可见桌椅腿。项目使用的默认定位仍是轮式里程计，可选启动文件接入已有 IMU 航向适配器。[ROS 接口与 TF](interfaces.md)
+ROS 外壳在 `ros_node.cpp/ros_scan.cpp/ros_control.cpp/ros_output.cpp`。订阅、话题类型、保护链与 TF 见接口表。核心库中，节点生成与入口几何在 `perception.cpp`，拓扑在 `topology.cpp`，DFS 与任务管理共用 `explorer.cpp`，前沿、规划和控制在 `navigation.cpp`。原始占据证据和增量膨胀分别存储，`grid.cpp` 使用连续坐标 DDA，射线同帧命中优先。`sensors.cpp` 区分无回波、无效、近距和有效命中。扫描按首末时刻插值，ROS 适配器使用实际雷达安装 TF 和 URDF 完整外形。原场景雷达截面可见桌椅腿。本节历史实验的默认定位为轮式里程计，可选启动文件接入 IMU 航向适配器。当前主入口默认 SLAM Toolbox，复现旧轮式实验请指定 `localization:=wheel`。[ROS 接口与 TF](interfaces.md)
 
 ## 修改文件与作用
 
@@ -162,7 +162,7 @@ python3 "$src/test/compare_room_runs.py" --before "$out/before" --after "$out/af
   --reference "$ref" --scene fortress_west --scene fortress_north --output "$out/comparison"
 ```
 
-绘图脚本使用 NumPy、Pillow、PyYAML 和 Matplotlib。本板的 `.trainenv/bin/python` 已具备这些依赖。下列命令适用于连接原仿真电脑时的复测。先在 PC 启动原世界、桥和控制保护，在板端加载刚编译的安装目录。确认域内只有这一个探索控制节点后，在第二个已加载同一 ROS 环境和 DDS 域的终端调用启动服务。原故障使用 IMU 航向适配器。默认轮式里程计入口为 `exploration.launch.py`。[启动和服务](../README.md)
+绘图脚本使用 NumPy、Pillow、PyYAML 和 Matplotlib。本板的 `.trainenv/bin/python` 已具备这些依赖。下列命令适用于连接原仿真电脑时的复测。先在 PC 启动原世界、桥和控制保护，在板端加载刚编译的安装目录。确认域内只有这一个探索控制节点后，在第二个已加载同一 ROS 环境和 DDS 域的终端调用启动服务。原故障使用 IMU 航向适配器。下例的独立安装对应当时的版本。当前主入口的轮式对照使用 `exploration.launch.py localization:=wheel`。[启动和服务](../README.md)
 
 ```bash
 # 仿真 PC，原 simulation_ws 已构建

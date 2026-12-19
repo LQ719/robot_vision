@@ -128,6 +128,15 @@ class Explorer {
   const std::vector<FailureContext>& failures() const { return failures_; }
   double frontierCheckStamp() const { return frontier_check_stamp_; }
   const Pose& robotPose() const { return scan_.base; }
+  const char* currentMotion() const { return motionName(motion_); }
+  // 已排入队列的站位与当前站分开统计。识别到新桌子后仍可能增加站位。
+  std::size_t visualQueued() const { return visual_pending_.size(); }
+  bool visualTurning() const {
+    return state_ == State::VisualSurvey && motion_ == Motion::Visual && visual_turning_;
+  }
+  double visualTurnFraction() const {
+    return visualTurning() ? std::clamp(visual_swept_ / visual_turn_goal_, 0., 1.) : 0.;
+  }
   int activePath() const { return active_path_; }
   int attempts() const { return plan_attempts_; }
   const std::optional<FailureContext>& lastFailure() const { return last_failure_; }
@@ -169,8 +178,9 @@ class Explorer {
   void nextVisualStation(double now);
   void visualTick(double now);
   std::vector<Point> visual_pending_, visual_surfaces_, surveyed_surfaces_, visual_sweeps_;
-  bool visual_started_{}, visual_turning_{};
-  double visual_yaw_{}, visual_swept_{}, visual_progress_{}, visual_stamp_{};
+  bool visual_started_{}, visual_turning_{}, visual_ordered_{};
+  static constexpr double visual_turn_goal_ = 2 * pi - 0.08;
+  double visual_yaw_{}, visual_swept_{}, visual_progress_{}, visual_stamp_{}, visual_start_distance_{};
   void finishHome();
   void transition(State);
   void recordTravel(bool force = false);

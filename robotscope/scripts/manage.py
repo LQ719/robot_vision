@@ -144,6 +144,17 @@ def edge(role, args):
         resource.setrlimit(resource.RLIMIT_CPU, (cap, cap + 1))
     else:
         os.environ.pop("ROBOTSCOPE_SCHED_SECONDS", None)
+    # 探索状态约 1 Hz。为板端观察器和浏览器刷新各留出时间，避免有效数据
+    # 在两次上报间超过 2 秒。保持进程、磁盘等较重的采集周期及自定义配置。
+    if a.ros and profile == "lite" and not a.config and settings.get("interval_ms") == 1000:
+        settings["interval_ms"] = 500
+        for key in ("process_every", "network_every", "disk_every", "thermal_every",
+                    "hardware_every", "fd_every", "discover_every"):
+            if key in settings:
+                settings[key] *= 2
+    # 降频后单次遥测间隔可达 8 s，不能复用上一包已过 4.5 s TTL 的分核快照。
+    if a.npu:
+        settings["hardware_every"] = 1
     file = RUNTIME / (role + "-config.json")
     file.write_text(json.dumps(settings))
     status.unlink(missing_ok=True)

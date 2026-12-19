@@ -6,7 +6,7 @@ import math
 import numpy as np
 
 from .semantic_columns import add_column_groups, record_column
-from .semantic_footprints import locate_footprints, measured_components, shared_box_contour
+from .semantic_footprints import carton_contour, locate_footprints, measured_components, shared_box_contour
 
 FOOTPRINT_CLASSES = {"chair", "table", "dining table", "cabinet", "refrigerator"}
 
@@ -346,8 +346,140 @@ def resolve_class(pool, grid=None, box_parts=()):
     return groups
 
 
+def _relative_position(pairs, centre, width):
+    """Fit the planar offset between co-visible objects, cancelling common yaw errors."""
+    # 每个实际相机位置仅计一票。两个框来自同一次曝光，法向约束
+    # n_b · (P_box + offset - camera) = 0，以箱体视线消除共同航向偏差。
+    sites = {}
+    for origin, base, top in pairs:
+        u, v = np.asarray(base[:2]), np.asarray(top[:2])
+        if np.linalg.norm(u) < .1 or np.linalg.norm(v) < .1 or u @ v <= 0:
+            continue
+        n = np.array([-v[1], v[0]]) / np.linalg.norm(v)
+        b = -float(n @ u) * np.linalg.norm(centre - origin[:2]) / np.linalg.norm(u)
+        if abs(b) <= .65 * width:
+            sites.setdefault(tuple(np.round(origin[:2] / .16)), []).append((*n, b))
+    if len(sites) < 5:
+        return None
+    obs = np.asarray([np.median(values, axis=0) for values in sites.values()])
+    a, b = obs[:, :2], obs[:, 2]
+    keep = np.ones(len(obs), dtype=bool)
+    for _ in range(3):
+        if keep.sum() < max(4, .65 * len(obs)) or np.linalg.cond(a[keep]) > 8:
+            return None
+        offset = np.linalg.lstsq(a[keep], b[keep], rcond=None)[0]
+        keep = np.abs(a @ offset - b) < max(.035, .12 * width)
+    if keep.sum() < max(4, .65 * len(obs)) or np.linalg.norm(offset) > .55 * width:
+        return None
+    return centre + offset
+
+
+def _supported_bottles(groups, frames, cartons, grid):
+    # 相邻小物体可能投影到同一激光截面之上。保留同帧多实例，不按半径强行合并。
+    bottles = [g for g in groups if g["tracks"][0].label == "bottle"]
+    if not bottles or not cartons:
+        return set()
+    owners = {t.key: i for i, g in enumerate(bottles + cartons) for t in g["tracks"]}
+    pairs = defaultdict(list)
+    for frame in frames:
+        if frame.get("origin") is None:
+            continue
+        rays = [(owners.get((frame["segment"], d["track_id"])), d["ray"])
+                for d in frame.get("detections", []) if d.get("ray") is not None and not d.get("clipped")
+                and d["confidence"] >= .55]
+        for i, top in rays:
+            if i is None or i >= len(bottles):
+                continue
+            for j, base in rays:
+                if j is not None and j >= len(bottles):
+                    pairs[i, j - len(bottles)].append((np.asarray(frame["origin"]), base, top))
+    deferred = set()
+    for j, box in enumerate(cartons):
+        support = box["estimate"]
+        centre = support["point"][:2]
+        on_top = []
+        for i, g in enumerate(bottles):
+            est = g["estimate"]
+            if not est.get("height") or not pairs[i, j]:
+                continue
+            bottom = est["point"][2] - .5 * est["height"]
+            lid = support["point"][2] + .5 * support["height"]
+            if (abs(bottom - lid) > max(.10, 2 * grid.resolution) or
+                    np.linalg.norm(est["point"][:2] - centre) > .75 * support["width"] + grid.resolution):
+                continue
+            refined = _relative_position(pairs[i, j], centre, support["width"])
+            if refined is not None and np.linalg.norm(refined - est["point"][:2]) < 3 * est["uncertainty"]:
+                est["point"][:2] = refined
+                est["method"] = "relative_multiview_on_lidar_support"
+                est["uncertainty"] = max(est["uncertainty"], support["uncertainty"])
+            on_top.append(g)
+        reliable = [g for g in on_top if g["estimate"]["method"] == "relative_multiview_on_lidar_support"]
+        if len(reliable) != 1:
+            continue
+        strong = reliable[0]
+        for other in on_top:
+            if (other is strong or overlaps_observations(other["tracks"], strong["tracks"]) or
+                    3 * other["estimate"]["views"] > strong["estimate"]["views"]):
+                continue
+            # 只在同一底座上有唯一强解，且弱解无独立相对定位时，将其保留为待确认。
+            deferred.update(other["tracks"])
+    return deferred
+
+
+def _verify_groups(groups, frames, parts, grid):
+    """Resolve competing claims before assigning unmatched tracks or publishing landmarks."""
+    cartons, deferred = [], set()
+    for g in groups:
+        ts, est = g["tracks"], g["estimate"]
+        if ts[0].label != "cardboard_box" or est["method"] != "multiview_bearings":
+            continue
+        contour = carton_contour(est, parts, grid)
+        if contour is None:
+            weak = len(ts) == 1 and est["views"] < 5 and est["parallax"] < math.radians(12)
+            if not any(t.hits for t in ts) and (weak or grid.wall_tip_only(
+                    est["point"], est["width"], est.get("height", 0.))):
+                deferred.update(ts)
+            continue
+        centre, component = contour
+        hits = [p for t in ts for _, p in t.hits]
+        if len(hits) < 3:
+            continue
+        # 要求检测框内的独立测距也命中此轮廓，不将物体随意吸附到最近的占据格。
+        samples = np.asarray(hits)[::max(1, len(hits) // 64), :2]
+        residual = np.min(np.linalg.norm(samples[:, None] - component, axis=2), axis=1)
+        if np.count_nonzero(residual <= 2.5 * grid.resolution) < max(3, .5 * len(samples)):
+            continue
+        est["point"][:2] = centre
+        est["method"] = "multiview_lidar_contour"
+        est["uncertainty"] = max(grid.resolution, est["uncertainty"])
+        g["supports"] = frozenset(map(tuple, component))
+        cartons.append(g)
+
+    for g in groups:
+        ts, est = g["tracks"], g["estimate"]
+        label = ts[0].label
+        if label in ("cabinet", "refrigerator") and g.get("supports") and not any(t.hits for t in ts):
+            # 柜子在远处时可能借用了前景纸箱的激光轮廓。若已有独立测距支持的
+            # 箱体占据相同截面，保留柜子的二维检测，等待新的视角消除深度歧义。
+            if any(len(c["supports"] & g["supports"]) >= .8 * len(g["supports"]) and
+                   c["estimate"]["views"] > est["views"] for c in cartons):
+                deferred.update(ts)
+        if (label in FOOTPRINT_CLASSES and est["method"] == "multiview_bearings" and
+                est["parallax"] < math.radians(12) and est["uncertainty"] > .25 * est["width"]):
+            for other in groups:
+                anchor = other["estimate"]
+                if (other["tracks"][0].label == label and anchor["method"] == "multiview_lidar_footprint"
+                        and not overlaps_observations(ts, other["tracks"])
+                        and np.linalg.norm(anchor["point"][:2] - est["point"][:2]) <=
+                        .5 * anchor["width"] + est["uncertainty"]):
+                    deferred.update(ts)
+                    break
+    deferred.update(_supported_bottles(groups, frames, cartons, grid))
+    return [g for g in groups if not deferred.intersection(g["tracks"])], deferred
+
+
 # 按类别收集轨迹证据，分别处理家具轮廓、可三角定位的物体与未决轨迹。
-def fuse(frames, grid=None):
+def fuse(frames, grid=None, *, slam=False):
     tracks = {}
     raw = Counter()
     for f in frames:
@@ -380,12 +512,15 @@ def fuse(frames, grid=None):
         if label == "bottle":
             add_column_groups(localized, pool, grid)
         groups.extend(localized)
+    deferred = set()
+    if slam and grid and parts is not None:
+        groups, deferred = _verify_groups(groups, frames, parts, grid)
     placed = {t for g in groups for t in g["tracks"]}
     unplaced = []
     for t in tracks.values():
         if t in placed:
             continue
-        matches = [
+        matches = [] if t in deferred else [
             g
             for g in groups
             if t.label == g["tracks"][0].label

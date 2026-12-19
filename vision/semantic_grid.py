@@ -60,6 +60,24 @@ class OccupancySupport:
             or (pixels[-1] < image_width and hit[-2:].all() and depth[-2:].max() < threshold)
         )
 
+    def wall_tip_only(self, point, width, height):
+        """A narrow, unranged silhouette at the end of a wall has ambiguous depth."""
+        if not (0 < width <= 3 * self.resolution and height > 0 and
+                abs(point[2] - self.z) <= .5 * height):
+            return False
+        # 用栅格单位估计局部墙的主轴，允许地图和墙任意旋转。存在独立截面、
+        # 空隙或垂直延伸的占据格时，不把它判为单一墙端。
+        offsets = (self.occupied - point[:2]) / self.resolution
+        distance = np.linalg.norm(offsets, axis=1)
+        local = offsets[distance <= 12]
+        if len(local) < 8 or distance.min() > 2:
+            return False
+        _, _, axes = np.linalg.svd(local - local.mean(axis=0), full_matrices=False)
+        along, across = (local @ axes.T).T
+        return (np.ptp(along) >= 8 and np.ptp(across) <= 3 and
+                np.diff(np.sort(along)).max() <= 1.5 and
+                min(along.max(), -along.min()) <= 2)
+
     # 只有物体的高度范围与激光切片相交时，才能用这层栅格支持或质疑它的位置。
     def footprint(self, point, width, height):
         # 只有当物体跨过激光实际扫描高度时，水平切片才能提供位置证据。

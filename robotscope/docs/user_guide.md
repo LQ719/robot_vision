@@ -2,15 +2,28 @@
 
 以下示例使用部署指南中的同版源代码。推荐一次只运行一个采集部署。不要同时运行原先会拉起本地整套服务的 `trace record`。每个终端都从指定目录执行。日常可直接使用[交付报告末章](delivery_report.md#修改完成后我应该怎么操作)。
 
+## SLAM 运行总览
+
+PC 负责提供浏览器页面，开发板负责采集。两端使用同版源码后强制刷新页面。只更新板端时旧网页仍只认识轮式和 IMU 里程计，显示的是局部轨迹，不能对齐全局规划。板端现有 `build-v31/trace-env.bash` 会调用源码环境脚本，优先选择 `~/ae-humble/install` 中已完成的 SLAM 构建。需要其他路径时指定 `AE_WORKSPACE`。
+
+- 在总览检查定位坐标系为 `map`。实时位置来自 SLAM Toolbox 的 `/pose`，蓝线来自探索节点校正过的轨迹，粉线为当前计划。每条线最多保留 97 点并包含终点。过期或不同帧的数据不能补作实时位置。采集间隔拉长时，带接收时间的历史轨迹仍可查看。
+- 补拍时，总览显示已完成、排队和跳过的站位数。排队数不含本站。原地环视的百分比只针对本站，里程可以保持不变。到达返航点后等待归档显示“已保存”。若显示“保存失败”，先检查探索节点日志。上报间隔长于 1 秒时页面列出实际配置间隔，采集器进入保护档时才标记“已降频”。带有“上次”的状态和进度仅供回看。
+- 若仍有蓝线却显示“缺少当前任务状态”，先查 `/exploration/status` 的 `state`、`reason`，再核对板端 `remote-ros.json` 中同话题的年龄、接收和丢包计数。数据超过 2 秒不再作为当前状态。若本次上传在接收时有效而页面显示时已过期，页面会单列上次任务状态和接收时间，不延用过期位姿或指令。请以 ROS 终态与任务存档确认成败。Lite 开启 ROS 时默认每 250 毫秒生成一次观察快照，正常负载下每 500 毫秒上报一次，负载升高时仍会降频。
+- Humble 且显式选择 `rmw_fastrtps_cpp` 时，观察器直接从 `/exploration/trajectory` 的 CDR1 字节流读取轨迹。先验证长度、帧和坐标，只构造绘图点，避免解析数千个 Python 位姿对象拖慢同线程的任务状态接收。损坏数据会丢弃并记录 `ros_decode_error`。其他环境保留标准消息订阅。完整轨迹仍供 RViz 和任务归档使用。
+- 底图来自 `/exploration/map`，只为显示编码未知、自由和占据三类。单边超过 512 格、编码超过 16 KiB 或 Standard 进入降频保护时省略底图，仍可在 RViz2 查看完整地图。监控不会生成导航地图或发布 TF。
+- 视觉计数在相机节点完成。切换任务时清空窗口，最近最多 32 帧统计输入与完成帧率。旧相机只提供推理耗时时，页面注明观察器收到的结果频率。无有效数据时显示缺测。空检测列表仍表示有新结果。
+- NPU 卡片使用 RKNPU 分核统计。已具备固定只读授权的 RK3576 需要给板端 remote 增加 `--npu`，改参数后仅重启采集。查看 `/run/user/$UID/robotscope-$UID/remote-npu.json` 的 raw 和 mono_ms，核对快照正在更新。读取超时会丢弃慢样本并重试，过期不会补成 0%。空闲时两个核心实测均为 0% 是有效数据。频率和推理耗时不能单独证明核心占用率。
+- 板端每次重启后，由 PC 重新建立 19411 到 9411 的 SSH 反向转发。若浏览器仍选中旧实例，在设备选择框切换到最新实例。SSE 已连接只表明浏览器能访问 PC 服务。
+
 ## 1. PC 开 Server，板端开轻量采集
 
 按[部署指南第 3 节](deployment_guide.md#3-首选-ssh)依次启动 P1、P2、B1。Agent 先于业务启动可以看到启动阶段。已有业务在运行时可直接连接，未开启探针的进程仍有系统和 ROS 摘要。操作入口都支持 `--help`。
 
 |运行方式|用途|示例，已在工程根目录并设置 ROBOTSCOPE_BIN|
 |---|---|---|
-|Remote Lite|日常，必要 Trace 和可选白名单摘要| `robotscope/scripts/run lite --device rk3576 --ros --port 19411` |
-|Remote Standard|更多常规话题、端点、线程与 socket 明细| `robotscope/scripts/run standard --device rk3576 --ros --port 19411` |
-|Remote Diagnostic|受控短时高频，自动到期| `robotscope/scripts/run diagnostic --device rk3576 --ros --port 19411 --seconds 30` |
+|Remote Lite|日常，必要 Trace 和可选白名单摘要| `robotscope/scripts/run lite --device rk3576 --ros --npu --port 19411` |
+|Remote Standard|更多常规话题、端点、线程与 socket 明细| `robotscope/scripts/run standard --device rk3576 --ros --npu --port 19411` |
+|Remote Diagnostic|受控短时高频，自动到期| `robotscope/scripts/run diagnostic --device rk3576 --ros --npu --port 19411 --seconds 30` |
 |Standalone Lite|PC 不在线，仅保留本机最新状态和告警| `robotscope/scripts/run standalone --device rk3576 --ros` |
 |Local|同机开发，沿用旧 agent.json，可加 --profile lite| `robotscope/scripts/run local --device rk3576 --db robotscope/data/local.sqlite` |
 |Recording|与采集档位独立，建议在 PC 运行| `robotscope/scripts/run recording --mode full --robot rk3576 --environment simulation --duration 60` |
@@ -55,7 +68,7 @@ else
 fi
 export ROS_DOMAIN_ID=20 ROS_LOCALHOST_ONLY=0 RMW_IMPLEMENTATION=rmw_fastrtps_cpp
 export ROBOTSCOPE_TRACE="rs-$(id -u)-exploration-$ROS_DOMAIN_ID"
-ros2 launch autonomous_exploration exploration.launch.py
+ros2 launch autonomous_exploration exploration.launch.py localization:=slam
 ```
 
 任务开始按工程原有运行流程由操作者决定。RobotScope 不发启动运动、速度或停止运动指令。为需要严格导航训练数据的仿真任务，在原 launch 命令结尾增加 `record_decisions:=true`。只测相机识别、没有启动上述探索服务时可改用已有通用检测服务。
@@ -86,6 +99,19 @@ curl -fsS 'http://127.0.0.1:9410/api/records?device=rk3576&limit=1' | python3 -m
 
 ### 让导航页在任务结束后自动换图
 
+新版探索入口默认使用 SLAM Toolbox。可在 `/exploration/status` 查验 `map_source: slam_toolbox` 和 `fixed_frame: map`。房间图显示物体位置、坐标和计数，轨迹图保留全部阶段。带“离线复核”的图来自已完成任务的原始帧，时间和里程沿用原任务。复核归档有新的目录编号，原任务仍可单独选择。板端操作见[归档复核](../../ros2_ws/src/autonomous_exploration/docs/room-semantics.md)。
+
+已启用同步时，在 PC 打开 [自主探索](http://127.0.0.1:9410/#exploration)。核对“房间探索与物体统计”下的任务编号。点击大图可查看原尺寸，右侧“任务归档摘要”下的 `room-summary.png` 和 `trajectory-map.png` 分别下载原始语义图和轨迹图。“生成当前图层 PNG”会按当前勾选的图层重新绘制。任务已完成时不需要再次启动机器人。
+
+若最新归档未出现，先在 PC 运行一次同步。以下使用示例板端地址和网页端口，请按现场地址调整。使用网页地址栏中的端口，遥测转发端口 19411 用于实时数据。
+
+```bash
+cd ~/robotscope-pc
+python3 robotscope/scripts/sync_missions.py --board cat@192.168.137.229 --port 9410 --once
+```
+
+看到“已同步”后刷新并核对任务编号。单次同步只读取板端最新发布的统计图所属任务。早期任务可以在 PC 的任务归档下拉框中手选。需重载 SLAM 时保留板端完整目录，图片同步省略了 `slam.posegraph`、`slam.data` 等恢复文件。
+
 在同一台设备上运行探索和网页服务时，确认 `--mission-root` 指向出图目录即可。实时模式打开「导航与控制 → 自主探索」，顶部「任务归档」默认选择「自动跟随最新任务」。手动选择具体任务会固定该归档，重新选择「自动跟随最新任务」即可恢复。暂停实时和历史回放期间不会自动切换任务。
 
 若网页服务运行在 PC 上，先更新两端的 RobotScope 源码并启动电脑端实时服务。确认电脑可以免交互 SSH 登录鲁班猫，在 PC 上执行一次下列命令。将 `--port` 改为浏览器地址栏中的网页端口。板端工程默认位于登录用户的 `~/robot_vision`，其他路径可用 `--board-project` 指定。
@@ -110,7 +136,7 @@ python3 robotscope/scripts/sync_missions.py --enable-auto --board "cat@$BOARD" -
 cd ~/robot_vision
 export ROBOTSCOPE_BIN="$PWD/robotscope/build-edge"
 robotscope/scripts/run stop remote
-robotscope/scripts/run start remote --profile standard --device rk3576 --ros --port 19411
+robotscope/scripts/run start remote --profile standard --device rk3576 --ros --npu --port 19411
 robotscope/scripts/run status remote
 ```
 
@@ -118,8 +144,8 @@ robotscope/scripts/run status remote
 
 ```bash
 robotscope/scripts/run stop remote
-robotscope/scripts/run diagnostic --device rk3576 --ros --port 19411 --seconds 30
-robotscope/scripts/run start remote --profile lite --device rk3576 --ros --port 19411
+robotscope/scripts/run diagnostic --device rk3576 --ros --npu --port 19411 --seconds 30
+robotscope/scripts/run start remote --profile lite --device rk3576 --ros --npu --port 19411
 ```
 
 PC 离线时也可继续保持 Remote 自动重连。明确不需要上传时再切 Standalone。
@@ -131,10 +157,10 @@ robotscope/scripts/run status standalone
 rt="${RS_RUNTIME:-${XDG_RUNTIME_DIR:-/dev/shm}/robotscope-$(id -u)}"
 python3 -m json.tool "$rt/standalone.json" | head -80
 robotscope/scripts/run stop standalone
-robotscope/scripts/run start remote --profile lite --device rk3576 --ros --port 19411
+robotscope/scripts/run start remote --profile lite --device rk3576 --ros --npu --port 19411
 ```
 
-Lite 只选 /vision/status、/vision/performance、/exploration/status、/robot_vision/results、/exploration/semantic_detections 中可以解析且有发布者的话题。预热后按图周期刷新。Standard 允许已支持的雷达、IMU、TF、里程计、计划和指令等。图中可见不等于已订阅。默认不靠原始相机测 FPS。要短时测输入图像到达率，可单独在已 source ROS 的板端终端前台运行以下命令，避免与现有 Observer 重复计费。该命令不连接远端 Agent。
+Lite 的白名单包括视觉摘要、探索状态、/pose、/odom、/exploration/imu_odom、/exploration/trajectory、/exploration/global_path 和 /exploration/map。只订阅有发布者且类型匹配的话题。Lite 降频时仍保留位姿、轨迹和有大小上限的栅格预览。预热后按图周期刷新。Standard 允许已支持的雷达、IMU、TF、里程计、计划和指令等。图中可见不等于已订阅。默认不靠原始相机测 FPS。要短时测输入图像到达率，可单独在已 source ROS 的板端终端前台运行以下命令，避免与现有 Observer 重复计费。该命令不连接远端 Agent。
 
 ```bash
 cd ~/robot_vision

@@ -20,6 +20,42 @@ const groups = {
   pose: "位姿",
 };
 const xy = (p) => p && Number.isFinite(p[0]) && Number.isFinite(p[1]);
+// Observer sends rows from the lower-left grid origin. Canvas rows start at the top.
+export function gridCanvas(m) {
+  const { width: w, height: h, origin, resolution, rle } = m;
+  if (![w, h].every((n) => Number.isInteger(n) && n > 0 && n <= 512) ||
+      !Array.isArray(origin) || origin.length !== 3 || !origin.every(valid) ||
+      !valid(resolution) || resolution <= 0 || typeof rle !== "string" || rle.length > 16384)
+    return null;
+  let runs;
+  try {
+    runs = atob(rle);
+  } catch {
+    return null;
+  }
+  const tile = el("canvas"),
+    palette = [[46, 61, 75], [191, 205, 209], [15, 25, 35]];
+  tile.width = w;
+  tile.height = h;
+  const ctx = tile.getContext("2d"),
+    pixels = ctx.createImageData(w, h);
+  let pos = 0;
+  for (let i = 0; i < runs.length; i++) {
+    const value = runs.charCodeAt(i),
+      color = palette[value >> 6],
+      end = pos + (value & 63) + 1;
+    if (!color || end > w * h) return null;
+    for (; pos < end; pos++) {
+      const offset = 4 * ((h - 1 - Math.floor(pos / w)) * w + (pos % w));
+      pixels.data.set(color, offset);
+      pixels.data[offset + 3] = 255;
+    }
+  }
+  if (pos !== w * h) return null;
+  ctx.putImageData(pixels, 0, 0);
+  return tile;
+}
+
 export function spatial(parent, selectItem = () => {}) {
   const box = el("div", "mapbox"),
     header = el("div", "maptools"),
@@ -123,7 +159,7 @@ export function spatial(parent, selectItem = () => {}) {
       ...(data.path || []),
     ].filter(xy);
     if (data.pose) points.push([data.pose.x, data.pose.y]);
-    if (!points.length && image && data.map) {
+    if (image && data.map && (!points.length || data.map.rle)) {
       const [x, y, a] = data.map.origin,
         r = data.map.resolution;
       for (const u of [0, image.width * r])
@@ -307,6 +343,7 @@ export function spatial(parent, selectItem = () => {}) {
     g.fillText(fmt(step, 3) + " m / 格", 13, h - 12);
   }
   function update(d) {
+    const old = data.map;
     data = d;
     const changed = id !== d.id;
     if (changed) {
@@ -336,8 +373,16 @@ export function spatial(parent, selectItem = () => {}) {
         im.src = d.mapUrl;
       }
     }
+    if (d.map?.rle) {
+      const resized = old?.width !== d.map.width || old?.height !== d.map.height;
+      if (changed || resized || d.map.rle !== old?.rle)
+        image = gridCanvas(d.map);
+      if (resized) fitPending = true;
+    } else if (old?.rle && !d.mapUrl) {
+      image = null;
+    }
     const available = {
-      map: d.mapUrl,
+      map: d.mapUrl || (d.map?.rle && image),
       track: d.trajectory?.length,
       path: d.path?.length,
       topology: d.topology?.nodes?.length,
@@ -350,7 +395,7 @@ export function spatial(parent, selectItem = () => {}) {
     const active = new Set((d.trajectory || []).map((p) => p[2]));
     for (const k of Object.keys(phases)) toggles.get(k).hidden = !active.has(k);
     followBtn.disabled = !d.pose;
-    opacity.hidden = opacity.disabled = !d.mapUrl;
+    opacity.hidden = opacity.disabled = !available.map;
     set(
       info,
       (d.frame || "坐标系未记录") +

@@ -31,7 +31,7 @@ export ROBOTSCOPE_BIN="$PWD/robotscope/build-edge"
 export ROS_DOMAIN_ID=20 ROS_LOCALHOST_ONLY=0 RMW_IMPLEMENTATION=rmw_fastrtps_cpp
 export ROBOTSCOPE_TRACE="rs-$(id -u)-exploration-$ROS_DOMAIN_ID"
 robotscope/scripts/run check --port 19411
-robotscope/scripts/run start remote --device rk3576 --profile lite --ros --port 19411
+robotscope/scripts/run start remote --device rk3576 --profile lite --ros --npu --port 19411
 robotscope/scripts/run status remote
 ```
 

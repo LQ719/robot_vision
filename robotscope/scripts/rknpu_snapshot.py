@@ -4,10 +4,28 @@ import argparse
 import json
 import os
 import subprocess
+import sys
 import time
 from pathlib import Path
 
 SOURCE = Path("/sys/kernel/debug/rknpu/load")
+
+
+def read_load(authorized_cat):
+    if not authorized_cat:
+        return SOURCE.read_text().strip()
+    # 子进程可能已切换到特权用户。超时时不能从普通用户进程向它发送 KILL，
+    # 也不能并发堆积后续读取。等同一次只读操作退出后丢弃慢样本。
+    command = ["sudo", "-n", "--", "/usr/bin/cat", str(SOURCE)]
+    with subprocess.Popen(command, stdout=subprocess.PIPE, text=True) as child:
+        try:
+            raw, _ = child.communicate(timeout=2)
+        except subprocess.TimeoutExpired:
+            child.communicate()
+            return None
+        if child.returncode:
+            raise subprocess.CalledProcessError(child.returncode, command)
+        return raw.strip()
 
 
 def main():
@@ -34,16 +52,18 @@ def main():
         p.error("无法唯一绑定全局分核接口")
     boot = Path("/proc/sys/kernel/random/boot_id").read_text().strip()
     os.umask(0o077)
+    slow = False
     while True:
         start = time.monotonic_ns() // 1000000
-        raw = (
-            subprocess.check_output(
-                ["sudo", "-n", "--", "/usr/bin/cat", str(SOURCE)], text=True, timeout=1
-            )
-            if a.authorized_cat
-            else SOURCE.read_text()
-        ).strip()
+        raw = read_load(a.authorized_cat)
         now = time.monotonic_ns() // 1000000
+        if not raw or now - start > 2000:
+            if not slow:
+                print("NPU 分核读取超时，丢弃慢样本并重试", file=sys.stderr, flush=True)
+            slow = True
+            time.sleep(a.interval_ms / 1000)
+            continue
+        slow = False
         packet = {
             "device": (devices[0] / "name").read_text().strip(),
             "boot_id": boot,

@@ -219,6 +219,7 @@ void Explorer::ingest(const Scan& scan) {
     }
     if (!reference_scan_) {
       reference_scan_ = Scan{};
+      reference_scan_->stamp = scan.stamp;
       reference_scan_->local = scan.local;
       reference_scan_->base = scan.base;
     }
@@ -308,7 +309,7 @@ bool Explorer::resume(std::string& why) {
   reason_.clear();
   why.clear();
   if (visual_turning_ && motion_ == Motion::Visual) {
-    visual_yaw_ = scan_.base.yaw;
+    visual_yaw_ = scan_.local ? scan_.local->pose.yaw : scan_.base.yaw;
     visual_stamp_ = scan_.stamp;
     visual_progress_ = last_tick_;
     return true;
@@ -702,9 +703,13 @@ void Explorer::reached(double now) {
   route_.clear();
   arrival_stamp_ = scan_.stamp;
   if (motion_ == Motion::Visual) {
+    // 已在目标容差内通过到达复核。环视期间以实际停车点为锚，避免到站时
+    // 剩余的规划误差占满后续漂移容差。此点也会随位姿图一起重投影。
+    if (cfg_.use_slam) target_ = scan_.base.p;
     visual_turning_ = true;
     visual_swept_ = 0;
-    visual_yaw_ = scan_.base.yaw;
+    visual_start_distance_ = scan_.local ? scan_.local->distance : 0.;
+    visual_yaw_ = scan_.local ? scan_.local->pose.yaw : scan_.base.yaw;
     visual_stamp_ = scan_.stamp;
     visual_progress_ = now;
     transition(State::VisualSurvey);

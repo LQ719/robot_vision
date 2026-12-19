@@ -1,0 +1,1804 @@
+{
+  "schema_version": 1,
+  "mission_id": "1797668014143927453-95917",
+  "map_frame": "map",
+  "units": "metres",
+  "position_reference": "visible box centre, isolated lidar surface, or centre of measured furniture supports according to method",
+  "uncertainty_basis": "geometric error scale in metres. Occlusion, calibration bias and odometry drift can add error.",
+  "scope": "since_recovery",
+  "navigation": {
+    "state": "EMERGENCY_STOP",
+    "returned_home": false,
+    "distance_m": 131.183080119517,
+    "elapsed_sim_s": 2981.3061420000013,
+    "home_error_m": null,
+    "reason": "里程计缺失、超时或坐标系不符 (valid=1, wall_age_s=0.306659, sensor_age_s=0.026672)",
+    "visual_stations_completed": 32,
+    "visual_stations_skipped": 0,
+    "visual_distance_m": 68.6746963138901
+  },
+  "vision_status": "observed",
+  "models": [
+    {
+      "profile": "indoor",
+      "backend": "npu",
+      "classes": [
+        "table",
+        "chair",
+        "cardboard_box",
+        "cabinet",
+        "bottle"
+      ],
+      "confidence_threshold": 0.35,
+      "min_confidence_by_class": {
+        "chair": 0.75,
+        "table": 0.7,
+        "cabinet": 0.6
+      },
+      "detail_classes": [
+        "bottle"
+      ],
+      "name": "Gazebo indoor YOLOv8n INT8",
+      "sha256": "52eb55bf79371f390b352bf893d9000e8f3cad85f9f0edbc6c04fb948cf94821",
+      "runtime": "==============================================\nRKNN VERSION:\n  API: 2.1.0 (967d001cc8@2024-08-07T19:28:19)\n  DRV: 0.9.8\n=============================================="
+    }
+  ],
+  "frames": 7154,
+  "sensor_stamp_ns": [
+    4825901654000,
+    6332602934000
+  ],
+  "sampling_gaps_s": {
+    "start_to_first": 0.0,
+    "last_to_end": 0.083,
+    "largest_between_frames": 4.901
+  },
+  "geometry_frames": {
+    "ok": 5817,
+    "no_camera_tf_at_image_stamp": 981,
+    "unverified_slam_anchor": 173,
+    "no_synchronized_laser_tf": 171,
+    "no_synchronized_rectified_camera_info": 12
+  },
+  "errors": {},
+  "detector_errors": [],
+  "performance": {
+    "inference_ms": {
+      "median": 71.16,
+      "p95": 146.58,
+      "max": 529.59
+    },
+    "full_inference_ms": {
+      "median": 37.07,
+      "p95": 87.64,
+      "max": 442.99
+    },
+    "detail_inference_ms": {
+      "median": 31.63,
+      "p95": 74.98,
+      "max": 359.42
+    },
+    "detection_ms": {
+      "median": 123.11,
+      "p95": 271.1,
+      "max": 693.85
+    },
+    "cpu_percent": {
+      "median": 92.4,
+      "p95": 115.13,
+      "max": 142.4
+    },
+    "rss_mib": {
+      "median": 170.45,
+      "p95": 181.1,
+      "max": 184.43
+    },
+    "npu_load_percent": {
+      "median": 5.5,
+      "p95": 6.5,
+      "max": 7.0
+    },
+    "processed_wall_fps": 4.21
+  },
+  "confirmed_total": 12,
+  "confirmed_classes": 5,
+  "per_class": {
+    "table": {
+      "detections_2d": 1700,
+      "confirmed": 2
+    },
+    "chair": {
+      "detections_2d": 1444,
+      "confirmed": 2
+    },
+    "cardboard_box": {
+      "detections_2d": 894,
+      "confirmed": 4
+    },
+    "cabinet": {
+      "detections_2d": 260,
+      "confirmed": 1
+    },
+    "bottle": {
+      "detections_2d": 360,
+      "confirmed": 3
+    }
+  },
+  "objects": [
+    {
+      "id": "OBJ-0001",
+      "class": "cardboard_box",
+      "confidence": 0.98649,
+      "mean_confidence": 0.9622,
+      "map_xy_m": [
+        0.38,
+        -2.98
+      ],
+      "method": "multiview_bearings",
+      "uncertainty_m": 0.08,
+      "geometric_views": 20,
+      "parallax_deg": 65.8,
+      "observations": 356,
+      "first_seen_ns": 4835400220000,
+      "last_seen_ns": 6078702164000,
+      "track_ids": [
+        "d4b9fdf34d0c/245",
+        "d4b9fdf34d0c/9",
+        "d4b9fdf34d0c/190",
+        "d4b9fdf34d0c/2",
+        "d4b9fdf34d0c/179",
+        "d4b9fdf34d0c/202",
+        "d4b9fdf34d0c/206",
+        "d4b9fdf34d0c/211",
+        "d4b9fdf34d0c/235",
+        "d4b9fdf34d0c/241",
+        "d4b9fdf34d0c/243",
+        "d4b9fdf34d0c/197",
+        "d4b9fdf34d0c/215",
+        "d4b9fdf34d0c/229"
+      ],
+      "best_view": {
+        "source": "images/d4b9fdf34d0c-179-5603400456000.jpg",
+        "stamp_ns": 5603400456000,
+        "confidence": 0.98649,
+        "bbox_xyxy": [
+          72.27,
+          167.28,
+          203.33,
+          295.96
+        ],
+        "image": "objects/d4b9fdf34d0c-179-5603400456000.jpg"
+      },
+      "map_label": "0001"
+    },
+    {
+      "id": "OBJ-0002",
+      "class": "table",
+      "confidence": 0.99037,
+      "mean_confidence": 0.9546,
+      "map_xy_m": [
+        4.72,
+        -3.69
+      ],
+      "method": "multiview_lidar_footprint",
+      "uncertainty_m": 0.23,
+      "geometric_views": 19,
+      "parallax_deg": null,
+      "observations": 443,
+      "first_seen_ns": 4835400220000,
+      "last_seen_ns": 6005600880000,
+      "track_ids": [
+        "d4b9fdf34d0c/181",
+        "d4b9fdf34d0c/213",
+        "d4b9fdf34d0c/209",
+        "d4b9fdf34d0c/221",
+        "d4b9fdf34d0c/237",
+        "d4b9fdf34d0c/3",
+        "d4b9fdf34d0c/239",
+        "d4b9fdf34d0c/183",
+        "d4b9fdf34d0c/102",
+        "d4b9fdf34d0c/115",
+        "d4b9fdf34d0c/188",
+        "d4b9fdf34d0c/199",
+        "d4b9fdf34d0c/230",
+        "d4b9fdf34d0c/176",
+        "d4b9fdf34d0c/193",
+        "d4b9fdf34d0c/203"
+      ],
+      "best_view": {
+        "source": "images/d4b9fdf34d0c-221-5880202472000.jpg",
+        "stamp_ns": 5880202472000,
+        "confidence": 0.9864,
+        "bbox_xyxy": [
+          79.86,
+          8.51,
+          516.44,
+          315.95
+        ],
+        "image": "objects/d4b9fdf34d0c-221-5880202472000.jpg"
+      },
+      "map_label": "0002"
+    },
+    {
+      "id": "OBJ-0005",
+      "class": "chair",
+      "confidence": 0.99037,
+      "mean_confidence": 0.9639,
+      "map_xy_m": [
+        3.32,
+        -3.79
+      ],
+      "method": "multiview_lidar_footprint",
+      "uncertainty_m": 0.1,
+      "geometric_views": 46,
+      "parallax_deg": null,
+      "observations": 851,
+      "first_seen_ns": 4837000540000,
+      "last_seen_ns": 6005400840000,
+      "track_ids": [
+        "d4b9fdf34d0c/172",
+        "d4b9fdf34d0c/167",
+        "d4b9fdf34d0c/175",
+        "d4b9fdf34d0c/98",
+        "d4b9fdf34d0c/200",
+        "d4b9fdf34d0c/38",
+        "d4b9fdf34d0c/184",
+        "d4b9fdf34d0c/212",
+        "d4b9fdf34d0c/4",
+        "d4b9fdf34d0c/192",
+        "d4b9fdf34d0c/187",
+        "d4b9fdf34d0c/236",
+        "d4b9fdf34d0c/61",
+        "d4b9fdf34d0c/222",
+        "d4b9fdf34d0c/75",
+        "d4b9fdf34d0c/227",
+        "d4b9fdf34d0c/91",
+        "d4b9fdf34d0c/93",
+        "d4b9fdf34d0c/101",
+        "d4b9fdf34d0c/180",
+        "d4b9fdf34d0c/242"
+      ],
+      "best_view": {
+        "source": "images/d4b9fdf34d0c-212-5831902814000.jpg",
+        "stamp_ns": 5831902814000,
+        "confidence": 0.9864,
+        "bbox_xyxy": [
+          11.01,
+          38.01,
+          176.75,
+          298.8
+        ],
+        "image": "objects/d4b9fdf34d0c-212-5831902814000.jpg"
+      },
+      "map_label": "0005"
+    },
+    {
+      "id": "OBJ-0006",
+      "class": "cardboard_box",
+      "confidence": 0.9826,
+      "mean_confidence": 0.9543,
+      "map_xy_m": [
+        6.2,
+        -0.98
+      ],
+      "method": "multiview_bearings",
+      "uncertainty_m": 0.08,
+      "geometric_views": 6,
+      "parallax_deg": 76.3,
+      "observations": 98,
+      "first_seen_ns": 4948302796000,
+      "last_seen_ns": 6246502384000,
+      "track_ids": [
+        "d4b9fdf34d0c/104",
+        "d4b9fdf34d0c/116",
+        "d4b9fdf34d0c/131",
+        "d4b9fdf34d0c/279",
+        "d4b9fdf34d0c/25",
+        "d4b9fdf34d0c/40",
+        "d4b9fdf34d0c/288"
+      ],
+      "best_view": {
+        "source": "images/d4b9fdf34d0c-279-6242501584000.jpg",
+        "stamp_ns": 6242501584000,
+        "confidence": 0.9826,
+        "bbox_xyxy": [
+          52.36,
+          194.18,
+          155.62,
+          275.35
+        ],
+        "image": "objects/d4b9fdf34d0c-279-6242501584000.jpg"
+      },
+      "map_label": "0006"
+    },
+    {
+      "id": "OBJ-0011",
+      "class": "bottle",
+      "confidence": 0.96681,
+      "mean_confidence": 0.9239,
+      "map_xy_m": [
+        6.09,
+        -0.95
+      ],
+      "method": "multiview_bearings",
+      "uncertainty_m": 0.06,
+      "geometric_views": 2,
+      "parallax_deg": 76.2,
+      "observations": 34,
+      "first_seen_ns": 4948502836000,
+      "last_seen_ns": 6246502384000,
+      "track_ids": [
+        "d4b9fdf34d0c/118",
+        "d4b9fdf34d0c/134",
+        "d4b9fdf34d0c/281",
+        "d4b9fdf34d0c/27",
+        "d4b9fdf34d0c/41",
+        "d4b9fdf34d0c/42",
+        "d4b9fdf34d0c/105",
+        "d4b9fdf34d0c/109",
+        "d4b9fdf34d0c/110",
+        "d4b9fdf34d0c/111",
+        "d4b9fdf34d0c/117",
+        "d4b9fdf34d0c/119",
+        "d4b9fdf34d0c/122",
+        "d4b9fdf34d0c/133",
+        "d4b9fdf34d0c/135",
+        "d4b9fdf34d0c/136",
+        "d4b9fdf34d0c/290"
+      ],
+      "best_view": {
+        "source": "images/d4b9fdf34d0c-111-5208701532000.jpg",
+        "stamp_ns": 5208701532000,
+        "confidence": 0.95543,
+        "bbox_xyxy": [
+          606.06,
+          189.17,
+          617.03,
+          213.87
+        ],
+        "image": "objects/d4b9fdf34d0c-111-5208701532000.jpg"
+      },
+      "map_label": "0011"
+    },
+    {
+      "id": "OBJ-0007",
+      "class": "bottle",
+      "confidence": 0.97872,
+      "mean_confidence": 0.9317,
+      "map_xy_m": [
+        6.2,
+        -0.66
+      ],
+      "method": "multiview_bearings",
+      "uncertainty_m": 0.06,
+      "geometric_views": 17,
+      "parallax_deg": 77.4,
+      "observations": 141,
+      "first_seen_ns": 4949102956000,
+      "last_seen_ns": 6245402164000,
+      "track_ids": [
+        "d4b9fdf34d0c/249",
+        "d4b9fdf34d0c/251",
+        "d4b9fdf34d0c/266",
+        "d4b9fdf34d0c/107",
+        "d4b9fdf34d0c/139",
+        "d4b9fdf34d0c/28",
+        "d4b9fdf34d0c/45",
+        "d4b9fdf34d0c/120",
+        "d4b9fdf34d0c/283",
+        "d4b9fdf34d0c/106",
+        "d4b9fdf34d0c/43",
+        "d4b9fdf34d0c/44",
+        "d4b9fdf34d0c/108",
+        "d4b9fdf34d0c/137",
+        "d4b9fdf34d0c/138",
+        "d4b9fdf34d0c/140",
+        "d4b9fdf34d0c/282"
+      ],
+      "best_view": {
+        "source": "images/d4b9fdf34d0c-266-6158101374000.jpg",
+        "stamp_ns": 6158101374000,
+        "confidence": 0.96707,
+        "bbox_xyxy": [
+          600.89,
+          78.24,
+          632.66,
+          150.32
+        ],
+        "image": "objects/d4b9fdf34d0c-266-6158101374000.jpg"
+      },
+      "map_label": "0007"
+    },
+    {
+      "id": "OBJ-0003",
+      "class": "table",
+      "confidence": 0.99029,
+      "mean_confidence": 0.9295,
+      "map_xy_m": [
+        1.05,
+        3.62
+      ],
+      "method": "multiview_lidar_footprint",
+      "uncertainty_m": 0.23,
+      "geometric_views": 45,
+      "parallax_deg": null,
+      "observations": 706,
+      "first_seen_ns": 4964702742000,
+      "last_seen_ns": 5432702990000,
+      "track_ids": [
+        "d4b9fdf34d0c/161",
+        "d4b9fdf34d0c/145",
+        "d4b9fdf34d0c/48",
+        "d4b9fdf34d0c/37",
+        "d4b9fdf34d0c/53",
+        "d4b9fdf34d0c/165",
+        "d4b9fdf34d0c/80",
+        "d4b9fdf34d0c/123",
+        "d4b9fdf34d0c/112",
+        "d4b9fdf34d0c/34",
+        "d4b9fdf34d0c/148",
+        "d4b9fdf34d0c/156",
+        "d4b9fdf34d0c/47",
+        "d4b9fdf34d0c/60",
+        "d4b9fdf34d0c/51"
+      ],
+      "best_view": {
+        "source": "images/d4b9fdf34d0c-80-5163402474000.jpg",
+        "stamp_ns": 5163402474000,
+        "confidence": 0.97475,
+        "bbox_xyxy": [
+          160.0,
+          58.52,
+          476.5,
+          298.8
+        ],
+        "image": "objects/d4b9fdf34d0c-80-5163402474000.jpg"
+      },
+      "map_label": "0003"
+    },
+    {
+      "id": "OBJ-0004",
+      "class": "chair",
+      "confidence": 0.99029,
+      "mean_confidence": 0.9644,
+      "map_xy_m": [
+        1.04,
+        2.77
+      ],
+      "method": "multiview_lidar_footprint",
+      "uncertainty_m": 0.1,
+      "geometric_views": 27,
+      "parallax_deg": null,
+      "observations": 380,
+      "first_seen_ns": 4998302794000,
+      "last_seen_ns": 5434003250000,
+      "track_ids": [
+        "d4b9fdf34d0c/146",
+        "d4b9fdf34d0c/113",
+        "d4b9fdf34d0c/50",
+        "d4b9fdf34d0c/56",
+        "d4b9fdf34d0c/150",
+        "d4b9fdf34d0c/46",
+        "d4b9fdf34d0c/163",
+        "d4b9fdf34d0c/166",
+        "d4b9fdf34d0c/82",
+        "d4b9fdf34d0c/78",
+        "d4b9fdf34d0c/159",
+        "d4b9fdf34d0c/130",
+        "d4b9fdf34d0c/52",
+        "d4b9fdf34d0c/128"
+      ],
+      "best_view": {
+        "source": "images/d4b9fdf34d0c-82-5163402474000.jpg",
+        "stamp_ns": 5163402474000,
+        "confidence": 0.98252,
+        "bbox_xyxy": [
+          430.24,
+          25.43,
+          607.09,
+          304.92
+        ],
+        "image": "objects/d4b9fdf34d0c-82-5163402474000.jpg"
+      },
+      "map_label": "0004"
+    },
+    {
+      "id": "OBJ-0008",
+      "class": "bottle",
+      "confidence": 0.96318,
+      "mean_confidence": 0.9393,
+      "map_xy_m": [
+        1.36,
+        3.57
+      ],
+      "method": "multiview_bearings",
+      "uncertainty_m": 0.06,
+      "geometric_views": 2,
+      "parallax_deg": 85.5,
+      "observations": 31,
+      "first_seen_ns": 5160101814000,
+      "last_seen_ns": 5353100406000,
+      "track_ids": [
+        "d4b9fdf34d0c/81",
+        "d4b9fdf34d0c/88",
+        "d4b9fdf34d0c/160",
+        "d4b9fdf34d0c/86"
+      ],
+      "best_view": {
+        "source": "images/d4b9fdf34d0c-160-5352000186000.jpg",
+        "stamp_ns": 5352000186000,
+        "confidence": 0.96301,
+        "bbox_xyxy": [
+          214.09,
+          6.6,
+          239.09,
+          40.85
+        ],
+        "image": "objects/d4b9fdf34d0c-160-5352000186000.jpg"
+      },
+      "map_label": "0008"
+    },
+    {
+      "id": "OBJ-0010",
+      "class": "cardboard_box",
+      "confidence": 0.98649,
+      "mean_confidence": 0.9777,
+      "map_xy_m": [
+        5.75,
+        -0.64
+      ],
+      "method": "multiview_bearings",
+      "uncertainty_m": 0.14,
+      "geometric_views": 7,
+      "parallax_deg": 14.9,
+      "observations": 100,
+      "first_seen_ns": 5188600846000,
+      "last_seen_ns": 6149302948000,
+      "track_ids": [
+        "d4b9fdf34d0c/248",
+        "d4b9fdf34d0c/256",
+        "d4b9fdf34d0c/100"
+      ],
+      "best_view": {
+        "source": "images/d4b9fdf34d0c-256-6145102108000.jpg",
+        "stamp_ns": 6145102108000,
+        "confidence": 0.97475,
+        "bbox_xyxy": [
+          96.89,
+          157.81,
+          239.91,
+          303.12
+        ],
+        "image": "objects/d4b9fdf34d0c-256-6145102108000.jpg"
+      },
+      "map_label": "0010"
+    },
+    {
+      "id": "OBJ-0012",
+      "class": "cabinet",
+      "confidence": 0.99029,
+      "mean_confidence": 0.9851,
+      "map_xy_m": [
+        7.94,
+        3.42
+      ],
+      "method": "multiview_lidar_footprint",
+      "uncertainty_m": 0.2,
+      "geometric_views": 9,
+      "parallax_deg": null,
+      "observations": 257,
+      "first_seen_ns": 6179402300000,
+      "last_seen_ns": 6332602934000,
+      "track_ids": [
+        "d4b9fdf34d0c/303",
+        "d4b9fdf34d0c/291",
+        "d4b9fdf34d0c/295",
+        "d4b9fdf34d0c/276",
+        "d4b9fdf34d0c/272",
+        "d4b9fdf34d0c/301",
+        "d4b9fdf34d0c/278"
+      ],
+      "best_view": {
+        "source": "images/d4b9fdf34d0c-303-6312802308000.jpg",
+        "stamp_ns": 6312802308000,
+        "confidence": 0.99029,
+        "bbox_xyxy": [
+          110.71,
+          32.96,
+          321.8,
+          277.22
+        ],
+        "image": "objects/d4b9fdf34d0c-303-6312802308000.jpg"
+      },
+      "map_label": "0012"
+    },
+    {
+      "id": "OBJ-0013",
+      "class": "cardboard_box",
+      "confidence": 0.99029,
+      "mean_confidence": 0.9657,
+      "map_xy_m": [
+        6.8,
+        1.98
+      ],
+      "method": "multiview_bearings",
+      "uncertainty_m": 0.11,
+      "geometric_views": 3,
+      "parallax_deg": 116.1,
+      "observations": 123,
+      "first_seen_ns": 6179902400000,
+      "last_seen_ns": 6315402828000,
+      "track_ids": [
+        "d4b9fdf34d0c/273",
+        "d4b9fdf34d0c/277",
+        "d4b9fdf34d0c/287",
+        "d4b9fdf34d0c/292",
+        "d4b9fdf34d0c/298"
+      ],
+      "best_view": {
+        "source": "images/d4b9fdf34d0c-277-6204600672000.jpg",
+        "stamp_ns": 6204600672000,
+        "confidence": 0.9864,
+        "bbox_xyxy": [
+          172.28,
+          134.58,
+          385.79,
+          321.61
+        ],
+        "image": "objects/d4b9fdf34d0c-277-6204600672000.jpg"
+      },
+      "map_label": "0013"
+    }
+  ],
+  "unlocalized_tracks": [
+    {
+      "track": "d4b9fdf34d0c/1",
+      "class": "cardboard_box",
+      "observations": 1,
+      "confidence": 0.93647,
+      "map_xy_m": null
+    },
+    {
+      "track": "d4b9fdf34d0c/5",
+      "class": "cardboard_box",
+      "observations": 4,
+      "confidence": 0.77724,
+      "map_xy_m": null
+    },
+    {
+      "track": "d4b9fdf34d0c/6",
+      "class": "cardboard_box",
+      "observations": 23,
+      "confidence": 0.96681,
+      "map_xy_m": null
+    },
+    {
+      "track": "d4b9fdf34d0c/7",
+      "class": "cardboard_box",
+      "observations": 21,
+      "confidence": 0.95164,
+      "map_xy_m": null
+    },
+    {
+      "track": "d4b9fdf34d0c/8",
+      "class": "cardboard_box",
+      "observations": 3,
+      "confidence": 0.70141,
+      "map_xy_m": null
+    },
+    {
+      "track": "d4b9fdf34d0c/10",
+      "class": "table",
+      "observations": 25,
+      "confidence": 0.9826,
+      "map_xy_m": null
+    },
+    {
+      "track": "d4b9fdf34d0c/11",
+      "class": "cardboard_box",
+      "observations": 1,
+      "confidence": 0.86823,
+      "map_xy_m": null
+    },
+    {
+      "track": "d4b9fdf34d0c/12",
+      "class": "cardboard_box",
+      "observations": 1,
+      "confidence": 0.92046,
+      "map_xy_m": null
+    },
+    {
+      "track": "d4b9fdf34d0c/13",
+      "class": "chair",
+      "observations": 18,
+      "confidence": 0.9826,
+      "map_xy_m": null
+    },
+    {
+      "track": "d4b9fdf34d0c/14",
+      "class": "cardboard_box",
+      "observations": 3,
+      "confidence": 0.97872,
+      "map_xy_m": null
+    },
+    {
+      "track": "d4b9fdf34d0c/15",
+      "class": "table",
+      "observations": 1,
+      "confidence": 0.92434,
+      "map_xy_m": null
+    },
+    {
+      "track": "d4b9fdf34d0c/16",
+      "class": "table",
+      "observations": 19,
+      "confidence": 0.9826,
+      "map_xy_m": null
+    },
+    {
+      "track": "d4b9fdf34d0c/17",
+      "class": "chair",
+      "observations": 1,
+      "confidence": 0.97095,
+      "map_xy_m": null
+    },
+    {
+      "track": "d4b9fdf34d0c/18",
+      "class": "cardboard_box",
+      "observations": 1,
+      "confidence": 0.96681,
+      "map_xy_m": null
+    },
+    {
+      "track": "d4b9fdf34d0c/19",
+      "class": "bottle",
+      "observations": 1,
+      "confidence": 0.9251,
+      "map_xy_m": null
+    },
+    {
+      "track": "d4b9fdf34d0c/20",
+      "class": "cardboard_box",
+      "observations": 1,
+      "confidence": 0.97483,
+      "map_xy_m": null
+    },
+    {
+      "track": "d4b9fdf34d0c/21",
+      "class": "bottle",
+      "observations": 1,
+      "confidence": 0.9251,
+      "map_xy_m": null
+    },
+    {
+      "track": "d4b9fdf34d0c/22",
+      "class": "chair",
+      "observations": 1,
+      "confidence": 0.90104,
+      "map_xy_m": null
+    },
+    {
+      "track": "d4b9fdf34d0c/23",
+      "class": "cardboard_box",
+      "observations": 1,
+      "confidence": 0.97095,
+      "map_xy_m": null
+    },
+    {
+      "track": "d4b9fdf34d0c/24",
+      "class": "bottle",
+      "observations": 1,
+      "confidence": 0.94406,
+      "map_xy_m": null
+    },
+    {
+      "track": "d4b9fdf34d0c/26",
+      "class": "bottle",
+      "observations": 1,
+      "confidence": 0.91752,
+      "map_xy_m": null
+    },
+    {
+      "track": "d4b9fdf34d0c/29",
+      "class": "bottle",
+      "observations": 2,
+      "confidence": 0.93647,
+      "map_xy_m": null
+    },
+    {
+      "track": "d4b9fdf34d0c/30",
+      "class": "cardboard_box",
+      "observations": 1,
+      "confidence": 0.97483,
+      "map_xy_m": null
+    },
+    {
+      "track": "d4b9fdf34d0c/31",
+      "class": "bottle",
+      "observations": 1,
+      "confidence": 0.92131,
+      "map_xy_m": null
+    },
+    {
+      "track": "d4b9fdf34d0c/32",
+      "class": "cardboard_box",
+      "observations": 1,
+      "confidence": 0.93268,
+      "map_xy_m": null
+    },
+    {
+      "track": "d4b9fdf34d0c/33",
+      "class": "table",
+      "observations": 21,
+      "confidence": 0.9826,
+      "map_xy_m": null
+    },
+    {
+      "track": "d4b9fdf34d0c/35",
+      "class": "chair",
+      "observations": 1,
+      "confidence": 0.85832,
+      "map_xy_m": null
+    },
+    {
+      "track": "d4b9fdf34d0c/36",
+      "class": "chair",
+      "observations": 10,
+      "confidence": 0.95153,
+      "map_xy_m": null
+    },
+    {
+      "track": "d4b9fdf34d0c/39",
+      "class": "table",
+      "observations": 20,
+      "confidence": 0.97483,
+      "map_xy_m": null
+    },
+    {
+      "track": "d4b9fdf34d0c/49",
+      "class": "chair",
+      "observations": 25,
+      "confidence": 0.97087,
+      "map_xy_m": null
+    },
+    {
+      "track": "d4b9fdf34d0c/54",
+      "class": "chair",
+      "observations": 19,
+      "confidence": 0.96318,
+      "map_xy_m": null
+    },
+    {
+      "track": "d4b9fdf34d0c/55",
+      "class": "table",
+      "observations": 10,
+      "confidence": 0.96681,
+      "map_xy_m": null
+    },
+    {
+      "track": "d4b9fdf34d0c/57",
+      "class": "table",
+      "observations": 9,
+      "confidence": 0.96681,
+      "map_xy_m": null
+    },
+    {
+      "track": "d4b9fdf34d0c/58",
+      "class": "table",
+      "observations": 1,
+      "confidence": 0.72627,
+      "map_xy_m": null
+    },
+    {
+      "track": "d4b9fdf34d0c/59",
+      "class": "table",
+      "observations": 1,
+      "confidence": 0.77669,
+      "map_xy_m": null
+    },
+    {
+      "track": "d4b9fdf34d0c/62",
+      "class": "table",
+      "observations": 12,
+      "confidence": 0.85444,
+      "map_xy_m": null
+    },
+    {
+      "track": "d4b9fdf34d0c/63",
+      "class": "table",
+      "observations": 1,
+      "confidence": 0.96707,
+      "map_xy_m": null
+    },
+    {
+      "track": "d4b9fdf34d0c/64",
+      "class": "table",
+      "observations": 1,
+      "confidence": 0.9826,
+      "map_xy_m": null
+    },
+    {
+      "track": "d4b9fdf34d0c/65",
+      "class": "table",
+      "observations": 1,
+      "confidence": 0.9826,
+      "map_xy_m": null
+    },
+    {
+      "track": "d4b9fdf34d0c/66",
+      "class": "chair",
+      "observations": 1,
+      "confidence": 0.78861,
+      "map_xy_m": null
+    },
+    {
+      "track": "d4b9fdf34d0c/67",
+      "class": "table",
+      "observations": 4,
+      "confidence": 0.9826,
+      "map_xy_m": null
+    },
+    {
+      "track": "d4b9fdf34d0c/68",
+      "class": "chair",
+      "observations": 1,
+      "confidence": 0.94785,
+      "map_xy_m": null
+    },
+    {
+      "track": "d4b9fdf34d0c/69",
+      "class": "chair",
+      "observations": 1,
+      "confidence": 0.95153,
+      "map_xy_m": null
+    },
+    {
+      "track": "d4b9fdf34d0c/70",
+      "class": "cardboard_box",
+      "observations": 1,
+      "confidence": 0.92131,
+      "map_xy_m": null
+    },
+    {
+      "track": "d4b9fdf34d0c/71",
+      "class": "chair",
+      "observations": 1,
+      "confidence": 0.96707,
+      "map_xy_m": null
+    },
+    {
+      "track": "d4b9fdf34d0c/72",
+      "class": "chair",
+      "observations": 1,
+      "confidence": 0.95153,
+      "map_xy_m": null
+    },
+    {
+      "track": "d4b9fdf34d0c/73",
+      "class": "cardboard_box",
+      "observations": 1,
+      "confidence": 0.50878,
+      "map_xy_m": null
+    },
+    {
+      "track": "d4b9fdf34d0c/74",
+      "class": "table",
+      "observations": 9,
+      "confidence": 0.97095,
+      "map_xy_m": null
+    },
+    {
+      "track": "d4b9fdf34d0c/76",
+      "class": "table",
+      "observations": 1,
+      "confidence": 0.97872,
+      "map_xy_m": null
+    },
+    {
+      "track": "d4b9fdf34d0c/77",
+      "class": "chair",
+      "observations": 1,
+      "confidence": 0.94765,
+      "map_xy_m": null
+    },
+    {
+      "track": "d4b9fdf34d0c/79",
+      "class": "bottle",
+      "observations": 1,
+      "confidence": 0.9251,
+      "map_xy_m": null
+    },
+    {
+      "track": "d4b9fdf34d0c/83",
+      "class": "bottle",
+      "observations": 1,
+      "confidence": 0.89477,
+      "map_xy_m": null
+    },
+    {
+      "track": "d4b9fdf34d0c/84",
+      "class": "bottle",
+      "observations": 1,
+      "confidence": 0.95164,
+      "map_xy_m": null
+    },
+    {
+      "track": "d4b9fdf34d0c/85",
+      "class": "bottle",
+      "observations": 1,
+      "confidence": 0.95543,
+      "map_xy_m": null
+    },
+    {
+      "track": "d4b9fdf34d0c/87",
+      "class": "bottle",
+      "observations": 1,
+      "confidence": 0.93268,
+      "map_xy_m": null
+    },
+    {
+      "track": "d4b9fdf34d0c/89",
+      "class": "table",
+      "observations": 23,
+      "confidence": 0.98649,
+      "map_xy_m": null
+    },
+    {
+      "track": "d4b9fdf34d0c/90",
+      "class": "cardboard_box",
+      "observations": 3,
+      "confidence": 0.93647,
+      "map_xy_m": null
+    },
+    {
+      "track": "d4b9fdf34d0c/92",
+      "class": "cardboard_box",
+      "observations": 6,
+      "confidence": 0.93647,
+      "map_xy_m": null
+    },
+    {
+      "track": "d4b9fdf34d0c/94",
+      "class": "cardboard_box",
+      "observations": 2,
+      "confidence": 0.90994,
+      "map_xy_m": null
+    },
+    {
+      "track": "d4b9fdf34d0c/95",
+      "class": "cardboard_box",
+      "observations": 1,
+      "confidence": 0.48151,
+      "map_xy_m": null
+    },
+    {
+      "track": "d4b9fdf34d0c/96",
+      "class": "chair",
+      "observations": 1,
+      "confidence": 0.78834,
+      "map_xy_m": null
+    },
+    {
+      "track": "d4b9fdf34d0c/97",
+      "class": "table",
+      "observations": 43,
+      "confidence": 0.9826,
+      "map_xy_m": null
+    },
+    {
+      "track": "d4b9fdf34d0c/99",
+      "class": "cardboard_box",
+      "observations": 1,
+      "confidence": 0.91373,
+      "map_xy_m": null
+    },
+    {
+      "track": "d4b9fdf34d0c/103",
+      "class": "cardboard_box",
+      "observations": 1,
+      "confidence": 0.83411,
+      "map_xy_m": null
+    },
+    {
+      "track": "d4b9fdf34d0c/114",
+      "class": "chair",
+      "observations": 22,
+      "confidence": 0.97095,
+      "map_xy_m": null
+    },
+    {
+      "track": "d4b9fdf34d0c/121",
+      "class": "bottle",
+      "observations": 1,
+      "confidence": 0.91752,
+      "map_xy_m": null
+    },
+    {
+      "track": "d4b9fdf34d0c/124",
+      "class": "chair",
+      "observations": 2,
+      "confidence": 0.98649,
+      "map_xy_m": null
+    },
+    {
+      "track": "d4b9fdf34d0c/125",
+      "class": "chair",
+      "observations": 13,
+      "confidence": 0.97872,
+      "map_xy_m": null
+    },
+    {
+      "track": "d4b9fdf34d0c/126",
+      "class": "chair",
+      "observations": 1,
+      "confidence": 0.97872,
+      "map_xy_m": null
+    },
+    {
+      "track": "d4b9fdf34d0c/127",
+      "class": "chair",
+      "observations": 1,
+      "confidence": 0.9826,
+      "map_xy_m": null
+    },
+    {
+      "track": "d4b9fdf34d0c/129",
+      "class": "chair",
+      "observations": 1,
+      "confidence": 0.96707,
+      "map_xy_m": null
+    },
+    {
+      "track": "d4b9fdf34d0c/132",
+      "class": "bottle",
+      "observations": 1,
+      "confidence": 0.86823,
+      "map_xy_m": null
+    },
+    {
+      "track": "d4b9fdf34d0c/141",
+      "class": "bottle",
+      "observations": 1,
+      "confidence": 0.9251,
+      "map_xy_m": null
+    },
+    {
+      "track": "d4b9fdf34d0c/142",
+      "class": "cardboard_box",
+      "observations": 1,
+      "confidence": 0.95543,
+      "map_xy_m": null
+    },
+    {
+      "track": "d4b9fdf34d0c/143",
+      "class": "bottle",
+      "observations": 1,
+      "confidence": 0.89856,
+      "map_xy_m": null
+    },
+    {
+      "track": "d4b9fdf34d0c/144",
+      "class": "chair",
+      "observations": 1,
+      "confidence": 0.97872,
+      "map_xy_m": null
+    },
+    {
+      "track": "d4b9fdf34d0c/147",
+      "class": "table",
+      "observations": 2,
+      "confidence": 0.78446,
+      "map_xy_m": null
+    },
+    {
+      "track": "d4b9fdf34d0c/149",
+      "class": "bottle",
+      "observations": 7,
+      "confidence": 0.92889,
+      "map_xy_m": null
+    },
+    {
+      "track": "d4b9fdf34d0c/151",
+      "class": "bottle",
+      "observations": 1,
+      "confidence": 0.93647,
+      "map_xy_m": null
+    },
+    {
+      "track": "d4b9fdf34d0c/152",
+      "class": "bottle",
+      "observations": 1,
+      "confidence": 0.90235,
+      "map_xy_m": null
+    },
+    {
+      "track": "d4b9fdf34d0c/153",
+      "class": "bottle",
+      "observations": 1,
+      "confidence": 0.80757,
+      "map_xy_m": null
+    },
+    {
+      "track": "d4b9fdf34d0c/154",
+      "class": "bottle",
+      "observations": 1,
+      "confidence": 0.68624,
+      "map_xy_m": null
+    },
+    {
+      "track": "d4b9fdf34d0c/155",
+      "class": "table",
+      "observations": 1,
+      "confidence": 0.74957,
+      "map_xy_m": null
+    },
+    {
+      "track": "d4b9fdf34d0c/157",
+      "class": "bottle",
+      "observations": 2,
+      "confidence": 0.97872,
+      "map_xy_m": null
+    },
+    {
+      "track": "d4b9fdf34d0c/158",
+      "class": "bottle",
+      "observations": 10,
+      "confidence": 0.98649,
+      "map_xy_m": null
+    },
+    {
+      "track": "d4b9fdf34d0c/162",
+      "class": "bottle",
+      "observations": 91,
+      "confidence": 0.92889,
+      "map_xy_m": null
+    },
+    {
+      "track": "d4b9fdf34d0c/164",
+      "class": "table",
+      "observations": 1,
+      "confidence": 0.70685,
+      "map_xy_m": null
+    },
+    {
+      "track": "d4b9fdf34d0c/168",
+      "class": "table",
+      "observations": 3,
+      "confidence": 0.97095,
+      "map_xy_m": null
+    },
+    {
+      "track": "d4b9fdf34d0c/169",
+      "class": "chair",
+      "observations": 1,
+      "confidence": 0.97095,
+      "map_xy_m": null
+    },
+    {
+      "track": "d4b9fdf34d0c/170",
+      "class": "table",
+      "observations": 1,
+      "confidence": 0.96318,
+      "map_xy_m": null
+    },
+    {
+      "track": "d4b9fdf34d0c/171",
+      "class": "table",
+      "observations": 333,
+      "confidence": 0.97872,
+      "map_xy_m": null
+    },
+    {
+      "track": "d4b9fdf34d0c/173",
+      "class": "chair",
+      "observations": 1,
+      "confidence": 0.97872,
+      "map_xy_m": null
+    },
+    {
+      "track": "d4b9fdf34d0c/174",
+      "class": "table",
+      "observations": 1,
+      "confidence": 0.97483,
+      "map_xy_m": null
+    },
+    {
+      "track": "d4b9fdf34d0c/177",
+      "class": "table",
+      "observations": 1,
+      "confidence": 0.91269,
+      "map_xy_m": null
+    },
+    {
+      "track": "d4b9fdf34d0c/178",
+      "class": "cardboard_box",
+      "observations": 1,
+      "confidence": 0.47382,
+      "map_xy_m": null
+    },
+    {
+      "track": "d4b9fdf34d0c/182",
+      "class": "table",
+      "observations": 1,
+      "confidence": 0.94376,
+      "map_xy_m": null
+    },
+    {
+      "track": "d4b9fdf34d0c/185",
+      "class": "cardboard_box",
+      "observations": 1,
+      "confidence": 0.83502,
+      "map_xy_m": null
+    },
+    {
+      "track": "d4b9fdf34d0c/186",
+      "class": "cardboard_box",
+      "observations": 16,
+      "confidence": 0.9593,
+      "map_xy_m": null
+    },
+    {
+      "track": "d4b9fdf34d0c/189",
+      "class": "cabinet",
+      "observations": 1,
+      "confidence": 0.85825,
+      "map_xy_m": null
+    },
+    {
+      "track": "d4b9fdf34d0c/191",
+      "class": "chair",
+      "observations": 15,
+      "confidence": 0.9864,
+      "map_xy_m": null
+    },
+    {
+      "track": "d4b9fdf34d0c/194",
+      "class": "table",
+      "observations": 1,
+      "confidence": 0.76207,
+      "map_xy_m": null
+    },
+    {
+      "track": "d4b9fdf34d0c/195",
+      "class": "cardboard_box",
+      "observations": 1,
+      "confidence": 0.88162,
+      "map_xy_m": null
+    },
+    {
+      "track": "d4b9fdf34d0c/196",
+      "class": "table",
+      "observations": 1,
+      "confidence": 0.75449,
+      "map_xy_m": null
+    },
+    {
+      "track": "d4b9fdf34d0c/198",
+      "class": "table",
+      "observations": 1,
+      "confidence": 0.77676,
+      "map_xy_m": null
+    },
+    {
+      "track": "d4b9fdf34d0c/201",
+      "class": "table",
+      "observations": 1,
+      "confidence": 0.80783,
+      "map_xy_m": null
+    },
+    {
+      "track": "d4b9fdf34d0c/204",
+      "class": "chair",
+      "observations": 31,
+      "confidence": 0.96698,
+      "map_xy_m": null
+    },
+    {
+      "track": "d4b9fdf34d0c/205",
+      "class": "table",
+      "observations": 1,
+      "confidence": 0.86997,
+      "map_xy_m": null
+    },
+    {
+      "track": "d4b9fdf34d0c/207",
+      "class": "cardboard_box",
+      "observations": 8,
+      "confidence": 0.9593,
+      "map_xy_m": null
+    },
+    {
+      "track": "d4b9fdf34d0c/208",
+      "class": "chair",
+      "observations": 24,
+      "confidence": 0.9864,
+      "map_xy_m": null
+    },
+    {
+      "track": "d4b9fdf34d0c/210",
+      "class": "chair",
+      "observations": 2,
+      "confidence": 0.77669,
+      "map_xy_m": null
+    },
+    {
+      "track": "d4b9fdf34d0c/214",
+      "class": "chair",
+      "observations": 1,
+      "confidence": 0.75728,
+      "map_xy_m": null
+    },
+    {
+      "track": "d4b9fdf34d0c/216",
+      "class": "cardboard_box",
+      "observations": 1,
+      "confidence": 0.95922,
+      "map_xy_m": null
+    },
+    {
+      "track": "d4b9fdf34d0c/217",
+      "class": "cardboard_box",
+      "observations": 1,
+      "confidence": 0.95922,
+      "map_xy_m": null
+    },
+    {
+      "track": "d4b9fdf34d0c/218",
+      "class": "chair",
+      "observations": 1,
+      "confidence": 0.97087,
+      "map_xy_m": null
+    },
+    {
+      "track": "d4b9fdf34d0c/219",
+      "class": "chair",
+      "observations": 1,
+      "confidence": 0.97872,
+      "map_xy_m": null
+    },
+    {
+      "track": "d4b9fdf34d0c/220",
+      "class": "cardboard_box",
+      "observations": 1,
+      "confidence": 0.95541,
+      "map_xy_m": null
+    },
+    {
+      "track": "d4b9fdf34d0c/223",
+      "class": "cardboard_box",
+      "observations": 11,
+      "confidence": 0.9593,
+      "map_xy_m": null
+    },
+    {
+      "track": "d4b9fdf34d0c/224",
+      "class": "chair",
+      "observations": 1,
+      "confidence": 0.86997,
+      "map_xy_m": null
+    },
+    {
+      "track": "d4b9fdf34d0c/225",
+      "class": "cardboard_box",
+      "observations": 1,
+      "confidence": 0.96707,
+      "map_xy_m": null
+    },
+    {
+      "track": "d4b9fdf34d0c/226",
+      "class": "cardboard_box",
+      "observations": 1,
+      "confidence": 0.95164,
+      "map_xy_m": null
+    },
+    {
+      "track": "d4b9fdf34d0c/228",
+      "class": "cardboard_box",
+      "observations": 1,
+      "confidence": 0.95543,
+      "map_xy_m": null
+    },
+    {
+      "track": "d4b9fdf34d0c/231",
+      "class": "chair",
+      "observations": 1,
+      "confidence": 0.9826,
+      "map_xy_m": null
+    },
+    {
+      "track": "d4b9fdf34d0c/232",
+      "class": "cardboard_box",
+      "observations": 1,
+      "confidence": 0.9251,
+      "map_xy_m": null
+    },
+    {
+      "track": "d4b9fdf34d0c/233",
+      "class": "chair",
+      "observations": 5,
+      "confidence": 0.9826,
+      "map_xy_m": null
+    },
+    {
+      "track": "d4b9fdf34d0c/234",
+      "class": "cardboard_box",
+      "observations": 1,
+      "confidence": 0.9593,
+      "map_xy_m": null
+    },
+    {
+      "track": "d4b9fdf34d0c/238",
+      "class": "chair",
+      "observations": 1,
+      "confidence": 0.79618,
+      "map_xy_m": null
+    },
+    {
+      "track": "d4b9fdf34d0c/240",
+      "class": "cardboard_box",
+      "observations": 1,
+      "confidence": 0.93268,
+      "map_xy_m": null
+    },
+    {
+      "track": "d4b9fdf34d0c/244",
+      "class": "cardboard_box",
+      "observations": 1,
+      "confidence": 0.94406,
+      "map_xy_m": null
+    },
+    {
+      "track": "d4b9fdf34d0c/246",
+      "class": "chair",
+      "observations": 1,
+      "confidence": 0.81165,
+      "map_xy_m": null
+    },
+    {
+      "track": "d4b9fdf34d0c/247",
+      "class": "cardboard_box",
+      "observations": 1,
+      "confidence": 0.88719,
+      "map_xy_m": null
+    },
+    {
+      "track": "d4b9fdf34d0c/250",
+      "class": "bottle",
+      "observations": 1,
+      "confidence": 0.94785,
+      "map_xy_m": null
+    },
+    {
+      "track": "d4b9fdf34d0c/252",
+      "class": "bottle",
+      "observations": 1,
+      "confidence": 0.96301,
+      "map_xy_m": null
+    },
+    {
+      "track": "d4b9fdf34d0c/253",
+      "class": "cardboard_box",
+      "observations": 1,
+      "confidence": 0.66729,
+      "map_xy_m": null
+    },
+    {
+      "track": "d4b9fdf34d0c/254",
+      "class": "cardboard_box",
+      "observations": 1,
+      "confidence": 0.43222,
+      "map_xy_m": null
+    },
+    {
+      "track": "d4b9fdf34d0c/255",
+      "class": "chair",
+      "observations": 1,
+      "confidence": 0.83106,
+      "map_xy_m": null
+    },
+    {
+      "track": "d4b9fdf34d0c/257",
+      "class": "bottle",
+      "observations": 1,
+      "confidence": 0.96301,
+      "map_xy_m": null
+    },
+    {
+      "track": "d4b9fdf34d0c/258",
+      "class": "bottle",
+      "observations": 15,
+      "confidence": 0.97872,
+      "map_xy_m": null
+    },
+    {
+      "track": "d4b9fdf34d0c/259",
+      "class": "bottle",
+      "observations": 1,
+      "confidence": 0.96681,
+      "map_xy_m": null
+    },
+    {
+      "track": "d4b9fdf34d0c/260",
+      "class": "cardboard_box",
+      "observations": 2,
+      "confidence": 0.9251,
+      "map_xy_m": null
+    },
+    {
+      "track": "d4b9fdf34d0c/261",
+      "class": "bottle",
+      "observations": 1,
+      "confidence": 0.90235,
+      "map_xy_m": null
+    },
+    {
+      "track": "d4b9fdf34d0c/262",
+      "class": "cardboard_box",
+      "observations": 1,
+      "confidence": 0.79998,
+      "map_xy_m": null
+    },
+    {
+      "track": "d4b9fdf34d0c/263",
+      "class": "cardboard_box",
+      "observations": 1,
+      "confidence": 0.65212,
+      "map_xy_m": null
+    },
+    {
+      "track": "d4b9fdf34d0c/264",
+      "class": "cardboard_box",
+      "observations": 29,
+      "confidence": 0.9826,
+      "map_xy_m": null
+    },
+    {
+      "track": "d4b9fdf34d0c/265",
+      "class": "cardboard_box",
+      "observations": 1,
+      "confidence": 0.91373,
+      "map_xy_m": null
+    },
+    {
+      "track": "d4b9fdf34d0c/267",
+      "class": "cardboard_box",
+      "observations": 1,
+      "confidence": 0.94785,
+      "map_xy_m": null
+    },
+    {
+      "track": "d4b9fdf34d0c/268",
+      "class": "cabinet",
+      "observations": 1,
+      "confidence": 0.75828,
+      "map_xy_m": null
+    },
+    {
+      "track": "d4b9fdf34d0c/269",
+      "class": "cardboard_box",
+      "observations": 1,
+      "confidence": 0.96681,
+      "map_xy_m": null
+    },
+    {
+      "track": "d4b9fdf34d0c/270",
+      "class": "cabinet",
+      "observations": 1,
+      "confidence": 0.77344,
+      "map_xy_m": null
+    },
+    {
+      "track": "d4b9fdf34d0c/271",
+      "class": "cardboard_box",
+      "observations": 8,
+      "confidence": 0.85306,
+      "map_xy_m": null
+    },
+    {
+      "track": "d4b9fdf34d0c/274",
+      "class": "cardboard_box",
+      "observations": 1,
+      "confidence": 0.66801,
+      "map_xy_m": null
+    },
+    {
+      "track": "d4b9fdf34d0c/275",
+      "class": "cardboard_box",
+      "observations": 31,
+      "confidence": 0.97864,
+      "map_xy_m": null
+    },
+    {
+      "track": "d4b9fdf34d0c/280",
+      "class": "bottle",
+      "observations": 1,
+      "confidence": 0.94785,
+      "map_xy_m": null
+    },
+    {
+      "track": "d4b9fdf34d0c/284",
+      "class": "bottle",
+      "observations": 1,
+      "confidence": 0.96301,
+      "map_xy_m": null
+    },
+    {
+      "track": "d4b9fdf34d0c/285",
+      "class": "cardboard_box",
+      "observations": 1,
+      "confidence": 0.97872,
+      "map_xy_m": null
+    },
+    {
+      "track": "d4b9fdf34d0c/286",
+      "class": "bottle",
+      "observations": 1,
+      "confidence": 0.96301,
+      "map_xy_m": null
+    },
+    {
+      "track": "d4b9fdf34d0c/289",
+      "class": "bottle",
+      "observations": 1,
+      "confidence": 0.93647,
+      "map_xy_m": null
+    },
+    {
+      "track": "d4b9fdf34d0c/293",
+      "class": "cardboard_box",
+      "observations": 1,
+      "confidence": 0.69003,
+      "map_xy_m": null
+    },
+    {
+      "track": "d4b9fdf34d0c/294",
+      "class": "cardboard_box",
+      "observations": 1,
+      "confidence": 0.78841,
+      "map_xy_m": null
+    },
+    {
+      "track": "d4b9fdf34d0c/296",
+      "class": "chair",
+      "observations": 1,
+      "confidence": 0.78058,
+      "map_xy_m": null
+    },
+    {
+      "track": "d4b9fdf34d0c/297",
+      "class": "chair",
+      "observations": 1,
+      "confidence": 0.78834,
+      "map_xy_m": null
+    },
+    {
+      "track": "d4b9fdf34d0c/299",
+      "class": "cardboard_box",
+      "observations": 6,
+      "confidence": 0.69003,
+      "map_xy_m": null
+    },
+    {
+      "track": "d4b9fdf34d0c/300",
+      "class": "cardboard_box",
+      "observations": 1,
+      "confidence": 0.8379,
+      "map_xy_m": null
+    },
+    {
+      "track": "d4b9fdf34d0c/302",
+      "class": "cardboard_box",
+      "observations": 1,
+      "confidence": 0.9826,
+      "map_xy_m": null
+    },
+    {
+      "track": "d4b9fdf34d0c/304",
+      "class": "chair",
+      "observations": 1,
+      "confidence": 0.78834,
+      "map_xy_m": null
+    }
+  ],
+  "detections_file": "detections.jsonl"
+}

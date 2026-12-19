@@ -49,7 +49,15 @@ ExplorationNode::ExplorationNode(const rclcpp::NodeOptions& options)
   admin_group_ = create_callback_group(rclcpp::CallbackGroupType::MutuallyExclusive);
   save_group_ = create_callback_group(rclcpp::CallbackGroupType::MutuallyExclusive);
   tf_ = std::make_shared<tf2_ros::Buffer>(get_clock());
-  listener_ = std::make_shared<tf2_ros::TransformListener>(*tf_);
+  if (cfg_.use_slam) {
+    // Fast DDS 跨机重传一帧旧 /tf 时可能同时延迟后续变换。只对高频动态
+    // TF 使用 best effort。静态外参仍可靠持久，查历史时刻和停车期限不变。
+    auto dynamic_qos = tf2_ros::DynamicListenerQoS();
+    dynamic_qos.best_effort();
+    listener_ = std::make_shared<tf2_ros::TransformListener>(*tf_, this, true, dynamic_qos);
+  } else {
+    listener_ = std::make_shared<tf2_ros::TransformListener>(*tf_);
+  }
   command_pub_ = create_publisher<geometry_msgs::msg::Twist>(command_topic_, rclcpp::QoS(1).reliable());
   map_pub_ = create_publisher<nav_msgs::msg::OccupancyGrid>(
       "/exploration/map", rclcpp::QoS(1).reliable().transient_local());
@@ -120,8 +128,10 @@ ExplorationNode::ExplorationNode(const rclcpp::NodeOptions& options)
                                   std::bind(&ExplorationNode::processScan, this), io_group_);
   control_timer_ = create_wall_timer(std::chrono::duration<double>(1.0 / cfg_.control_frequency),
                                      std::bind(&ExplorationNode::controlTick, this), control_group_);
+  // 恢复服务会在 admin_group_ 中核验大位姿图的文件摘要。让连接检查和
+  // 保护节点参数回调共用默认互斥组，核验期间仍须持续确认唯一速度源。
   graph_timer_ = create_wall_timer(std::chrono::seconds(1),
-                                   std::bind(&ExplorationNode::checkGraph, this), admin_group_);
+                                   std::bind(&ExplorationNode::checkGraph, this));
   worker_ = std::thread(&ExplorationNode::work, this);
   RCLCPP_INFO(get_logger(), "等待机器人描述、激光、里程计和受保护的仿真控制链");
 }
@@ -131,7 +141,9 @@ ExplorationNode::~ExplorationNode() {
     worker_.join();
   // 执行器和工作线程均已停止。若仍持有任务控制权，说明任务尚未保存终态快照。
   if (claimed_.exchange(false) && manager_)
-    saveFinalSnapshot();
+    startFinalExport();
+  if (final_export_.valid())
+    final_export_.wait();
 }
 // 关停时先禁止新的非零输出并唤醒工作线程，使退出不依赖下一帧扫描到来。
 void ExplorationNode::quiesce() noexcept {
@@ -293,7 +305,9 @@ void ExplorationNode::checkGraph() {
     std::lock_guard<std::mutex> lock(sensor_mutex_);
     graph_ok_ = graph;
     graph_wall_ = Steady::now();
-    graph_reason_ = other ? "检测到其他速度指令发布者" : "仿真桥、SLAM 数据源或控制保护节点的连接不完整或重复";
+    graph_reason_ = graph ? "DDS 保护链连接检查超时" :
+                    other ? "检测到其他速度指令发布者" :
+                            "仿真桥、SLAM 数据源或控制保护节点的连接不完整或重复";
   }
   if (!guard_client_->service_is_ready()) {
     std::lock_guard<std::mutex> lock(sensor_mutex_);

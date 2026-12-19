@@ -16,7 +16,7 @@
 
 ## SLAM 的附加接口
 
-`localization:=slam` 单独启动 /slam_toolbox，使用标准 map → odom → base_link → laser_link。仿真侧独占后两段，探索与相机节点只查 TF。不要再启动 IMU 融合或第二个 map → odom 发布者。详见 [部署与恢复](slam.md)。
+默认 `localization:=slam` 启动唯一的 /slam_toolbox，使用标准 map → odom → base_link → laser_link。仿真侧独占后两段，探索与相机节点只查 TF。不要再启动 IMU 融合或第二个 map → odom 发布者。详见 [部署与恢复](slam.md)。
 
 | 输入或服务 | 类型与用途 |
 | --- | --- |
@@ -24,7 +24,8 @@
 | /pose | geometry_msgs/msg/PoseWithCovarianceStamped，成功匹配心跳、时间及协方差检查 |
 | /slam_toolbox/graph_visualization | visualization_msgs/msg/MarkerArray，提取 slam_toolbox 命名空间的稳定顶点 ID 和优化位置 |
 | /slam_toolbox/serialize_map | slam_toolbox/srv/SerializePoseGraph，写出位姿图和传感器数据 |
-| /exploration/status | 增加 map_source、map_width、map_height、map_stamp、map_revision 和 slam_corrections。旧 map_cells 保留为宽度 |
+| /exploration/status | 增加 fixed_frame、last_scan_pose_yaw、current_motion、map_source、map_width、map_height、map_stamp、map_revision 和 slam_corrections。旧 map_cells 保留为宽度 |
+| /exploration/slam_anchors | std_msgs/msg/String，深度 1。启用语义时由 C++ 地图回调校验后发布 JSON，包含 frame、stamp_ns 及所有 [id, x, y] 顶点。相机按曝光时间关联，语义融合复核顶点。 |
 
 ## 输入输出
 
@@ -47,9 +48,15 @@
 | /exploration/status | std_msgs/msg/String，可靠、transient-local。内容是 YAML，包括当前和前一状态、节点、父节点、路径、DFS 栈、规划尝试次数、已完成路径数、最后一次全局检查时间和可达前沿数、最近错误与任务耗时。 |
 | /exploration/start、pause、resume、recover、stop、save | 均为 std_srvs/srv/Trigger，完整路径以 /exploration/ 开头。`recover` 读取 `recovery_directory`，复核现场、地图和 DFS 栈，成功后仍需 start 才能行驶。响应 success 与 message 说明是否生效、失败原因或保存位置。 |
 
-默认入口用 `/exploration/imu_odom` 为地图、规划和轨迹提供统一位姿。IMU 绝对航向经安装变换校正，在轮式测量时间插值。车体的平移增量按同一时间段的中点航向积分。每次启动定位节点均建立独立固定系，可用 `ros2 param get /autonomous_exploration fixed_frame` 查询。选用 `localization:=wheel` 时，固定系由原始轮式里程计提供。仿真速度链存在其他指令发布者时，启动会拒绝接管；运行中失去时钟、模型或有效数据会制动。更换命名空间时同时配置节点全名、话题、frame ID 和 RViz 显示项。
+仅在 `localization:=imu` 时使用 `/exploration/imu_odom` 为地图、规划和轨迹提供统一位姿。IMU 绝对航向经安装变换校正，在轮式测量时间插值。车体的平移增量按同一时间段的中点航向积分。每次启动定位节点均建立独立固定系，可用 `ros2 param get /autonomous_exploration fixed_frame` 查询。选用 `localization:=wheel` 时，固定系由原始轮式里程计提供。仿真速度链存在其他指令发布者时，启动会拒绝接管；运行中失去时钟、模型或有效数据会制动。更换命名空间时同时配置节点全名、话题、frame ID 和 RViz 显示项。
 
 IMU 启动文件每次生成独立的里程计坐标系。运行 `ros2 param get /autonomous_exploration fixed_frame` 可读取本次名称，将其填入 RViz 的 Fixed Frame 可以观察该定位系中的固定墙面与回溯轨迹。
+
+### 补拍和归档状态
+
+`/exploration/status` 中的 `visual_stations_completed`、`visual_stations_skipped` 统计已完成和跳过的站位。`visual_stations_queued` 仅计还在排队的站位，当前站另计。新识别到的目标可能增加站位。在 `VISUAL_SURVEY` 且 `current_motion=VISUAL` 时，`visual_turning=true` 表示正在原地环视，`visual_turn_percent` 表示本站已完成的实测转角百分比。前往下一站时不显示这个百分比。
+
+终态自动保存期间，`archive_state=SAVING`，`input_ready=false`。正常返航时对外的 `state` 先显示 `SAVING`，写入结束后再显示 `COMPLETED`。故障或停止原因保持可见。归档成功时 `archive_state=SAVED`，失败时为 `FAILED`，未触发终态导出时为 `NONE`。任务完成与文件完整性分别判断。手动 `/exploration/save` 的结果以服务响应为准。
 
 ## 排查与恢复
 

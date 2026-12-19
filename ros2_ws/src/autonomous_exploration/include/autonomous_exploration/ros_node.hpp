@@ -20,6 +20,7 @@
 #include <atomic>
 #include <chrono>
 #include <condition_variable>
+#include <future>
 #include <mutex>
 #include <thread>
 namespace ae {
@@ -53,16 +54,25 @@ class ExplorationNode : public rclcpp::Node {
   void beginSemanticSession(bool recovered);
   void publishSemanticSession(bool active);
   void signalFault(const std::string&);
-  bool inputReady(std::string& why);
+  bool inputReady(std::string& why, bool* waiting_for_scan = nullptr);
   void start(const std::shared_ptr<Trigger::Request>, std::shared_ptr<Trigger::Response>);
   void pause(const std::shared_ptr<Trigger::Request>, std::shared_ptr<Trigger::Response>);
   void resume(const std::shared_ptr<Trigger::Request>, std::shared_ptr<Trigger::Response>);
   void recover(const std::shared_ptr<Trigger::Request>, std::shared_ptr<Trigger::Response>);
   void stop(const std::shared_ptr<Trigger::Request>, std::shared_ptr<Trigger::Response>);
   void save(const std::shared_ptr<Trigger::Request>, std::shared_ptr<Trigger::Response>);
-  std::filesystem::path saveSnapshot(const Explorer&, const std::string& prefix,
-                                     std::unique_lock<std::mutex>* capture = nullptr);
-  std::filesystem::path saveFinalSnapshot();
+  struct Capture {
+    std::string session;
+    int64_t started, cutoff;
+    bool recovered;
+  };
+  Capture captureSession();
+  std::filesystem::path saveSnapshot(const Explorer&, const std::string& prefix, const Capture&);
+  void startFinalExport();
+  bool exporting() const;
+  // 只在 manager_mutex_ 内访问。后台线程仅使用冻结的探索数据与语义会话。
+  std::shared_future<std::filesystem::path> final_export_;
+  bool export_launch_failed_{};
   Config cfg_;
   Footprint body_;
   std::string odom_frame_, loaded_snapshot_;
@@ -77,7 +87,7 @@ class ExplorationNode : public rclcpp::Node {
   rclcpp::Publisher<visualization_msgs::msg::MarkerArray>::SharedPtr topology_pub_, frontier_pub_;
   rclcpp::Publisher<geometry_msgs::msg::PoseStamped>::SharedPtr target_pub_;
   rclcpp::Publisher<std_msgs::msg::String>::SharedPtr status_pub_;
-  rclcpp::Publisher<std_msgs::msg::String>::SharedPtr semantic_pub_;
+  rclcpp::Publisher<std_msgs::msg::String>::SharedPtr semantic_pub_, anchors_pub_;
   std::string semantic_id_;
   int64_t semantic_start_ns_{}, semantic_end_ns_{};
   bool semantic_recovered_{};
@@ -118,7 +128,7 @@ class ExplorationNode : public rclcpp::Node {
   std::atomic<uint64_t> received_map_{0}, applied_map_{0};
   std::atomic<bool> correction_pending_{false};
   bool valid_pose_{}, slam_reset_{}, staged_recovery_{};
-  std::string map_error_;
+  std::string map_error_, alignment_wait_;
   double jump_stamp_{};
   double odom_stamp_{}, odom_speed_{}, clock_time_{};
   Steady::time_point scan_arrival_{}, scan_tf_wall_{}, odom_wall_{}, clock_wall_{}, graph_wall_{},

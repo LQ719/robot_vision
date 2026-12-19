@@ -102,7 +102,7 @@ def load_frames(files, start, end):
 
 # 将逐帧检测、已定位实例、未决轨迹和硬件计时分开汇总，各自的分母不同。
 def summarize(frames, segments, errors, summary, grid):
-    objects, pending, boxes = fuse(frames, grid)
+    objects, pending, boxes = fuse(frames, grid, slam=summary.get("map_source") == "slam_toolbox")
     counts = Counter(o["class"] for o in objects)
     labels = list(dict.fromkeys(k for seg in segments for k in seg["model"]["classes"]))
     labels += sorted(set(boxes) - set(labels))
@@ -189,7 +189,7 @@ def summarize(frames, segments, errors, summary, grid):
 
 # 把导航快照、轨迹与语义坐标投在同一张房间图上，标签布局另行计算以减少遮挡。
 def render_summary(snapshot, data):
-    from render_trajectory import PHASE_COLORS, completion_label, room_layer
+    from render_trajectory import completion_label, room_layer
 
     try:
         font = next(name for name in ("wqy-zenhei.ttc", "NotoSansCJK-Regular.ttc") if _font_available(name))
@@ -206,18 +206,24 @@ def render_summary(snapshot, data):
     fonts = {s: ImageFont.truetype(font, s) for s in (19, 21, 23, 26, 29, 36, 44)}
     objects, classes = data["objects"], list(data["per_class"])
     color = {k: COLORS[i % len(COLORS)] for i, k in enumerate(classes)}
-    room, project, axes, yaw, resolution, phases, meta = room_layer(
-        snapshot, 12.0, 960, [o["map_xy_m"] for o in objects]
+    room, project, axes, yaw, resolution, _, meta = room_layer(
+        snapshot, 12.0, 960, [o["map_xy_m"] for o in objects], show_route=False
     )
-    body_h = max(1090, 420 + len(classes) * 66)
+    body_h = max(1110, 480 + 56 * len(objects) + 45 * math.ceil(len(classes) / 3))
     im = Image.new("RGB", (1950, body_h + 245), "white")
     canvas = ImageDraw.Draw(im)
 
     def label(x, y, val, size=23, fill=INK, anchor="lt"):
         canvas.text((x, y), str(val), font=fonts[size], fill=fill, anchor=anchor)
 
-    label(50, 27, tr("房间探索与物体统计", "Room exploration and object inventory"), 44)
-    stamp = completion_label(snapshot, meta["state"], cn)
+    title = tr("房间物体定位", "Room inventory")
+    if meta.get("map_source") == "slam_toolbox":
+        title += "   /   SLAM Toolbox"
+    archived = data.get("review_of")
+    if archived:
+        title += tr("   ·   离线复核", "   ·   Reviewed")
+    label(50, 27, title, 44)
+    stamp = completion_label(Path(archived) if archived else snapshot, meta["state"], cn)
     if stamp:
         label(1668, 47, stamp, 29, MUTED, "rt")
         canvas.line((1695, 40, 1695, 77), fill=RULE, width=2)
@@ -241,92 +247,95 @@ def render_summary(snapshot, data):
         label(ox + room.width + 9, oy + room.height + 8, "m", 19, MUTED)
     # 在相邻物体旁错开标签，再用引线连回实测位置。
     points = [tuple(np.array(project(*o["map_xy_m"])) + [ox, oy]) for o in objects]
-    reserved = [(x - 11, y - 11, x + 11, y + 11) for x, y in points]
+    reserved = [(x - 14, y - 14, x + 14, y + 14) for x, y in points]
+    # 放置标签时对遮住实测障碍的候选位置加罚，避免覆盖桌脚或墙体。
+    solid = np.asarray(room)[:, :, 0] < 90
+    leaders = []
     for obj, (x, y) in zip(objects, points):
         text = f"{name(obj['class'])}  {obj['map_label']}"
-        w = math.ceil(canvas.textlength(text, font=fonts[21])) + 18
+        w = math.ceil(canvas.textlength(text, font=fonts[23])) + 20
 
         def collision(a, b):
             return max(0, min(a[2], b[2]) - max(a[0], b[0])) * max(0, min(a[3], b[3]) - max(a[1], b[1]))
 
         boxes = []
-        for dy in (-41, 13, -78, 49, -112, 83):
-            for left in (x + 13, x - w - 13, x - w / 2):
+        for dy in (-58, 22, -19, -100, 64, -142, 106):
+            for left in (x + 21, x - w - 21, x - w / 2):
                 left = min(max(left, ox + 2), ox + room.width - w - 2)
-                top = min(max(y + dy, oy + 2), oy + room.height - 35)
-                rect = (left, top, left + w, top + 32)
+                top = min(max(y + dy, oy + 2), oy + room.height - 41)
+                rect = (left, top, left + w, top + 38)
+                u, v = int(left - ox), int(top - oy)
+                hidden = np.count_nonzero(solid[v:v + 38, u:u + w])
+                lx = min(max(x, rect[0]), rect[2])
+                ly = min(max(y, rect[1]), rect[3])
+                lead = (min(x, lx) - 2, min(y, ly) - 2, max(x, lx) + 2, max(y, ly) + 2)
+                # 引线越过墙、文字或其他物体会造成错读。
+                t = np.linspace(0, 1, 24)
+                dx, dy_px = (lx - x) * t, (ly - y) * t
+                ix, iy = (x - ox + dx).astype(int), (y - oy + dy_px).astype(int)
+                inside = (ix >= 0) & (iy >= 0) & (ix < room.width) & (iy < room.height)
+                walls = np.count_nonzero(solid[iy[inside], ix[inside]] & (np.hypot(dx, dy_px)[inside] > 37))
                 boxes.append(
                     (
-                        sum(collision(rect, b) for b in reserved),
-                        math.hypot(left + w / 2 - x, top + 16 - y),
-                        rect,
+                        sum(collision(rect, b) for b in reserved + leaders)
+                        + sum(collision(lead, b) for b in reserved[len(points):]),
+                        math.hypot(left + w / 2 - x, top + 19 - y) + .45 * hidden + 24 * walls,
+                        rect, lead,
                     )
                 )
-        rect = min(boxes)[2]
+        rect, leader = min(boxes)[2:]
         reserved.append(rect)
+        leaders.append(leader)
         c = color[obj["class"]]
         canvas.line((x, y, min(max(x, rect[0]), rect[2]), min(max(y, rect[1]), rect[3])), fill=c, width=3)
         canvas.rounded_rectangle(rect, radius=5, fill="white", outline=c, width=2)
-        label(rect[0] + 8, rect[1] + 4, text, 21)
-        canvas.ellipse((x - 8, y - 8, x + 8, y + 8), fill=c, outline="white", width=2)
-    x0, right = 1160, 1895
-    label(x0, 124, tr("物体分类统计", "Inventory by class"), 36)
-    y = 191
-    label(x0, y, tr("类别", "Class"), 23, MUTED)
-    label(1640, y, tr("二维检测框", "2D boxes"), 23, MUTED, "rt")
-    label(right, y, tr("已定位物体", "Mapped objects"), 23, MUTED, "rt")
-    for k, v in data["per_class"].items():
-        y += 35
-        c = color[k]
-        canvas.ellipse((x0, y + 3, x0 + 17, y + 20), fill=c)
-        label(x0 + 31, y, name(k))
-        label(1640, y, v["detections_2d"], 23, INK, "rt")
-        label(right, y, v["confirmed"], 23, INK, "rt")
-    y += 67
-    label(x0, y, tr("已定位物体数量", "Mapped object counts"), 29)
-    y += 55
-    maximum = max([1] + [v["confirmed"] for v in data["per_class"].values()])
-    for k, v in data["per_class"].items():
-        n = v["confirmed"]
-        label(x0, y, name(k), 21)
-        bx = x0 + 161
-        canvas.rectangle((bx, y + 4, bx + 495, y + 16), fill="#e9eef0")
-        if n:
-            canvas.rectangle((bx, y + 4, bx + 495 * n / maximum, y + 16), fill=color[k])
-        label(right, y, n, 21, INK, "rt")
-        y += 31
-    y += 28
-    extra = len(data["unlocalized_tracks"])
-    label(
-        x0,
-        y,
-        tr(f"待定位或待确认的二维轨迹片段  {extra}", f"Unconfirmed image tracklets   {extra}"),
-        21,
-        MUTED,
-    )
-    status = {
-        "no_frames": tr("未取得有效视觉帧", "No visual frames received"),
-        "no_localization": tr("缺少定位数据", "Localization unavailable"),
-        "observed": tr(f"相机已处理 {data['frames']} 帧", f"{data['frames']} camera frames processed"),
-    }
-    label(x0, y + 34, status[data["vision_status"]], 21, MUTED)
+        label(rect[0] + 9, rect[1] + 6, text, 23, c)
+    # 同一平面位置有高低两个物体时，用同心标记保留两种颜色，坐标不做偏移。
+    for i, (obj, (x, y)) in enumerate(zip(objects, points)):
+        r = 14 if any(math.dist((x, y), q) < 10 for q in points[i + 1:]) else 8
+        canvas.ellipse((x - r, y - r, x + r, y + r), fill=color[obj["class"]], outline="white", width=2)
+    x0, right = 1140, 1897
+    frame = str(meta.get("fixed_frame", data["map_frame"]))
+    label(x0, 139, tr("物体位置", "Object locations"), 36)
+    label(right, 149, tr(f"坐标系  {frame}    /    米", f"{frame}   /   metres"), 23, MUTED, "rt")
+    y = 202
+    canvas.rounded_rectangle((x0, y, right, y + 48), 8, "#eaf0f4")
+    cols = (x0 + 22, x0 + 115, x0 + 414, x0 + 550, right - 20)
+    headers = (tr("编号", "ID"), tr("类别", "Category"), "X", "Y", tr("视点数", "Views"))
+    for i, title in enumerate(headers):
+        label(cols[i], y + 13, title, 23, MUTED, "lt" if i < 2 else "rt")
+    y += 50
+    for obj in sorted(objects, key=lambda o: (classes.index(o["class"]), o["map_label"])):
+        c = color[obj["class"]]
+        canvas.line((x0 + 2, y + 12, x0 + 2, y + 44), fill=c, width=6)
+        label(cols[0], y + 16, obj["map_label"], 23, c)
+        label(cols[1], y + 15, name(obj["class"]), 26 if cn else 21)
+        for i, value in enumerate(obj["map_xy_m"]):
+            label(cols[i + 2], y + 15, f"{value:.2f}", 26, INK, "rt")
+        label(cols[4], y + 16, obj["geometric_views"], 23, MUTED, "rt")
+        y += 56
+        canvas.line((x0, y, right, y), fill=RULE, width=1)
+    if not objects:
+        msg = {"no_frames": tr("未取得视觉帧", "No visual frames received"),
+               "no_localization": tr("缺少曝光时刻位姿", "Missing camera poses")}.get(
+                   data["vision_status"], tr("暂无已确认位置", "No confirmed positions"))
+        label(x0, y + 23, msg, 26, MUTED)
+        y += 70
+    y += 36
+    label(x0, y, tr("分类计数", "Inventory"), 29)
+    y += 52
+    for i, cls in enumerate(classes):
+        x = x0 + i % 3 * 252
+        row = y + i // 3 * 45
+        canvas.ellipse((x, row + 4, x + 18, row + 22), fill=color[cls])
+        label(x + 30, row, name(cls), 23 if cn else 19)
+        label(x + 212, row, data["per_class"][cls]["confirmed"], 26, INK, "rt")
+    y += 45 * math.ceil(len(classes) / 3) + 12
+    label(x0, y, tr(f"相机处理 {data['frames']:,} 帧，未确认的检测不计入数量。",
+                     f"{data['frames']:,} frames processed. Unconfirmed detections excluded."), 21, MUTED)
+    label(x0, y + 38, tr("不同高度的物体可能共享平面位置。", "Objects at different heights can share XY."), 21, MUTED)
     y = body_h + 24
-    phase_names = dict(
-        DFS=tr("探索", "DFS"),
-        BACKTRACK=tr("回溯", "Backtrack"),
-        FRONTIER=tr("前沿补查", "Frontier"),
-        VISUAL=tr("视觉补查", "Survey"),
-        HOME=tr("返航", "Home"),
-        UNKNOWN=tr("里程计", "Odometry"),
-    )
-    x = 53
-    legend_phases = ["DFS", "BACKTRACK", "FRONTIER", "HOME"]
-    legend_phases.extend(p for p in ("VISUAL", "UNKNOWN") if p in phases)
-    for phase in legend_phases:
-        canvas.line((x, y + 11, x + 39, y + 11), fill=PHASE_COLORS[phase], width=5)
-        label(x + 47, y, phase_names[phase], 21)
-        x += 61 + canvas.textlength(phase_names[phase], font=fonts[21])
-    label(x + 10, y, tr("○ 起点    × 末次位置", "○ Start    × Last pose"), 21)
+    label(78, y, tr("完整行驶路线见 trajectory-map.png", "Full route in trajectory-map.png"), 23, MUTED)
     x = 1160
     for k, c in (
         (tr("自由", "Free"), "#fafaf5"),
@@ -349,7 +358,7 @@ def render_summary(snapshot, data):
         (tr("已定位物体", "Mapped objects"), len(objects)),
         (tr("已定位类别", "Classes"), data["confirmed_classes"]),
         (tr("探索状态", "Status"), meta["state"]),
-        (tr("返航误差 · 定位", "Home error · odom"), metric(meta.get("home_error_m"), "m")),
+        (tr("返航误差 · 定位", "Home error"), metric(meta["home_error_m"] * 100, "cm") if meta.get("home_error_m") is not None else "—"),
     ]
     for i, (key, value) in enumerate(stats):
         x = 54 + 308 * i
@@ -373,7 +382,9 @@ def export_report(snapshot, latest=False):
     sid = summary.get("semantic_session_id", "")
     if not re.fullmatch(r"[0-9]+-[0-9]+", sid):
         raise ValueError("快照缺少有效的语义任务编号")
-    source = snapshot.parent / ".semantic-sessions" / sid
+    # 离线副本只从归档帧重建。禁止改写原相机会话的 ID 注册表。
+    review = snapshot / "review.json"
+    source = snapshot if review.exists() else snapshot.parent / ".semantic-sessions" / sid
     with (
         (snapshot / ".semantic-export.lock").open("a") as lock,
         tempfile.TemporaryDirectory(dir=snapshot) as tmp,
@@ -416,6 +427,8 @@ def export_report(snapshot, latest=False):
         if summary.get("map_source") == "slam_toolbox":
             reproject(frames, read_vertices(snapshot / "anchors.csv"))
         data = summarize(frames, segments, errors, summary, grid)
+        if review.exists():
+            data["review_of"] = json.loads(review.read_text())["review_of"]
         registry = stable_ids(
             data["objects"],
             source if segments and source.is_dir() else snapshot,

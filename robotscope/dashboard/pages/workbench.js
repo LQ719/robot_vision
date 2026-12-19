@@ -544,7 +544,7 @@ export function decorate(root, actions, page, view) {
         String(c.last?.id) +
         c.stale +
         JSON.stringify(
-          Object.values(c.data.ros?.rates || {}).map((r) => r.timeout),
+          Object.entries(c.data.ros?.rates || {}).map(([topic, r]) => [topic, r.timeout]),
         ) +
         c.data.hardware?.npu?.quality;
       if (insight && previous !== qualityKey) {
@@ -553,7 +553,7 @@ export function decorate(root, actions, page, view) {
         insight(questions[page].map(([k, v]) => [k, data[v]]));
       }
       view?.update?.(c);
-      overviewExtra?.update(c);
+      overviewExtra?.update(c, qualityKey);
       diagnostic();
     },
     dispose() {

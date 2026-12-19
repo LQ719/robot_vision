@@ -1,6 +1,6 @@
 # Humble 二维 SLAM 部署和验收
 
-2026-12-19，在鲁班猫 3 的 ARM64 Ubuntu 22.04 上验证了 Humble slam_toolbox 2.6.10。默认入口仍为 `imu`。完成双机 Fortress 在线回归前，请显式选择 `slam`。测试中使用独立的本机 DDS 域，没有向现场域 20 发控制命令。
+2026-12-19，在鲁班猫 3 的 ARM64 Ubuntu 22.04 上验证了 Humble slam_toolbox 2.6.10。域 20 的早期任务曾受控停车并经人工核验恢复。后续双机 Fortress 任务 147294 一次完成探索与返航，全程无重载、急停或规划失败。通过该次仿真和隔离域安全测试后，将 `exploration.launch.py` 默认值改为 `slam`。更新后的补拍策略已做离线和闭环场景测试，尚未再次跑完整的 PC 与开发板联合任务。
 
 ## 双机部署
 
@@ -29,14 +29,14 @@ export AE_SRC="$HOME/robot_vision/ros2_ws/src"
 rosdep install --from-paths "$AE_SRC/autonomous_exploration" --ignore-src -r -y --rosdistro humble
 mkdir -p ~/ae-humble
 cd ~/ae-humble
-MAKEFLAGS=-j2 CMAKE_BUILD_PARALLEL_LEVEL=2 colcon build --packages-select autonomous_exploration \
+MAKEFLAGS=-j1 CMAKE_BUILD_PARALLEL_LEVEL=1 colcon build --packages-select autonomous_exploration \
   --base-paths "$AE_SRC" --cmake-args -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON
 source install/setup.bash
 PYTHONDONTWRITEBYTECODE=1 colcon test --packages-select autonomous_exploration --base-paths "$AE_SRC"
 colcon test-result --verbose
 ```
 
-4 GB 板端若编译内存不足，将 `MAKEFLAGS=-j1 CMAKE_BUILD_PARALLEL_LEVEL=1` 放在构建命令前。查看 `ros2 pkg xml slam_toolbox | grep '<version>'` 核实版本。C++ 算法通过标准消息接入 Toolbox，运行期依赖由 package.xml 声明。服务类型在独立 Python 导出进程中加载。
+4 GB 板端建议用单编译线程，并避开运行中的高负载仿真。查看 `ros2 pkg xml slam_toolbox | grep '<version>'` 核实版本。C++ 算法通过标准消息接入 Toolbox，运行期依赖由 package.xml 声明。服务类型在独立 Python 导出进程中加载。
 
 ### 启动与回退
 
@@ -54,7 +54,15 @@ ros2 launch autonomous_exploration exploration.launch.py localization:=imu
 ros2 launch autonomous_exploration exploration.launch.py localization:=wheel semantics:=false
 ```
 
+这台板上使用 RobotScope 跟踪时，从 `~/robot_vision/ros2_ws` 执行 `source ../robotscope/build-v31/trace-env.bash`，再执行上面的单条 launch。这样仍将结果写入同步脚本监视的 `ros2_ws/exploration_runs`。通过 `ros2 pkg prefix autonomous_exploration` 核对所用构建。默认定位的启动测试不传 localization，实际检查 /slam_toolbox 参数服务、/map、探索状态的 map_source 与 fixed_frame、停车、位姿图导出和重新加载。缺少依赖、TF 或地图时不能自动降级到里程计运动。
+
 `exploration_imu.launch.py` 仍固定选择 imu。RobotScope 沿用 `record_decisions:=true` 及原有采集工具。不要同时启动两种定位、另一套 SLAM、静态 map → odom 或其他速度源。切换模式前先 stop，等待 launch 完整退出。
+
+在设备树包含 rockchip,rk3576、可用 CPU 为 0 至 7 且有 /usr/bin/taskset 的板上，SLAM 加 NPU 视觉默认使用 `rk3576_affinity:=auto`。两个视觉进程使用核 0 至 3，探索节点使用核 3 至 6，SLAM Toolbox 使用核 4 至 7。该配置只选择各进程可以使用的核，不修改系统调频、实时优先级或其他应用。可传入 `rk3576_affinity:=off` 使用系统默认调度。关闭语义、CPU 推理、其他平台、受限 CPU 集合或其他定位模式均不会自动绑定。长任务需同时关注视觉吞吐和定位、控制时延。
+
+**重复启动排查**。同一 Linux 网络命名空间和 ROS_DOMAIN_ID 内，本包的 slam、imu、wheel 三种入口共用一个启动锁。后台服务和终端也共用这个锁。后启动的 launch 会在创建节点前退出，原进程仍可用。原 launch 退出后系统自动释放，无需删除锁文件。外部遥控器、其他机器和旧版本仍由运行时的 ROS 话题检查拦截。
+
+遇到“检测到其他速度指令发布者”，先检查 `ros2 topic info /cmd_vel -v`。正常只有一个 `/autonomous_exploration` 发布者，订阅者包括 `/control_guard`。两个同名发布者的 GID 不同也表示冲突。通过 `pgrep -af 'ros2 launch autonomous_exploration'` 确认是否同时运行了终端和后台实例。若两套 SLAM 已经同时运行并产生两份地图或“历史顶点丢失”，请确认停车，退出冲突实例，核实 `/cmd_vel` 和 `/map` 不再有发布者后只重启一套。不要跨图续接任务。仅在一套 SLAM 且 `input_ready` 为 true 时才能启动新任务。
 
 另一个同域终端加载板端工作区。现场确认仿真运行、TF 正常、周围安全、状态为 IDLE 且 input_ready 为 true，再显式启动。start 前探索节点不会驱动车辆。
 
@@ -92,8 +100,20 @@ map         SLAM Toolbox 只发布 map → odom
 - SLAM 直接消费 /scan 与 TF，独立进程执行异步匹配、Karto 图和 Ceres 优化。探索节点校验 /odom 速度、位姿和时间连续性，用它累计行驶距离。扫描首尾在各自非零采样时刻查询 map → base_link、odom → base_link 和雷达外参，核对 odom，逐束插值。控制用扫描中点的全局位姿和此后的局部相对运动。TF 查询失败时等同一时刻的历史数据或停车。Toolbox 接收原始扫描，探索端的逐束补偿用于局部控制与感知。
 - /map 使用 nav_msgs/OccupancyGrid，深度 1、可靠、transient local。独立回调根据 width、height、resolution、平移和原点 yaw 建立一版完整 Grid，坐标逆旋转后向下取整，索引为 y × width + x。0 到 19 自由，66 到 100 占据，-1 与其余中间值未知。图外、未知和占据都会阻挡足迹。使用 URDF 全碰撞体外接圆和额外 0.10 m 安全距离，逐行计算安全圆与栅格方块的覆盖。每轴最大 2048，异常图拒收。SLAM 分支禁止调用 integrate。
 - 工作线程把同一时段的地图与 /slam_toolbox/graph_visualization 中的 Karto 顶点一起提交。版本号单调递增。DFS、A*、Dijkstra、前沿、补拍、返航和制动使用同一版地图，每次换版重新检查剩余路径。/exploration/map 输出相同几何的三值栅格。多次前沿确认要求不同的地图版本。
-- 20 Hz 墙钟控制使用独立回调组，不等待规划锁。新图尚未提交、校正待复核或路径不可用时先发零。地图转换、规划、图优化和磁盘写入都在其他执行路径。手动保存先冻结探索状态，再释放管理锁进行导出。激光局部制动独立于地图更新。速度只经过 /cmd_vel → /control_guard → /sim/cmd_vel_safe → /sim_bridge。
+- 20 Hz 墙钟控制使用独立回调组，不等待规划锁。新图尚未提交、校正待复核或路径不可用时先发零。地图转换、规划、图优化和磁盘写入都在其他执行路径。手动保存先冻结探索状态，再释放管理锁进行导出。连接检查与保护节点参数回调使用默认互斥组，与可能耗时数秒的恢复文件校验分开。有效检查超过 2.5 秒未刷新仍会锁存停车。激光局部制动独立于地图更新。速度只经过 /cmd_vel → /control_guard → /sim/cmd_vel_safe → /sim_bridge。
 - 对比本机收包间隔与仿真时间。/odom 限 0.30 s，/scan 限 0.50 s，有效采样 TF 限 0.40 s，成功匹配的 /pose 限 1.60 s，/map 与图顶点分别限 3.50 s。监测协方差、激光盲区、跳变、保护链参数和重复源。仿真时钟停止或回拨会制动，SLAM 时间回拨后须重启本次进程。/exploration/status 的 input_reason、reason、map_revision、map_stamp 和 slam_corrections 可用于排查。
+
+### 慢仿真与停车排查
+
+- 区分 TF 消息接收时间与变换时间戳。双机运行期间，同一只读节点用两种 QoS 同时订阅 290 秒。map → odom 的最长收包间隔在 Reliable 下为 2.022 秒，Best Effort 下为 0.094 秒。两者也都出现过消息仍在到达而变换戳没有更新的情况。该观测不能单独确定某次急停的原因。为减少重传等待，探索节点的 SLAM 模式单独使用 Best Effort 接收动态 /tf，深度仍为 100。/tf_static 保留 Reliable 和 Transient Local。Best Effort 可能丢帧，动态链按采样时刻查不到时仍制动。IMU、wheel 和地图的订阅策略不变。
+- 地图和顶点提交期间，接收端可能已对齐新帧，决策端仍持有上一帧。旧观测过期就发零。若队列中已有更晚的有效观测，先取出并处理新帧，再重新判断是否能决策。这段等待不刷新引导或规划时间戳。没有新帧可用时仍锁存停车。
+
+- 单独检查匹配心跳的时间戳和收包间隔。若仅墙钟间隔超过 1.60 s，立即停车，仿真时间内仍新鲜的匹配最多可等待一个对时周期。墙钟间隔超过 2.00 s 或仿真戳超过 1.60 s 时锁存。定位无效、协方差异常直接锁存。
+
+- 0.40 s 到达时立即制动。若仿真时间戳仍有效，前一帧对时成功，且只是在等下一帧激光或新帧刚进入一个调度周期，SLAM 模式保持零速、暂停决策。收到有效新帧才允许继续已启动的任务。不会用最新 TF 补历史缺口。
+- 区分已对时旧帧的年龄和队首帧的等待时间。旧帧过期即停车。已启动的 SLAM 任务在雷达持续到达、队列中仍有最近 0.40 s 内的扫描、其余检查通过时，允许在零速下再等一个对时周期。距最后有效帧的仿真时间或接收墙钟达到 0.80 s 即锁存急停。队列中迟到的过期帧不能刷新计时。雷达断流 0.50 s、里程计异常、定位失效及其他故障仍单独处理。等待时禁止启动和恢复，规划暂停，控制持续发零。锁存后即使 TF 补齐也必须显式解锁。检查 `/exploration/status` 的 `reason` 和 `input_reason`。前者保留停车原因，后者反映当前输入。诊断中的 rx_s 表示距上次收到激光的墙钟秒数，aligned_s 表示距上次成功完成对时的墙钟秒数，sim_s 是扫描在仿真时钟下的年龄，queue 是待处理帧数，pending_s 和 newest_s 分别表示队首和队尾采集时间距仿真当前时间的秒数。
+- 只有原探索进程仍在，且输入和现场安全复核通过，才能显式请求 `/exploration/resume`。开发板重启后内存中的栈和位姿图已丢失。仅有语义分段、旧 IMU 地图或截图都不能恢复 SLAM 任务。须有同一任务的完整校验快照，否则按新任务处理。
+- RobotScope 使用[板端采集和 PC 显示说明](../../../../robotscope/docs/user_guide.md)。启用语义时，两个 Python 节点使用 C++ 提取的带时间戳顶点，避免分别反序列化完整 RViz 图。相机在推理线程等曝光 TF 的截止时间为收图后 280 ms，不阻塞运动控制。
 
 ### 闭环和语义
 
@@ -109,12 +129,32 @@ Humble 顶点标记只提供优化位置。局部转角依据邻近、长度稳�
 | --- | --- |
 | 模式与时钟 | mapping、use_sim_time=true，map、odom、base_link、/scan |
 | 雷达与栅格 | 360 束、10 Hz、0.12 至 8 m，0.05 m/格，min_pass_through=2，occupancy_threshold=0.1。该阈值在 Karto 生成三值栅格前使用 |
-| 频率与 TF | map_update_interval=1.0 s，transform_publish_period=0.04 s，transform_timeout=0.16 s，tf_buffer_duration=10 s，scan_queue_size=2。先查时钟和桥的时延再调队列 |
-| 匹配 | use_scan_matching=true，minimum_travel_distance=0，minimum_travel_heading=0.08，minimum_time_interval=0.4 s。Humble 的外层距离门限会过滤纯转动，时间限频仍允许静止时有匹配心跳。长时间静止也会增加图规模 |
-| 闭环与优化 | do_loop_closing=true，Ceres SPARSE_NORMAL_CHOLESKY，link_scan_maximum_distance=1 m，闭环搜索距离 1.5 m，搜索域 2 m，粗细匹配门限 0.50、0.60。重复墙面误匹配时先复核扫描和 TF，再检查搜索距离与门限。缩紧会漏掉部分真实闭环 |
+| 频率与 TF | map_update_interval=2.0 s，transform_publish_period=0.04 s，transform_timeout=0.46 s，tf_buffer_duration=10 s，scan_queue_size=1。降低大图重建频率，限制进入匹配器的积压。Humble 将 transform_timeout 加到最近收到的雷达时间上发布 map → odom。0.46 s 覆盖 10 Hz 雷达四个周期及传输抖动，仅用于 Toolbox 发布变换。过大将推迟闭环校正生效，探索侧独立的制动期限仍为 0.40 s |
+| 匹配 | use_scan_matching=true，minimum_travel_distance=0，minimum_travel_heading=0.08，minimum_time_interval=0.5 s。Humble 的外层距离门限会过滤纯转动，时间限频仍允许静止时有匹配心跳。长时间静止也会增加图规模 |
+| 闭环与优化 | do_loop_closing=true，Ceres SPARSE_NORMAL_CHOLESKY，link_scan_maximum_distance=1 m，闭环搜索距离 0.8 m，搜索域 2 m，粗细匹配门限 0.50、0.60。重复墙面误匹配时先复核扫描和 TF，再检查搜索距离与门限。缩紧会漏掉部分真实闭环 |
 | 板端 | OMP 和 OpenBLAS 各限 1 线程。Ceres 仍使用自身线程池，本机日志显示 50 线程请求被运行库限制到 8。监控 /pose 间隔、地图周期、内存与控制 P95，时延超限先停车排查 |
 
+### 大图重建和重复闭环
+
+在 [2.6.10 Karto 源码](https://github.com/SteveMacenski/slam_toolbox/blob/2.6.10/lib/karto_sdk/src/Mapper.cpp) 中，FindPossibleLoopClosure 按 loop_search_maximum_distance 挑选候选链，LinkChainToScan 又以 link_scan_maximum_distance 判断能否连边。匹配通过后 TryCloseLoop 会调用 CorrectPoses。当候选距离超过连边门限时，可能反复求解仍无法形成对应边。默认保留闭环，使用 0.8 m 搜索半径和 1.0 m 连边门限。较大房间或漂移更明显的传感器需重新评估闭环召回率。
+
+同一份 5,554 个顶点的现场图与停车扫描在隔离域分别回放 22 秒。原半径 1.5 m 的 17 个不同状态样本均未就绪，改为 0.8 m 后 22 个样本均就绪。两次进程日志中的 Ceres 线程数提示分别为 44 和 1 条，仅用于对比求解活动，不能当成闭环成功次数。
+
+对于已经很密集的旧图，可以在重载命令中显式加 `slam_dense_graph:=true`。它在 `slam_params_file` 后覆盖三个 Humble 参数，分别将 link_scan_maximum_distance 设为 0.60 m，loop_search_maximum_distance 设为 0.45 m，map_update_interval 设为 2.3 s。保留扫描匹配、闭环与 3.5 s 地图超时。默认关闭，较小的半径可能漏掉大漂移后的真实闭环。9,866 顶点返航现场的停车扫描回放中，常规设置有 5/20 个状态样本就绪，上述设置有 17/21 个样本就绪。这是短时对比，只在该次返航尾段用过这组参数，尚未验证全程采用它的效果。
+
+[可选的板端并行栅格重建](../tools/humble_grid/README.md) 只改变 Toolbox 内部整数计数的归并方式。RK3576 上使用同一时刻 4,969 至 4,979 帧的扫描集合做了六次双路计算，宽高 199 × 199，两个结果逐格相同。并行耗时中位数 416 ms，串行 1,157 ms。这是隔离回放计时，在线运行关闭双路比对。
+
+### 补拍期间的闭环
+
+补拍站点和控制目标使用 map 坐标。环视时用激光中点对应的 odom 航向累计带符号的实际转角，防止校正跳变被当成转动。SLAM 校正会撤销速度引导，等待新地图与扫描复核。到站时先按原规划目标验证容差，随后以实际停车点复核。若当前位置仍在同一个站点容差内且足迹安全，沿用实测转角。若校正后离开站点，重新规划，重新抵达再从零开始环视。
+
+已到站的原地环视中，每版新地图最多更新一次累计校正的参考扫描。扫描必须晚于该地图，到站后连续里程增量不超过 1 mm，当前位姿与站点偏差小于校正距离阈值的一半，单次实测正转角大于 0.003 rad，足迹和站点容差均通过。单帧跳变和累计偏差检查先于此步骤。等待校正、行驶或没有新图时不重置参考。站点、实测转角和总里程保持不变。
+
 ## 停车、保存与恢复
+
+正常返航后无需再调用保存服务。节点先停车，冻结探索快照和语义会话的截止时刻，后台串行执行该快照的写盘、图序列化和出图。状态线程仍定期发布进度。此时不要关闭 Toolbox，等待 `archive_state=SAVED` 再退出。自动导出尚未结束时，启动、恢复和重复保存请求会被拒绝。停止服务会释放管理锁再等待导出结果。若看到 `FAILED`，保留现场并检查节点日志、图片和位姿图清单，切勿仅凭 `COMPLETED` 推断快照可恢复。
+
+在板端工作区的 `exploration_runs` 中，用 `readlink -f latest-room-summary.png` 与 `readlink -f latest-trajectory.png` 核对两个文件是否属于同一个任务。独立 PC 的图片同步操作见 [RobotScope 使用手册](../../../../robotscope/docs/user_guide.md#让导航页在任务结束后自动换图)。同步到监控页的文件不包含 SLAM 恢复所需的整套位姿图。
 
 推荐在活动任务中暂停，确认已停车且定位正常后保存，保持仿真时钟和 Toolbox 运行。服务返回快照的绝对目录。
 
@@ -143,7 +183,13 @@ ros2 service call /exploration/recover std_srvs/srv/Trigger '{}'
 ros2 service call /exploration/start std_srvs/srv/Trigger '{}'
 ```
 
-launch 校验文件摘要、v2 版本、map/odom/base_link、校正状态和有限位姿，以 map_file_name 与 map_start_pose 恢复。recover 复核地图时间、分辨率、外形、栈帧和来边、现场激光签名、静止速度、足迹和可达路径，成功后仍停车。start 再核验，resume 无法跳过此流程。支持可验证的回溯、闭环返回、失败返回和返航上下文，另允许有一致活动边的暂停 BRANCH 及已回到根节点的 CHECKING_FRONTIER。未完成建栈、无法确认的转场或补拍、完成与主动停止的记录不能直接续跑。响应的 message 会说明拒绝原因。
+launch 校验文件摘要、v2 版本、map/odom/base_link、校正状态和有限位姿，以 map_file_name 与 map_start_pose 恢复。recover 复核地图时间、分辨率、外形、栈帧和来边、现场激光签名、静止速度、足迹和可达路径，成功后仍停车。start 再核验，resume 无法跳过此流程。支持可验证的回溯、闭环返回、失败返回和返航上下文，另允许有一致活动边的暂停 BRANCH 、已回到根节点的 CHECKING_FRONTIER，以及根栈唯一且没有未完成分支的暂停 FRONTIER。前沿途中必须能与原观测记录、现场位姿和回根路径匹配，拒绝未完成的重新观察。通过后从当前地点重新搜索前沿，保留原栈和起点。未完成建栈、无法确认的转场、完成与主动停止的记录不能直接续跑。响应的 message 会说明拒绝原因。
+
+补拍中的暂停快照要用 `semantics:=true visual_survey:=true` 恢复。要求保留唯一的 DFS 根，已无待探索分支，当前站位及返航路径均能复核。保存已完成点和待拍点 `visual_pending_xy_m`，从未完成的站位重新规划，半圈不能算完成。旧版缺少待拍点时，只允许在首个站点原地、没有已完成或跳过记录时根据现场地图重新选站。其他情况拒绝恢复。
+
+补拍或最终返航中若已因有效匹配心跳超时锁存急停，不能在活动进程中用 recover 解锁。更换进程后，只有快照的故障记录、任务栈、目标、停车姿态、后续扫描和剩余站位全部一致，且重载时通过现场定位、地图、扫描和保护链复核，才可显式 recover 到停车待启动状态。另需显式 start 才能继续。近障、协方差异常、时钟回退及站位变化等情况均不适用于这一入口。
+
+最终返航的急停记录必须同时对应 HOME 与 RETURNING_HOME、唯一根栈、没有活动边，且目标仍为原返航点。若已经到达、存在待走分支、待补拍点、前沿转场、未完的重观察或部分完成原因，均拒绝继续。重新规划从核验后的当前位置开始，沿用原起点、里程和已完成的站点。大图校验通过服务线程执行，控制链发现与保护参数回调独立执行。
 
 ## 回归与复测
 
@@ -205,9 +251,9 @@ Toolbox 完全退出后，才调用 test/evaluate_map.py 与原离线参考几�
 - 覆盖率在统一的 5 cm 参考格上统计两个房间的实际自由格有多少被判定为自由。几何误差为已占据格中心到最近有限墙段的距离 P95。此口径与西侧实录的 SDF 可见区分母不同。
 - 定位误差取最终位置与模拟底盘的平面距离。实际返航误差与路程来自独立的模拟底盘状态，时长取任务快照的仿真时间。速度命令生成、拓扑选择与坐标估计不读取评估结果。
 - CPU 统计活动期内 launch 直接子进程的用户态及内核态 CPU 时间除以墙钟时间，100% 为一核。内存是采样时各子进程 RSS 之和的峰值，可能重复计入共享页。控制周期用 control.csv 相邻单调时钟起点计算，包含启动与停车。测试关闭视觉，同一板上也运行其他隔离域测试。小样本存在调度与路径差异，不能外推到完整 Fortress 或真实机器人。
-- PC 的 Fortress、网络发现与丢包、原 control_guard 和 sim_bridge 的联动、RViz 图形界面、实时摄像头与 RobotScope 全链路仍待实机联调。两套模式需从相同初始条件分别多次运行，独立记录时钟中断、定位丢失、地图扩展、闭环与近障制动。验收前保持 imu 为默认值。
+- 上述隔离测试不覆盖 PC 的 Fortress、网络丢包、原 control_guard 和 sim_bridge 的联动、RViz 图形界面、实时摄像头与 RobotScope 全链路。两套模式需从相同初始条件分别多次运行，独立记录时钟中断、定位丢失、地图扩展、闭环与近障制动。本节实验当时保留 imu 为默认值。后续切换依据见下文单次完整返航与本页开头。
 
-### 最终一轮对照
+### 隔离域双房间对照
 
 以下为 2026-12-19 同板双房间验收样本。两个模式分别运行在隔离域，使用最后一次安全修改后的 Release 二进制。验证包中 rooms/check-imu 与 rooms/check-slam 是本表原始数据。
 
@@ -232,4 +278,54 @@ Toolbox 完全退出后，才调用 test/evaluate_map.py 与原离线参考几�
 
 两者均为 COMPLETED。SLAM 快照显示地图来源为 slam_toolbox，121 × 80 格，版本 94，共 213 个顶点。该样本中 SLAM 路程较短，栅格几何误差更大，不能凭单次测试判定整体优劣。另一次 IMU 对照因前沿转场变化行驶了 25.92 m。此次未对双机在线探索通过率作推断。
 
-原生 C++17 构建成功。colcon 执行 13 个 CTest 目标，test-result 汇总 80 项，0 错误、0 失败、0 跳过。另在快照副本上按文件分别篡改地图、位姿图、顶点表、时间索引、拓扑，5 项全部拒绝。视觉环境单独执行的 4 张图像检测耗时为 36.16 至 53.50 ms/张，包含原模型的局部补检。验证时使用临时目录中的 Humble arm64 发行包与构建依赖，未向系统安装软件，未写原工作区构建目录和历史数据。新部署需按前文安装依赖。
+双房间对照时，原生 C++17 构建成功。colcon 执行 13 个 CTest 目标，test-result 汇总 80 项，0 错误、0 失败、0 跳过。另在快照副本上按文件分别篡改地图、位姿图、顶点表、时间索引、拓扑，5 项全部拒绝。视觉环境单独执行的 4 张图像检测耗时为 36.16 至 53.50 ms/张，包含原模型的局部补检。验证时使用临时目录中的 Humble arm64 发行包与构建依赖，未向系统安装软件，未写原工作区构建目录和历史数据。新部署需按前文安装依赖。
+
+## 2026-12-19 双机任务 21182 的复核
+
+这趟使用域 20、Fast DDS、PC 仿真和 RK3576 实际板端，保留 control_guard、sim_bridge、RKNN 和 RobotScope。期间分段更新程序并核验后恢复，不能作为一次无干预通过的样本。返航尾段使用上文的大图参数。终态目录为 `completed-1797671921474062721-136137`，程序报告 COMPLETED、returned_home 为真、无未完成原因。停车后关闭了本次运行的算法节点，另一个只读订阅窗口连续收到 80 条零速的 /sim/cmd_vel_safe。
+
+| 实测项 | 结果 |
+| --- | --- |
+| 地图 | slam_toolbox，199 × 200 格，0.05 m/格，10,049 个图顶点 |
+| 任务 | 18 个拓扑节点，14 次回溯，28 次前沿访问，末次可达前沿为 0 |
+| 规划和补拍 | 253 次规划，0 次规划失败，34 个站位完成，0 个跳过 |
+| 路程和时间 | 按 odom 累计 142.93 m，节点记录仿真时间 3,476.35 s，含恢复段，不含全部重启等待 |
+| 返航和定位 | 节点报告距原起点 2.78 cm，离线首尾激光拟合相距 1.44 cm，终点平移估计与拟合相差 2.12 cm |
+| 地图离线复核 | 自由格覆盖 35,853 / 37,132，约 96.56%，可达自由格覆盖 27,655 / 27,662，约 99.97%，占据格中心至场景表面距离 P95 为 7.47 cm |
+| 保护停车 | 22 次，包含 9 次历史定位或 TF、10 次 SLAM 匹配检查、2 次里程计、1 次决策缺少及时的定位扫描 |
+
+首帧确定地图与参考场景的对齐关系，终点用末帧激光独立拟合。参考几何只用于离线评分。最后一次返航停车时 /pose 的仿真时间年龄为 1.617 s，超过 1.60 s。重载 9,866 个顶点的停车快照在隔离域另行验证，保留 142.36 m 里程、根栈与 34 个已完成站位，进入 PAUSED，全程没有非零指令。
+
+16 时 13 分 34 秒至 16 时 39 分 59 秒的实测窗口含临时停车，31,674 个控制周期间隔的中位数为 50.003 ms，P95 为 50.607 ms，最长 80.845 ms。四个算法进程 CPU 平均合计 305.63%（一核为 100%），RSS 合计峰值 719.73 MiB，共享页可能重复。该进程后续计时缓冲区写满，丢弃 44,230 条诊断记录，无法推断全程控制周期分布。最终返航进程的抽样窗口有 459 个间隔，中位数 50.014 ms，P95 为 50.879 ms，计时记录未丢弃。
+
+最终进程自己的 objects.json 和 room-summary.png 只包含该段。按每个可信快照的时间范围与任务标识收集 9 段记录，校验所有历史锚点 ID 仍在终图中，用终图重投影后离线融合，18,803 帧中有 14,910 帧具备有效几何信息，确认 5 类 13 个物体。未经核验的停驻与重启间隙未合并。这是模型估计，未用物体真值验证精确率。各段原档案保持独立。
+
+### 2026-12-19 单次完整返航
+
+本次由用户显式启动 SLAM，终态归档为 `completed-1797675256802170703-147294`。PC 运行仿真，RK3576 运行 SLAM Toolbox、探索节点和 RKNN 视觉。仿真任务在线完成，未重载。归档时间为北京时间 18 时 14 分 16 秒。任务结束后只读监听到连续 81 条零速的 /sim/cmd_vel_safe。后续板端重启，已再次验证 SLAM 清单和原图。
+
+| 实测项 | 结果 |
+| --- | --- |
+| 地图 | 198 × 199，0.05 m/格，4,868 个图顶点 |
+| 状态机 | COMPLETED，18 个拓扑节点，15 次回溯，18 次前沿访问，最后可达前沿数 0 |
+| 规划与保护 | 242 次规划，失败 0，急停 0，近障停车 0 |
+| 里程和时间 | 连续里程计 126.94 m，仿真用时 2,443.84 s |
+| 视觉 | 36 站完成，0 跳过，9,997 帧中 8,678 帧有有效几何，定位 5 类 16 个物体 |
+| 返航 | 程序报告 6.20 cm，离线首尾激光拟合 6.84 cm，终点位置估计与拟合相差 0.73 cm |
+| 离线地图 | 自由格覆盖 36,035 / 37,132，约 97.05%。可达自由格 27,655 / 27,662，约 99.97%。占据格中心到场景表面的距离 P95 为 5.47 cm |
+| 探索进程 | 平均 CPU 49.09%（一核为 100%），峰值 RSS 58,776 KiB。未统计本次全链路 CPU 和控制周期分位数 |
+
+独立场景几何只供离线评分。物体数量是模型估计，未按真值验证。上述在线结果对应优化前版本。最后一次环视时，局部里程计未平移，SLAM 全局校正航向累计变化约 0.652 rad，导致多次复核。记录的 440 次校正事件不等同于闭环次数。终态导出期间两次状态接收相隔 18.995 秒，现场 RobotScope 保护档上报间隔为 4 秒，均可使 2 秒时效的当前状态缺失。
+
+对原地环视窗口的历史 TF 插值，在固定锚点、合成安全地图和激光条件下，以 10 Hz 向新旧 C++ 核心各输入 248 次。更新参考扫描后，校正事件从 7 次减至 1 次，处于等待校正的样本从 85 个减至 2 个，两者实测新增里程均为 0，未将不足一圈的转动记成完成。回放仅检验该逻辑。异步导出和环视优化尚待再次双机跑完整任务验证。
+
+### 2026-12-19 任务 147294 的离线复核
+
+复核归档 `completed-1797679743520703286-12990` 和任务 147294 的地图、位姿图、里程及轨迹相同。按原采集时间重投影和融合 9,997 帧，在独立评分脚本中以初始激光对齐场景，采用同类 0.20 m 一对一匹配。物体真值仅用于离线评分。以下两组记录来自同一个仿真房间，已用于排查误报，不代表新房间泛化精度。
+
+| 记录 | 匹配 | 误报 | 漏报 | 匹配误差中位数 | P95 |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 147294 原报告 → 复核 | 10 → 10 | 6 → 0 | 0 → 0 | 3.9 → 2.4 cm | 8.5 → 5.1 cm |
+| 21182 起始的九段合并记录，18,803 帧 | 10 → 10 | 3 → 0 | 0 → 0 | 3.8 → 2.8 cm | 14.6 → 5.7 cm |
+
+原任务有 58.57 m 用于视觉补拍。用归档终图、进入补拍前的瞬时位置、实测桌面中心和原返航点分别计算新旧策略。一次性选站由 32 降至 15 站，分段 A* 路长含返航由 59.61 m 降至 48.54 m。这是固定地图估算，实际任务的 36 站和 126.94 m 总里程未改写。新路线下的相机曝光、真实补拍用时和最终定位质量需要双机联测。

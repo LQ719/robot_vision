@@ -32,7 +32,7 @@ mode = sys.argv[1] if len(sys.argv) > 1 else "--help"
 if mode not in {"local", *managed, *profiles, *commands}:
     print("""robotscope/scripts/run COMMAND [--help]
   server | agent | local | history | ros | preview | export | diagnose | collection | lab
-  remote [--profile lite|standard|diagnostic] [--ros] [--host IPv4] [--port 9411]
+  remote [--profile lite|standard|diagnostic] [--ros] [--npu] [--host IPv4] [--port 9411]
   lite | standard | diagnostic | standalone | recording
   start {server,remote,standalone,recording,local} ...   后台运行
   status [ROLE] | stop ROLE | check | bench""")
@@ -47,7 +47,7 @@ if mode == "agent" and "--config" not in sys.argv and "--help" not in sys.argv:
 if mode == "ros" and not set(sys.argv).intersection(
     {"--subscriptions", "--business-topics", "--camera-topic", "--compact-callbacks"}
 ):
-    commands["ros"].extend(["--subscriptions", ROOT / "config/ros-lite.json"])
+    commands["ros"].extend(["--business-topics", "--subscriptions", ROOT / "config/ros-lite.json"])
 if mode == "bench" and sys.argv[2:3] == ["vision"] and (ROOT.parent / ".venv/bin/python").is_file():
     commands["bench"][0] = ROOT.parent / ".venv/bin/python"
 if mode != "local":

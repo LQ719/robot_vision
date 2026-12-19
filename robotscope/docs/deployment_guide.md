@@ -104,6 +104,8 @@ read -rp '鲁班猫 IPv4 地址 ' BOARD
 ssh -NT -o ExitOnForwardFailure=yes -o ServerAliveInterval=15 -o ServerAliveCountMax=3 -R 127.0.0.1:19411:127.0.0.1:9411 "cat@$BOARD"
 ```
 
+以下 RK3576 命令的 `--npu` 使用已有的分核只读权限。未配置该权限时可以省略，负载会显示不可用。仅凭设备频率无法计算核心忙碌率。
+
 板端终端 B1 测试并启动，已有业务在其他域时将下方环境与业务保持一致。无 ROS 就跳过 source 并移除 `--ros`。独立业务终端的 Trace 环境见[使用指南](user_guide.md)。
 
 ```bash
@@ -113,7 +115,7 @@ export ROBOTSCOPE_BIN="$PWD/robotscope/build-edge"
 export ROS_DOMAIN_ID=20 ROS_LOCALHOST_ONLY=0 RMW_IMPLEMENTATION=rmw_fastrtps_cpp
 export ROBOTSCOPE_TRACE="rs-$(id -u)-exploration-$ROS_DOMAIN_ID"
 robotscope/scripts/run check --port 19411
-robotscope/scripts/run start remote --profile lite --device rk3576 --ros --port 19411
+robotscope/scripts/run start remote --profile lite --device rk3576 --ros --npu --port 19411
 robotscope/scripts/run status remote
 ```
 
@@ -142,14 +144,14 @@ cd ~/robot_vision
 read -rp 'PC 私网 IPv4 ' PC
 ip route get "$PC"
 robotscope/scripts/run check --host "$PC" --port 9411
-robotscope/scripts/run start remote --profile lite --device rk3576 --ros --host "$PC" --port 9411
+robotscope/scripts/run start remote --profile lite --device rk3576 --ros --npu --host "$PC" --port 9411
 ```
 
 **Windows 与 WSL2** 建议 P1 和 P2 都在同一发行版内执行，先在 WSL 内用 curl 测试，再用 Windows 浏览器访问 localhost:9410。默认 NAT 下板端未必能访问 WSL 的地址，优先反向转发。镜像网络也要检查 Windows 与 Hyper-V 防火墙。DDS 对播组、发现和 UDP 有独立要求，连接 SSH 后仍需在 PC 上验证话题，见 [WSL 网络说明](https://learn.microsoft.com/en-us/windows/wsl/networking)。
 
 ## 5. 配置参考
 
-JSON 文件在 `robotscope/config/`。直接调用 Agent 的 `--config` 必须放在首参数。Remote 的 `--config` 指定完整文件，未给的字段用 C++ 默认值，不自动合并 Lite。建议复制对应档位再改。CLI 的 host/port 和设备名覆盖文件。监护进程按角色写入私有运行目录，角色决定 standalone。单位为基础 tick 的配置均为整数。
+JSON 文件在 `robotscope/config/`。直接调用 Agent 的 `--config` 必须放在首参数。Remote 的 `--config` 指定完整文件，未给的字段用 C++ 默认值，不自动合并 Lite。建议复制对应档位再改。CLI 的 host/port 和设备名覆盖文件。监护进程按角色写入私有运行目录，角色决定 standalone。单位为基础 tick 的配置均为整数。Lite 通过管理脚本启用 --ros 且没有 --config 时，Agent 基础周期为 500 ms，以配合约 1 Hz 的探索状态和 250 ms 的观察器快照。进程、网络和磁盘等较重项目仍按原来的秒数采集，压力保护可降频。
 
 |字段|Lite / Standard / Diagnostic|含义和合法范围|
 |---|---|---|
@@ -170,7 +172,7 @@ JSON 文件在 `robotscope/config/`。直接调用 Agent 的 `--config` 必须�
 |fps_min、plan_warn_ms、control_warn_ms|均 0|关闭未标定阈值。FPS 0–1000，时间 0–60000 ms。按真实任务设定，缺测不会补零|
 |diagnostic_seconds|0 / 0 / 60|受管 Remote Diagnostic 用 --seconds 1–600，建议 30–60。不要把诊断配置作为长期常驻配置|
 
-`ros-lite.json` 和 `ros-standard.json` 支持运行中更新。graph_seconds 为 15 / 10，范围 1–300 秒，发现预热后生效。snapshot_ms 为 1000，范围 250–2000。selected_graph 为 true / false，控制是否仅查询所选端点。allow 可省略，默认全部已识别候选，deny 和 enabled=false 优先。topics 的 essential 控制降级保留。depth 为 1–32，reliability 选 best_effort 或 reliable，durability 选 auto、volatile 或 transient_local。推荐从范例复制，按发布者的 QoS 设定，不接受未知话题或未知字段。
+`ros-lite.json` 和 `ros-standard.json` 支持运行中更新。graph_seconds 为 15 / 10，范围 1–300 秒，发现预热后生效。snapshot_ms 分别为 250 / 1000，范围 250–2000。selected_graph 为 true / false，控制是否仅查询所选端点。allow 可省略，默认全部已识别候选，deny 和 enabled=false 优先。topics 的 essential 控制降级保留。depth 为 1–32，reliability 选 best_effort 或 reliable，durability 选 auto、volatile 或 transient_local。推荐从范例复制，按发布者的 QoS 设定，不接受未知话题或未知字段。
 
 `server.json` 由 --server-config 加载，命令行优先。port 默认 9410，可用 0 自动分配。telemetry_bind、allow_peer、telemetry_port 见网络章节。timeout_ms 5000，范围 200–60000。故障前后 pre/post 为 60/30 秒，各 0–3600。max_mib 2048、keep_sessions 20，均为正整数，约束历史回收，当前会话和 WAL 可能超额。未加载文件的旧 Server 默认 256 MiB。stale_periods 3，范围 1–30，控制实时值过期。数据目录实际容量应单独监控。
 

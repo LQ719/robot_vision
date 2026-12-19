@@ -1,0 +1,116 @@
+{
+  "segments": [
+    {
+      "id": "1797664680752489577-38771",
+      "directory": "/home/cat/robot_vision/ros2_ws/exploration_runs/.semantic-sessions/1797664680752489577-38771",
+      "frame": "map",
+      "start_ns": 1620027274000,
+      "active": true,
+      "segment": "c4dde0309517",
+      "model": {
+        "profile": "indoor",
+        "backend": "npu",
+        "classes": [
+          "table",
+          "chair",
+          "cardboard_box",
+          "cabinet",
+          "bottle"
+        ],
+        "confidence_threshold": 0.35,
+        "min_confidence_by_class": {
+          "chair": 0.75,
+          "table": 0.7,
+          "cabinet": 0.6
+        },
+        "detail_classes": [
+          "bottle"
+        ],
+        "name": "Gazebo indoor YOLOv8n INT8",
+        "sha256": "52eb55bf79371f390b352bf893d9000e8f3cad85f9f0edbc6c04fb948cf94821",
+        "runtime": "==============================================\nRKNN VERSION:\n  API: 2.1.0 (967d001cc8@2024-08-07T19:28:19)\n  DRV: 0.9.8\n=============================================="
+      },
+      "error": null
+    }
+  ],
+  "errors": {},
+  "identities": {
+    "next": 6,
+    "stamp": 1970400668000,
+    "entries": {
+      "OBJ-0001": {
+        "class": "cardboard_box",
+        "xy": [
+          6.16,
+          -0.66
+        ],
+        "tracks": [
+          "c4dde0309517/36",
+          "c4dde0309517/1",
+          "c4dde0309517/70",
+          "c4dde0309517/59",
+          "c4dde0309517/62"
+        ]
+      },
+      "OBJ-0002": {
+        "class": "chair",
+        "xy": [
+          3.31,
+          -3.78
+        ],
+        "tracks": [
+          "c4dde0309517/7",
+          "c4dde0309517/11",
+          "c4dde0309517/25",
+          "c4dde0309517/46",
+          "c4dde0309517/16",
+          "c4dde0309517/31",
+          "c4dde0309517/35",
+          "c4dde0309517/54"
+        ]
+      },
+      "OBJ-0003": {
+        "class": "table",
+        "xy": [
+          4.72,
+          -3.68
+        ],
+        "tracks": [
+          "c4dde0309517/32",
+          "c4dde0309517/12",
+          "c4dde0309517/49",
+          "c4dde0309517/57"
+        ]
+      },
+      "OBJ-0004": {
+        "class": "table",
+        "xy": [
+          1.04,
+          3.61
+        ],
+        "tracks": [
+          "c4dde0309517/20",
+          "c4dde0309517/21"
+        ]
+      },
+      "OBJ-0005": {
+        "class": "bottle",
+        "xy": [
+          6.09,
+          -0.64
+        ],
+        "tracks": [
+          "c4dde0309517/41",
+          "c4dde0309517/2",
+          "c4dde0309517/40",
+          "c4dde0309517/72",
+          "c4dde0309517/71",
+          "c4dde0309517/63",
+          "c4dde0309517/5",
+          "c4dde0309517/64"
+        ]
+      }
+    }
+  },
+  "laser_height_m": 0.23799999999999993
+}

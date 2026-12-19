@@ -250,6 +250,14 @@ void ExplorationNode::publishOutputs(const Explorer& explorer) {
   frontier_pub_->publish(front_markers);
   std::string input_reason;
   bool ready = inputReady(input_reason);
+  const bool writing = exporting();
+  const bool finished = terminal(explorer.state());
+  const bool save_failed = finished && (export_launch_failed_ ||
+      (final_export_.valid() && !writing && final_export_.get().empty()));
+  if (writing) {
+    ready = false;
+    input_reason = "任务结果正在保存";
+  }
   if (ready && (slamBlocked() || (cfg_.use_slam && !grid->clearFootprint(explorer.robotPose().p)))) {
     ready = false;
     input_reason = "等待 SLAM 地图、位姿校正或安全足迹";
@@ -276,7 +284,12 @@ void ExplorationNode::publishOutputs(const Explorer& explorer) {
       << std::count_if(explorer.frontierList().begin(), explorer.frontierList().end(),
                        [](const Frontier& f) { return f.reachable; })
       << YAML::Key << "frontier_check_stamp" << YAML::Value << explorer.frontierCheckStamp()
-      << YAML::Key << "state" << YAML::Value << stateName(explorer.state()) << YAML::Key << "reason"
+      << YAML::Key << "state" << YAML::Value
+      << (writing && explorer.state() == State::Completed ? "SAVING" : stateName(explorer.state()))
+      << YAML::Key << "archive_state" << YAML::Value
+      << (writing ? "SAVING" : save_failed ? "FAILED" :
+          finished && final_export_.valid() ? "SAVED" : "NONE")
+      << YAML::Key << "reason"
       << YAML::Value << explorer.reason() << YAML::Key << "input_ready" << YAML::Value << ready
       << YAML::Key << "input_reason" << YAML::Value << input_reason << YAML::Key << "known_cells"
       << YAML::Value << grid->known() << YAML::Key << "map_clipped" << YAML::Value << grid->clipped()
@@ -314,7 +327,13 @@ void ExplorationNode::publishOutputs(const Explorer& explorer) {
               << "\ndecision_queue_dropped: " << decision_tap_->dropped()
               << "\ndecision_first_drop_mono_ns: " << decision_tap_->firstDrop()
               << "\ndecision_last_drop_mono_ns: " << decision_tap_->lastDrop();
-  auxiliary << "\nmap_source: " << (cfg_.use_slam ? "slam_toolbox" : "ray_integration")
+  auxiliary << "\nfixed_frame: " << fixed_frame_
+            << "\nlast_scan_pose_yaw: " << explorer.robotPose().yaw
+            << "\ncurrent_motion: " << explorer.currentMotion()
+            << "\nvisual_stations_queued: " << explorer.visualQueued()
+            << "\nvisual_turning: " << (explorer.visualTurning() ? "true" : "false")
+            << "\nvisual_turn_percent: " << static_cast<int>(100 * explorer.visualTurnFraction())
+            << "\nmap_source: " << (cfg_.use_slam ? "slam_toolbox" : "ray_integration")
             << "\nslam_corrections: " << explorer.corrections()
             << "\nplanning_failures: " << stats.planning_failures
             << "\nplanning_successes: " << stats.plans - stats.planning_failures;

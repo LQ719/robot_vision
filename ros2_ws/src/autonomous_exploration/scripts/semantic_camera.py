@@ -22,8 +22,7 @@ from rclpy.node import Node
 from rclpy.time import Time
 from sensor_msgs.msg import CameraInfo, CompressedImage, Image, LaserScan
 from std_msgs.msg import String
-from visualization_msgs.msg import MarkerArray
-from vision.slam_anchors import anchor_for, vertices
+from vision.slam_anchors import anchor_for, decode_anchors
 from tf2_ros import Buffer, TransformException, TransformListener
 
 from vision.frame_trace import FrameTrace, publisher, quality
@@ -161,6 +160,7 @@ class Mission:
         self.reference_saved = False
         self.save_images = config["save_images"]
         self.measurements = 0
+        self.completions = deque(maxlen=32)
         self.review_interval = int(config.get("review_interval_s", 0) * 1e9)
         self.last_review = None
 
@@ -234,7 +234,7 @@ class SemanticCamera(Node):
         self.create_subscription(LaserScan, args.scan, lambda m: self.remember(self.scans, m), SENSOR_QOS)
         self.graphs = deque(maxlen=5)
         if args.slam:
-            self.create_subscription(MarkerArray, "/slam_toolbox/graph_visualization", self.graph, 1)
+            self.create_subscription(String, "/exploration/slam_anchors", self.graph, 1)
         else:
             self.create_subscription(Odometry, args.odom, self.odometry, SENSOR_QOS)
         image_type = {"raw": Image, "compressed": CompressedImage}[cfg.get("camera_transport", "raw")]
@@ -244,10 +244,11 @@ class SemanticCamera(Node):
         self.worker.start()
 
     def graph(self, msg):
-        if msg.markers:
-            graph = vertices(msg)
+        sample = decode_anchors(msg.data)
+        if sample:
             with self.lock:
-                self.graphs.append((stamp_ns(msg.markers[0].header), graph))
+                if not self.graphs or sample[0] > self.graphs[-1][0]:
+                    self.graphs.append(sample)
 
     def remember(self, history, msg):
         with self.lock:
@@ -259,7 +260,7 @@ class SemanticCamera(Node):
     def mission(self, msg):
         event = yaml.safe_load(msg.data)
         self.desired = event if event["active"] else None
-        self.slot.put((self.desired, None, 0.0))
+        self.slot.put((self.desired, None, 0.0), reset_arrivals=True)
 
     # 只缓存当前任务坐标系下有时戳的车体位姿，供曝光时刻的几何查询使用。
     def odometry(self, msg):
@@ -483,6 +484,12 @@ class SemanticCamera(Node):
                     # 留出有限等待窗口，让曝光前后的轮里程计、IMU 与激光样本有机会到齐。
                     wait_start = time.monotonic_ns()
                     time.sleep(max(0.0, 0.12 - (time.monotonic() - arrival)))
+                    if args.slam and ns > 0:
+                        # 只在推理线程等本次曝光的 TF，最多等到收图后 280 ms。
+                        when = Time.from_msg(msg.header.stamp)
+                        while (time.monotonic() - arrival < 0.28 and rclpy.ok()
+                               and not self.tf.can_transform("map", msg.header.frame_id, when)):
+                            time.sleep(0.01)
                     if trace:
                         trace.add("sensor_wait", wait_start, time.monotonic_ns())
                     camera, origin, status, calibration = self.geometry(
@@ -507,6 +514,9 @@ class SemanticCamera(Node):
                         segment=state.segment,
                         mission_id=state.event["id"],
                         map_frame=state.event["frame"],
+                        image_topic=cfg["camera_topic"],
+                        backend=args.backend,
+                        model=model["name"],
                         optical_frame=msg.header.frame_id,
                         width=rgb.shape[1],
                         height=rgb.shape[0],
@@ -524,6 +534,16 @@ class SemanticCamera(Node):
                     review = state.review_image(rgb, ns)
                     if review:
                         frame["raw_image"] = review
+                    done = time.monotonic()
+                    completed = state.completions
+                    completed.append(done)
+                    span = completed[-1] - completed[0]
+                    metrics.update(
+                        **self.slot.metrics(),
+                        detection_fps=(len(completed) - 1) / span if span > 0 else None,
+                        local_arrival_to_result_ms=round((done - arrival) * 1000, 2),
+                        local_dropped=self.slot.dropped - initial_drops,
+                    )
                     if trace:
                         trace.link(frame)
                     if trace:

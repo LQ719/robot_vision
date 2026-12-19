@@ -82,26 +82,31 @@ cd ~/rk3576_robot/.work/robotscope
 打开两个终端。
 
 
-终端 1 在鲁班猫开发板的第一个终端启动探索和识别
+终端 1 在鲁班猫上启动 SLAM Toolbox、探索和 RKNN 识别。新版本已默认使用 SLAM，下例显式指定。只启动一个实例。
 
 ```bash
 cd ~/robot_vision/ros2_ws
 
 source ../robotscope/build-v31/trace-env.bash
 
-ros2 launch autonomous_exploration exploration.launch.py
+ros2 launch autonomous_exploration exploration.launch.py localization:=slam
 ```
-终端 2 让小车开始按算法行动。
+终端 2 先检查状态。确认 `map_source: slam_toolbox`、`fixed_frame: map`、`state: IDLE`、`input_ready: true`，仿真在运行且控制链安全后，再单独执行启动服务。
 ```bash
 source /opt/ros/humble/setup.bash
 
-export ROS_DOMAIN_ID=20
+export ROS_DOMAIN_ID=20 ROS_LOCALHOST_ONLY=0 RMW_IMPLEMENTATION=rmw_fastrtps_cpp
+ros2 topic echo /exploration/status --field data --once
+```
 
+```bash
 ros2 service call /exploration/start \
   std_srvs/srv/Trigger '{}'
 ```
 
-最后更新图像，wsl终端
+在 [RobotScope 自主探索](http://127.0.0.1:9410/#exploration) 选择“自动跟随最新任务”。物体位置和实走轨迹可分别下载。已启用同步时无需再次操作。见 [SLAM 安装与恢复](ros2_ws/src/autonomous_exploration/docs/slam.md) 和 [归档复核](ros2_ws/src/autonomous_exploration/docs/room-semantics.md)。
+
+首次配置归档同步时，在 WSL 终端执行以下命令。
 ```bash
 scp cat@192.168.137.229:robot_vision/robotscope/build-edge/robotscope-auto.pyz ~/robotscope-auto.pyz
 ```

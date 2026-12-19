@@ -76,15 +76,17 @@ void ExplorationNode::processScan() {
       }
       first = poseAt(odometry_, t0.seconds(), cfg_.odom_timeout);
       last = poseAt(odometry_, t1.seconds(), cfg_.odom_timeout);
-      if (cfg_.use_slam && first && last) {
+      if (!first || !last) {
+        alignment_wait_ = "等待首末束里程计插值";
+        return;
+      }
+      if (cfg_.use_slam) {
         const double tm = (t0.seconds() + t1.seconds()) / 2;
         const auto travel = travelAt(odometry_, tm, cfg_.odom_timeout);
         if (!travel) return;
         local = LocalMotion{interpolate(*first,*last,.5), *travel};
       }
     }
-    if (!first || !last)
-      return;
     if (cfg_.use_slam) {
       // 必须在光束实际采集时间获得完整 TF 链，拒绝把零时间当成替代值。
       auto at = [&](const rclcpp::Time& t, Pose odom) {
@@ -171,6 +173,10 @@ void ExplorationNode::processScan() {
       if (epoch != epoch_)
         return;
       pop();
+      // 积压中的过期帧即使刚补齐 TF，也不能替换控制观测或刷新对时看门狗。
+      if (cfg_.use_slam && get_clock()->now().seconds() - scan.stamp >
+              std::min(cfg_.tf_timeout, cfg_.scan_timeout))
+        return;
       if (cfg_.use_slam && live_scan_ && corrected(*live_scan_, scan, cfg_)) {
         jump_stamp_ = scan.stamp;
         correction_pending_ = true;
@@ -178,11 +184,17 @@ void ExplorationNode::processScan() {
       live_scan_ = scan;
       if (features) decision_scan_ = std::move(features);
       pending_core_scan_ = std::move(scan);
+      alignment_wait_.clear();
       scan_tf_wall_ = Steady::now();
     }
     wake_.notify_one();
   } catch (const tf2::ExtrapolationException& e) {
-    RCLCPP_DEBUG_THROTTLE(get_logger(), *get_clock(), 2000, "等待安装变换与扫描时间对齐: %s", e.what());
+    {
+      std::lock_guard<std::mutex> lock(sensor_mutex_);
+      if (epoch == epoch_ && !scans_.empty() && scans_.front() == msg)
+        alignment_wait_ = e.what();
+    }
+    RCLCPP_DEBUG_THROTTLE(get_logger(), *get_clock(), 2000, "等待历史 TF: %s", e.what());
   } catch (const tf2::TransformException& e) {
     reject(std::string("采样时刻的定位或雷达 TF 不可用: ") + e.what());
     RCLCPP_DEBUG_THROTTLE(get_logger(), *get_clock(), 2000, "等待扫描时间的 TF: %s", e.what());

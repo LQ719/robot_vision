@@ -20,7 +20,7 @@ from robotscope.tracing import publisher, new_id
 from vision.semantic_fusion import fuse, stable_ids
 from vision.semantic_grid import OccupancySupport
 from vision.semantic_report import COLORS, load_frames
-from vision.slam_anchors import reproject, vertices
+from vision.slam_anchors import reproject, decode_anchors
 
 
 # 独立进程读取同一任务的逐帧文件，将多视角融合结果发布成可查询物体和 RViz 标记。
@@ -32,7 +32,8 @@ class SemanticMap(Node):
         self.objects = self.create_publisher(String, "/exploration/semantic_objects", qos)
         self.event = None
         self.vertices = {}
-        self.create_subscription(MarkerArray, "/slam_toolbox/graph_visualization", self.graph, 1)
+        self.graph_stamp = 0
+        self.create_subscription(String, "/exploration/slam_anchors", self.graph, 1)
         self.grid = None
         self.final = False
         self.create_subscription(String, "/exploration/semantic_mission", self.mission, qos)
@@ -42,7 +43,10 @@ class SemanticMap(Node):
         self.create_timer(25.0, self.refresh)
 
     def graph(self, msg):
-        latest = vertices(msg)
+        sample = decode_anchors(msg.data)
+        if not sample or sample[0] <= self.graph_stamp:
+            return
+        self.graph_stamp, latest = sample
         if self.event and self.event["frame"] == "map" and self.event["active"]:
             if any(i not in latest or math.dist(p, latest[i]) >= .08 for i, p in self.vertices.items()):
                 self.publish(self.event, [], [])
@@ -112,7 +116,7 @@ class SemanticMap(Node):
                 grid = OccupancySupport(cells, [p.x, p.y, 2 * math.atan2(q.z, q.w)], info.resolution, z)
             with publisher.span(new_id(), "fusion", "fusion", len(frames),
                                 attrs={"run":str(event["id"]), "frames":len(frames)}):
-                objects, _, _ = fuse(frames, grid)
+                objects, _, _ = fuse(frames, grid, slam=event["frame"] == "map")
             stable_ids(objects, directory, frames[-1]["stamp_ns"] if frames else event["start_ns"])
             self.publish(event, objects, classes)
             self.final = not event["active"] and len(list(directory.glob("closed-*.json"))) == len(segs)

@@ -1,6 +1,7 @@
 #include "profile.hpp"
 #include "autonomous_exploration/ros_node.hpp"
 #include "autonomous_exploration/footprint.hpp"
+#include <algorithm>
 #include <ament_index_cpp/get_package_prefix.hpp>
 #include <cerrno>
 #include <fstream>
@@ -48,6 +49,8 @@ void runExporter(const std::filesystem::path& dir, std::string action = "--lates
 }  // namespace
 // 用任务 ID、起始时间与工作目录把异步相机和统计节点关联到同一次探索。
 void ExplorationNode::beginSemanticSession(bool recovered) {
+  final_export_ = {};
+  export_launch_failed_ = false;
   if (decision_tap_) decision_tap_->begin();
   if (!semantic_pub_)
     return;
@@ -108,9 +111,31 @@ void ExplorationNode::signalFault(const std::string& why) {
   wake_.notify_one();
 }
 // 同时核对传感器时间戳和本机收包间隔。仿真时钟暂停时，仅看消息戳会漏掉断流。
-bool ExplorationNode::inputReady(std::string& why) {
+bool ExplorationNode::inputReady(std::string& why, bool* waiting_for_scan) {
+  if (waiting_for_scan) *waiting_for_scan = false;
   std::lock_guard<std::mutex> lock(sensor_mutex_);
   const double sim = get_clock()->now().seconds();
+  const double raw_age = age(scan_arrival_);
+  const double aligned_age = age(scan_tf_wall_);
+  const double stamp_age = live_scan_ ? sim - live_scan_->stamp : infinity;
+  const double deadline = std::min(cfg_.tf_timeout, cfg_.scan_timeout);
+  auto queuedAge = [sim](const auto& msg) {
+    if (!msg) return infinity;
+    const auto& t = msg->header.stamp;
+    if (t.sec < 0 || t.nanosec >= 1000000000u) return infinity;
+    return sim - (t.sec + t.nanosec * 1e-9);
+  };
+  const double pending_age = scans_.empty() ? infinity : queuedAge(scans_.front());
+  const double newest_age = scans_.empty() ? infinity : queuedAge(scans_.back());
+  auto scan_reason = [&](const char* message) {
+    std::ostringstream details;
+    details << message << " (rx_s=" << raw_age << ", aligned_s=" << aligned_age
+            << ", sim_s=" << stamp_age << ", queue=" << scans_.size();
+    if (!scans_.empty()) details << ", pending_s=" << pending_age << ", newest_s=" << newest_age;
+    details << ")";
+    if (!alignment_wait_.empty()) details << " " << alignment_wait_;
+    return details.str();
+  };
   if (!clock_started_ || sim <= 0 || age(clock_wall_) > cfg_.scan_timeout)
     why = "仿真时钟未运行";
   else if (!graph_ok_ || age(graph_wall_) > 2.5)
@@ -123,25 +148,50 @@ bool ExplorationNode::inputReady(std::string& why) {
     details << "里程计缺失、超时或坐标系不符 (valid=" << odom_valid_ << ", wall_age_s="
             << age(odom_wall_) << ", sensor_age_s=" << sim - odom_stamp_ << ")";
     why = details.str();
-  } else if (age(scan_arrival_) > cfg_.scan_timeout)
-    why = "激光雷达断流";
-  else if (!live_scan_ || age(scan_tf_wall_) > cfg_.tf_timeout ||
-           std::abs(sim - live_scan_->stamp) > cfg_.tf_timeout)
-    why = "采集时刻的定位或 TF 缺失或超时";
-  else if (std::abs(sim - live_scan_->stamp) > cfg_.scan_timeout)
-    why = "激光数据超时";
+  } else if (raw_age > cfg_.scan_timeout)
+    why = scan_reason("激光雷达断流");
+  else if (!live_scan_ || stamp_age < -cfg_.tf_timeout ||
+           (!cfg_.use_slam && aligned_age > cfg_.scan_timeout))
+    why = scan_reason("采集时刻的定位或 TF 缺失或超时");
+  else if (stamp_age < -cfg_.scan_timeout ||
+           (!cfg_.use_slam && stamp_age > cfg_.scan_timeout))
+    why = scan_reason("激光数据超时");
   else if (cfg_.use_slam && slam_reset_)
     why = "仿真时钟回退，请重启 SLAM 与探索节点";
-  else if (cfg_.use_slam && (!valid_pose_ || age(pose_wall_) > cfg_.slam_pose_timeout ||
-                            std::abs(sim - pose_stamp_) > cfg_.slam_pose_timeout))
-    why = "SLAM 尚未匹配、匹配心跳超时或定位协方差异常";
-  else if (cfg_.use_slam && (!map_error_.empty() || !applied_map_ ||
+  else if (cfg_.use_slam && (!valid_pose_ || age(pose_wall_) > cfg_.slam_pose_timeout + deadline ||
+                            std::abs(sim - pose_stamp_) > cfg_.slam_pose_timeout)) {
+    std::ostringstream details;
+    details << "SLAM 尚未匹配、匹配心跳超时或定位协方差异常 (valid=" << valid_pose_
+            << ", wall_age_s=" << age(pose_wall_) << ", sensor_age_s=" << sim - pose_stamp_ << ")";
+    why = details.str();
+  } else if (cfg_.use_slam && (!map_error_.empty() || !applied_map_ ||
            age(map_wall_) > cfg_.slam_map_timeout || std::abs(sim-map_stamp_) > cfg_.slam_map_timeout ||
            age(anchors_wall_) > cfg_.slam_map_timeout || std::abs(sim-graph_stamp_) > cfg_.slam_map_timeout))
     why = map_error_.empty() ? "SLAM 地图或位姿图尚未就绪或已超时" : map_error_;
   else if (!live_scan_->reliable || live_scan_->near_return)
     why = "雷达数据异常或机器人过于接近障碍物";
-  else {
+  else if (stamp_age > deadline || aligned_age > cfg_.tf_timeout) {
+    // 过期立即制动，不能在等待历史 TF 时继续规划或运动。仅当雷达仍有新样本
+    // 时允许多等一个对时周期。两种时钟均从上次有效样本计，排队、丢帧不续期。
+    // /clock 可能比队尾激光晚到。只统计已进入仿真时间轴的帧。
+    const bool pending = cfg_.use_slam && stamp_age < 2 * deadline && aligned_age < 2 * deadline &&
+        raw_age < deadline && std::any_of(scans_.begin(), scans_.end(), [&](const auto& msg) {
+          const double elapsed = queuedAge(msg);
+          return elapsed >= 0 && elapsed < deadline;
+        });
+    const bool gap = cfg_.use_slam && stamp_age <= deadline && aligned_age <= cfg_.scan_timeout &&
+        alignment_wait_.empty() &&
+        (scan_arrival_ <= scan_tf_wall_ ||
+         (scans_.size() == 1 && raw_age < 1. / cfg_.control_frequency));
+    if (waiting_for_scan) *waiting_for_scan = pending || gap;
+    why = scan_reason(pending ? "等待激光历史对时，已制动" :
+        gap ? "等待下一帧激光，已制动" : "采集时刻的定位或 TF 缺失或超时");
+  } else if (cfg_.use_slam && age(pose_wall_) > cfg_.slam_pose_timeout) {
+    // 慢仿真可能只超墙钟门限。此时同样拒绝运动，最多等一个对时周期。
+    // 仿真戳过期、失配或协方差异常已经在上方独立锁存。
+    if (waiting_for_scan) *waiting_for_scan = true;
+    why = "等待 SLAM 匹配心跳，已制动";
+  } else {
     why.clear();
     return true;
   }
@@ -187,6 +237,7 @@ void ExplorationNode::controlTick() {
       pending_anchors_.reset();
       valid_pose_ = false;
       scans_.clear();
+      alignment_wait_.clear();
       pending_core_scan_.reset();
       live_scan_.reset();
       guidance_ = {};
@@ -204,8 +255,9 @@ void ExplorationNode::controlTick() {
     return;
   }
   std::string why;
-  if (!inputReady(why)) {
-    signalFault(why);
+  bool waiting = false;
+  if (!inputReady(why, &waiting)) {
+    if (!waiting) signalFault(why);
     publishZero();
     return;
   }
@@ -251,7 +303,9 @@ void ExplorationNode::controlTick() {
   guide = manager_->guidance();
   // 全局地图独立检查发布周期。制动反应取最新局部观测与引导所依据的扫描龄期。
   const double map_age = sim - manager_->lastScanStamp();
-  if (manager_->lastScanStamp() <= 0 || map_age < -cfg_.scan_timeout || map_age > cfg_.scan_timeout) {
+  const double scan_deadline = cfg_.use_slam ? std::min(cfg_.scan_timeout, cfg_.tf_timeout) :
+                                              cfg_.scan_timeout;
+  if (manager_->lastScanStamp() <= 0 || map_age < -scan_deadline || map_age > scan_deadline) {
     publishZero();
     return;
   }
@@ -391,12 +445,32 @@ void ExplorationNode::work() {
       const auto wall = Steady::now();
       if (std::chrono::duration<double>(wall - last_tick).count() >= .15) {
         std::string why;
-        if (claimed_ && !inhibited_ && !inputReady(why)) {
-          inhibited_ = true;
+        bool waiting = false;
+        const double decision_time = get_clock()->now().seconds();
+        if (claimed_ && !inhibited_ && !inputReady(why, &waiting)) {
+          if (!waiting) inhibited_ = true;
           publishZero();
-          manager_->emergency(why);
+          if (!waiting) manager_->emergency(why);
         }
-        if (!slamBlocked()) manager_->tick(get_clock()->now().seconds());
+        if (!waiting && !slamBlocked()) {
+          // 地图与图顶点提交期间可能已有新扫描完成对时。inputReady 检查的是
+          // live_scan_，状态机只能使用已经 ingest 的观测。两者不能混用。
+          if (claimed_ && !inhibited_ && cfg_.use_slam &&
+              decision_time - manager_->lastScanStamp() > std::min(cfg_.tf_timeout, cfg_.scan_timeout)) {
+            bool queued;
+            {
+              std::lock_guard<std::mutex> sensor_lock(sensor_mutex_);
+              queued = pending_core_scan_ && pending_core_scan_->stamp > manager_->lastScanStamp();
+            }
+            publishZero();
+            // 仅当存在明确的新帧时立即重新取帧。不要更新规划时钟或引导新鲜度。
+            if (queued) continue;
+            inhibited_ = true;
+            manager_->emergency("决策线程缺少新鲜的定位扫描");
+          } else {
+            manager_->tick(decision_time);
+          }
+        }
         last_tick = wall;
         {
           std::lock_guard<std::mutex> sensor_lock(sensor_mutex_);
@@ -410,7 +484,7 @@ void ExplorationNode::work() {
         inhibited_ = true;
         publishZero();
         claimed_ = false;
-        saveFinalSnapshot();
+        startFinalExport();
       }
       if (just_finished || age(last_output) >= 1) {
         publishOutputs(*manager_);
@@ -439,6 +513,10 @@ void ExplorationNode::start(const std::shared_ptr<Trigger::Request>,
     return;
   }
   std::lock_guard<std::mutex> lock(manager_mutex_);
+  if (exporting()) {
+    response->message = "上一趟结果仍在保存，暂不能启动";
+    return;
+  }
   std::optional<Scan> scan;
   {
     std::lock_guard<std::mutex> guard(sensor_mutex_);
@@ -583,6 +661,10 @@ void ExplorationNode::recover(const std::shared_ptr<Trigger::Request>,
     }
   }
   std::lock_guard<std::mutex> lock(manager_mutex_);
+  if (exporting()) {
+    response->message = "上一趟结果仍在保存，暂不能恢复";
+    return;
+  }
   if (claimed_ || !model_valid_ || !manager_) {
     response->message = "已有活动任务或机器人碰撞模型无效";
     return;
@@ -640,7 +722,7 @@ void ExplorationNode::stop(const std::shared_ptr<Trigger::Request>,
   inhibited_ = true;
   if (claimed_)
     publishZero();
-  std::lock_guard<std::mutex> lock(manager_mutex_);
+  std::unique_lock<std::mutex> lock(manager_mutex_);
   if (!manager_) {
     response->message = "探索节点未初始化";
     return;
@@ -655,41 +737,59 @@ void ExplorationNode::stop(const std::shared_ptr<Trigger::Request>,
     return;
   }
   claimed_ = false;
-  const auto image = saveFinalSnapshot();
+  startFinalExport();
+  const auto result = final_export_;
+  lock.unlock();
   wake_.notify_one();
+  const auto image = result.valid() ? result.get() : std::filesystem::path{};
   response->success = true;
-  response->message = image.empty() ? "任务已停止，轨迹图保存失败，请查看节点日志"
+  response->message = image.empty() ? "任务已停止，结果未完整保存，请查看节点日志"
                                     : "任务已停止，轨迹图已保存到 " + image.string();
 }
 
-std::filesystem::path ExplorationNode::saveFinalSnapshot() {
+bool ExplorationNode::exporting() const {
+  return final_export_.valid() &&
+         final_export_.wait_for(std::chrono::seconds(0)) != std::future_status::ready;
+}
+
+ExplorationNode::Capture ExplorationNode::captureSession() {
+  return {semantic_id_, semantic_start_ns_,
+          semantic_end_ns_ ? semantic_end_ns_ : get_clock()->now().nanoseconds(), semantic_recovered_};
+}
+
+void ExplorationNode::startFinalExport() {
   try {
     if (!terminal(manager_->state()))
       manager_->stop();
     if (!semantic_id_.empty())
       semantic_end_ns_ = get_clock()->now().nanoseconds();
     publishSemanticSession(false);
-    const auto dir = saveSnapshot(*manager_,
-                                  manager_->state() == State::Completed ? "completed" : "failure");
-    RCLCPP_INFO(get_logger(), "已保存任务结果: %s", dir.c_str());
-    runExporter(dir);
-    return dir / "trajectory-map.png";
+    final_export_ = std::async(std::launch::async,
+        [this, frozen = manager_->snapshot(), capture = captureSession()]() -> std::filesystem::path {
+      try {
+        const auto dir = saveSnapshot(frozen,
+            frozen.state() == State::Completed ? "completed" : "failure", capture);
+        runExporter(dir);
+        if (cfg_.use_slam && !std::filesystem::exists(dir / "slam_manifest.json"))
+          throw std::runtime_error("没有有效的 SLAM 位姿图清单");
+        RCLCPP_INFO(get_logger(), "已保存任务结果: %s", dir.c_str());
+        return dir / "trajectory-map.png";
+      } catch (const std::exception& e) {
+        RCLCPP_ERROR(get_logger(), "保存任务结果失败: %s", e.what());
+        return {};
+      }
+    }).share();
   } catch (const std::exception& e) {
-    RCLCPP_ERROR(get_logger(), "保存任务结果失败: %s", e.what());
-    return {};
+    export_launch_failed_ = true;
+    RCLCPP_ERROR(get_logger(), "启动任务结果导出失败: %s", e.what());
   }
 }
 
 // 将一整套快照先写到临时目录，再提交为最终目录，读者只应消费提交后的结果。
 std::filesystem::path ExplorationNode::saveSnapshot(const Explorer& explorer,
                                                     const std::string& prefix,
-                                                    std::unique_lock<std::mutex>* capture) {
-  const auto session = semantic_id_;
-  const auto started = semantic_start_ns_;
-  const auto cutoff = semantic_end_ns_ ? semantic_end_ns_ : get_clock()->now().nanoseconds();
-  const auto recovered = semantic_recovered_;
-  // 手动保存的调用者已冻结算法状态。先释放管理锁，再写文件、序列化和导出图片。
-  if (capture) capture->unlock();
+                                                    const Capture& capture) {
+  const auto& [session, started, cutoff, recovered] = capture;
   const auto stamp = std::chrono::duration_cast<std::chrono::nanoseconds>(
                          std::chrono::system_clock::now().time_since_epoch())
                          .count();
@@ -766,12 +866,18 @@ void ExplorationNode::save(const std::shared_ptr<Trigger::Request>,
   try {
     {
       std::unique_lock<std::mutex> lock(manager_mutex_);
+      if (exporting()) {
+        response->message = "任务正在自动保存，请等待导出结束";
+        return;
+      }
       if (!manager_ || !manager_->grid()) {
         response->message = "尚无地图";
         return;
       }
       auto frozen = manager_->snapshot();
-      dir = saveSnapshot(frozen, "manual", &lock);
+      auto capture = captureSession();
+      lock.unlock();
+      dir = saveSnapshot(frozen, "manual", capture);
     }
     runExporter(dir);
     if (cfg_.use_slam && !std::filesystem::exists(dir / "slam_manifest.json"))

@@ -1,6 +1,8 @@
 """启动自主探索节点，并按配置选择定位来源、室内识别和 RViz。"""
 
+import errno
 import json
+import socket
 import subprocess
 import os  # 拼接安装目录中的资源路径，并读取环境变量。
 import sys  # sys.executable 是运行当前启动文件的 Python 解释器。
@@ -19,8 +21,41 @@ from launch.substitutions import LaunchConfiguration  # 在启动上下文中读
 from launch_ros.actions import Node
 
 
+def rk3576_affinity(context):
+    """Only split workloads on an unrestricted 4+4 RK3576 board."""
+    if LaunchConfiguration("rk3576_affinity").perform(context) == "off":
+        return False
+    try:
+        return (os.access("/usr/bin/taskset", os.X_OK)
+                and b"rockchip,rk3576" in Path("/proc/device-tree/compatible").read_bytes().split(b"\0")
+                and os.sched_getaffinity(0) == set(range(8)))
+    except (AttributeError, OSError):
+        return False
+
+
+def reserve_domain(context):
+    # 本包的三种模式共用全局控制话题和服务。Linux 抽象套接字在进程退出时自动释放，
+    # 即使两个终端同时启动，也能在任何子进程发布 TF、地图或速度之前确定唯一实例。
+    domain = int(context.environment.get("ROS_DOMAIN_ID") or "0")
+    guard = socket.socket(socket.AF_UNIX, socket.SOCK_DGRAM)
+    try:
+        guard.bind(f"\0autonomous_exploration.domain.{domain}")
+    except OSError as exc:
+        guard.close()
+        if exc.errno != errno.EADDRINUSE:
+            raise
+        raise RuntimeError(
+            f"本机 ROS_DOMAIN_ID={domain} 已有探索程序，拒绝重复启动。"
+            "请用 ros2 topic info /cmd_vel -v 和 ros2 topic echo /exploration/status --once "
+            "检查现有实例。切换定位模式前请先停稳并退出原 launch。"
+        ) from None
+    # 需要在所有子进程退出前持有，不能在收到第一个退出信号时提前释放。
+    context.extend_globals({f"_exploration_guard_{domain}": guard})
+
+
 # OpaqueFunction 在启动参数就绪后调用此函数。context 提供参数值，share 指向包的共享资源目录。
 def nodes(context, share):
+    reserve_domain(context)
     # perform(context) 解析用户选定的 YAML 路径，再将文件内容读成 Python 字典。
     path = LaunchConfiguration("params_file").perform(context)
     with open(path, encoding="utf-8") as stream:
@@ -39,6 +74,13 @@ def nodes(context, share):
     semantic = LaunchConfiguration("semantics").perform(context) == "true"
     localization = LaunchConfiguration("localization").perform(context)
     use_imu, use_slam = localization == "imu", localization == "slam"
+    # NPU 推理的图像预处理和多帧语义融合可能占满两个核。让两者使用小核，
+    # 给 SLAM 和控制留出大核。控制线程可用多个核，保留内核调度和抢占。
+    split = (use_slam and semantic and LaunchConfiguration("vision_backend").perform(context) == "npu"
+             and rk3576_affinity(context))
+    def affinity(cores):
+        return {"prefix": "/usr/bin/taskset -c " + cores} if split else {}
+
     snapshot = LaunchConfiguration("slam_snapshot").perform(context)
     overrides = {}
     if snapshot and not use_slam:
@@ -58,6 +100,11 @@ def nodes(context, share):
         if params.get("map_file_name"):
             raise ValueError("请通过 slam_snapshot 加载经校验的位姿图")
         slam_params = [slam_path]
+        if LaunchConfiguration("slam_dense_graph").perform(context) == "true":
+            # 密集旧图重载时显式缩小局部搜索范围，保留闭环与独立的地图超时检查。
+            slam_params.append({"link_scan_maximum_distance": 0.60,
+                                "loop_search_maximum_distance": 0.45,
+                                "map_update_interval": 2.3})
         if snapshot:
             folder = Path(snapshot).expanduser().resolve(strict=True)
             helper = Path(get_package_prefix("autonomous_exploration")) / "lib/autonomous_exploration/slam_snapshot.py"
@@ -66,6 +113,7 @@ def nodes(context, share):
             overrides.update(loaded_snapshot=str(folder), recovery_directory=str(folder))
         actions.append(Node(package="slam_toolbox", executable="async_slam_toolbox_node",
                             name="slam_toolbox", output="screen", parameters=slam_params,
+                            **affinity("4-7"),
                             additional_env={"OMP_NUM_THREADS": "1", "OPENBLAS_NUM_THREADS": "1"}))
 
     if use_imu:
@@ -86,6 +134,7 @@ def nodes(context, share):
     # 三种定位方式都启动同一个 C++ 探索主节点。显式节点名对应 YAML 中的参数段。
     actions.append(Node(package="autonomous_exploration", executable="exploration_node",
                         name="autonomous_exploration", output="screen",
+                        **affinity("3-6"),
                         # 关闭时为任务快照留出写盘时间。收到 SIGINT 后满 30 秒仍未退出才发送 SIGTERM。
                         sigterm_timeout="30",
                         # 先加载完整 YAML，再用本次选择的坐标系和功能开关覆盖其中的同名参数。
@@ -101,6 +150,7 @@ def nodes(context, share):
     if semantic:
         # 语义地图节点汇总同一任务的多帧检测，发布物体列表和 RViz 标记。
         actions.append(Node(package="autonomous_exploration", executable="semantic_map.py", output="screen",
+                            **affinity("0-3"),
                             # 限制该进程中 OpenBLAS 和 OpenMP 的线程数，减少与探索节点的 CPU 竞争。
                             additional_env={"OPENBLAS_NUM_THREADS": "1", "OMP_NUM_THREADS": "1"}))
         # 可执行脚本安装在包前缀的 lib/<包名> 下，模型与相机参数则由配置文件指定。
@@ -116,6 +166,7 @@ def nodes(context, share):
             *(["--slam"] if use_slam else []),
             "--odom", "/exploration/imu_odom" if use_imu else settings.get("odom_topic", "/odom")],
             name="room_semantics", output="screen",  # 用此进程名在启动终端中显示相机日志。
+            **affinity("0-3"),
             # 相机推理进程单独设置数值库线程上限，与语义地图进程的设置一致。
             additional_env={"OPENBLAS_NUM_THREADS": "1", "OMP_NUM_THREADS": "1"}))
 
@@ -144,6 +195,7 @@ def generate_launch_description():
         DeclareLaunchArgument("rviz", default_value="false"),
         # 室内语义识别总开关，控制语义地图和相机识别两个进程。
         DeclareLaunchArgument("semantics", default_value="true", choices=["true", "false"]),
+        DeclareLaunchArgument("rk3576_affinity", default_value="auto", choices=["auto", "off"]),
         # RobotScope 决策采集开关。需要采集专家决策时设为 true。
         DeclareLaunchArgument("record_decisions", default_value="false", choices=["true", "false"]),
         # 是否在探索中安排视觉补查。此项在启用语义识别时生效。
@@ -157,9 +209,10 @@ def generate_launch_description():
         # 相机输入、同步容差、检测阈值及各模型配置所在的 YAML 文件。
         DeclareLaunchArgument("semantic_config", default_value=os.path.join(share, "config", "semantics.yaml")),
         DeclareLaunchArgument("slam_params_file", default_value=os.path.join(share, "config", "slam_humble.yaml")),
+        DeclareLaunchArgument("slam_dense_graph", default_value="false", choices=["true", "false"]),
         DeclareLaunchArgument("slam_snapshot", default_value=""),
         # imu 使用 IMU 航向与轮式位移融合定位，wheel 直接使用配置的轮式里程计。
-        DeclareLaunchArgument("localization", default_value="imu", choices=["slam", "imu", "wheel"]),
+        DeclareLaunchArgument("localization", default_value="slam", choices=["slam", "imu", "wheel"]),
         # Launch 执行到这里时调用 nodes(context, share)，展开本次选中的节点。
         OpaqueFunction(function=nodes, args=[share]),
     ])

@@ -23,20 +23,23 @@ slam_toolbox:
     enable_interactive_mode: false
     stack_size_to_use: 40000000  # 入口进程在建节点前读取，无法通过参数服务回读
     throttle_scans: 1
-    scan_queue_size: 2
+    scan_queue_size: 1
     transform_publish_period: 0.04
-    transform_timeout: 0.16
+    # Humble 以最近接收的激光时间加此值发布 map → odom。为大图重算留出余量。
+    # 探索侧仍查询采集时刻的 TF，并独立检查匹配心跳、雷达和里程计。
+    transform_timeout: 0.46
     tf_buffer_duration: 10.0
-    map_update_interval: 1.0
+    map_update_interval: 2.0
     # Humble 的外层距离门限也会丢掉纯旋转扫描。仅按时间限频，维持静止定位心跳。
     minimum_travel_distance: 0.0
     minimum_travel_heading: 0.08
-    minimum_time_interval: 0.4
+    minimum_time_interval: 0.5
     scan_buffer_size: 10
     scan_buffer_maximum_scan_distance: 8.0
     link_scan_maximum_distance: 1.0
     link_match_minimum_response_fine: 0.1
-    loop_search_maximum_distance: 1.5
+    # 半径小于 1.0 m 连边距离，避免搜索到无法连边的旧链后反复全图求解。
+    loop_search_maximum_distance: 0.8
     loop_search_space_dimension: 2.0
     loop_search_space_resolution: 0.05
     loop_match_minimum_chain_size: 10

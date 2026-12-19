@@ -79,6 +79,14 @@ class MeasuredFurniture(unittest.TestCase):
 
 
 class SlamSemantics(unittest.TestCase):
+    def test_compact_vertices_validate_before_reprojection(self):
+        from vision.slam_anchors import decode_anchors
+        valid = dict(stamp_ns=12654321000, frame="map", vertices=[[0, -.5, 3.25], [7, 1, 2]])
+        self.assertEqual(decode_anchors(json.dumps(valid)), (12654321000, {0: (-.5, 3.25), 7: (1, 2)}))
+        for bad in [dict(frame="odom"), dict(stamp_ns=0), dict(vertices=[[1, 0, 1], [1, 2, 3]]),
+                    dict(vertices=[[0, 0, float("nan")]]), dict(vertices=[])]:
+            self.assertIsNone(decode_anchors(json.dumps(dict(valid, **bad))))
+
     def test_per_exposure_anchors_and_fused_yolo_positions(self):
         from vision.slam_anchors import anchor_for, reproject
         frames = exposures([[2., .1, .2]], [-.4, -.2, 0., .2, .4])
@@ -235,7 +243,114 @@ class Association(unittest.TestCase):
             self.assertEqual(errors["incomplete_json_line"], 2)
 
 
+class Consistency(unittest.TestCase):
+    def test_wall_tip_is_not_a_measured_carton(self):
+        from vision.semantic_fusion import Track, _verify_groups
+        cells = np.zeros((80, 100), dtype=np.int8)
+        cells[38:41, 15:46] = 100
+        origin = [-2.2, -1.9, .63]
+        grid = OccupancySupport(cells, origin, .05, .24)
+        centre = grid.origin + grid.rotation @ np.array([46, 41]) * grid.resolution
+        point = np.r_[centre, .21]
+        self.assertTrue(grid.wall_tip_only(point, .08, .25))
+        self.assertFalse(grid.wall_tip_only(np.r_[centre, .78], .08, .25))
+        self.assertFalse(grid.wall_tip_only(point, .38, .25))
+        ts = [Track(("seg", k), "cardboard_box") for k in range(2)]
+        estimate = dict(method="multiview_bearings", views=5, parallax=1., width=.08, height=.25, point=point)
+        groups = [dict(tracks=ts, estimate=estimate)]
+        self.assertEqual(_verify_groups(groups, [], [], grid), ([], set(ts)))
+        ts[0].hits.append((0, point))
+        self.assertEqual(_verify_groups(groups, [], [], grid), (groups, set()))
+        cells[43:46, 46:48] = 100
+        self.assertFalse(OccupancySupport(cells, origin, .05, .24).wall_tip_only(point, .08, .25))
+        cells[:, :46] = 0
+        self.assertFalse(OccupancySupport(cells, origin, .05, .24).wall_tip_only(point, .08, .25))
+
+    def test_carton_requires_one_enclosing_contour(self):
+        from vision.semantic_footprints import carton_contour, measured_components
+        cells = np.zeros((80, 100), dtype=np.int8)
+        cells[36:45, 48] = cells[36:45, 56] = 100
+        cells[36, 48:57] = cells[44, 48:57] = 100
+        grid = OccupancySupport(cells, [-.025, -2.025, 0.], .05, .24)
+        parts = measured_components(grid)
+        est = dict(point=np.array([2.50, .02, .22]), width=.5, height=.44)
+        np.testing.assert_allclose(carton_contour(est, parts, grid)[0], [2.6, 0.], atol=.001)
+        self.assertIsNone(carton_contour(est, parts * 2, grid))
+        self.assertIsNone(carton_contour(est, [parts[0][parts[0][:, 0] < 2.55]], grid))
+        est["point"][2] = .95
+        self.assertIsNone(carton_contour(est, parts, grid))
+
+    def test_shared_support_preserves_simultaneous_bottles(self):
+        from vision.semantic_fusion import Track, _supported_bottles, _relative_position
+        grid = OccupancySupport(np.zeros((50, 50)), [-1., -1., 0.], .05, .25)
+        def group(label, number, views, x, height):
+            tr = Track(("a", number), label)
+            tr.seen = set(range(views))
+            return dict(tracks=[tr], estimate=dict(point=np.array([x, .0, height]), views=views,
+                        height=.48 if number == 1 else .24, width=.5 if number == 1 else .09,
+                        uncertainty=.09, method="multiview_bearings"))
+        box = group("cardboard_box", 1, 20, 0., .24)
+        top = group("bottle", 2, 15, .02, .60)
+        weak = group("bottle", 3, 2, .14, .60)
+        frames = []
+        for i, angle in enumerate(np.linspace(-1., 1., 15)):
+            o = np.array([2 * math.cos(angle), 2 * math.sin(angle), .18])
+            ds = []
+            for tid, x in [(1, 0.), (2, -.04), (3, .14)]:
+                if tid == 3 and i > 1:
+                    continue
+                ds.append(dict(track_id=tid, confidence=.9, ray=([x, 0., .5] - o).tolist()))
+            frames.append(dict(segment="a", stamp_ns=i, origin=o.tolist(), detections=ds))
+        self.assertFalse(_supported_bottles([top, weak], frames, [box], grid))
+        self.assertAlmostEqual(top["estimate"]["point"][0], -.04, places=3)
+        # 固定在一个视点重复观测时不得计算平面偏移。
+        self.assertIsNone(_relative_position([(np.zeros(3), [1, 0], [1, .1])] * 15, np.ones(2), .5))
+
+    def test_summary_occupancy_layer_keeps_route_in_separate_image(self):
+        with tempfile.TemporaryDirectory() as root:
+            path = Path(root)
+            (path / "map.yaml").write_text(yaml.safe_dump(dict(
+                image="map.pgm", origin=[-1., -1., .0], resolution=.05)))
+            (path / "summary.yaml").write_text("state: COMPLETED\n")
+            Image.new("L", (80, 65), 254).save(path / "map.pgm")
+            (path / "trajectory_modes.csv").write_text("x_m,y_m,phase\n0,0,DFS\n1,0,VISUAL\n")
+            route, project, *_ = room_layer(path)
+            clean, project2, *_ = room_layer(path, show_route=False)
+            self.assertEqual(project(.5, .0), project2(.5, .0))
+            self.assertEqual(len(clean.getcolors()), 1)
+            self.assertGreater(len(route.getcolors()), 1)
+
+
 class Report(unittest.TestCase):
+    def test_slam_review_publishes_a_verified_copy_only(self):
+        import render_semantic
+        import slam_snapshot
+        with tempfile.TemporaryDirectory() as root:
+            src = Path(root) / "completed-1797226327325544288-126038"
+            src.mkdir()
+            for name in (*slam_snapshot.FILES, "trajectory-map.png", "room-summary.png",
+                         "semantic-capture.json", "detections.jsonl"):
+                (src / name).write_bytes(b"original")
+            (src / "summary.yaml").write_text(yaml.safe_dump(dict(
+                state="COMPLETED", snapshot_version=2, map_source="slam_toolbox", fixed_frame="map",
+                base_frame="base_link", odom_frame="odom", map_revision=2, correction_pending=False,
+                robot_pose=dict(x=.1, y=.2, yaw=.3))))
+            (src / "slam_manifest.json").write_text(json.dumps(slam_snapshot.manifest(src)))
+            def render(stage):
+                self.assertEqual(json.loads((stage / "review.json").read_text())["review_of"], src.name)
+                (stage / "room-summary.png").write_bytes(b"reviewed")
+            with patch.object(render_semantic, "export_report", render):
+                result = render_semantic.review_slam(src, latest=True)
+            self.assertEqual((src / "room-summary.png").read_bytes(), b"original")
+            self.assertFalse((src / "review.json").exists())
+            self.assertEqual(result.read_bytes(), b"reviewed")
+            self.assertEqual((Path(root) / "latest-trajectory.png").resolve(), result.parent / "trajectory-map.png")
+            (src / "slam.data").write_bytes(b"damaged")
+            with self.assertRaises(ValueError):
+                render_semantic.review_slam(src, latest=True)
+            self.assertEqual((Path(root) / "latest-room-summary.png").resolve(), result)
+            self.assertEqual(len(list(Path(root).glob("completed-*"))), 2)
+
     def test_completion_label_uses_final_snapshot_clock(self):
         snapshot = Path("completed-1797226327325544288-126038")
         self.assertEqual(

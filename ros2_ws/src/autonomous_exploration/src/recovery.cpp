@@ -32,8 +32,20 @@ std::unique_ptr<Explorer> Explorer::recover(Config cfg, Footprint body,
                                             const Anchors& anchors) {
   const auto saved = YAML::LoadFile((dir / "summary.yaml").string());
   const auto state = saved["state"].as<std::string>();
+  // 只接受有效匹配的心跳超时。急停进程不能直接解除保护，另一个进程须
+  // 核对故障记录、制动后的扫描和当前现场，然后保持停车等待显式启动。
+  const bool lost_heartbeat = cfg.use_slam && state == "EMERGENCY_STOP" &&
+      saved["reason"].as<std::string>("").find(
+          "SLAM 尚未匹配、匹配心跳超时或定位协方差异常 (valid=1, ") == 0;
+  const bool stopped_survey = lost_heartbeat &&
+      saved["current_motion"].as<std::string>("") == "VISUAL" &&
+      saved["resume_state"].as<std::string>("") == "VISUAL_SURVEY";
+  const bool stopped_home = lost_heartbeat &&
+      saved["current_motion"].as<std::string>("") == "HOME" &&
+      saved["resume_state"].as<std::string>("") == "RETURNING_HOME";
+  const bool stopped = stopped_survey || stopped_home;
   if (saved["snapshot_version"].as<int>(0) != (cfg.use_slam ? 2 : 1) ||
-      (state != "ERROR" && !(cfg.use_slam && state == "PAUSED")))
+      (state != "ERROR" && !(cfg.use_slam && state == "PAUSED") && !stopped))
     throw std::invalid_argument("快照版本不符或没有可验证的故障或暂停上下文");
   auto equal = [&](const char* key, double value) {
     return saved[key] && std::abs(saved[key].as<double>() - value) <= 1e-9;
@@ -47,7 +59,7 @@ std::unique_ptr<Explorer> Explorer::recover(Config cfg, Footprint body,
     throw std::invalid_argument("快照与当前机器人外形、容差或地图证据参数不一致");
 
   FailureContext context;
-  if (state == "PAUSED") {
+  if (state == "PAUSED" || stopped) {
     const auto p = saved["robot_pose"], goal = saved["target"];
     context.time = saved["last_scan_stamp"].as<double>();
     context.robot = {{p["x"].as<double>(),p["y"].as<double>()},p["yaw"].as<double>()};
@@ -55,7 +67,24 @@ std::unique_ptr<Explorer> Explorer::recover(Config cfg, Footprint body,
     context.goal = {goal["x"].as<double>(),goal["y"].as<double>()};
     context.active_path = saved["active_path"].as<int>();
     context.stack_depth = saved["dfs_stack"].size();
-    context.reason = "暂停快照";
+    if (stopped) {
+      const auto incident = loadFailure(saved["last_failure"]);
+      if (incident.motion != context.motion || incident.state != saved["resume_state"].as<std::string>() ||
+          incident.reason != saved["reason"].as<std::string>() || incident.active_path != -1 ||
+          context.active_path != -1 ||
+          incident.stack_depth != 1 || incident.stack.size() != 1 || context.stack_depth != 1 ||
+          incident.stack.front().node != saved["dfs_stack"][0]["node_id"].as<int>() ||
+          incident.node != incident.stack.front().node || !saved["visual_pending_xy_m"] ||
+          !(context.time > incident.time) ||
+          !(distance(incident.goal, context.goal) <= cfg.goal_position_tolerance) ||
+          !(distance(incident.robot.p, context.robot.p) <= cfg.goal_position_tolerance) ||
+          (stopped_survey && !(distance(context.robot.p, context.goal) <= cfg.goal_position_tolerance)) ||
+          !(std::abs(wrap(incident.robot.yaw-context.robot.yaw)) <= cfg.goal_yaw_tolerance))
+        throw std::invalid_argument("急停历史、驻车位姿或栈帧不一致");
+      context.reason = incident.reason;
+    } else {
+      context.reason = "暂停快照";
+    }
   } else {
     if (!saved["last_failure"]) throw std::invalid_argument("快照缺少失败时的运动上下文");
     context = loadFailure(saved["last_failure"]);
@@ -154,14 +183,35 @@ std::unique_ptr<Explorer> Explorer::recover(Config cfg, Footprint body,
   }
   // 旧版只保存 N0，无法恢复启动航向，故继续执行原会话的 N0 返航语义。
   int expected = -1;
-  const bool checking = cfg.use_slam && state == "PAUSED" && context.motion == "NONE" &&
-                        saved["resume_state"].as<std::string>() == "CHECKING_FRONTIER";
-  if (checking) {
-    if (context.stack_depth != 1 || explorer->graph_.hasPending(explorer->current()))
+  const bool paused_slam = cfg.use_slam && state == "PAUSED";
+  const auto resume_state = saved["resume_state"].as<std::string>("");
+  const bool frontier = paused_slam && context.motion == "FRONTIER" &&
+      (resume_state == "PLANNING" || resume_state == "EXPLORING_FRONTIER");
+  const bool visual = (paused_slam || stopped_survey) && context.motion == "VISUAL" &&
+      (resume_state == "PLANNING" || resume_state == "VISUAL_SURVEY");
+  const Point old_view = context.goal;
+  const bool checking = frontier ||
+      (paused_slam && context.motion == "NONE" && resume_state == "CHECKING_FRONTIER");
+  if (visual) {
+    if (!cfg.visual_survey || !saved["visual_survey_started"].as<bool>(false) ||
+        context.stack_depth != 1 || context.active_path != -1 ||
+        explorer->graph_.hasPending(explorer->current()) ||
+        saved["reobserving"].as<bool>(false) || saved["reobservation_view"] ||
+        saved["frontier_after_return"] || !saved["partial_reason"].as<std::string>("").empty() ||
+        !explorer->grid_->clearFootprint(context.goal) ||
+        planWithinTolerance(*explorer->grid_,current.base.p,explorer->returnPose().p,
+                            cfg.goal_position_tolerance).empty())
+      throw std::invalid_argument("视觉补拍的站位、返航路径或 DFS 上下文不符合恢复条件");
+    explorer->motion_ = Motion::Visual;
+  } else if (checking) {
+    if (context.stack_depth != 1 || context.active_path != -1 ||
+        explorer->graph_.hasPending(explorer->current()))
       throw std::invalid_argument("全局补查仍存在未完成的 DFS 栈帧");
     expected = explorer->current();
     context.goal = explorer->graph_.nodes.at(expected).pose.p;
-    if (distance(current.base.p,context.goal) > cfg.goal_position_tolerance)
+    // 前沿途中停下不等于到达根节点。下方核对回根路径、现场扫描和旧观测记录，
+    // 保留原 DFS 栈，恢复后在当前位置重新搜索前沿，绝不沿用旧目标或记作到达。
+    if (!frontier && distance(current.base.p,context.goal) > cfg.goal_position_tolerance)
       throw std::invalid_argument("补查恢复需要机器人位于已验证的 DFS 根节点");
   } else if (context.motion == "BACKTRACK") {
     if (explorer->graph_.stack.size() < 2)
@@ -178,12 +228,19 @@ std::unique_ptr<Explorer> Explorer::recover(Config cfg, Footprint body,
       throw std::invalid_argument("暂停分支和 DFS 当前帧不符");
     explorer->motion_ = Motion::Branch;
   } else if (context.motion == "HOME") {
+    if (stopped_home && (explorer->graph_.hasPending(explorer->current()) ||
+        !saved["visual_pending_xy_m"].IsSequence() || saved["visual_pending_xy_m"].size() ||
+        saved["returned_home"].as<bool>(true) || saved["reobserving"].as<bool>(false) ||
+        saved["frontier_after_return"] || saved["reobservation_view"] ||
+        !saved["partial_reason"].as<std::string>("").empty()))
+      throw std::invalid_argument("返航急停快照仍有待处理目标或任务已经结束");
     expected = explorer->graph_.nodes.front().id;
     explorer->motion_ = Motion::Home;
   } else {
     throw std::invalid_argument("该错误类型没有可验证的回溯或返航上下文");
   }
   const auto expected_goal =
+      visual ? context.goal :
       context.motion == "BRANCH" ? explorer->graph_.paths.at(context.active_path).entrance.goal :
       context.motion == "HOME" ? explorer->returnPose().p : explorer->graph_.nodes.at(expected).pose.p;
   if (distance(expected_goal, context.goal) > 1e-6)
@@ -275,6 +332,7 @@ std::unique_ptr<Explorer> Explorer::recover(Config cfg, Footprint body,
     throw std::invalid_argument("快照轨迹模式有多余行");
   explorer->goal_serial_ = 1;
   explorer->phase_ = explorer->returning() ? TravelPhase::Backtrack :
+                     visual ? TravelPhase::Visual :
                      (context.motion == "BRANCH" ? TravelPhase::Dfs : TravelPhase::Home);
   auto& stats = explorer->stats_;
   stats.elapsed = saved["elapsed_sim_s"].as<double>();
@@ -298,6 +356,23 @@ std::unique_ptr<Explorer> Explorer::recover(Config cfg, Footprint body,
   };
   restore_sites("visual_sweep_xy_m", explorer->visual_sweeps_);
   restore_sites("visual_table_centres_m", explorer->surveyed_surfaces_);
+  if (visual) {
+    const auto pending = saved["visual_pending_xy_m"];
+    if (stats.visual_stations < 0 || stats.visual_skipped < 0 ||
+        explorer->visual_sweeps_.size() != static_cast<std::size_t>(stats.visual_stations) ||
+        stats.visual_stations >= cfg.visual_station_limit ||
+        stats.visual_skipped >= cfg.visual_station_limit - stats.visual_stations)
+      throw std::invalid_argument("视觉补拍计数与已完成的站位不一致");
+    if (pending) {
+      const int remaining = cfg.visual_station_limit - stats.visual_stations - stats.visual_skipped;
+      if (!pending.IsSequence() || pending.size() >= static_cast<std::size_t>(remaining))
+        throw std::invalid_argument("待补拍列表无效或超出任务站点上限");
+      restore_sites("visual_pending_xy_m", explorer->visual_pending_);
+    } else if (stats.visual_stations || stats.visual_skipped ||
+               distance(current.base.p, context.goal) > cfg.goal_position_tolerance) {
+      throw std::invalid_argument("旧版视觉快照缺少剩余站位，只能在首站原地重新选站");
+    }
+  }
   stats.unclassified_distance =
       saved["unclassified_distance_m"].as<double>(stats.distance - stats.backtrack_distance);
   stats.complete_history = has_modes && saved["phase_history_complete"].as<bool>(false);
@@ -351,6 +426,17 @@ std::unique_ptr<Explorer> Explorer::recover(Config cfg, Footprint body,
       explorer->frontier_visits_.push_back(visit);
     }
   }
+  if (frontier) {
+    auto& visits = explorer->frontier_visits_;
+    auto active = std::find_if(visits.rbegin(), visits.rend(), [&](const Visit& v) {
+      return v.attempts > 0 && distance(v.view, old_view) <= 1e-6;
+    });
+    if (active == visits.rend() || saved["reobservation_view"] || saved["reobserving"].as<bool>(false) ||
+        saved["frontier_after_return"] || saved["reobservation_attempts"].as<int>(0))
+      throw std::invalid_argument("前沿快照缺少匹配的观测记录或仍在重新观察");
+    --active->attempts;
+    explorer->frontier_check_stamp_ = current.stamp;
+  }
   if (const auto pending = saved["frontier_after_return"]) {
     const int visit = pending["visit"].as<int>();
     const Point p{pending["x"].as<double>(), pending["y"].as<double>()};
@@ -389,7 +475,14 @@ std::unique_ptr<Explorer> Explorer::recover(Config cfg, Footprint body,
   explorer->state_ = checking ? State::CheckingFrontier : State::Planning;
   explorer->last_tick_ = explorer->last_map_progress_ = explorer->retry_at_ = now;
   explorer->max_known_ = explorer->grid_->known();
+  if (visual && !saved["visual_pending_xy_m"]) {
+    // 旧版首站尚无完成记录。根据实时地图从头选站，不能把中断的半圈计为完成。
+    explorer->visual_started_ = false;
+    explorer->visual_surfaces_.swap(explorer->surveyed_surfaces_);
+    explorer->surveyOrHome(now);
+  }
   if (state == "ERROR") explorer->last_failure_ = context;
+  if (stopped) explorer->last_failure_ = loadFailure(saved["last_failure"]);
   explorer->wall_start_ = std::chrono::steady_clock::now();
   explorer->cpu_start_ = std::clock();
   return explorer;

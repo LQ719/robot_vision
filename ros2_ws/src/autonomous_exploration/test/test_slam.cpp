@@ -2,6 +2,7 @@
 #include <gtest/gtest.h>
 #include <fstream>
 #include <unistd.h>
+#include <yaml-cpp/yaml.h>
 using namespace ae;
 namespace {
 constexpr Footprint body{.30, .23};
@@ -139,6 +140,248 @@ TEST(SlamMission, RevisitsAtTheSamePositionUseDifferentVertexIntervals) {
   EXPECT_NEAR(e.returnPose().p.y,0.,1e-9);
   EXPECT_NEAR(e.trajectory().back().y,.12,1e-9);
   EXPECT_NEAR(e.statistics().distance,2.,1e-9);
+}
+
+TEST(SlamMission, PausedFrontierRechecksTheMapWithoutAssumingArrival) {
+  Config cfg;
+  cfg.use_slam = true;
+  cfg.observation_range = .04;
+  Explorer e(cfg,body);
+  Cells cells(6400,0);
+  for (int y=0;y<64;++y)
+    for (int x=85;x<100;++x) cells[100*y+x]=-1;
+  Anchors graph{{0,{0,0}}};
+  std::shared_ptr<Grid> grid;
+  Scan scan;
+  std::string why;
+  for (unsigned k=1;k<30 && std::string(e.currentMotion())!="FRONTIER";++k) {
+    grid=makeMap(cells,100,64,{{-2.5,-1.6},0},k);
+    e.setSlamMap(grid,graph);
+    scan=observation(k+1.1,{0,0},0,0);
+    e.ingest(scan);
+    if (k==1) {
+      ASSERT_TRUE(e.start(scan.stamp,why)) << why;
+    }
+    e.tick(scan.stamp);
+  }
+  ASSERT_STREQ(e.currentMotion(),"FRONTIER");
+  const double d=cfg.goal_position_tolerance+.05;
+  scan=observation(scan.stamp+.2,{d,0},d,d);
+  e.ingest(scan);
+  ASSERT_TRUE(e.pause(why)) << why;
+  const auto dir=std::filesystem::temp_directory_path()/("frontier-slam-"+std::to_string(getpid()));
+  e.save(dir);
+  auto meta=YAML::LoadFile((dir/"summary.yaml").string());
+  meta["fixed_frame"]="map";
+  meta["base_frame"]="base_link";
+  meta["odom_frame"]="odom";
+  std::ofstream(dir/"summary.yaml") << meta;
+  scan.stamp+=.1;
+  auto restored=Explorer::recover(cfg,body,dir,scan,scan.stamp,grid,graph);
+  EXPECT_EQ(restored->state(),State::CheckingFrontier);
+  EXPECT_FALSE(restored->guidance().active);
+  ASSERT_EQ(restored->topology().stack.size(),1u);
+  EXPECT_EQ(restored->topology().stack.back().node,e.topology().stack.back().node);
+  meta["target"]["x"]=17.;
+  std::ofstream(dir/"summary.yaml") << meta;
+  EXPECT_THROW(Explorer::recover(cfg,body,dir,scan,scan.stamp,grid,graph),std::invalid_argument);
+  std::filesystem::remove_all(dir);
+}
+
+TEST(SlamMission, VisualSweepCountsOnlyLocalTurnsAcrossCorrections) {
+  Config cfg;
+  cfg.use_slam = cfg.visual_survey = true;
+  cfg.observation_range = .04;
+  cfg.visual_station_limit = 2;
+  Explorer e(cfg,body);
+  Anchors graph{{0,{0,0}}};
+  std::shared_ptr<Grid> grid;
+  Point p{};
+  Scan scan;
+  double yaw=0, offset=0;
+  unsigned rev=0;
+  std::string why;
+  auto step = [&]() {
+    grid=makeMap(Cells(6400),100,64,{{-2.5,-1.6},0},++rev);
+    e.setSlamMap(grid,graph);
+    scan=observation(1.1+rev,p,p.x,std::hypot(p.x,p.y));
+    scan.local->pose.p=p;
+    scan.local->pose.yaw=wrap(yaw);
+    scan.base.yaw=wrap(yaw+offset);
+    e.ingest(scan);
+    if (rev==1) {
+      ASSERT_TRUE(e.start(scan.stamp,why)) << why;
+    }
+    e.tick(scan.stamp);
+  };
+  for (int i=0;i<40 && !e.guidance().final_yaw;++i) {
+    if (std::string(e.currentMotion())=="VISUAL" && !e.route().empty() &&
+        distance(p,e.target()) > cfg.goal_position_tolerance) {
+      p=e.target();
+      p.x+=.07;
+    }
+    step();
+  }
+  ASSERT_EQ(e.state(),State::VisualSurvey);
+  ASSERT_TRUE(e.guidance().final_yaw);
+  EXPECT_LT(distance(e.target(),p),1e-8);
+  ASSERT_TRUE(e.visualTurning());
+  EXPECT_DOUBLE_EQ(e.visualTurnFraction(),0.);
+  EXPECT_EQ(e.visualQueued(),1u);
+  // 同站原地环视，缓慢角度偏差只能在新图与更新扫描均已复核后重新计量。
+  // 旧图、实际平移及位置或航向突变仍须撤销引导。
+  auto pivot = [&](bool refresh, bool translating, bool displaced) {
+    auto copy=e.snapshot();
+    auto next=scan;
+    const auto start=copy.corrections();
+    for (unsigned i=1;i<=4;++i) {
+      if (refresh)
+        copy.setSlamMap(makeMap(Cells(6400),100,64,{{-2.5,-1.6},0},rev+i),graph);
+      next.stamp=scan.stamp+(refresh ? i : .1*i);
+      next.local->pose.yaw=wrap(yaw+.15*i);
+      next.base.yaw=wrap(yaw+.18*i);
+      if (translating) next.local->distance+=.005;
+      copy.ingest(next);
+      copy.tick(next.stamp);
+    }
+    if (!refresh || translating) {
+      EXPECT_GT(copy.corrections(),start);
+      return;
+    }
+    ASSERT_EQ(copy.corrections(),start);
+    EXPECT_TRUE(copy.guidance().active);
+    EXPECT_NEAR(copy.visualTurnFraction(),.60/(2*pi-.08),1e-6);
+    next.stamp+=.1;
+    if (displaced) next.base.p.x+=.11;
+    else next.base.yaw=wrap(next.base.yaw+.20);
+    copy.ingest(next);
+    copy.tick(next.stamp);
+    EXPECT_TRUE(copy.awaitingCorrection());
+    EXPECT_FALSE(copy.guidance().active);
+    EXPECT_EQ(copy.statistics().visual_stations,0);
+  };
+  pivot(true,false,false);
+  pivot(true,false,true);
+  pivot(false,false,false);
+  pivot(true,true,false);
+  {
+    auto parked=e.snapshot();
+    parked.emergency("SLAM 尚未匹配、匹配心跳超时或定位协方差异常 (valid=1, wall_age_s=1.2, sensor_age_s=1.61)");
+    auto later=scan;
+    later.stamp+=.1;
+    parked.ingest(later);
+    const auto dir=std::filesystem::temp_directory_path()/("stopped-slam-"+std::to_string(getpid()));
+    parked.save(dir);
+    auto meta=YAML::LoadFile((dir/"summary.yaml").string());
+    meta["fixed_frame"]="map";
+    meta["base_frame"]="base_link";
+    meta["odom_frame"]="odom";
+    std::ofstream(dir/"summary.yaml") << meta;
+    later.stamp+=.1;
+    auto restored=Explorer::recover(cfg,body,dir,later,later.stamp,grid,graph);
+    EXPECT_EQ(restored->state(),State::Planning);
+    EXPECT_FALSE(restored->guidance().active);
+    EXPECT_EQ(restored->statistics().visual_stations,0);
+    meta["last_failure"]["robot_x"]=p.x+1.;
+    std::ofstream(dir/"summary.yaml") << meta;
+    EXPECT_THROW(Explorer::recover(cfg,body,dir,later,later.stamp,grid,graph),std::invalid_argument);
+    meta["last_failure"]["robot_x"]=p.x;
+    meta["reason"]=meta["last_failure"]["reason"]="雷达数据异常或机器人过于接近障碍物";
+    std::ofstream(dir/"summary.yaml") << meta;
+    EXPECT_THROW(Explorer::recover(cfg,body,dir,later,later.stamp,grid,graph),std::invalid_argument);
+    std::filesystem::remove_all(dir);
+  }
+  const double travel=e.statistics().distance;
+  for (int i=0;i<7;++i) {
+    offset+=1.;
+    step();
+    ASSERT_FALSE(e.guidance().active);
+    ASSERT_EQ(e.statistics().visual_stations,0);
+  }
+  for (int i=1;i<=21;++i) {
+    yaw+=.30;
+    if (i%4==0) offset+=.12;
+    step();
+    if (i<21) {
+      ASSERT_EQ(e.statistics().visual_stations,0);
+    }
+  }
+  ASSERT_EQ(e.statistics().visual_stations,1);
+  EXPECT_FALSE(e.visualTurning());
+  EXPECT_DOUBLE_EQ(e.visualTurnFraction(),0.);
+  EXPECT_DOUBLE_EQ(e.statistics().distance,travel);
+  ASSERT_STREQ(e.currentMotion(),"VISUAL");
+  ASSERT_TRUE(e.pause(why)) << why;
+  const auto dir=std::filesystem::temp_directory_path()/("survey-slam-"+std::to_string(getpid()));
+  e.save(dir);
+  auto meta=YAML::LoadFile((dir/"summary.yaml").string());
+  meta["fixed_frame"]="map";
+  meta["base_frame"]="base_link";
+  meta["odom_frame"]="odom";
+  std::ofstream(dir/"summary.yaml") << meta;
+  scan.stamp+=.1;
+  auto restored=Explorer::recover(cfg,body,dir,scan,scan.stamp,grid,graph);
+  ASSERT_STREQ(restored->currentMotion(),"VISUAL");
+  EXPECT_EQ(restored->statistics().visual_stations,1);
+  EXPECT_FALSE(restored->guidance().active);
+  meta.remove("visual_pending_xy_m");
+  std::ofstream(dir/"summary.yaml") << meta;
+  EXPECT_THROW(Explorer::recover(cfg,body,dir,scan,scan.stamp,grid,graph),std::invalid_argument);
+  std::filesystem::remove_all(dir);
+}
+
+TEST(SlamMission, StoppedReturnRequiresTheOriginalHomeAndVerifiedScene) {
+  Config cfg;
+  cfg.use_slam = true;
+  cfg.observation_range = .04;
+  Explorer e(cfg,body);
+  Anchors graph{{0,{0,0}}};
+  std::shared_ptr<Grid> grid;
+  std::string why;
+  double t=0;
+  for (unsigned k=1; k<70 && e.state()!=State::ReturningHome; ++k) {
+    t=1.1+k;
+    grid=makeMap(Cells(6400),100,64,{{-2.5,-1.6},0},k);
+    e.setSlamMap(grid,graph);
+    e.ingest(observation(t,{0,0},0,0));
+    if (k==1) { ASSERT_TRUE(e.start(t,why)) << why; }
+    e.tick(t);
+  }
+  ASSERT_EQ(e.state(),State::ReturningHome);
+  e.ingest(observation(t+.6,{.21,0},.21,.21));
+  e.emergency("SLAM 尚未匹配、匹配心跳超时或定位协方差异常 (valid=1, wall_age_s=1.2, sensor_age_s=1.61)");
+  e.ingest(observation(t+.8,{.19,0},.19,.23));
+  const auto dir=std::filesystem::temp_directory_path()/("stopped-home-"+std::to_string(getpid()));
+  e.save(dir);
+  const auto file=dir/"summary.yaml";
+  auto meta=YAML::LoadFile(file.string());
+  meta["fixed_frame"]="map";
+  meta["base_frame"]="base_link";
+  meta["odom_frame"]="odom";
+  std::ofstream(file) << meta;
+  const auto current=observation(t+1.,{.19,0},.19,.23);
+  auto load=[&] { return Explorer::recover(cfg,body,dir,current,current.stamp,grid,graph); };
+  auto restored=load();
+  EXPECT_EQ(restored->state(),State::Planning);
+  EXPECT_STREQ(restored->currentMotion(),"HOME");
+  EXPECT_DOUBLE_EQ(restored->returnPose().p.x,0.);
+  EXPECT_FALSE(restored->guidance().active);
+  EXPECT_FALSE(restored->statistics().home_error.has_value());
+  EXPECT_NEAR(restored->statistics().distance,e.statistics().distance,1e-8);
+  auto moved=observation(t+1.,{.45,0},.45,.49);
+  EXPECT_THROW(Explorer::recover(cfg,body,dir,moved,moved.stamp,grid,graph),std::invalid_argument);
+  for (const auto* field : {"returned_home","partial_reason","target","visual_pending_xy_m","reason"}) {
+    auto bad=YAML::Clone(meta);
+    std::string key(field);
+    if (key=="returned_home") bad[key]=true;
+    if (key=="partial_reason") bad[key]="尚有未处理前沿";
+    if (key=="target") bad[key]["x"]=.2;
+    if (key=="visual_pending_xy_m") bad[key].push_back(YAML::Load("[1,1]"));
+    if (key=="reason") bad[key]=bad["last_failure"]["reason"]="雷达数据异常或机器人过于接近障碍物";
+    std::ofstream(file) << bad;
+    EXPECT_THROW(load(),std::invalid_argument) << key;
+  }
+  std::filesystem::remove_all(dir);
 }
 
 TEST(SlamMission, RechecksYawWhenTheFinalMapChangesAfterDocking) {

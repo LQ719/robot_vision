@@ -117,6 +117,8 @@ void Explorer::save(const std::filesystem::path& dir) const {
   };
   report["planned_path_xy_m"] = sites(route_);
   report["visual_sweep_xy_m"] = sites(visual_sweeps_);
+  if (cfg_.use_slam)
+    report["visual_pending_xy_m"] = sites(visual_pending_);
   report["visual_table_centres_m"] = sites(surveyed_surfaces_);
   report["home_distance_m"] = stats_.home_distance;
   report["unclassified_distance_m"] = stats_.unclassified_distance;

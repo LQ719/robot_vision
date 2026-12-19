@@ -1,0 +1,86 @@
+{
+  "segments": [
+    {
+      "id": "1797667108686744249-79147",
+      "directory": "/home/cat/robot_vision/ros2_ws/exploration_runs/.semantic-sessions/1797667108686744249-79147",
+      "frame": "map",
+      "start_ns": 3966363114000,
+      "active": true,
+      "segment": "0da2f11acc2f",
+      "model": {
+        "profile": "indoor",
+        "backend": "npu",
+        "classes": [
+          "table",
+          "chair",
+          "cardboard_box",
+          "cabinet",
+          "bottle"
+        ],
+        "confidence_threshold": 0.35,
+        "min_confidence_by_class": {
+          "chair": 0.75,
+          "table": 0.7,
+          "cabinet": 0.6
+        },
+        "detail_classes": [
+          "bottle"
+        ],
+        "name": "Gazebo indoor YOLOv8n INT8",
+        "sha256": "52eb55bf79371f390b352bf893d9000e8f3cad85f9f0edbc6c04fb948cf94821",
+        "runtime": "==============================================\nRKNN VERSION:\n  API: 2.1.0 (967d001cc8@2024-08-07T19:28:19)\n  DRV: 0.9.8\n=============================================="
+      },
+      "error": null
+    }
+  ],
+  "errors": {},
+  "identities": {
+    "next": 4,
+    "stamp": 4304800788000,
+    "entries": {
+      "OBJ-0001": {
+        "class": "chair",
+        "xy": [
+          3.33,
+          -3.78
+        ],
+        "tracks": [
+          "0da2f11acc2f/13",
+          "0da2f11acc2f/1",
+          "0da2f11acc2f/56",
+          "0da2f11acc2f/20",
+          "0da2f11acc2f/27",
+          "0da2f11acc2f/36"
+        ]
+      },
+      "OBJ-0002": {
+        "class": "table",
+        "xy": [
+          4.73,
+          -3.7
+        ],
+        "tracks": [
+          "0da2f11acc2f/14",
+          "0da2f11acc2f/53",
+          "0da2f11acc2f/2",
+          "0da2f11acc2f/21",
+          "0da2f11acc2f/28"
+        ]
+      },
+      "OBJ-0003": {
+        "class": "cardboard_box",
+        "xy": [
+          0.77,
+          -2.98
+        ],
+        "tracks": [
+          "0da2f11acc2f/19",
+          "0da2f11acc2f/38",
+          "0da2f11acc2f/57",
+          "0da2f11acc2f/49"
+        ]
+      }
+    }
+  },
+  "laser_height_m": 0.238
+}

@@ -1,0 +1,2570 @@
+snapshot_version: 2
+correction_pending: false
+slam_corrections: 440
+graph_vertices: 4868
+active_path: -1
+resume_state: IDLE
+home_signature:
+  ranges:
+    - 1.5154620409011841
+    - 1.419813871383667
+    - 1.0884357690811157
+    - 1.00006103515625
+    - 1.00030517578125
+    - 1.0884357690811157
+    - 2.3239188194274902
+    - 2.701758861541748
+    - 2.701758861541748
+    - 1.4198142290115356
+    - 1.2738445997238159
+    - 2.6870076656341553
+    - 4.0931620597839355
+    - 1.1360675096511841
+    - 1.4432675838470459
+    - 1.5150922536849976
+  openings: 57283
+  free_mask: 65535
+  known_mask: 65535
+state: COMPLETED
+reason: 所有可达分支和有效前沿已处理，已到达返航位姿
+previous_state: CHECKING_FRONTIER
+home_pose:
+  x: -0.00018161902768142312
+  y: 0.00032642945101942834
+  yaw: -0.0010099999999997719
+return_to_initial_node: false
+require_home_yaw: true
+returned_home: true
+elapsed_sim_s: 2443.8353360000001
+distance_m: 126.94364569211123
+backtrack_distance_m: 23.105169432222201
+dfs_distance_m: 24.511425792514967
+frontier_distance_m: 16.562402379941418
+visual_distance_m: 58.568861866616913
+visual_stations_completed: 36
+visual_stations_skipped: 0
+visual_survey_started: true
+planned_path_xy_m: []
+visual_sweep_xy_m:
+  -
+    - 7.1909749508536569
+    - 3.1347018123914534
+  -
+    - 5.1857046325191671
+    - 3.0683712149320619
+  -
+    - 5.1188880072569303
+    - 4.084829869163741
+  -
+    - 4.425500908893631
+    - 1.7234243652986887
+  -
+    - 6.4910623578805744
+    - 0.32490481306808228
+  -
+    - 4.1298684071653478
+    - -0.069738745930961243
+  -
+    - 0.99236811164129557
+    - -0.074254083046118302
+  -
+    - -0.1164402118603657
+    - 0.6938067608089401
+  -
+    - 0.2005797456929386
+    - 1.2889962669845159
+  -
+    - -0.90742027707790385
+    - 1.6157054457256572
+  -
+    - -0.88168494611710879
+    - 2.4625832429002577
+  -
+    - 0.18759831500360299
+    - 2.7157818047259497
+  -
+    - 0.18602621768825794
+    - 4.417140842249859
+  -
+    - 2.2959113042412866
+    - 3.1252994147192648
+  -
+    - 2.7427622117192776
+    - 1.9102821422955294
+  -
+    - 1.923138580870166
+    - 1.6356046746756818
+  -
+    - -0.80867511801975311
+    - -0.37569777612469002
+  -
+    - 1.5946056827399366
+    - -1.7727604626661657
+  -
+    - 1.7929822081680333
+    - -2.4112317321427961
+  -
+    - 1.3056612681794979
+    - -2.8388554996893673
+  -
+    - 2.2417102274566965
+    - -2.8723893536604357
+  -
+    - 1.9437284338786345
+    - -3.6134971069524173
+  -
+    - 2.0043387822771277
+    - -4.2985469872010693
+  -
+    - 4.3669189392607262
+    - -4.34708163244792
+  -
+    - 4.4363734949975937
+    - -2.2349808910673823
+  -
+    - 3.9262545943650231
+    - -1.7371896602328989
+  -
+    - 4.6435881164617321
+    - -1.5109129362840419
+  -
+    - 5.4934733944777729
+    - -1.661771279991739
+  -
+    - 6.652881009143905
+    - -1.6806885411097019
+  -
+    - 6.9878114075602422
+    - -2.6567517630267901
+  -
+    - 6.57748974863211
+    - -2.849883397176018
+  -
+    - 7.5164599095905489
+    - -2.8760679821333461
+  -
+    - 7.5349547934457215
+    - -3.6068472699235956
+  -
+    - 7.4274072804762774
+    - -4.3112166356279866
+  -
+    - 2.7867550330005351
+    - -1.7052795837578412
+  -
+    - -0.42932049646598092
+    - -2.8059956471705902
+visual_pending_xy_m: []
+visual_table_centres_m:
+  -
+    - 1.0221688118786634
+    - 3.6318653517896533
+  -
+    - 4.7161744442451772
+    - -3.6732112564625417
+home_distance_m: 4.1957862208157337
+unclassified_distance_m: 0
+phase_history_complete: true
+repeated_failed_travel_m: 0
+planning_failures: 0
+entrances: 28
+connected_edges: 19
+completed_paths: 19
+observed_paths: 13
+unreachable_paths: 0
+topological_processing_fraction: 1
+frontier_check_stamp: 2480.4026480000002
+reachable_frontiers_at_last_check: 0
+failure_reason: ""
+reachable_free_coverage: ~
+robot_center_coverage: ~
+backtracks: 15
+plans: 242
+failed_goals: 0
+emergency_stops: 0
+obstacle_stops: 0
+nodes: 18
+paths: 32
+node_matches: 17
+match_attempts: 34
+match_pose_candidates: 17
+match_feature_rejections: 0
+confirmed_revisits: 15
+frontier_visits: 18
+map_clipped: false
+last_scan_clipped: false
+map_cells: 198
+map_width: 198
+map_height: 199
+map_resolution: 0.05000000074505806
+map_revision: 1232
+map_stamp: 2480.1025880000002
+map_source: slam_toolbox
+map_origin_x: -1.5561804373274402
+map_origin_y: -5.0007599571573476
+unknown_cells_in_map: 804
+footprint_width_m: 0.35500000000000004
+rotation_radius_m: 0.22750000000000004
+safety_margin_m: 0.10000000000000001
+free_evidence: 3
+hit_evidence: 8
+evidence_limit: 32
+goal_position_tolerance_m: 0.10000000000000001
+goal_yaw_tolerance_rad: 0.10000000000000001
+partial_reason: ""
+home_error_m: 0.061997956684040817
+observable_free_coverage: ~
+collisions: ~
+process_peak_rss_kib: 58776
+process_cpu_percent_since_start: 49.093795415339152
+last_scan_stamp: 2480.4026480000002
+robot_pose:
+  x: 0.055403947222586347
+  y: -0.027132475436708603
+  yaw: 0.0062758047014721428
+target:
+  x: -0.00018161902768142312
+  y: 0.00032642945101942834
+current_motion: NONE
+reobserving: false
+reobservation_attempts: 0
+last_scan_signature:
+  ranges:
+    - 1.5750513076782227
+    - 1.3817853927612305
+    - 1.0484471321105957
+    - 0.96749138832092285
+    - 0.96740716695785522
+    - 1.0575504302978516
+    - 2.2460389137268066
+    - 2.6814484596252441
+    - 2.7213361263275146
+    - 1.4749877452850342
+    - 1.2672340869903564
+    - 2.7010483741760254
+    - 4.1506819725036621
+    - 1.1875596046447754
+    - 1.4694218635559082
+    - 1.575188159942627
+  openings: 65475
+  free_mask: 65535
+  known_mask: 65535
+dfs_stack:
+  - node_id: 17
+    entered_path_id: -1
+navigation_failures: []
+braking_rejections: []
+planning_events:
+  - time: 756.27122399999996
+    robot_x: 5.6035610267182534
+    robot_y: 0.55032862369254976
+    robot_yaw: 1.6008555584923365
+    goal_x: 7.4662669715931553
+    goal_y: 1.8761894217411745
+    selected_x: 7.4662669715931553
+    selected_y: 1.8761894217411745
+    motion: FRONTIER
+    attempt: 1
+    planned: true
+    direct_failure: ""
+    final_failure: ""
+    safe_candidates: 0
+    tested_candidates: 0
+    continuous_candidates: 0
+    used_tolerance: false
+    used_continuous: false
+  - time: 760.26868999999999
+    robot_x: 5.5973310774190885
+    robot_y: 0.55077070639712389
+    robot_yaw: 0.82900681047810476
+    goal_x: 7.4662669715931553
+    goal_y: 1.8761894217411745
+    selected_x: 7.4662669715931553
+    selected_y: 1.8761894217411745
+    motion: FRONTIER
+    attempt: 1
+    planned: true
+    direct_failure: ""
+    final_failure: ""
+    safe_candidates: 0
+    tested_candidates: 0
+    continuous_candidates: 0
+    used_tolerance: false
+    used_continuous: false
+  - time: 764.28616
+    robot_x: 5.7772473470680143
+    robot_y: 0.61108869882596295
+    robot_yaw: 0.15003545929801002
+    goal_x: 7.4662669715931553
+    goal_y: 1.8761894217411745
+    selected_x: 7.4662669715931553
+    selected_y: 1.8761894217411745
+    motion: FRONTIER
+    attempt: 1
+    planned: true
+    direct_failure: ""
+    final_failure: ""
+    safe_candidates: 0
+    tested_candidates: 0
+    continuous_candidates: 0
+    used_tolerance: false
+    used_continuous: false
+  - time: 784.76692200000002
+    robot_x: 7.4263944619607649
+    robot_y: 1.8394072064002647
+    robot_yaw: 0.74661146354227603
+    goal_x: 7.3162669693579812
+    goal_y: 4.1261894552687872
+    selected_x: 7.3162669693579812
+    selected_y: 4.1261894552687872
+    motion: FRONTIER
+    attempt: 1
+    planned: true
+    direct_failure: ""
+    final_failure: ""
+    safe_candidates: 0
+    tested_candidates: 0
+    continuous_candidates: 0
+    used_tolerance: false
+    used_continuous: false
+  - time: 788.16760199999999
+    robot_x: 7.4523885522279345
+    robot_y: 1.9766971962733788
+    robot_yaw: 1.5569801690067366
+    goal_x: 7.3162669693579812
+    goal_y: 4.1261894552687872
+    selected_x: 7.3162669693579812
+    selected_y: 4.1261894552687872
+    motion: FRONTIER
+    attempt: 1
+    planned: true
+    direct_failure: ""
+    final_failure: ""
+    safe_candidates: 0
+    tested_candidates: 0
+    continuous_candidates: 0
+    used_tolerance: false
+    used_continuous: false
+  - time: 812.13906199999997
+    robot_x: 7.2539243334743801
+    robot_y: 4.0902074328408391
+    robot_yaw: 1.2225490138496065
+    goal_x: 7.216266967867865
+    goal_y: 3.076189439622568
+    selected_x: 7.216266967867865
+    selected_y: 3.076189439622568
+    motion: VISUAL
+    attempt: 1
+    planned: true
+    direct_failure: ""
+    final_failure: ""
+    safe_candidates: 0
+    tested_candidates: 0
+    continuous_candidates: 0
+    used_tolerance: false
+    used_continuous: false
+  - time: 815.98983199999998
+    robot_x: 7.2530861726482883
+    robot_y: 4.0915733768729847
+    robot_yaw: 0.13777426146140861
+    goal_x: 7.216266967867865
+    goal_y: 3.076189439622568
+    selected_x: 7.216266967867865
+    selected_y: 3.076189439622568
+    motion: VISUAL
+    attempt: 1
+    planned: true
+    direct_failure: ""
+    final_failure: ""
+    safe_candidates: 0
+    tested_candidates: 0
+    continuous_candidates: 0
+    used_tolerance: false
+    used_continuous: false
+  - time: 819.98729800000001
+    robot_x: 7.2536425145168399
+    robot_y: 4.0928727653352226
+    robot_yaw: -0.71899821794825203
+    goal_x: 7.216266967867865
+    goal_y: 3.076189439622568
+    selected_x: 7.216266967867865
+    selected_y: 3.076189439622568
+    motion: VISUAL
+    attempt: 1
+    planned: true
+    direct_failure: ""
+    final_failure: ""
+    safe_candidates: 0
+    tested_candidates: 0
+    continuous_candidates: 0
+    used_tolerance: false
+    used_continuous: false
+  - time: 823.98809800000004
+    robot_x: 7.2612438590267807
+    robot_y: 4.0325504048878216
+    robot_yaw: -1.6580012569658558
+    goal_x: 7.216266967867865
+    goal_y: 3.076189439622568
+    selected_x: 7.216266967867865
+    selected_y: 3.076189439622568
+    motion: VISUAL
+    attempt: 1
+    planned: true
+    direct_failure: ""
+    final_failure: ""
+    safe_candidates: 0
+    tested_candidates: 0
+    continuous_candidates: 0
+    used_tolerance: false
+    used_continuous: false
+  - time: 850.06664599999999
+    robot_x: 7.2069893699616632
+    robot_y: 3.1433850921228164
+    robot_yaw: -0.69115199164645102
+    goal_x: 5.1162669365754265
+    goal_y: 3.076189439622568
+    selected_x: 5.1162669365754265
+    selected_y: 3.076189439622568
+    motion: VISUAL
+    attempt: 1
+    planned: true
+    direct_failure: ""
+    final_failure: ""
+    safe_candidates: 0
+    tested_candidates: 0
+    continuous_candidates: 0
+    used_tolerance: false
+    used_continuous: false
+  - time: 854.080782
+    robot_x: 7.2086712148520666
+    robot_y: 3.1431830241770404
+    robot_yaw: -2.0964347194739985
+    goal_x: 5.1162669365754265
+    goal_y: 3.076189439622568
+    selected_x: 5.1162669365754265
+    selected_y: 3.076189439622568
+    motion: VISUAL
+    attempt: 1
+    planned: true
+    direct_failure: ""
+    final_failure: ""
+    safe_candidates: 0
+    tested_candidates: 0
+    continuous_candidates: 0
+    used_tolerance: false
+    used_continuous: false
+  - time: 858.09158400000001
+    robot_x: 7.1643741209740419
+    robot_y: 3.128070600716744
+    robot_yaw: -2.9965944103816056
+    goal_x: 5.1162669365754265
+    goal_y: 3.076189439622568
+    selected_x: 5.1162669365754265
+    selected_y: 3.076189439622568
+    motion: VISUAL
+    attempt: 1
+    planned: true
+    direct_failure: ""
+    final_failure: ""
+    safe_candidates: 0
+    tested_candidates: 0
+    continuous_candidates: 0
+    used_tolerance: false
+    used_continuous: false
+  - time: 897.77618600000005
+    robot_x: 5.192970872043043
+    robot_y: 3.077743766392484
+    robot_yaw: -2.2825336427301779
+    goal_x: 5.1220441950755227
+    goal_y: 4.1290415041829327
+    selected_x: 5.1220441950755227
+    selected_y: 4.1290415041829327
+    motion: VISUAL
+    attempt: 1
+    planned: true
+    direct_failure: ""
+    final_failure: ""
+    safe_candidates: 0
+    tested_candidates: 0
+    continuous_candidates: 0
+    used_tolerance: false
+    used_continuous: false
+  - time: 899.97329200000001
+    robot_x: 5.1925437922522875
+    robot_y: 3.0781402571502974
+    robot_yaw: -2.2503990703064582
+    goal_x: 5.1220441950755227
+    goal_y: 4.1290415041829327
+    selected_x: 5.1220441950755227
+    selected_y: 4.1290415041829327
+    motion: VISUAL
+    attempt: 1
+    planned: true
+    direct_failure: ""
+    final_failure: ""
+    safe_candidates: 0
+    tested_candidates: 0
+    continuous_candidates: 0
+    used_tolerance: false
+    used_continuous: false
+  - time: 903.99409600000001
+    robot_x: 5.1926220912501169
+    robot_y: 3.0760256796090593
+    robot_yaw: 2.5060045987547288
+    goal_x: 5.1220441950755227
+    goal_y: 4.1290415041829327
+    selected_x: 5.1220441950755227
+    selected_y: 4.1290415041829327
+    motion: VISUAL
+    attempt: 1
+    planned: true
+    direct_failure: ""
+    final_failure: ""
+    safe_candidates: 0
+    tested_candidates: 0
+    continuous_candidates: 0
+    used_tolerance: false
+    used_continuous: false
+  - time: 907.97489199999995
+    robot_x: 5.1725447953237591
+    robot_y: 3.1618018692573289
+    robot_yaw: 1.6161349847605335
+    goal_x: 5.1220441950755227
+    goal_y: 4.1290415041829327
+    selected_x: 5.1220441950755227
+    selected_y: 4.1290415041829327
+    motion: VISUAL
+    attempt: 1
+    planned: true
+    direct_failure: ""
+    final_failure: ""
+    safe_candidates: 0
+    tested_candidates: 0
+    continuous_candidates: 0
+    used_tolerance: false
+    used_continuous: false
+  - time: 934.97695799999997
+    robot_x: 5.1263782055929319
+    robot_y: 4.0945400894815576
+    robot_yaw: 2.4126390054679612
+    goal_x: 4.41918975506794
+    goal_y: 1.6818244272985732
+    selected_x: 4.41918975506794
+    selected_y: 1.6818244272985732
+    motion: VISUAL
+    attempt: 1
+    planned: true
+    direct_failure: ""
+    final_failure: ""
+    safe_candidates: 0
+    tested_candidates: 0
+    continuous_candidates: 0
+    used_tolerance: false
+    used_continuous: false
+  - time: 937.97422400000005
+    robot_x: 5.1269041108246638
+    robot_y: 4.0953823361753541
+    robot_yaw: 2.8234261648043315
+    goal_x: 4.41918975506794
+    goal_y: 1.6818244272985732
+    selected_x: 4.41918975506794
+    selected_y: 1.6818244272985732
+    motion: VISUAL
+    attempt: 1
+    planned: true
+    direct_failure: ""
+    final_failure: ""
+    safe_candidates: 0
+    tested_candidates: 0
+    continuous_candidates: 0
+    used_tolerance: false
+    used_continuous: false
+  - time: 941.97502399999996
+    robot_x: 5.1265406437164032
+    robot_y: 4.0967765997560681
+    robot_yaw: -2.5160046761174448
+    goal_x: 4.41918975506794
+    goal_y: 1.6818244272985732
+    selected_x: 4.41918975506794
+    selected_y: 1.6818244272985732
+    motion: VISUAL
+    attempt: 1
+    planned: true
+    direct_failure: ""
+    final_failure: ""
+    safe_candidates: 0
+    tested_candidates: 0
+    continuous_candidates: 0
+    used_tolerance: false
+    used_continuous: false
+  - time: 945.91581199999996
+    robot_x: 5.0639630184528226
+    robot_y: 3.9343868472959405
+    robot_yaw: -1.8248143392414764
+    goal_x: 4.41918975506794
+    goal_y: 1.6818244272985732
+    selected_x: 4.41918975506794
+    selected_y: 1.6818244272985732
+    motion: VISUAL
+    attempt: 1
+    planned: true
+    direct_failure: ""
+    final_failure: ""
+    safe_candidates: 0
+    tested_candidates: 0
+    continuous_candidates: 0
+    used_tolerance: false
+    used_continuous: false
+  - time: 986.68062999999995
+    robot_x: 4.431537495117797
+    robot_y: 1.7337949404644699
+    robot_yaw: -1.0661887213923666
+    goal_x: 6.5235403755471886
+    goal_y: 0.27690940894983723
+    selected_x: 6.5235403755471886
+    selected_y: 0.27690940894983723
+    motion: VISUAL
+    attempt: 1
+    planned: true
+    direct_failure: ""
+    final_failure: ""
+    safe_candidates: 0
+    tested_candidates: 0
+    continuous_candidates: 0
+    used_tolerance: false
+    used_continuous: false
+  - time: 989.88460399999997
+    robot_x: 4.4418365499329546
+    robot_y: 1.7262354494599768
+    robot_yaw: -0.43521448428303194
+    goal_x: 6.5235403755471886
+    goal_y: 0.27690940894983723
+    selected_x: 6.5235403755471886
+    selected_y: 0.27690940894983723
+    motion: VISUAL
+    attempt: 1
+    planned: true
+    direct_failure: ""
+    final_failure: ""
+    safe_candidates: 0
+    tested_candidates: 0
+    continuous_candidates: 0
+    used_tolerance: false
+    used_continuous: false
+  - time: 993.88540399999999
+    robot_x: 4.6347758084167925
+    robot_y: 1.6931426519633694
+    robot_yaw: -0.093204972014230308
+    goal_x: 6.5235403755471886
+    goal_y: 0.27690940894983723
+    selected_x: 6.5235403755471886
+    selected_y: 0.27690940894983723
+    motion: VISUAL
+    attempt: 1
+    planned: true
+    direct_failure: ""
+    final_failure: ""
+    safe_candidates: 0
+    tested_candidates: 0
+    continuous_candidates: 0
+    used_tolerance: false
+    used_continuous: false
+  - time: 1007.881536
+    robot_x: 6.0505617747750513
+    robot_y: 1.2974235745606366
+    robot_yaw: -1.141203519960956
+    goal_x: 6.5235403755471886
+    goal_y: 0.27690940894983723
+    selected_x: 6.5235403755471886
+    selected_y: 0.27690940894983723
+    motion: VISUAL
+    attempt: 1
+    planned: true
+    direct_failure: ""
+    final_failure: ""
+    safe_candidates: 0
+    tested_candidates: 0
+    continuous_candidates: 0
+    used_tolerance: false
+    used_continuous: false
+  - time: 1037.07404
+    robot_x: 6.4922857471582374
+    robot_y: 0.33349416182096547
+    robot_yaw: -0.2379609593270014
+    goal_x: 4.066833754456912
+    goal_y: -0.073724492050571411
+    selected_x: 4.066833754456912
+    selected_y: -0.073724492050571411
+    motion: VISUAL
+    attempt: 1
+    planned: true
+    direct_failure: ""
+    final_failure: ""
+    safe_candidates: 0
+    tested_candidates: 0
+    continuous_candidates: 0
+    used_tolerance: false
+    used_continuous: false
+  - time: 1041.89167
+    robot_x: 6.4955836016587849
+    robot_y: 0.33377116966514109
+    robot_yaw: -2.174343741185075
+    goal_x: 4.066833754456912
+    goal_y: -0.073724492050571411
+    selected_x: 4.066833754456912
+    selected_y: -0.073724492050571411
+    motion: VISUAL
+    attempt: 1
+    planned: true
+    direct_failure: ""
+    final_failure: ""
+    safe_candidates: 0
+    tested_candidates: 0
+    continuous_candidates: 0
+    used_tolerance: false
+    used_continuous: false
+  - time: 1045.872466
+    robot_x: 6.4202471790296585
+    robot_y: 0.30351718522874638
+    robot_yaw: -2.9593154847826471
+    goal_x: 4.066833754456912
+    goal_y: -0.073724492050571411
+    selected_x: 4.066833754456912
+    selected_y: -0.073724492050571411
+    motion: VISUAL
+    attempt: 1
+    planned: true
+    direct_failure: ""
+    final_failure: ""
+    safe_candidates: 0
+    tested_candidates: 0
+    continuous_candidates: 0
+    used_tolerance: false
+    used_continuous: false
+  - time: 1061.8923359999999
+    robot_x: 4.4454232545607937
+    robot_y: -0.014385482832469876
+    robot_yaw: -2.986332991327421
+    goal_x: 4.066833754456912
+    goal_y: -0.073724492050571411
+    selected_x: 4.066833754456912
+    selected_y: -0.073724492050571411
+    motion: VISUAL
+    attempt: 1
+    planned: true
+    direct_failure: ""
+    final_failure: ""
+    safe_candidates: 0
+    tested_candidates: 0
+    continuous_candidates: 0
+    used_tolerance: false
+    used_continuous: false
+  - time: 1085.477052
+    robot_x: 4.1298712226200518
+    robot_y: -0.063085552619561724
+    robot_yaw: -2.2143837440893166
+    goal_x: 0.91622711250409294
+    goal_y: -0.073873070892070652
+    selected_x: 0.91622711250409294
+    selected_y: -0.073873070892070652
+    motion: VISUAL
+    attempt: 1
+    planned: true
+    direct_failure: ""
+    final_failure: ""
+    safe_candidates: 0
+    tested_candidates: 0
+    continuous_candidates: 0
+    used_tolerance: false
+    used_continuous: false
+  - time: 1087.894202
+    robot_x: 4.1294051457093239
+    robot_y: -0.062701293956356707
+    robot_yaw: -2.181257497698641
+    goal_x: 0.91622711250409294
+    goal_y: -0.073873070892070652
+    selected_x: 0.91622711250409294
+    selected_y: -0.073873070892070652
+    motion: VISUAL
+    attempt: 1
+    planned: true
+    direct_failure: ""
+    final_failure: ""
+    safe_candidates: 0
+    tested_candidates: 0
+    continuous_candidates: 0
+    used_tolerance: false
+    used_continuous: false
+  - time: 1091.895002
+    robot_x: 3.9852880228150056
+    robot_y: -0.077453002247397151
+    robot_yaw: 3.116221291469047
+    goal_x: 0.91622711250409294
+    goal_y: -0.073873070892070652
+    selected_x: 0.91622711250409294
+    selected_y: -0.073873070892070652
+    motion: VISUAL
+    attempt: 1
+    planned: true
+    direct_failure: ""
+    final_failure: ""
+    safe_candidates: 0
+    tested_candidates: 0
+    continuous_candidates: 0
+    used_tolerance: false
+    used_continuous: false
+  - time: 1138.974416
+    robot_x: 0.99317713830917231
+    robot_y: -0.073915669566571474
+    robot_yaw: -2.3219295240483007
+    goal_x: -0.18336203650675501
+    goal_y: 0.72645466367706535
+    selected_x: -0.18336203650675501
+    selected_y: 0.72645466367706535
+    motion: VISUAL
+    attempt: 1
+    planned: true
+    direct_failure: ""
+    final_failure: ""
+    safe_candidates: 0
+    tested_candidates: 0
+    continuous_candidates: 0
+    used_tolerance: false
+    used_continuous: false
+  - time: 1141.9816840000001
+    robot_x: 0.99328052143194911
+    robot_y: -0.074235612254064165
+    robot_yaw: -2.4094521354720486
+    goal_x: -0.18336203650675501
+    goal_y: 0.72645466367706535
+    selected_x: -0.18336203650675501
+    selected_y: 0.72645466367706535
+    motion: VISUAL
+    attempt: 1
+    planned: true
+    direct_failure: ""
+    final_failure: ""
+    safe_candidates: 0
+    tested_candidates: 0
+    continuous_candidates: 0
+    used_tolerance: false
+    used_continuous: false
+  - time: 1145.7991139999999
+    robot_x: 0.97415009116017703
+    robot_y: -0.068806005240046986
+    robot_yaw: 2.6138370397110311
+    goal_x: -0.18336203650675501
+    goal_y: 0.72645466367706535
+    selected_x: -0.18336203650675501
+    selected_y: 0.72645466367706535
+    motion: VISUAL
+    attempt: 1
+    planned: true
+    direct_failure: ""
+    final_failure: ""
+    safe_candidates: 0
+    tested_candidates: 0
+    continuous_candidates: 0
+    used_tolerance: false
+    used_continuous: false
+  - time: 1149.8499240000001
+    robot_x: 0.77980390151065504
+    robot_y: 0.11299085058370739
+    robot_yaw: 2.3499462406409992
+    goal_x: -0.18336203650675501
+    goal_y: 0.72645466367706535
+    selected_x: -0.18336203650675501
+    selected_y: 0.72645466367706535
+    motion: VISUAL
+    attempt: 1
+    planned: true
+    direct_failure: ""
+    final_failure: ""
+    safe_candidates: 0
+    tested_candidates: 0
+    continuous_candidates: 0
+    used_tolerance: false
+    used_continuous: false
+  - time: 1184.8602579999999
+    robot_x: -0.11820145271864568
+    robot_y: 0.69327839229985821
+    robot_yaw: -2.9162185430440783
+    goal_x: 0.21677403572041642
+    goal_y: 1.3262898484653751
+    selected_x: 0.21677403572041642
+    selected_y: 1.3262898484653751
+    motion: VISUAL
+    attempt: 1
+    planned: true
+    direct_failure: ""
+    final_failure: ""
+    safe_candidates: 0
+    tested_candidates: 0
+    continuous_candidates: 0
+    used_tolerance: false
+    used_continuous: false
+  - time: 1189.8779280000001
+    robot_x: -0.11887761329405144
+    robot_y: 0.70154196673230551
+    robot_yaw: 1.418275191273924
+    goal_x: 0.21677403572041642
+    goal_y: 1.3262898484653751
+    selected_x: 0.21677403572041642
+    selected_y: 1.3262898484653751
+    motion: VISUAL
+    attempt: 1
+    planned: true
+    direct_failure: ""
+    final_failure: ""
+    safe_candidates: 0
+    tested_candidates: 0
+    continuous_candidates: 0
+    used_tolerance: false
+    used_continuous: false
+  - time: 1193.8753939999999
+    robot_x: -0.040704137839425947
+    robot_y: 0.87056643754688601
+    robot_yaw: 1.037767736816642
+    goal_x: 0.21677403572041642
+    goal_y: 1.3262898484653751
+    selected_x: 0.21677403572041642
+    selected_y: 1.3262898484653751
+    motion: VISUAL
+    attempt: 1
+    planned: true
+    direct_failure: ""
+    final_failure: ""
+    safe_candidates: 0
+    tested_candidates: 0
+    continuous_candidates: 0
+    used_tolerance: false
+    used_continuous: false
+  - time: 1217.8801940000001
+    robot_x: 0.19593802675679939
+    robot_y: 1.2892916029801493
+    robot_yaw: 1.9712399437434442
+    goal_x: -0.98314633242207206
+    goal_y: 1.6266019193074501
+    selected_x: -0.98314633242207206
+    selected_y: 1.6266019193074501
+    motion: VISUAL
+    attempt: 1
+    planned: true
+    direct_failure: ""
+    final_failure: ""
+    safe_candidates: 0
+    tested_candidates: 0
+    continuous_candidates: 0
+    used_tolerance: false
+    used_continuous: false
+  - time: 1222.0610300000001
+    robot_x: 0.1362930969706353
+    robot_y: 1.3382659108865371
+    robot_yaw: 2.656085150222081
+    goal_x: -0.98314633242207206
+    goal_y: 1.6266019193074501
+    selected_x: -0.98314633242207206
+    selected_y: 1.6266019193074501
+    motion: VISUAL
+    attempt: 1
+    planned: true
+    direct_failure: ""
+    final_failure: ""
+    safe_candidates: 0
+    tested_candidates: 0
+    continuous_candidates: 0
+    used_tolerance: false
+    used_continuous: false
+  - time: 1258.478312
+    robot_x: -0.90768850663239098
+    robot_y: 1.6179480675963283
+    robot_yaw: -2.5665562590522626
+    goal_x: -0.88288734889645615
+    goal_y: 2.5265633868345327
+    selected_x: -0.88288734889645615
+    selected_y: 2.5265633868345327
+    motion: VISUAL
+    attempt: 1
+    planned: true
+    direct_failure: ""
+    final_failure: ""
+    safe_candidates: 0
+    tested_candidates: 0
+    continuous_candidates: 0
+    used_tolerance: false
+    used_continuous: false
+  - time: 1263.8793920000001
+    robot_x: -0.91167109450516204
+    robot_y: 1.6182956168686609
+    robot_yaw: 1.9985232991473862
+    goal_x: -0.88288734889645615
+    goal_y: 2.5265633868345327
+    selected_x: -0.88288734889645615
+    selected_y: 2.5265633868345327
+    motion: VISUAL
+    attempt: 1
+    planned: true
+    direct_failure: ""
+    final_failure: ""
+    safe_candidates: 0
+    tested_candidates: 0
+    continuous_candidates: 0
+    used_tolerance: false
+    used_continuous: false
+  - time: 1267.8601880000001
+    robot_x: -0.92079764705030698
+    robot_y: 1.7896468008960138
+    robot_yaw: 1.4968871046593368
+    goal_x: -0.88288734889645615
+    goal_y: 2.5265633868345327
+    selected_x: -0.88288734889645615
+    selected_y: 2.5265633868345327
+    motion: VISUAL
+    attempt: 1
+    planned: true
+    direct_failure: ""
+    final_failure: ""
+    safe_candidates: 0
+    tested_candidates: 0
+    continuous_candidates: 0
+    used_tolerance: false
+    used_continuous: false
+  - time: 1293.4253000000001
+    robot_x: -0.88255181392947213
+    robot_y: 2.459315359864267
+    robot_yaw: 2.2479764061000465
+    goal_x: 0.2172377381105626
+    goal_y: 2.7262259623852199
+    selected_x: 0.2172377381105626
+    selected_y: 2.7262259623852199
+    motion: VISUAL
+    attempt: 1
+    planned: true
+    direct_failure: ""
+    final_failure: ""
+    safe_candidates: 0
+    tested_candidates: 0
+    continuous_candidates: 0
+    used_tolerance: false
+    used_continuous: false
+  - time: 1293.8587199999999
+    robot_x: -0.88212504082341348
+    robot_y: 2.4595453588492133
+    robot_yaw: 2.2896332727153337
+    goal_x: 0.2172377381105626
+    goal_y: 2.7262259623852199
+    selected_x: 0.2172377381105626
+    selected_y: 2.7262259623852199
+    motion: VISUAL
+    attempt: 1
+    planned: true
+    direct_failure: ""
+    final_failure: ""
+    safe_candidates: 0
+    tested_candidates: 0
+    continuous_candidates: 0
+    used_tolerance: false
+    used_continuous: false
+  - time: 1297.8795239999999
+    robot_x: -0.88689647026536145
+    robot_y: 2.457859804326564
+    robot_yaw: 0.76492400494886448
+    goal_x: 0.2172377381105626
+    goal_y: 2.7262259623852199
+    selected_x: 0.2172377381105626
+    selected_y: 2.7262259623852199
+    motion: VISUAL
+    attempt: 1
+    planned: true
+    direct_failure: ""
+    final_failure: ""
+    safe_candidates: 0
+    tested_candidates: 0
+    continuous_candidates: 0
+    used_tolerance: false
+    used_continuous: false
+  - time: 1301.86032
+    robot_x: -0.75358563315651117
+    robot_y: 2.5096721794312353
+    robot_yaw: 0.2013177876148505
+    goal_x: 0.2172377381105626
+    goal_y: 2.7262259623852199
+    selected_x: 0.2172377381105626
+    selected_y: 2.7262259623852199
+    motion: VISUAL
+    attempt: 1
+    planned: true
+    direct_failure: ""
+    final_failure: ""
+    safe_candidates: 0
+    tested_candidates: 0
+    continuous_candidates: 0
+    used_tolerance: false
+    used_continuous: false
+  - time: 1337.4807760000001
+    robot_x: 0.1862059527042117
+    robot_y: 2.7164543675666546
+    robot_yaw: 0.91015492023448297
+    goal_x: 0.21794340524077899
+    goal_y: 4.4762385390531598
+    selected_x: 0.21794340524077899
+    selected_y: 4.4762385390531598
+    motion: VISUAL
+    attempt: 1
+    planned: true
+    direct_failure: ""
+    final_failure: ""
+    safe_candidates: 0
+    tested_candidates: 0
+    continuous_candidates: 0
+    used_tolerance: false
+    used_continuous: false
+  - time: 1339.8812559999999
+    robot_x: 0.18433252903517738
+    robot_y: 2.7189750709282818
+    robot_yaw: 0.99512033906182895
+    goal_x: 0.21794340524077899
+    goal_y: 4.4762385390531598
+    selected_x: 0.21794340524077899
+    selected_y: 4.4762385390531598
+    motion: VISUAL
+    attempt: 1
+    planned: true
+    direct_failure: ""
+    final_failure: ""
+    safe_candidates: 0
+    tested_candidates: 0
+    continuous_candidates: 0
+    used_tolerance: false
+    used_continuous: false
+  - time: 1343.8620519999999
+    robot_x: 0.18212887446521187
+    robot_y: 2.7328355126845634
+    robot_yaw: 1.939494735355163
+    goal_x: 0.21794340524077899
+    goal_y: 4.4762385390531598
+    selected_x: 0.21794340524077899
+    selected_y: 4.4762385390531598
+    motion: VISUAL
+    attempt: 1
+    planned: true
+    direct_failure: ""
+    final_failure: ""
+    safe_candidates: 0
+    tested_candidates: 0
+    continuous_candidates: 0
+    used_tolerance: false
+    used_continuous: false
+  - time: 1383.863384
+    robot_x: 0.18289301933540525
+    robot_y: 4.4169398936365853
+    robot_yaw: 1.7998900254331713
+    goal_x: 2.3160561582468708
+    goal_y: 3.0684111192312371
+    selected_x: 2.3160561582468708
+    selected_y: 3.0684111192312371
+    motion: VISUAL
+    attempt: 1
+    planned: true
+    direct_failure: ""
+    final_failure: ""
+    safe_candidates: 0
+    tested_candidates: 0
+    continuous_candidates: 0
+    used_tolerance: false
+    used_continuous: false
+  - time: 1387.884188
+    robot_x: 0.19812770881373876
+    robot_y: 4.4245618227931178
+    robot_yaw: 0.28726912485099781
+    goal_x: 2.3160561582468708
+    goal_y: 3.0684111192312371
+    selected_x: 2.3160561582468708
+    selected_y: 3.0684111192312371
+    motion: VISUAL
+    attempt: 1
+    planned: true
+    direct_failure: ""
+    final_failure: ""
+    safe_candidates: 0
+    tested_candidates: 0
+    continuous_candidates: 0
+    used_tolerance: false
+    used_continuous: false
+  - time: 1395.885788
+    robot_x: 1.1457716105595823
+    robot_y: 4.4289902556360037
+    robot_yaw: -0.00092301467199373799
+    goal_x: 2.3160561582468708
+    goal_y: 3.0684111192312371
+    selected_x: 2.3160561582468708
+    selected_y: 3.0684111192312371
+    motion: VISUAL
+    attempt: 1
+    planned: true
+    direct_failure: ""
+    final_failure: ""
+    safe_candidates: 0
+    tested_candidates: 0
+    continuous_candidates: 0
+    used_tolerance: false
+    used_continuous: false
+  - time: 1401.86365
+    robot_x: 1.5207203223106074
+    robot_y: 4.4591965773217437
+    robot_yaw: 0.062227938159634844
+    goal_x: 2.3160561582468708
+    goal_y: 3.0684111192312371
+    selected_x: 2.3160561582468708
+    selected_y: 3.0684111192312371
+    motion: VISUAL
+    attempt: 1
+    planned: true
+    direct_failure: ""
+    final_failure: ""
+    safe_candidates: 0
+    tested_candidates: 0
+    continuous_candidates: 0
+    used_tolerance: false
+    used_continuous: false
+  - time: 1409.885254
+    robot_x: 1.9518062143537307
+    robot_y: 4.3371844365760612
+    robot_yaw: -1.0488943178054673
+    goal_x: 2.3160561582468708
+    goal_y: 3.0684111192312371
+    selected_x: 2.3160561582468708
+    selected_y: 3.0684111192312371
+    motion: VISUAL
+    attempt: 1
+    planned: true
+    direct_failure: ""
+    final_failure: ""
+    safe_candidates: 0
+    tested_candidates: 0
+    continuous_candidates: 0
+    used_tolerance: false
+    used_continuous: false
+  - time: 1447.2660619999999
+    robot_x: 2.2925937734869466
+    robot_y: 3.1320796954177048
+    robot_yaw: -0.4145766968253452
+    goal_x: 2.7668566170755744
+    goal_y: 1.8653449697351763
+    selected_x: 2.7668566170755744
+    selected_y: 1.8653449697351763
+    motion: VISUAL
+    attempt: 1
+    planned: true
+    direct_failure: ""
+    final_failure: ""
+    safe_candidates: 0
+    tested_candidates: 0
+    continuous_candidates: 0
+    used_tolerance: false
+    used_continuous: false
+  - time: 1449.8865860000001
+    robot_x: 2.2924567913760541
+    robot_y: 3.1317382000843197
+    robot_yaw: -0.63375897574453632
+    goal_x: 2.7668566170755744
+    goal_y: 1.8653449697351763
+    selected_x: 2.7668566170755744
+    selected_y: 1.8653449697351763
+    motion: VISUAL
+    attempt: 1
+    planned: true
+    direct_failure: ""
+    final_failure: ""
+    safe_candidates: 0
+    tested_candidates: 0
+    continuous_candidates: 0
+    used_tolerance: false
+    used_continuous: false
+  - time: 1453.8673819999999
+    robot_x: 2.3644811693483803
+    robot_y: 2.9931006098129851
+    robot_yaw: -1.2479572201957363
+    goal_x: 2.7668566170755744
+    goal_y: 1.8653449697351763
+    selected_x: 2.7668566170755744
+    selected_y: 1.8653449697351763
+    motion: VISUAL
+    attempt: 1
+    planned: true
+    direct_failure: ""
+    final_failure: ""
+    safe_candidates: 0
+    tested_candidates: 0
+    continuous_candidates: 0
+    used_tolerance: false
+    used_continuous: false
+  - time: 1488.0008740000001
+    robot_x: 2.7456112382179296
+    robot_y: 1.9203432560780311
+    robot_yaw: -0.53739796350239089
+    goal_x: 1.8652191881035052
+    goal_y: 1.6186109839691967
+    selected_x: 1.8652191881035052
+    selected_y: 1.6186109839691967
+    motion: VISUAL
+    attempt: 1
+    planned: true
+    direct_failure: ""
+    final_failure: ""
+    safe_candidates: 0
+    tested_candidates: 0
+    continuous_candidates: 0
+    used_tolerance: false
+    used_continuous: false
+  - time: 1488.500974
+    robot_x: 2.7453469948550198
+    robot_y: 1.919950988205112
+    robot_yaw: -0.5058654635023907
+    goal_x: 1.8652191881035052
+    goal_y: 1.6186109839691967
+    selected_x: 1.8652191881035052
+    selected_y: 1.6186109839691967
+    motion: VISUAL
+    attempt: 1
+    planned: true
+    direct_failure: ""
+    final_failure: ""
+    safe_candidates: 0
+    tested_candidates: 0
+    continuous_candidates: 0
+    used_tolerance: false
+    used_continuous: false
+  - time: 1492.4617659999999
+    robot_x: 2.7468963692064037
+    robot_y: 1.9204917934169634
+    robot_yaw: -1.7896396981774765
+    goal_x: 1.8652191881035052
+    goal_y: 1.6186109839691967
+    selected_x: 1.8652191881035052
+    selected_y: 1.6186109839691967
+    motion: VISUAL
+    attempt: 1
+    planned: true
+    direct_failure: ""
+    final_failure: ""
+    safe_candidates: 0
+    tested_candidates: 0
+    continuous_candidates: 0
+    used_tolerance: false
+    used_continuous: false
+  - time: 1496.4825699999999
+    robot_x: 2.7338578895007712
+    robot_y: 1.9077435501632829
+    robot_yaw: -2.5589216341355754
+    goal_x: 1.8652191881035052
+    goal_y: 1.6186109839691967
+    selected_x: 1.8652191881035052
+    selected_y: 1.6186109839691967
+    motion: VISUAL
+    attempt: 1
+    planned: true
+    direct_failure: ""
+    final_failure: ""
+    safe_candidates: 0
+    tested_candidates: 0
+    continuous_candidates: 0
+    used_tolerance: false
+    used_continuous: false
+  - time: 1527.6488019999999
+    robot_x: 1.9279314287183626
+    robot_y: 1.639322221456422
+    robot_yaw: -2.1070537826062901
+    goal_x: -0.83256096811304758
+    goal_y: -0.42291601118533445
+    selected_x: -0.83256096811304758
+    selected_y: -0.42291601118533445
+    motion: VISUAL
+    attempt: 1
+    planned: true
+    direct_failure: ""
+    final_failure: ""
+    safe_candidates: 0
+    tested_candidates: 0
+    continuous_candidates: 0
+    used_tolerance: false
+    used_continuous: false
+  - time: 1583.680006
+    robot_x: -0.80878537224716052
+    robot_y: -0.37626812725430092
+    robot_yaw: -1.3450664435124977
+    goal_x: 1.6143515195054829
+    goal_y: -1.8243929648923387
+    selected_x: 1.6143515195054829
+    selected_y: -1.8243929648923387
+    motion: VISUAL
+    attempt: 1
+    planned: true
+    direct_failure: ""
+    final_failure: ""
+    safe_candidates: 0
+    tested_candidates: 0
+    continuous_candidates: 0
+    used_tolerance: false
+    used_continuous: false
+  - time: 1586.46723
+    robot_x: -0.80702533377442798
+    robot_y: -0.37644243521685716
+    robot_yaw: -1.2016334886357998
+    goal_x: 1.6143515195054829
+    goal_y: -1.8243929648923387
+    selected_x: 1.6143515195054829
+    selected_y: -1.8243929648923387
+    motion: VISUAL
+    attempt: 1
+    planned: true
+    direct_failure: ""
+    final_failure: ""
+    safe_candidates: 0
+    tested_candidates: 0
+    continuous_candidates: 0
+    used_tolerance: false
+    used_continuous: false
+  - time: 1590.464696
+    robot_x: -0.75092225196925089
+    robot_y: -0.3980380165234898
+    robot_yaw: -0.14640876786433385
+    goal_x: 1.6143515195054829
+    goal_y: -1.8243929648923387
+    selected_x: 1.6143515195054829
+    selected_y: -1.8243929648923387
+    motion: VISUAL
+    attempt: 1
+    planned: true
+    direct_failure: ""
+    final_failure: ""
+    safe_candidates: 0
+    tested_candidates: 0
+    continuous_candidates: 0
+    used_tolerance: false
+    used_continuous: false
+  - time: 1604.467496
+    robot_x: 0.9024150996732736
+    robot_y: -0.5408515987638669
+    robot_yaw: -0.48648921625405755
+    goal_x: 1.6143515195054829
+    goal_y: -1.8243929648923387
+    selected_x: 1.6143515195054829
+    selected_y: -1.8243929648923387
+    motion: VISUAL
+    attempt: 1
+    planned: true
+    direct_failure: ""
+    final_failure: ""
+    safe_candidates: 0
+    tested_candidates: 0
+    continuous_candidates: 0
+    used_tolerance: false
+    used_continuous: false
+  - time: 1610.6654020000001
+    robot_x: 1.2264749295689428
+    robot_y: -0.85762470333871477
+    robot_yaw: -1.2261469451556521
+    goal_x: 1.6143515195054829
+    goal_y: -1.8243929648923387
+    selected_x: 1.6143515195054829
+    selected_y: -1.8243929648923387
+    motion: VISUAL
+    attempt: 1
+    planned: true
+    direct_failure: ""
+    final_failure: ""
+    safe_candidates: 0
+    tested_candidates: 0
+    continuous_candidates: 0
+    used_tolerance: false
+    used_continuous: false
+  - time: 1641.284858
+    robot_x: 1.595638086581685
+    robot_y: -1.7721101802250909
+    robot_yaw: -0.49349534198416817
+    goal_x: 1.8134302016047279
+    goal_y: -2.4746525383570779
+    selected_x: 1.8134302016047279
+    selected_y: -2.4746525383570779
+    motion: VISUAL
+    attempt: 1
+    planned: true
+    direct_failure: ""
+    final_failure: ""
+    safe_candidates: 0
+    tested_candidates: 0
+    continuous_candidates: 0
+    used_tolerance: false
+    used_continuous: false
+  - time: 1672.48443
+    robot_x: 1.7952158879952034
+    robot_y: -2.4113690280632141
+    robot_yaw: -0.42770463232512923
+    goal_x: 1.2629034361987308
+    goal_y: -2.8739037290245344
+    selected_x: 1.2629034361987308
+    selected_y: -2.8739037290245344
+    motion: VISUAL
+    attempt: 1
+    planned: true
+    direct_failure: ""
+    final_failure: ""
+    safe_candidates: 0
+    tested_candidates: 0
+    continuous_candidates: 0
+    used_tolerance: false
+    used_continuous: false
+  - time: 1676.465226
+    robot_x: 1.7886760797499317
+    robot_y: -2.4259091611655155
+    robot_yaw: -2.1202914317488912
+    goal_x: 1.2629034361987308
+    goal_y: -2.8739037290245344
+    selected_x: 1.2629034361987308
+    selected_y: -2.8739037290245344
+    motion: VISUAL
+    attempt: 1
+    planned: true
+    direct_failure: ""
+    final_failure: ""
+    safe_candidates: 0
+    tested_candidates: 0
+    continuous_candidates: 0
+    used_tolerance: false
+    used_continuous: false
+  - time: 1680.48603
+    robot_x: 1.6582414756512467
+    robot_y: -2.5503496733656017
+    robot_yaw: -2.4687915306664534
+    goal_x: 1.2629034361987308
+    goal_y: -2.8739037290245344
+    selected_x: 1.2629034361987308
+    selected_y: -2.8739037290245344
+    motion: VISUAL
+    attempt: 1
+    planned: true
+    direct_failure: ""
+    final_failure: ""
+    safe_candidates: 0
+    tested_candidates: 0
+    continuous_candidates: 0
+    used_tolerance: false
+    used_continuous: false
+  - time: 1709.0650780000001
+    robot_x: 1.3060359001791726
+    robot_y: -2.8380698422508814
+    robot_yaw: -1.7127126568544173
+    goal_x: 2.3128484152968536
+    goal_y: -2.8753238800857455
+    selected_x: 2.3128484152968536
+    selected_y: -2.8753238800857455
+    motion: VISUAL
+    attempt: 1
+    planned: true
+    direct_failure: ""
+    final_failure: ""
+    safe_candidates: 0
+    tested_candidates: 0
+    continuous_candidates: 0
+    used_tolerance: false
+    used_continuous: false
+  - time: 1712.4624240000001
+    robot_x: 1.3053928484371475
+    robot_y: -2.8385920461724581
+    robot_yaw: -0.89020873254431099
+    goal_x: 2.3128484152968536
+    goal_y: -2.8753238800857455
+    selected_x: 2.3128484152968536
+    selected_y: -2.8753238800857455
+    motion: VISUAL
+    attempt: 1
+    planned: true
+    direct_failure: ""
+    final_failure: ""
+    safe_candidates: 0
+    tested_candidates: 0
+    continuous_candidates: 0
+    used_tolerance: false
+    used_continuous: false
+  - time: 1714.466158
+    robot_x: 1.3279735551092529
+    robot_y: -2.8478174743167415
+    robot_yaw: -0.28015532754940786
+    goal_x: 2.3128484152968536
+    goal_y: -2.8753238800857455
+    selected_x: 2.3128484152968536
+    selected_y: -2.8753238800857455
+    motion: VISUAL
+    attempt: 1
+    planned: true
+    direct_failure: ""
+    final_failure: ""
+    safe_candidates: 0
+    tested_candidates: 0
+    continuous_candidates: 0
+    used_tolerance: false
+    used_continuous: false
+  - time: 1752.063676
+    robot_x: 2.2383598820448936
+    robot_y: -2.8725291031090414
+    robot_yaw: 0.72739128012184473
+    goal_x: 1.9117680207586059
+    goal_y: -3.6747810336396474
+    selected_x: 1.9117680207586059
+    selected_y: -3.6747810336396474
+    motion: VISUAL
+    attempt: 1
+    planned: true
+    direct_failure: ""
+    final_failure: ""
+    safe_candidates: 0
+    tested_candidates: 0
+    continuous_candidates: 0
+    used_tolerance: false
+    used_continuous: false
+  - time: 1752.4837600000001
+    robot_x: 2.238635263929885
+    robot_y: -2.872903231013396
+    robot_yaw: 0.75836253006747301
+    goal_x: 1.9117680207586059
+    goal_y: -3.6747810336396474
+    selected_x: 1.9117680207586059
+    selected_y: -3.6747810336396474
+    motion: VISUAL
+    attempt: 1
+    planned: true
+    direct_failure: ""
+    final_failure: ""
+    safe_candidates: 0
+    tested_candidates: 0
+    continuous_candidates: 0
+    used_tolerance: false
+    used_continuous: false
+  - time: 1758.464956
+    robot_x: 2.2386960336466322
+    robot_y: -2.8704786825384705
+    robot_yaw: -0.86710733310271537
+    goal_x: 1.9117680207586059
+    goal_y: -3.6747810336396474
+    selected_x: 1.9117680207586059
+    selected_y: -3.6747810336396474
+    motion: VISUAL
+    attempt: 1
+    planned: true
+    direct_failure: ""
+    final_failure: ""
+    safe_candidates: 0
+    tested_candidates: 0
+    continuous_candidates: 0
+    used_tolerance: false
+    used_continuous: false
+  - time: 1762.4624220000001
+    robot_x: 2.2402854508317525
+    robot_y: -2.8816098781877333
+    robot_yaw: -1.6264051745825177
+    goal_x: 1.9117680207586059
+    goal_y: -3.6747810336396474
+    selected_x: 1.9117680207586059
+    selected_y: -3.6747810336396474
+    motion: VISUAL
+    attempt: 1
+    planned: true
+    direct_failure: ""
+    final_failure: ""
+    safe_candidates: 0
+    tested_candidates: 0
+    continuous_candidates: 0
+    used_tolerance: false
+    used_continuous: false
+  - time: 1792.6918000000001
+    robot_x: 1.9397478553154386
+    robot_y: -3.6132594870218249
+    robot_yaw: -1.2061206738343153
+    goal_x: 2.0108064065070232
+    goal_y: -4.374913895096153
+    selected_x: 2.0108064065070232
+    selected_y: -4.374913895096153
+    motion: VISUAL
+    attempt: 1
+    planned: true
+    direct_failure: ""
+    final_failure: ""
+    safe_candidates: 0
+    tested_candidates: 0
+    continuous_candidates: 0
+    used_tolerance: false
+    used_continuous: false
+  - time: 1823.4779559999999
+    robot_x: 2.0002148295158175
+    robot_y: -4.2987939066715031
+    robot_yaw: -0.73276300422828722
+    goal_x: 4.4137168987395237
+    goal_y: -4.2755402049270508
+    selected_x: 4.4137168987395237
+    selected_y: -4.2755402049270508
+    motion: VISUAL
+    attempt: 1
+    planned: true
+    direct_failure: ""
+    final_failure: ""
+    safe_candidates: 0
+    tested_candidates: 0
+    continuous_candidates: 0
+    used_tolerance: false
+    used_continuous: false
+  - time: 1826.471888
+    robot_x: 2.0224747515762882
+    robot_y: -4.3093420295319103
+    robot_yaw: -0.28274474948193773
+    goal_x: 4.4137168987395237
+    goal_y: -4.2755402049270508
+    selected_x: 4.4137168987395237
+    selected_y: -4.2755402049270508
+    motion: VISUAL
+    attempt: 1
+    planned: true
+    direct_failure: ""
+    final_failure: ""
+    safe_candidates: 0
+    tested_candidates: 0
+    continuous_candidates: 0
+    used_tolerance: false
+    used_continuous: false
+  - time: 1838.4742879999999
+    robot_x: 3.290522129241543
+    robot_y: -4.3695227086747472
+    robot_yaw: -0.014590548627969357
+    goal_x: 4.4137168987395237
+    goal_y: -4.2755402049270508
+    selected_x: 4.4137168987395237
+    selected_y: -4.2755402049270508
+    motion: VISUAL
+    attempt: 1
+    planned: true
+    direct_failure: ""
+    final_failure: ""
+    safe_candidates: 0
+    tested_candidates: 0
+    continuous_candidates: 0
+    used_tolerance: false
+    used_continuous: false
+  - time: 1880.0792739999999
+    robot_x: 4.3648974851905677
+    robot_y: -4.3457547087142796
+    robot_yaw: 1.0557010619653684
+    goal_x: 4.4139350829114372
+    goal_y: -2.1756245799836358
+    selected_x: 4.4139350829114372
+    selected_y: -2.1756245799836358
+    motion: VISUAL
+    attempt: 1
+    planned: true
+    direct_failure: ""
+    final_failure: ""
+    safe_candidates: 0
+    tested_candidates: 0
+    continuous_candidates: 0
+    used_tolerance: false
+    used_continuous: false
+  - time: 1882.469752
+    robot_x: 4.3634157602923942
+    robot_y: -4.3425652748906964
+    robot_yaw: 1.0794830404396218
+    goal_x: 4.4139350829114372
+    goal_y: -2.1756245799836358
+    selected_x: 4.4139350829114372
+    selected_y: -2.1756245799836358
+    motion: VISUAL
+    attempt: 1
+    planned: true
+    direct_failure: ""
+    final_failure: ""
+    safe_candidates: 0
+    tested_candidates: 0
+    continuous_candidates: 0
+    used_tolerance: false
+    used_continuous: false
+  - time: 1900.473352
+    robot_x: 4.5169409241763647
+    robot_y: -2.5039309989074079
+    robot_yaw: 1.8845655820061944
+    goal_x: 4.4139350829114372
+    goal_y: -2.1756245799836358
+    selected_x: 4.4139350829114372
+    selected_y: -2.1756245799836358
+    motion: VISUAL
+    attempt: 1
+    planned: true
+    direct_failure: ""
+    final_failure: ""
+    safe_candidates: 0
+    tested_candidates: 0
+    continuous_candidates: 0
+    used_tolerance: false
+    used_continuous: false
+  - time: 1928.0655360000001
+    robot_x: 4.4323123203907215
+    robot_y: -2.2329623340887581
+    robot_yaw: 2.5986878663504327
+    goal_x: 3.8641777328467777
+    goal_y: -1.6753602868779536
+    selected_x: 3.8641777328467777
+    selected_y: -1.6753602868779536
+    motion: VISUAL
+    attempt: 1
+    planned: true
+    direct_failure: ""
+    final_failure: ""
+    safe_candidates: 0
+    tested_candidates: 0
+    continuous_candidates: 0
+    used_tolerance: false
+    used_continuous: false
+  - time: 1928.4689499999999
+    robot_x: 4.4325973875589399
+    robot_y: -2.2325686528207598
+    robot_yaw: 2.6427618663670711
+    goal_x: 3.8641777328467777
+    goal_y: -1.6753602868779536
+    selected_x: 3.8641777328467777
+    selected_y: -1.6753602868779536
+    motion: VISUAL
+    attempt: 1
+    planned: true
+    direct_failure: ""
+    final_failure: ""
+    safe_candidates: 0
+    tested_candidates: 0
+    continuous_candidates: 0
+    used_tolerance: false
+    used_continuous: false
+  - time: 1956.7746099999999
+    robot_x: 3.9227047436081746
+    robot_y: -1.7361346705277496
+    robot_yaw: 3.081001124358755
+    goal_x: 4.7142982370641384
+    goal_y: -1.4757803166558665
+    selected_x: 4.7142982370641384
+    selected_y: -1.4757803166558665
+    motion: VISUAL
+    attempt: 1
+    planned: true
+    direct_failure: ""
+    final_failure: ""
+    safe_candidates: 0
+    tested_candidates: 0
+    continuous_candidates: 0
+    used_tolerance: false
+    used_continuous: false
+  - time: 1962.5757699999999
+    robot_x: 3.9221729765055189
+    robot_y: -1.7375075827143487
+    robot_yaw: 1.4529921593864807
+    goal_x: 4.7142982370641384
+    goal_y: -1.4757803166558665
+    selected_x: 4.7142982370641384
+    selected_y: -1.4757803166558665
+    motion: VISUAL
+    attempt: 1
+    planned: true
+    direct_failure: ""
+    final_failure: ""
+    safe_candidates: 0
+    tested_candidates: 0
+    continuous_candidates: 0
+    used_tolerance: false
+    used_continuous: false
+  - time: 1966.5765699999999
+    robot_x: 3.9256256991483243
+    robot_y: -1.732917869946915
+    robot_yaw: 0.69329200140699199
+    goal_x: 4.7142982370641384
+    goal_y: -1.4757803166558665
+    selected_x: 4.7142982370641384
+    selected_y: -1.4757803166558665
+    motion: VISUAL
+    attempt: 1
+    planned: true
+    direct_failure: ""
+    final_failure: ""
+    safe_candidates: 0
+    tested_candidates: 0
+    continuous_candidates: 0
+    used_tolerance: false
+    used_continuous: false
+  - time: 1970.37733
+    robot_x: 4.1223641723442936
+    robot_y: -1.672112549411616
+    robot_yaw: 0.18100828037358518
+    goal_x: 4.7142982370641384
+    goal_y: -1.4757803166558665
+    selected_x: 4.7142982370641384
+    selected_y: -1.4757803166558665
+    motion: VISUAL
+    attempt: 1
+    planned: true
+    direct_failure: ""
+    final_failure: ""
+    safe_candidates: 0
+    tested_candidates: 0
+    continuous_candidates: 0
+    used_tolerance: false
+    used_continuous: false
+  - time: 1995.3756619999999
+    robot_x: 4.6396435124727713
+    robot_y: -1.5088761518943481
+    robot_yaw: 1.2281566043866894
+    goal_x: 5.5642220558945814
+    goal_y: -1.6762635503701282
+    selected_x: 5.5642220558945814
+    selected_y: -1.6762635503701282
+    motion: VISUAL
+    attempt: 1
+    planned: true
+    direct_failure: ""
+    final_failure: ""
+    safe_candidates: 0
+    tested_candidates: 0
+    continuous_candidates: 0
+    used_tolerance: false
+    used_continuous: false
+  - time: 2004.3774619999999
+    robot_x: 5.2788349163574795
+    robot_y: -1.6070807306756096
+    robot_yaw: -0.24148484689701347
+    goal_x: 5.5642220558945814
+    goal_y: -1.6762635503701282
+    selected_x: 5.5642220558945814
+    selected_y: -1.6762635503701282
+    motion: VISUAL
+    attempt: 1
+    planned: true
+    direct_failure: ""
+    final_failure: ""
+    safe_candidates: 0
+    tested_candidates: 0
+    continuous_candidates: 0
+    used_tolerance: false
+    used_continuous: false
+  - time: 2030.1692860000001
+    robot_x: 5.4905393075963058
+    robot_y: -1.6584819393679573
+    robot_yaw: 0.50402279036401731
+    goal_x: 6.7244290442327994
+    goal_y: -1.6799237709909243
+    selected_x: 6.7244290442327994
+    selected_y: -1.6799237709909243
+    motion: VISUAL
+    attempt: 1
+    planned: true
+    direct_failure: ""
+    final_failure: ""
+    safe_candidates: 0
+    tested_candidates: 0
+    continuous_candidates: 0
+    used_tolerance: false
+    used_continuous: false
+  - time: 2032.3730599999999
+    robot_x: 5.4906671613716345
+    robot_y: -1.659180924042319
+    robot_yaw: 0.54949565304148218
+    goal_x: 6.7244290442327994
+    goal_y: -1.6799237709909243
+    selected_x: 6.7244290442327994
+    selected_y: -1.6799237709909243
+    motion: VISUAL
+    attempt: 1
+    planned: true
+    direct_failure: ""
+    final_failure: ""
+    safe_candidates: 0
+    tested_candidates: 0
+    continuous_candidates: 0
+    used_tolerance: false
+    used_continuous: false
+  - time: 2063.782674
+    robot_x: 6.6541399060492932
+    robot_y: -1.678892288207507
+    robot_yaw: 0.7736327106613784
+    goal_x: 7.0136443921551948
+    goal_y: -2.7270608603520619
+    selected_x: 7.0136443921551948
+    selected_y: -2.7270608603520619
+    motion: VISUAL
+    attempt: 1
+    planned: true
+    direct_failure: ""
+    final_failure: ""
+    safe_candidates: 0
+    tested_candidates: 0
+    continuous_candidates: 0
+    used_tolerance: false
+    used_continuous: false
+  - time: 2064.3794600000001
+    robot_x: 6.6544342994171828
+    robot_y: -1.6792158671855617
+    robot_yaw: 0.80269788509822448
+    goal_x: 7.0136443921551948
+    goal_y: -2.7270608603520619
+    selected_x: 7.0136443921551948
+    selected_y: -2.7270608603520619
+    motion: VISUAL
+    attempt: 1
+    planned: true
+    direct_failure: ""
+    final_failure: ""
+    safe_candidates: 0
+    tested_candidates: 0
+    continuous_candidates: 0
+    used_tolerance: false
+    used_continuous: false
+  - time: 2068.3635899999999
+    robot_x: 6.6542631472770193
+    robot_y: -1.6775561285837761
+    robot_yaw: -0.30834164144316834
+    goal_x: 7.0136443921551948
+    goal_y: -2.7270608603520619
+    selected_x: 7.0136443921551948
+    selected_y: -2.7270608603520619
+    motion: VISUAL
+    attempt: 1
+    planned: true
+    direct_failure: ""
+    final_failure: ""
+    safe_candidates: 0
+    tested_candidates: 0
+    continuous_candidates: 0
+    used_tolerance: false
+    used_continuous: false
+  - time: 2072.3843940000002
+    robot_x: 6.6988448783796155
+    robot_y: -1.7306932051556569
+    robot_yaw: -1.1832384742129585
+    goal_x: 7.0136443921551948
+    goal_y: -2.7270608603520619
+    selected_x: 7.0136443921551948
+    selected_y: -2.7270608603520619
+    motion: VISUAL
+    attempt: 1
+    planned: true
+    direct_failure: ""
+    final_failure: ""
+    safe_candidates: 0
+    tested_candidates: 0
+    continuous_candidates: 0
+    used_tolerance: false
+    used_continuous: false
+  - time: 2105.3709899999999
+    robot_x: 6.9943537558766238
+    robot_y: -2.6527613870931335
+    robot_yaw: -0.52117553160687669
+    goal_x: 6.513561965169397
+    goal_y: -2.8767858560646227
+    selected_x: 6.513561965169397
+    selected_y: -2.8767858560646227
+    motion: VISUAL
+    attempt: 1
+    planned: true
+    direct_failure: ""
+    final_failure: ""
+    safe_candidates: 0
+    tested_candidates: 0
+    continuous_candidates: 0
+    used_tolerance: false
+    used_continuous: false
+  - time: 2105.7710699999998
+    robot_x: 6.9940363885800414
+    robot_y: -2.653134462433826
+    robot_yaw: -0.46851653159768397
+    goal_x: 6.513561965169397
+    goal_y: -2.8767858560646227
+    selected_x: 6.513561965169397
+    selected_y: -2.8767858560646227
+    motion: VISUAL
+    attempt: 1
+    planned: true
+    direct_failure: ""
+    final_failure: ""
+    safe_candidates: 0
+    tested_candidates: 0
+    continuous_candidates: 0
+    used_tolerance: false
+    used_continuous: false
+  - time: 2109.498482
+    robot_x: 6.9956808168295836
+    robot_y: -2.6528072079876077
+    robot_yaw: -1.7948099970700482
+    goal_x: 6.513561965169397
+    goal_y: -2.8767858560646227
+    selected_x: 6.513561965169397
+    selected_y: -2.8767858560646227
+    motion: VISUAL
+    attempt: 1
+    planned: true
+    direct_failure: ""
+    final_failure: ""
+    safe_candidates: 0
+    tested_candidates: 0
+    continuous_candidates: 0
+    used_tolerance: false
+    used_continuous: false
+  - time: 2113.3725899999999
+    robot_x: 6.9667232488250628
+    robot_y: -2.6803701712800709
+    robot_yaw: -2.5856000848462348
+    goal_x: 6.513561965169397
+    goal_y: -2.8767858560646227
+    selected_x: 6.513561965169397
+    selected_y: -2.8767858560646227
+    motion: VISUAL
+    attempt: 1
+    planned: true
+    direct_failure: ""
+    final_failure: ""
+    safe_candidates: 0
+    tested_candidates: 0
+    continuous_candidates: 0
+    used_tolerance: false
+    used_continuous: false
+  - time: 2141.301508
+    robot_x: 6.58195246598798
+    robot_y: -2.8473538366535163
+    robot_yaw: -1.9576097076428944
+    goal_x: 7.5783992316635187
+    goal_y: -2.8785086844727918
+    selected_x: 7.5783992316635187
+    selected_y: -2.8785086844727918
+    motion: VISUAL
+    attempt: 1
+    planned: true
+    direct_failure: ""
+    final_failure: ""
+    safe_candidates: 0
+    tested_candidates: 0
+    continuous_candidates: 0
+    used_tolerance: false
+    used_continuous: false
+  - time: 2144.0753960000002
+    robot_x: 6.5805601625604258
+    robot_y: -2.847259322005975
+    robot_yaw: -1.3162914215197705
+    goal_x: 7.5783992316635187
+    goal_y: -2.8785086844727918
+    selected_x: 7.5783992316635187
+    selected_y: -2.8785086844727918
+    motion: VISUAL
+    attempt: 1
+    planned: true
+    direct_failure: ""
+    final_failure: ""
+    safe_candidates: 0
+    tested_candidates: 0
+    continuous_candidates: 0
+    used_tolerance: false
+    used_continuous: false
+  - time: 2148.1728819999998
+    robot_x: 6.5820209851077651
+    robot_y: -2.8495782739650739
+    robot_yaw: -0.48309870710241304
+    goal_x: 7.5783992316635187
+    goal_y: -2.8785086844727918
+    selected_x: 7.5783992316635187
+    selected_y: -2.8785086844727918
+    motion: VISUAL
+    attempt: 1
+    planned: true
+    direct_failure: ""
+    final_failure: ""
+    safe_candidates: 0
+    tested_candidates: 0
+    continuous_candidates: 0
+    used_tolerance: false
+    used_continuous: false
+  - time: 2151.7802700000002
+    robot_x: 6.8579725954587554
+    robot_y: -2.8737602808067262
+    robot_yaw: -0.00099343760753397626
+    goal_x: 7.5783992316635187
+    goal_y: -2.8785086844727918
+    selected_x: 7.5783992316635187
+    selected_y: -2.8785086844727918
+    motion: VISUAL
+    attempt: 1
+    planned: true
+    direct_failure: ""
+    final_failure: ""
+    safe_candidates: 0
+    tested_candidates: 0
+    continuous_candidates: 0
+    used_tolerance: false
+    used_continuous: false
+  - time: 2183.1632119999999
+    robot_x: 7.5213308896244628
+    robot_y: -2.8788990541831687
+    robot_yaw: 0.70574626228369586
+    goal_x: 7.5131218546978822
+    goal_y: -3.6773357146753223
+    selected_x: 7.5131218546978822
+    selected_y: -3.6773357146753223
+    motion: VISUAL
+    attempt: 1
+    planned: true
+    direct_failure: ""
+    final_failure: ""
+    safe_candidates: 0
+    tested_candidates: 0
+    continuous_candidates: 0
+    used_tolerance: false
+    used_continuous: false
+  - time: 2185.5636920000002
+    robot_x: 7.5215608363373736
+    robot_y: -2.8791852543121479
+    robot_yaw: 0.64477055670583916
+    goal_x: 7.5131218546978822
+    goal_y: -3.6773357146753223
+    selected_x: 7.5131218546978822
+    selected_y: -3.6773357146753223
+    motion: VISUAL
+    attempt: 1
+    planned: true
+    direct_failure: ""
+    final_failure: ""
+    safe_candidates: 0
+    tested_candidates: 0
+    continuous_candidates: 0
+    used_tolerance: false
+    used_continuous: false
+  - time: 2189.5844959999999
+    robot_x: 7.5216122603549032
+    robot_y: -2.8773916392321341
+    robot_yaw: -0.52627289907330743
+    goal_x: 7.5131218546978822
+    goal_y: -3.6773357146753223
+    selected_x: 7.5131218546978822
+    selected_y: -3.6773357146753223
+    motion: VISUAL
+    attempt: 1
+    planned: true
+    direct_failure: ""
+    final_failure: ""
+    safe_candidates: 0
+    tested_candidates: 0
+    continuous_candidates: 0
+    used_tolerance: false
+    used_continuous: false
+  - time: 2193.6853160000001
+    robot_x: 7.536093189332246
+    robot_y: -2.9275493722968173
+    robot_yaw: -1.4677818439718517
+    goal_x: 7.5131218546978822
+    goal_y: -3.6773357146753223
+    selected_x: 7.5131218546978822
+    selected_y: -3.6773357146753223
+    motion: VISUAL
+    attempt: 1
+    planned: true
+    direct_failure: ""
+    final_failure: ""
+    safe_candidates: 0
+    tested_candidates: 0
+    continuous_candidates: 0
+    used_tolerance: false
+    used_continuous: false
+  - time: 2230.6627100000001
+    robot_x: 7.5173492879960389
+    robot_y: -3.6057148572614652
+    robot_yaw: -0.89848877925171589
+    goal_x: 7.4127368909580982
+    goal_y: -4.3772806224760181
+    selected_x: 7.4127368909580982
+    selected_y: -4.3772806224760181
+    motion: VISUAL
+    attempt: 1
+    planned: true
+    direct_failure: ""
+    final_failure: ""
+    safe_candidates: 0
+    tested_candidates: 0
+    continuous_candidates: 0
+    used_tolerance: false
+    used_continuous: false
+  - time: 2266.7665959999999
+    robot_x: 7.4246680346051201
+    robot_y: -4.3098913079686056
+    robot_yaw: -1.002320981555098
+    goal_x: 2.7158140307271994
+    goal_y: -1.6744575661692358
+    selected_x: 2.7158140307271994
+    selected_y: -1.6744575661692358
+    motion: VISUAL
+    attempt: 1
+    planned: true
+    direct_failure: ""
+    final_failure: ""
+    safe_candidates: 0
+    tested_candidates: 0
+    continuous_candidates: 0
+    used_tolerance: false
+    used_continuous: false
+  - time: 2270.7673960000002
+    robot_x: 7.4202928443553535
+    robot_y: -4.3100922235504671
+    robot_yaw: -2.5241655117644481
+    goal_x: 2.7158140307271994
+    goal_y: -1.6744575661692358
+    selected_x: 2.7158140307271994
+    selected_y: -1.6744575661692358
+    motion: VISUAL
+    attempt: 1
+    planned: true
+    direct_failure: ""
+    final_failure: ""
+    safe_candidates: 0
+    tested_candidates: 0
+    continuous_candidates: 0
+    used_tolerance: false
+    used_continuous: false
+  - time: 2274.7148520000001
+    robot_x: 7.4220173450180722
+    robot_y: -4.3112478124346829
+    robot_yaw: 2.9266196557707929
+    goal_x: 2.7158140307271994
+    goal_y: -1.6744575661692358
+    selected_x: 2.7158140307271994
+    selected_y: -1.6744575661692358
+    motion: VISUAL
+    attempt: 1
+    planned: true
+    direct_failure: ""
+    final_failure: ""
+    safe_candidates: 0
+    tested_candidates: 0
+    continuous_candidates: 0
+    used_tolerance: false
+    used_continuous: false
+  - time: 2276.675244
+    robot_x: 7.3433853484676508
+    robot_y: -4.253595823036779
+    robot_yaw: 2.3808403407292382
+    goal_x: 2.7158140307271994
+    goal_y: -1.6744575661692358
+    selected_x: 2.7158140307271994
+    selected_y: -1.6744575661692358
+    motion: VISUAL
+    attempt: 1
+    planned: true
+    direct_failure: ""
+    final_failure: ""
+    safe_candidates: 0
+    tested_candidates: 0
+    continuous_candidates: 0
+    used_tolerance: false
+    used_continuous: false
+  - time: 2347.8628119999998
+    robot_x: 2.7873132523900459
+    robot_y: -1.7052705283859595
+    robot_yaw: -2.7416624545406885
+    goal_x: -0.48915688946831271
+    goal_y: -2.871614843161217
+    selected_x: -0.48915688946831271
+    selected_y: -2.871614843161217
+    motion: VISUAL
+    attempt: 1
+    planned: true
+    direct_failure: ""
+    final_failure: ""
+    safe_candidates: 0
+    tested_candidates: 0
+    continuous_candidates: 0
+    used_tolerance: false
+    used_continuous: false
+  - time: 2350.663372
+    robot_x: 2.7740700183688443
+    robot_y: -1.7110975935295256
+    robot_yaw: -2.7743999786061266
+    goal_x: -0.48915688946831271
+    goal_y: -2.871614843161217
+    selected_x: -0.48915688946831271
+    selected_y: -2.871614843161217
+    motion: VISUAL
+    attempt: 1
+    planned: true
+    direct_failure: ""
+    final_failure: ""
+    safe_candidates: 0
+    tested_candidates: 0
+    continuous_candidates: 0
+    used_tolerance: false
+    used_continuous: false
+  - time: 2409.461796
+    robot_x: -0.42932049646599513
+    robot_y: -2.805995647170155
+    robot_yaw: -1.5034168108418127
+    goal_x: -0.00018161902768142312
+    goal_y: 0.00032642945101942834
+    selected_x: -0.00018161902768142312
+    selected_y: 0.00032642945101942834
+    motion: HOME
+    attempt: 1
+    planned: true
+    direct_failure: ""
+    final_failure: ""
+    safe_candidates: 0
+    tested_candidates: 0
+    continuous_candidates: 0
+    used_tolerance: false
+    used_continuous: false
+  - time: 2410.5820199999998
+    robot_x: -0.42988541919512868
+    robot_y: -2.8060027935887852
+    robot_yaw: -1.3282981751540881
+    goal_x: -0.00018161902768142312
+    goal_y: 0.00032642945101942834
+    selected_x: -0.00018161902768142312
+    selected_y: 0.00032642945101942834
+    motion: HOME
+    attempt: 1
+    planned: true
+    direct_failure: ""
+    final_failure: ""
+    safe_candidates: 0
+    tested_candidates: 0
+    continuous_candidates: 0
+    used_tolerance: false
+    used_continuous: false
+  - time: 2414.5828200000001
+    robot_x: -0.43112925101100708
+    robot_y: -2.8073182998990784
+    robot_yaw: -0.25486175708084724
+    goal_x: -0.00018161902768142312
+    goal_y: 0.00032642945101942834
+    selected_x: -0.00018161902768142312
+    selected_y: 0.00032642945101942834
+    motion: HOME
+    attempt: 1
+    planned: true
+    direct_failure: ""
+    final_failure: ""
+    safe_candidates: 0
+    tested_candidates: 0
+    continuous_candidates: 0
+    used_tolerance: false
+    used_continuous: false
+  - time: 2418.5602819999999
+    robot_x: -0.40926741846789993
+    robot_y: -2.7974074308024832
+    robot_yaw: 0.57704276663382648
+    goal_x: -0.00018161902768142312
+    goal_y: 0.00032642945101942834
+    selected_x: -0.00018161902768142312
+    selected_y: 0.00032642945101942834
+    motion: HOME
+    attempt: 1
+    planned: true
+    direct_failure: ""
+    final_failure: ""
+    safe_candidates: 0
+    tested_candidates: 0
+    continuous_candidates: 0
+    used_tolerance: false
+    used_continuous: false
+  - time: 2430.5826860000002
+    robot_x: 0.41177560927740608
+    robot_y: -1.8998504916737531
+    robot_yaw: 0.80651165127777513
+    goal_x: -0.00018161902768142312
+    goal_y: 0.00032642945101942834
+    selected_x: -0.00018161902768142312
+    selected_y: 0.00032642945101942834
+    motion: HOME
+    attempt: 1
+    planned: true
+    direct_failure: ""
+    final_failure: ""
+    safe_candidates: 0
+    tested_candidates: 0
+    continuous_candidates: 0
+    used_tolerance: false
+    used_continuous: false
+  - time: 2445.0055699999998
+    robot_x: 1.2238188151829021
+    robot_y: -0.94470477265415731
+    robot_yaw: 1.6227378131855001
+    goal_x: -0.00018161902768142312
+    goal_y: 0.00032642945101942834
+    selected_x: -0.00018161902768142312
+    selected_y: 0.00032642945101942834
+    motion: HOME
+    attempt: 1
+    planned: true
+    direct_failure: ""
+    final_failure: ""
+    safe_candidates: 0
+    tested_candidates: 0
+    continuous_candidates: 0
+    used_tolerance: false
+    used_continuous: false
+  - time: 2456.5612139999998
+    robot_x: 0.90558210842038456
+    robot_y: -0.44597261988208992
+    robot_yaw: 2.6573227267929593
+    goal_x: -0.00018161902768142312
+    goal_y: 0.00032642945101942834
+    selected_x: -0.00018161902768142312
+    selected_y: 0.00032642945101942834
+    motion: HOME
+    attempt: 1
+    planned: true
+    direct_failure: ""
+    final_failure: ""
+    safe_candidates: 0
+    tested_candidates: 0
+    continuous_candidates: 0
+    used_tolerance: false
+    used_continuous: false
+  - time: 2468.7636539999999
+    robot_x: 0.05871436992220902
+    robot_y: -0.029024889382096575
+    robot_yaw: 1.1258572966602964
+    goal_x: -0.00018161902768142312
+    goal_y: 0.00032642945101942834
+    selected_x: 0.05871436992220902
+    selected_y: -0.029024889382096575
+    motion: HOME
+    attempt: 1
+    planned: true
+    direct_failure: ""
+    final_failure: ""
+    safe_candidates: 0
+    tested_candidates: 0
+    continuous_candidates: 0
+    used_tolerance: false
+    used_continuous: false
+  - time: 2472.3643740000002
+    robot_x: 0.058012351799555217
+    robot_y: -0.027787400835888931
+    robot_yaw: 0.40149773133848804
+    goal_x: -0.00018161902768142312
+    goal_y: 0.00032642945101942834
+    selected_x: 0.058012351799555217
+    selected_y: -0.027787400835888931
+    motion: HOME
+    attempt: 1
+    planned: true
+    direct_failure: ""
+    final_failure: ""
+    safe_candidates: 0
+    tested_candidates: 0
+    continuous_candidates: 0
+    used_tolerance: false
+    used_continuous: false
+frontier_visits_history: []
+frontiers: []
+fixed_frame: map
+base_frame: base_link
+odom_frame: odom
+semantic_session_id: 1797672797669479370-147294
+semantic_start_ns: 36627324000
+semantic_recovered_segment: false
+semantic_cutoff_ns: 2480469328000

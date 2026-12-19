@@ -15,7 +15,7 @@ from rcl_interfaces.srv import GetParameters
 from rclpy.parameter import parameter_value_to_python
 from geometry_msgs.msg import PoseWithCovarianceStamped, TransformStamped, Twist
 from nav_msgs.msg import OccupancyGrid, Odometry
-from rclpy.qos import DurabilityPolicy, QoSProfile
+from rclpy.qos import DurabilityPolicy, QoSProfile, ReliabilityPolicy
 from sensor_msgs.msg import Imu
 from tf2_ros import TransformBroadcaster
 from visualization_msgs.msg import Marker, MarkerArray
@@ -24,16 +24,22 @@ from visualization_msgs.msg import Marker, MarkerArray
 class Modes(fixture.RosSafety):
     def launch_command(self, command):
         if self.mode == "mock":
+            slow = self._testMethodName == "test_slow_scan_mock"
+            if slow:
+                self.sim_rate, self.scan_period = .25, 14
             return [*command, "-p", "fixed_frame:=map", "-p", "use_slam:=true",
-                    "-p", "room_semantics:=false", "-p", "slam_map_timeout:=2.2"]
+                    "-p", "room_semantics:=" + ("true" if slow else "false"),
+                    "-p", "tf_timeout:=" + ("0.22" if slow else "0.4"),
+                    "-p", "slam_map_timeout:=2.2"]
         config = yaml.safe_load(Path(fixture.PARAMS).read_text())
         config["autonomous_exploration"]["ros__parameters"].update(
             save_directory=self.temp.name, map_cells=128,
             control_timing_file=str(Path(self.temp.name) / "control.csv"))
         path = Path(self.temp.name) / "params.yaml"
         path.write_text(yaml.safe_dump(config))
-        return ["ros2", "launch", "autonomous_exploration", "exploration.launch.py",
-                "localization:=" + self.mode, "semantics:=false", "params_file:=" + str(path)]
+        # 实际 Toolbox 建图、保存与重载走无定位参数的常用入口。重复实例测试仍显式指定。
+        mode = [] if self._testMethodName == "test_launch_slam" else ["localization:=" + self.mode]
+        return ["ros2", "launch", "autonomous_exploration", "exploration.launch.py", *mode, "semantics:=false", "params_file:=" + str(path)]
 
     def setUp(self):
         self.mode = self._testMethodName.split("_")[-1]
@@ -99,8 +105,129 @@ class Modes(fixture.RosSafety):
     def ready(self):
         self.wait_for(lambda: self.status.get("input_ready") and self.map, timeout=18)
 
+    def test_pending_tf_mock(self):
+        # 构造有效帧已老于 400 ms、队首却仍在 TF 插值期限内的短暂积压。
+        # 仿真时钟比墙钟快，确保两种时间的超时判断可以分别覆盖。
+        self.sim_rate = 1.9
+        self.map_on = self.pose_on = True
+        self.ready()
+        self.call("start")
+        self.wait_for(lambda: self.seq % 4 == 1 and self.commands and
+                      self.commands[-1] != (0., 0.))
+        self.have_tf = False
+        mark = self.seq
+        self.wait_for(lambda: self.seq >= mark + 8)
+        self.frozen = True
+        self.commands.clear()
+        self.wait_for(lambda: self.commands and self.commands[-1] == (0., 0.))
+        # 迟到的变换先补齐相同时间轴上的待处理帧，不再调用 resume。
+        self.have_tf = True
+        mark = self.seq
+        self.wait_for(lambda: self.seq >= mark + 2)
+        self.sim_offset = self.t - (time.monotonic() - self.epoch) * self.sim_rate
+        self.frozen = False
+        self.commands.clear()
+        self.wait_for(lambda: any(v != (0., 0.) for v in self.commands))
+        self.assertNotEqual(self.status["state"], "EMERGENCY_STOP")
+        self.have_tf = False
+        self.state("EMERGENCY_STOP")
+        self.assertIn("pending_s=", self.status["reason"])
+        self.zero()
+        self.call("resume", False)
+
+    def test_delayed_graph_mock(self):
+        # 板端大图重建期间，墙钟与仿真都已超过 400 ms，雷达仍按 10 Hz 到达。
+        self.map_on = self.pose_on = True
+        self.ready()
+        self.call("start")
+        self.wait_for(lambda: self.seq % 4 == 1 and self.commands and
+                      self.commands[-1] != (0., 0.))
+        self.have_tf = False
+        mark = self.seq
+        self.wait_for(lambda: self.seq >= mark + 19)
+        self.commands.clear()
+        self.wait_for(lambda: self.seq >= mark + 24)
+        self.assertTrue(self.commands)
+        self.assertTrue(all(v == (0., 0.) for v in self.commands))
+        self.have_tf = True
+        self.wait_for(lambda: any(v != (0., 0.) for v in self.commands))
+        # 真断流不能靠新入队的雷达无限延长等待，也不因 TF 恢复而自动解锁。
+        self.have_tf = False
+        self.state("EMERGENCY_STOP")
+        self.assertIn("TF", self.status["reason"])
+        self.have_tf = True
+        self.ready()
+        self.assertEqual(self.status["state"], "EMERGENCY_STOP")
+        self.zero()
+
+    def test_delayed_pose_mock(self):
+        self.sim_rate = .5
+        self.map_on = self.pose_on = True
+        self.ready()
+        self.call("start")
+        self.wait_for(lambda: self.seq % 8 == 0 and self.commands and
+                      self.commands[-1] != (0., 0.))
+        mark = self.seq
+        self.pose_on = False
+        # 仿真仅过去 0.9 s。匹配心跳超出墙钟期限后一直制动。
+        self.wait_for(lambda: self.seq >= mark + 67)
+        self.commands.clear()
+        self.wait_for(lambda: self.seq >= mark + 71)
+        self.assertTrue(self.commands)
+        self.assertTrue(all(v == (0., 0.) for v in self.commands))
+        self.pose_on = True
+        self.wait_for(lambda: any(v != (0., 0.) for v in self.commands))
+        self.pose_on = False
+        self.state("EMERGENCY_STOP")
+        self.assertIn("匹配心跳", self.status["reason"])
+        self.zero()
+        self.call("resume", False)
+
+    def test_slow_scan_mock(self):
+        # 每 350 ms 收到一帧，仿真时间只过 87.5 ms。中间必须制动，不能把收包间隔当成 TF 故障。
+        self.map_on = self.pose_on = True
+        summaries = []
+        self.bridge.create_subscription(fixture.String, "/exploration/slam_anchors",
+                                        lambda msg: summaries.append(fixture.json.loads(msg.data)), 1)
+        self.ready()
+        self.wait_for(lambda: bool(summaries))
+        self.assertEqual(summaries[-1]["vertices"], [[0, 3, 0]])
+        self.assertEqual(summaries[-1]["frame"], "map")
+        self.assertGreater(summaries[-1]["stamp_ns"], 0)
+        self.assertEqual(self.status["fixed_frame"], "map")
+        self.assertEqual(self.status["map_source"], "slam_toolbox")
+        self.assertIn("current_motion", self.status)
+        # 在刚收到新扫描的窗口启动。
+        self.wait_for(lambda: self.seq % self.scan_period == 2)
+        self.call("start")
+        self.wait_for(lambda: any(v != (0., 0.) for v in self.commands))
+        self.wait_for(lambda: self.seq % self.scan_period == 1)
+        self.commands.clear()
+        self.wait_for(lambda: self.seq % self.scan_period == 13)
+        self.assertTrue(self.commands)
+        self.assertEqual(self.commands[-1], (0., 0.))
+        self.commands.clear()
+        self.wait_for(lambda: any(v != (0., 0.) for v in self.commands))
+        self.scan_on = False
+        self.state("EMERGENCY_STOP")
+        self.assertIn("rx_s=", self.status["reason"])
+        self.zero()
+        self.call("resume", False)
+        self.scan_on = True
+        self.ready()
+        self.assertEqual(self.status["state"], "EMERGENCY_STOP")
+        self.zero()
+
     def test_watchdogs_mock(self):
         self.wait_for(lambda: self.seq >= 70)
+        def listener(topic):
+            return [e.qos_profile for e in self.bridge.get_subscriptions_info_by_topic(topic)
+                    if e.node_name == "autonomous_exploration"]
+        self.wait_for(lambda: listener("/tf") and listener("/tf_static"))
+        self.assertEqual(listener("/tf")[0].reliability, ReliabilityPolicy.BEST_EFFORT)
+        static = listener("/tf_static")[0]
+        self.assertEqual(static.reliability, ReliabilityPolicy.RELIABLE)
+        self.assertEqual(static.durability, DurabilityPolicy.TRANSIENT_LOCAL)
         self.call("start", False)
         self.assertFalse(self.commands)
         self.map_on = self.pose_on = True
@@ -112,6 +239,9 @@ class Modes(fixture.RosSafety):
         for flag in ("have_tf", "map_on", "pose_on"):
             setattr(self, flag, False)
             self.state("EMERGENCY_STOP")
+            if flag == "have_tf":
+                self.assertIn("TF", self.status["reason"])
+                self.assertIn("aligned_s=", self.status["reason"])
             self.zero()
             self.call("resume", False)
             setattr(self, flag, True)
@@ -191,8 +321,35 @@ class Modes(fixture.RosSafety):
         self.call("start")
         self.call("stop")
 
-    def test_launch_slam(self):
+    def test_duplicate_slam(self):
         self.ready()
+        first_revision = self.status["map_revision"]
+        for mode in ("slam", "imu"):
+            args = [f"localization:={mode}" if arg.startswith("localization:=") else arg
+                    for arg in self.proc.args]
+            with subprocess.Popen(args, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+                                  text=True) as other:
+                try:
+                    self.wait_for(lambda: other.poll() is not None)
+                finally:
+                    if other.poll() is None:
+                        other.send_signal(signal.SIGINT)
+                output = other.communicate(timeout=10)[0]
+                self.assertNotEqual(other.returncode, 0, output)
+                self.assertIn("拒绝重复启动", output)
+                self.assertNotIn("process started with pid", output)
+        self.wait_for(lambda: self.status.get("map_revision", 0) > first_revision)
+        self.assertTrue(self.status["input_ready"])
+        self.assertEqual(self.status["state"], "IDLE")
+        self.assertFalse(self.commands)
+        for topic in ("/cmd_vel", "/map", "/pose", "/exploration/status"):
+            self.assertEqual(self.bridge.count_publishers(topic), 1, topic)
+
+    def test_launch_slam(self):
+        self.assertFalse(any(a.startswith("localization:=") for a in self.proc.args))
+        self.ready()
+        self.assertEqual(self.status["map_source"], "slam_toolbox")
+        self.assertEqual(self.status["fixed_frame"], "map")
         # LaserAssistant 在收到第一帧后才声明量程。进程栈在节点构造前单独读取。
         config = Path(get_package_share_directory("autonomous_exploration"))/"config/slam_humble.yaml"
         params = yaml.safe_load(config.read_text())["slam_toolbox"]["ros__parameters"]
@@ -224,8 +381,17 @@ class Modes(fixture.RosSafety):
         self.call("recover")
         self.call("resume", False)
         self.assertFalse(any(cmd != (0., 0.) for cmd in self.commands))
+        revision = self.status["map_revision"]
         self.call("start")
-        self.state("COMPLETED")
+        # 恢复后与返航停稳后各做一次前沿复核。每次确认都要等一个独立的地图版本。
+        settings = yaml.safe_load(Path(fixture.PARAMS).read_text())
+        checks = settings["autonomous_exploration"]["ros__parameters"]["frontier_confirmations"]
+        deadline = (2 * checks + 1) * params["map_update_interval"] + 4.
+        self.wait_for(lambda: self.status.get("state") in
+                      ("COMPLETED", "ERROR", "EMERGENCY_STOP", "INCOMPLETE"), timeout=deadline)
+        self.assertEqual(self.status["state"], "COMPLETED", self.status.get("reason"))
+        self.assertGreaterEqual(self.status["map_revision"] - revision, checks)
+        self.assertFalse(any(cmd != (0., 0.) for cmd in self.commands))
         self.assertEqual(self.status["dfs_stack"], [0])
 
 

@@ -14,6 +14,9 @@ export const roles = [
   [
     "导航与探索",
     "/exploration/status",
+    "/pose",
+    "/exploration/trajectory",
+    "/exploration/map",
     "/exploration/global_path",
     "/exploration/target",
     "/vision/status",
@@ -91,7 +94,7 @@ export function vision(c) {
         ros.rates[t].age_s > ros.timeout_s
       )
     )
-      return { topic: t, ...ros.vision[t] };
+      return { ...ros.vision[t], topic: t };
   }
   return {};
 }

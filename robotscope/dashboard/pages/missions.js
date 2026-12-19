@@ -14,6 +14,7 @@ import {
 import { table } from "../components/tables.js";
 import { spatial, phases } from "../components/spatial.js";
 import { vision } from "../core/evidence.js";
+import { effectiveData, topicFresh } from "../core/quality.js";
 
 export function asset(endpoint, args) {
   return "/api/" + endpoint + "?" + new URLSearchParams(args);
@@ -38,67 +39,111 @@ export function saveJson(name, doc) {
 export function liveSpace(c) {
   const ros = c.data.ros || {},
     v = ros.values || {};
-  const available = (k) =>
-    ros.available &&
-    !ros.rates?.[k]?.timeout &&
-    !(
-      valid(ros.rates?.[k]?.age_s) &&
-      valid(ros.timeout_s) &&
-      ros.rates[k].age_s > ros.timeout_s
-    );
-  const nav = available("/exploration/status")
-    ? v["/exploration/status"] || {}
-    : {};
-  const t = ["/exploration/imu_odom", "/odom"].find(
-    (k) => available(k) && valid(v[k]?.x) && valid(v[k]?.y) && v[k].frame,
-  );
+  const available = (k) => !c.stale && topicFresh(ros, k);
+  const get = (k) => available(k) ? v[k] : null;
+  // 降频时只使用本次收包时仍有效的记录，计入板端观察器到 Agent 的延迟。
+  // 过期状态仅用作带时间的历史说明，不能恢复实时位姿、导航或指令。
+  const raw = !c.stale && effectiveData(c.last?.data, 0).ros;
+  const recorded = (k) => topicFresh(raw, k) ? raw.values?.[k] : null;
+  const nav = get("/exploration/status") || {},
+    grid = get("/exploration/map") || recorded("/exploration/map"),
+    plan = get("/exploration/global_path"),
+    current = get("/exploration/trajectory"),
+    history = current || recorded("/exploration/trajectory"),
+    goal = get("/exploration/target");
+  // SLAM 的地图与 wheel 的局部里程计可能同时可见。绝不跨坐标系补点。
+  const expected = nav.fixed_frame || (nav.map_source === "slam_toolbox"
+    ? "map" : history?.frame || plan?.frame || grid?.frame);
+  const t = ["/pose", "/exploration/imu_odom", "/odom"].find((k) => {
+    const p = get(k);
+    return valid(p?.x) && valid(p?.y) && p.frame &&
+      (!expected || p.frame === expected) &&
+      (k !== "/pose" || (p.frame === "map" && nav.map_source !== "ray_integration"));
+  });
   const pose = t ? v[t] : null,
-    frame = pose?.frame,
-    plan = v["/exploration/global_path"],
-    goal = v["/exploration/target"];
+    frame = expected || pose?.frame;
   const track = [];
-  let prev;
-  if (frame)
+  // 采用同一版探索轨迹，保留闭环后重投影的历史点，不能拼接各版地图。
+  if (frame && history?.frame === frame && Array.isArray(history.xy)) {
+    for (const [x, y] of history.xy)
+      track.push([x, y, "UNKNOWN", null]);
+  } else if (t) {
+    let prev;
     for (const r of c.rows) {
       const rs = r.data?.ros,
-        p = rs?.values?.[t];
+        p = rs?.values?.[t],
+        status = rs?.values?.["/exploration/status"];
       if (
-        !rs?.available ||
-        rs.rates?.[t]?.timeout ||
-        p?.frame !== frame ||
-        !valid(p.x) ||
-        !valid(p.y)
+        !topicFresh(rs, t) ||
+        rs.adapter_id !== ros.adapter_id ||
+        status?.transition_epoch !== nav.transition_epoch ||
+        status?.slam_corrections !== nav.slam_corrections ||
+        p?.frame !== frame || !valid(p.x) || !valid(p.y)
       ) {
         prev = null;
         continue;
       }
-      if (
-        track.length &&
-        (!prev ||
-          !continuous(prev, r) ||
-          prev.data.ros.adapter_id !== rs.adapter_id)
-      )
+      if (track.length && (!prev || !continuous(prev, r)))
         track.push([null, null, "UNKNOWN", null]);
       track.push([p.x, p.y, "UNKNOWN", r.received_ms]);
       prev = r;
     }
+  }
+  const previous = !nav.state ? recorded("/exploration/status") : null;
   return {
-    id: "telemetry/" + S.session + "/" + S.instance + "/" + frame,
+    id: "telemetry/" + S.session + "/" + S.instance + "/" + frame + "/" + nav.transition_epoch,
     frame,
     pose,
+    map: frame && grid?.frame === frame ? grid : null,
     trajectory: track,
     path:
-      frame && available("/exploration/global_path") && plan?.frame === frame
+      frame && plan?.frame === frame
         ? plan.xy
         : [],
     target:
-      frame && available("/exploration/target") && goal?.frame === frame
+      frame && goal?.frame === frame
         ? goal
         : null,
     scan: frame && ros.scan?.frame === frame ? ros.scan.points : [],
-    label: c.last ? "接收 " + clock(c.last.received_ms) : "等待位姿",
+    label: c.last
+      ? (!current && history ? "上次轨迹 " : "接收 ") + clock(c.last.received_ms)
+      : "等待位姿",
     nav,
+    previousTask: previous?.state,
+    previousProgress: previous?.state ? taskProgress(previous, true) : [],
   };
+}
+
+// 站位会随新识别的桌面增加。队列不含当前站，不能用配置上限计算完成率。
+export function taskProgress(nav, previous = false) {
+  const rows = [], prefix = previous ? "上次" : "";
+  const active = nav.current_motion === "VISUAL";
+  const count = (x) => Number.isSafeInteger(x) && x >= 0;
+  if (count(nav.visual_stations_completed) &&
+      (active || nav.visual_stations_completed || nav.visual_stations_skipped)) {
+    const parts = ["已完成 " + nav.visual_stations_completed + " 站"];
+    if (count(nav.visual_stations_queued) && nav.visual_stations_queued > 0)
+      parts.push("另有 " + nav.visual_stations_queued + " 站排队");
+    if (count(nav.visual_stations_skipped) && nav.visual_stations_skipped > 0)
+      parts.push("跳过 " + nav.visual_stations_skipped + " 站");
+    rows.push([prefix + "补拍进度", parts.join(" · ")]);
+  }
+  if (active && nav.state === "VISUAL_SURVEY") {
+    if (nav.visual_turning === true && count(nav.visual_turn_percent) && nav.visual_turn_percent <= 100)
+      rows.push([prefix + "站位任务", "原地环视 " + nav.visual_turn_percent + "%"]);
+    else if (nav.visual_turning === false)
+      rows.push([prefix + "站位任务", "前往补拍站"]);
+  }
+  const archive = new Map([["SAVING", "正在保存，请等待导出结束"],
+    ["SAVED", "已保存"], ["FAILED", "保存失败，请检查节点日志"]]).get(nav.archive_state);
+  if (archive) rows.push([prefix + "任务归档", archive]);
+  return rows;
+}
+
+export function reportInterval(agent) {
+  if (!Number.isFinite(agent?.interval_ms) || agent.interval_ms <= 1000) return [];
+  const slowed = ["CAUTION", "THROTTLED", "MINIMAL"].includes(agent.level);
+  return [["监控上报间隔", fmt(agent.interval_ms / 1000) + " 秒" + (slowed ? " · 已降频" : "")]];
 }
 const labels = {
   table: "桌子",
@@ -127,13 +172,14 @@ export function overviewBusiness(root, actions) {
     nav.append(button(t, () => actions.navigate(id), "link"));
   let previous;
   return {
-    update(c) {
-      const id = c.last?.id + "/" + c.stale;
+    update(c, qualityKey) {
+      const id = qualityKey ?? c.last?.id + "/" + c.stale;
       if (id === previous) return;
       previous = id;
       const d = liveSpace(c),
         v = vision(c);
-      const hasSpace = Boolean(d.pose || d.path?.length || d.scan?.length);
+      const idle = d.nav.state === "IDLE";
+      const hasSpace = Boolean(d.pose || d.map || d.trajectory.length || d.path?.length || d.scan?.length);
       p.querySelector(".mapbox").hidden = !hasSpace;
       p.hidden = !hasSpace;
       info.classList.toggle("span-12", !hasSpace);
@@ -152,8 +198,16 @@ export function overviewBusiness(root, actions) {
             : "此设备没有可用的定位快照。接入里程计观察器后可在这里查看实际轨迹。",
         );
       vals([
-        ["当前任务", d.nav?.state || "缺少当前任务状态"],
-        ["运动阶段", d.nav?.current_motion || d.nav?.reason],
+        ["当前任务", d.nav.state || (d.previousTask
+          ? "状态已过期，等待更新" : "缺少当前任务状态")],
+        ...(d.previousTask ? [["上次任务状态", d.previousTask + " · 接收 " +
+          clock(c.last.received_ms)]] : []),
+        ...(d.previousTask ? d.previousProgress : taskProgress(d.nav)),
+        ...reportInterval(c.last?.data?.agent),
+        ["运动阶段", idle ? "待命" : d.nav.current_motion || d.nav.reason || d.nav.state],
+        ["定位坐标系", d.nav.map_source === "slam_toolbox" && d.frame === "map"
+          ? "SLAM Toolbox · map" : d.frame || "等待有效定位"],
+        ["停车或等待原因", d.nav.reason || d.nav.input_reason || "—"],
         [
           "当前位置",
           d.pose
@@ -165,12 +219,13 @@ export function overviewBusiness(root, actions) {
           valid(d.nav.distance_m) ? fmt(d.nav.distance_m, 2) + " m" : null,
         ],
         [
-          "视觉输入 / 输出",
-          fmt(v.input_fps) + " / " + fmt(v.detection_fps) + " FPS",
+          v.fps_source === "observer" ? "视觉输入 / 结果接收" : "视觉输入 / 输出",
+          idle && !v.topic ? "等待任务启动"
+            : fmt(v.input_fps) + " / " + fmt(v.detection_fps) + " FPS",
         ],
         [
           "推理 / 本地输入至结果",
-          fmt(v.inference_ms) +
+          idle && !v.topic ? "暂无推理结果" : fmt(v.inference_ms) +
             " / " +
             fmt(v.local_arrival_to_result_ms) +
             " ms",

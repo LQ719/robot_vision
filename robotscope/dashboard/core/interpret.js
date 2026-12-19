@@ -75,6 +75,7 @@ export function interpret(c) {
         !r ||
         ros.adapter_id !== d.ros?.adapter_id ||
         r.session !== v.session ||
+        r.mission_id !== v.mission_id ||
         r.model !== v.model
       )
         break;
@@ -144,14 +145,16 @@ export function interpret(c) {
       : "缺少连续的同启动实例 RSS",
     vision: source
       ? source +
-        " · 输入 / 输出 " +
+        (v.fps_source === "observer" ? " · 输入 / 结果接收 " : " · 输入 / 输出 ") +
         fmt(v.input_fps) +
         " / " +
         fmt(v.detection_fps) +
         " FPS，推理 " +
         fmt(v.inference_ms) +
         " ms"
-      : "未收到新鲜的视觉结果",
+      : navs.length && nav.state === "IDLE"
+        ? "探索待命，暂无任务视觉结果"
+        : "未收到新鲜的视觉结果",
     accelerator: !valid(d.hardware?.npu?.load_pct)
       ? "未取得可信 NPU 分核负载"
       : fmt(d.hardware.npu.load_pct) +

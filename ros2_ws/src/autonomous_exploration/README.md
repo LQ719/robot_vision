@@ -6,11 +6,13 @@
 
 ## SLAM Toolbox 入口
 
-[Humble 双机部署、TF、调参、快照与验证](docs/slam.md)。完成依赖安装并加载工作区后执行下列命令。仿真安全回归完成前，省略定位参数仍选用 IMU。
+[Humble 双机部署、TF、调参、快照与验证](docs/slam.md)。完成依赖安装并加载工作区后执行下列命令。省略定位参数时使用 `slam`，默认同时启动视觉。下面的检查关闭视觉以单独测试 SLAM。
 
 ```bash
 ros2 launch autonomous_exploration exploration.launch.py localization:=slam semantics:=false
-# 另一个已加载环境的终端，确认 /exploration/status 显示 input_ready
+# 另一同域终端，确认 SLAM 地图就绪、状态为 IDLE 且 input_ready 为 true
+ros2 topic echo /exploration/status --field data --once
+# 确认安全后单独执行
 ros2 service call /exploration/start std_srvs/srv/Trigger '{}'
 ```
 
@@ -59,7 +61,7 @@ ros2 topic info /cmd_vel -v
 ros2 launch autonomous_exploration exploration.launch.py
 ```
 
-默认只建图、显示状态，显式调用启动服务后才接管仿真底盘。先确认域内只有一个 `/autonomous_exploration` 节点，再启动新进程。带桌面的同机启动可加 `rviz:=true`。默认通过 IMU 校正轮式里程计的航向，在当前进程独立的探索坐标系中投影激光。仿真电脑单独运行 RViz 时，加载包内 `rviz/exploration.rviz`，将 Fixed Frame 设为 `ros2 param get /autonomous_exploration fixed_frame` 返回的名称。对照实验可加 `localization:=wheel` 使用原始轮式里程计。已有手动驾驶程序结束发布速度后即可开始新任务。在另一个加载同一工作区并设置同一域的终端执行所需服务。
+默认只建图、显示状态，显式调用启动服务后才接管仿真底盘。先确认域内只有一个 `/autonomous_exploration` 节点，再启动新进程。带桌面的同机启动可加 `rviz:=true`。默认启动异步 SLAM Toolbox，使用 map 坐标系。需要 IMU 航向校正的对照组时显式指定 `localization:=imu`。仿真电脑单独运行 RViz 时，加载包内 `rviz/exploration.rviz`，将 Fixed Frame 设为 `ros2 param get /autonomous_exploration fixed_frame` 返回的名称。对照实验可加 `localization:=wheel` 使用原始轮式里程计。已有手动驾驶程序结束发布速度后即可开始新任务。在另一个加载同一工作区并设置同一域的终端执行所需服务。
 
 ```bash
 ros2 service call /exploration/start  std_srvs/srv/Trigger '{}'
@@ -84,7 +86,7 @@ code -r exploration_runs/latest-trajectory.png
 readlink -f exploration_runs/latest-trajectory.png
 ```
 
-探索成功后，轨迹图和房间探索与物体统计图都会自动标注完成时间（北京时间，精确到秒）。时间取自 `completed-<Unix 纳秒>-<进程号>` 目录中的完成快照时间，与仿真耗时分开显示。复制归档后保留原目录名，重新出图也会沿用原完成时间。手动快照和未完成的任务不标注完成时间。
+探索成功后，轨迹图和房间探索与物体统计图都会自动标注完成时间（北京时间，精确到秒）。原始报告时间取自 `completed-<Unix 纳秒>-<进程号>` 目录中的完成快照时间，离线复核报告通过 `review_of` 沿用原任务时间，与仿真耗时分开显示。复制归档后保留原目录名，重新出图也会沿用原完成时间。手动快照和未完成的任务不标注完成时间。
 
 每次结果都有独立的 PNG。已有地图和 `trajectory.csv` 的旧结果目录支持单独补图。
 

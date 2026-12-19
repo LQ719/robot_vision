@@ -1,15 +1,19 @@
 {
-  "graph_seconds": 15, "snapshot_ms": 1000, "selected_graph": true,
+  "graph_seconds": 15, "snapshot_ms": 250, "selected_graph": true,
   "allow": ["/vision/status", "/vision/performance", "/exploration/status", "/robot_vision/results", "/exploration/semantic_detections",
-            "/exploration/imu_odom", "/exploration/global_path"],
-  "deny": ["/imu", "/scan", "/tf", "/odom"],
+            "/exploration/imu_odom", "/odom", "/pose", "/exploration/global_path", "/exploration/trajectory", "/exploration/map"],
+  "deny": ["/imu", "/scan", "/tf"],
   "topics": {
+    "/exploration/map": {"essential": true, "depth": 1, "reliability": "best_effort"},
+    "/pose": {"essential": true, "depth": 1, "reliability": "best_effort"},
+    "/exploration/trajectory": {"essential": true, "depth": 1, "reliability": "best_effort"},
     "/vision/status": {"essential": true, "depth": 2},
     "/vision/performance": {"essential": true, "depth": 2},
     "/exploration/status": {"essential": true, "depth": 2},
     "/exploration/semantic_detections": {"essential": true, "depth": 2},
-    "/exploration/imu_odom": {"essential": false, "depth": 1, "reliability": "best_effort"},
-    "/exploration/global_path": {"essential": false, "depth": 1, "reliability": "best_effort"},
+    "/odom": {"essential": true, "depth": 1, "reliability": "best_effort"},
+    "/exploration/imu_odom": {"essential": true, "depth": 1, "reliability": "best_effort"},
+    "/exploration/global_path": {"essential": true, "depth": 1, "reliability": "best_effort"},
     "/robot_vision/results": {"essential": true, "depth": 2, "reliability": "best_effort"}
   }
 }

@@ -1,4 +1,7 @@
 import importlib.util
+import json
+import os
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -12,6 +15,146 @@ if importlib.util.find_spec("yaml"):
 
 @unittest.skipUnless(importlib.util.find_spec("yaml"), "optional ROS adapter requires PyYAML")
 class AdapterTests(unittest.TestCase):
+    def test_lite_task_refresh_budget(self):
+        # 在子进程内生成真实配置，避免测试本身继承 Agent 的 nice 和 IO 优先级。
+        root = Path(__file__).parents[1]
+        with tempfile.TemporaryDirectory() as tmp:
+            def config(*args):
+                subprocess.run(
+                    [sys.executable, "-B", "-c",
+                     "import manage,sys; manage.edge('remote',sys.argv[1:])", *args],
+                    cwd=root / "scripts", env=dict(os.environ, RS_RUNTIME=tmp),
+                    stdout=subprocess.DEVNULL, check=True,
+                )
+                return json.loads((Path(tmp) / "remote-config.json").read_text())
+
+            base, ros = config(), config("--ros")
+            observer = json.loads((root / "config/ros-lite.json").read_text())
+            self.assertLess(1000 + observer["snapshot_ms"] + ros["interval_ms"], 2000)
+            for key in ("process_every", "disk_every", "network_every", "thermal_every"):
+                self.assertEqual(base[key] * base["interval_ms"], ros[key] * ros["interval_ms"])
+            self.assertEqual(config("--ros", "--npu")["hardware_every"], 1)
+            custom = config("--ros", "--config", str((root / "config/lite.json").resolve()))
+            self.assertEqual(custom["interval_ms"], base["interval_ms"])
+
+    def test_grid_preview_is_bounded_and_preserves_row_order(self):
+        import base64
+        from array import array
+        from adapter import grid_preview
+
+        origin = NS(position=NS(x=-1., y=-2.), orientation=NS(x=0., y=0., z=0., w=1.))
+        info = NS(width=3, height=2, origin=origin, resolution=.05)
+        msg = NS(header=NS(frame_id="map"), info=info, data=array("b", [-1, 0, 0, 100, 100, 100]))
+        preview = grid_preview(msg)
+        self.assertEqual(preview["origin"], [-1., -2., 0.])
+        self.assertEqual(list(base64.b64decode(preview["rle"])), [0, 65, 130])
+        info.width = 4
+        with self.assertRaises(ValueError):
+            grid_preview(msg)
+        info.width = info.height = 128
+        msg.data = array("b", [0, 100] * 8192)
+        self.assertIsNone(grid_preview(msg))
+        info.width, info.height = 513, 1
+        msg.data = array("b", [0] * 513)
+        self.assertIsNone(grid_preview(msg))
+
+    def test_slam_pose_path_and_timeouts(self):
+        from adapter import BUSINESS_TYPES
+        from subscriptions import Policy
+        lite = Policy(Path(__file__).parents[1] / "config/ros-lite.json", set(TYPES) | set(BUSINESS_TYPES))
+        for name in ["/pose", "/exploration/trajectory", "/exploration/global_path", "/exploration/map", "/odom"]:
+            self.assertTrue(lite.enabled(name, limited=True))
+        self.assertFalse(lite.enabled("/tf", limited=False))
+        o = Observer(2)
+        o.watched["/pose"] = 0
+        h = NS(frame_id="map", stamp=NS(sec=1, nanosec=0))
+        p = NS(position=NS(x=-1., y=4., z=0.), orientation=NS(x=0., y=0., z=0., w=1.))
+        m = NS(header=h, pose=NS(pose=p, covariance=[0.] * 36))
+        o.accept("/pose", m, 1)
+        self.assertEqual(o.snapshot(1)["values"]["/pose"], dict(frame="map", x=-1., y=4., yaw=0.))
+        self.assertNotIn("/pose", o.snapshot(3.1)["values"])
+        for frame, stamp, var in [("odom", 3, 0.), ("map", 0, 0.), ("map", 2, float("nan"))]:
+            m.header.frame_id, m.header.stamp.sec, m.pose.covariance[35] = frame, stamp, var
+            o.accept("/pose", m, 4)
+            self.assertNotIn("/pose", o.values)
+        route = NS(header=h, poses=[NS(header=h, pose=p)] * 502)
+        o.accept("/exploration/trajectory", route, 5)
+        trail = o.values["/exploration/trajectory"]
+        self.assertEqual(trail["count"], 502)
+        self.assertLessEqual(len(trail["xy"]), 97)
+        self.assertEqual(trail["xy"][-1], [-1., 4.])
+        route.poses[-1] = NS(header=NS(frame_id="odom"), pose=p)
+        o.accept("/exploration/trajectory", route, 6)
+        self.assertNotIn("/exploration/trajectory", o.values)
+
+    def test_trajectory_cdr_preview_and_rejection(self):
+        import struct
+        from adapter import trajectory_preview
+
+        def cdr(order="<", count=501, frame=b"map", bad=None, nan=None):
+            body = bytearray()
+
+            def header(name):
+                body.extend(struct.pack(order+"iII", 2, 400, len(name)+1) + name + b"\0")
+
+            header(frame)
+            body.extend(bytes(-len(body) % 4))
+            body.extend(struct.pack(order+"I", count))
+            for i in range(count):
+                header(b"odom" if i == bad else frame if i % 2 else b"")
+                body.extend(bytes(-len(body) % 8))
+                body.extend(struct.pack(order+"7d", i, float("nan") if i == nan else -i,
+                                        0., 0., 0., 0., 1.))
+            return bytes([0, int(order == "<"), 0, 0]) + body
+
+        topic = "/exploration/trajectory"
+        observer = Observer(2)
+        for endian in (">", "<"):
+            for frame in (b"map", b"floor_01", b"robot/base_link"):
+                raw = cdr(endian, frame=frame)
+                observer.accept(topic, raw, 1.)
+                result = observer.values[topic]
+                self.assertEqual(result["frame"], frame.decode())
+                self.assertEqual(observer.headers[topic][1][-1], 2_000_000_400)
+                self.assertEqual(result["count"], 501)
+                self.assertEqual(result["xy"], [[i, -i] for i in range(0, 501, 6)] + [[500, -500]])
+        self.assertEqual(trajectory_preview(cdr(count=0))[1]["xy"], [])
+        for malformed in (raw[:20], raw[:-1], raw+b"!", b"\0\3"+raw[2:], cdr(bad=1),
+                          cdr(nan=1), cdr(frame=b""), raw[:12]+b"\xff"*4+raw[16:]):
+            observer.accept(topic, malformed, 2.)
+            self.assertNotIn(topic, observer.values)
+            self.assertIn(topic, observer.decode_errors)
+
+    def test_semantic_fps_preserves_source_and_mission(self):
+        t = "/exploration/semantic_detections"
+        o = Observer(2)
+        for at in (1., 1.5):
+            o.accept(t, NS(data='{"mission_id":"m","detections":[],"metrics":{"inference_ms":57.7}}'), at)
+        self.assertEqual(o.vision[t]["fps_source"], "observer")
+        self.assertEqual(o.vision[t]["detection_fps"], 2.)
+        self.assertNotIn("input_fps", o.vision[t])
+        o.accept(t, NS(data='{"mission_id":"next","metrics":{}}'), 2.)
+        self.assertNotIn("detection_fps", o.vision[t])
+        o.accept(t, NS(data='{"mission_id":"next","metrics":{"input_fps":9,"detection_fps":3}}'), 2.1)
+        self.assertEqual(o.vision[t]["detection_fps"], 3)
+        self.assertNotIn("fps_source", o.vision[t])
+
+    def test_survey_progress_is_replaced_on_final_export(self):
+        o = Observer(2)
+        topic = "/exploration/status"
+        o.accept(topic, NS(data='{"state":"VISUAL_SURVEY","visual_stations_completed":35,'
+                                '"visual_stations_queued":0,"visual_stations_skipped":0,'
+                                '"visual_turning":true,"visual_turn_percent":72}'), 1.)
+        status = o.values[topic]
+        self.assertEqual(status["visual_stations_completed"], 35)
+        self.assertEqual(status["visual_stations_queued"], 0)
+        self.assertEqual(status["visual_turn_percent"], 72)
+        self.assertIs(status["visual_turning"], True)
+        o.accept(topic, NS(data='{"state":"SAVING","archive_state":"SAVING"}'), 2.)
+        self.assertEqual(o.values[topic]["archive_state"], "SAVING")
+        self.assertNotIn("visual_turning", o.values[topic])
+        self.assertNotIn("visual_turn_percent", o.values[topic])
+
     def test_intermediate_task_changes_arrive_once(self):
         observer = Observer(2)
         msg = NS(

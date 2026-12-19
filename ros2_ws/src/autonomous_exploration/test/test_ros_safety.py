@@ -86,7 +86,19 @@ class RosSafety(unittest.TestCase):
                    *getattr(self, "extra_node_args", ())]
         if hasattr(self, "launch_command"):
             command = self.launch_command(command)
-        self.proc = subprocess.Popen(command, stdout=self.log, stderr=subprocess.STDOUT)
+        env = os.environ.copy()
+        if self._testMethodName == "test_slow_failed_export":
+            # 只在这个子进程的 ament 索引中模拟慢速、失败的图片导出器。
+            prefix = Path(self.temp.name) / "slow_export"
+            marker = prefix / "share/ament_index/resource_index/packages/autonomous_exploration"
+            marker.parent.mkdir(parents=True)
+            marker.touch()
+            renderer = prefix / "lib/autonomous_exploration/render_trajectory.py"
+            renderer.parent.mkdir(parents=True)
+            renderer.write_text("#!/bin/sh\nsleep 4\nexit 1\n")
+            renderer.chmod(0o755)
+            env["AMENT_PREFIX_PATH"] = str(prefix) + os.pathsep + env["AMENT_PREFIX_PATH"]
+        self.proc = subprocess.Popen(command, stdout=self.log, stderr=subprocess.STDOUT, env=env)
         self.addCleanup(self.shutdown)
 
     def shutdown(self):
@@ -110,7 +122,7 @@ class RosSafety(unittest.TestCase):
     # 由夹具发布时钟、位姿和扫描，可以单独制造断流、时间回拨或异常读数。
     def sensors(self):
         if not self.frozen:
-            self.t = self.sim_offset + time.monotonic() - self.epoch
+            self.t = self.sim_offset + (time.monotonic() - self.epoch) * getattr(self, "sim_rate", 1.)
         stamp = rclpy.time.Time(nanoseconds=int(self.t * 1e9)).to_msg()
         self.clock_pub.publish(Clock(clock=stamp))
         if self.odom_on:
@@ -119,7 +131,7 @@ class RosSafety(unittest.TestCase):
             o.pose.pose.orientation.w = 1.
             self.odom_pub.publish(o)
         self.seq += 1
-        if self.seq % 4 == 0:
+        if self.seq % getattr(self, "scan_period", 4) == 0 and getattr(self, "scan_on", True):
             s = LaserScan()
             s.header.frame_id, s.header.stamp = self.frame, stamp
             s.angle_min, s.angle_increment = -math.pi, 2 * math.pi / 360
@@ -180,6 +192,7 @@ class RosSafety(unittest.TestCase):
         self.wait_for(lambda: self.status.get("input_ready") and self.status.get("state") == "IDLE")
         self.call("start")
         self.state("COMPLETED")
+        self.assertEqual(self.status["archive_state"], "SAVED")
         self.wait_for(lambda: bool(list(Path(self.temp.name).glob("completed-*/metrics.csv"))))
         snapshot = next(Path(self.temp.name).glob("completed-*"))
         summary = yaml.safe_load((snapshot / "summary.yaml").read_text())
@@ -193,6 +206,26 @@ class RosSafety(unittest.TestCase):
         self.assertTrue((snapshot / "trajectory_modes.csv").is_file())
         self.check_image(snapshot)
         self.assertEqual(self.commands[-1], (0., 0.))
+
+    def test_slow_failed_export(self):
+        self.closed_room = True
+        self.wait_for(lambda: self.status.get("input_ready") and self.status.get("state") == "IDLE")
+        self.call("start")
+        self.state("SAVING")
+        self.assertFalse(self.status["input_ready"])
+        self.assertTrue(self.status["stop_requested"])
+        self.assertEqual(self.status["archive_state"], "SAVING")
+        self.assertIn("保存", self.call("start", False).message)
+        self.assertIn("保存", self.call("save", False).message)
+        # 保存未结束时也必须保持心跳，重复收到同一条缓存消息不算更新。
+        for _ in range(2):
+            previous = self.status
+            self.wait_for(lambda: self.status is not previous, timeout=1.9)
+            self.assertEqual(self.status["state"], "SAVING")
+        self.state("COMPLETED")
+        self.assertEqual(self.status["archive_state"], "FAILED")
+        self.assertTrue(self.commands)
+        self.assertTrue(all(v == (0., 0.) for v in self.commands))
 
     def test_interrupt_saves_active_run(self):
         self.wait_for(lambda: self.status.get("input_ready"))

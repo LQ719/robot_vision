@@ -65,7 +65,8 @@ if(BUILD_TESTING)
     COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/test/test_ros_safety.py
       $<TARGET_FILE:exploration_node> ${CMAKE_CURRENT_SOURCE_DIR}/config/exploration.yaml
     GENERATE_RESULT_FOR_RETURN_CODE_ZERO)
-  ament_add_test(test_ros_slam TIMEOUT 150
+  # Includes real launch, graph serialization and two rounds of map-based frontier checks.
+  ament_add_test(test_ros_slam TIMEOUT 210
     COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/test/test_ros_slam.py
       $<TARGET_FILE:exploration_node> ${CMAKE_CURRENT_SOURCE_DIR}/config/exploration.yaml
     GENERATE_RESULT_FOR_RETURN_CODE_ZERO)

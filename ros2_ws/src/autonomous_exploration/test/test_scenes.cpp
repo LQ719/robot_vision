@@ -134,6 +134,8 @@ const std::vector<Scene> scenes{
     {"table_views", {-3.8, -2.9, 3.8, 2.9}, {{-.7, .5}, 0}, {}, 8, 0},
     {"external_rooms", {-3, -2, 3, 2}, {{-1.8, -.9}, 0},
      {{-.08, -2, .08, -.5}, {-.08, .5, .08, 2}}, 3, 0},
+    {"external_survey", {-3, -2, 3, 2}, {{-1.8, -.9}, 0},
+     {{-.08, -2, .08, -.5}, {-.08, .5, .08, 2}}, 3, 0},
     {"rooms", {-3, -2, 3, 2}, {{-1.8, -.9}, 0}, {{-.08, -2, .08, -.5}, {-.08, .5, .08, 2}}, 3, 0},
     {"junction",
      {-3, -2, 3, 2},
@@ -169,9 +171,12 @@ class SceneTest : public testing::TestWithParam<Scene> {};
 TEST_P(SceneTest, SensorOnlyClosedLoop) {
   const Scene scene = GetParam();
   Config cfg;
-  cfg.use_slam = scene.name == "external_rooms";
+  cfg.use_slam = scene.name == "external_rooms" || scene.name == "external_survey";
   cfg.map_cells = scene.name == "bounded" ? 96 : 256;
-  cfg.visual_survey = scene.name == "survey" || scene.name == "table_views";
+  cfg.visual_survey = scene.name == "survey" || scene.name == "table_views" ||
+                      scene.name == "external_survey";
+  if (scene.name == "table_views" || scene.name == "external_survey")
+    cfg.visual_station_radius = 2.15;
   if (scene.name == "bounded")
     cfg.map_max_cells = cfg.map_cells;  // 显式模拟达到地图上限的故障场景。
   cfg.lidar_max_range = scene.range;
@@ -335,6 +340,9 @@ TEST_P(SceneTest, SensorOnlyClosedLoop) {
     EXPECT_GT(stats.visual_distance, .5);
     EXPECT_LE(completed_sweeps + stats.visual_skipped, cfg.visual_station_limit);
     if (scene.name == "table_views") {
+      // 近邻补拍需保留足够的三角测量基线，同时避免旧版的逐扇区绕行。
+      EXPECT_LT(stats.visual_stations, 14);
+      EXPECT_LT(stats.visual_distance, 27.);
       ASSERT_GE(distant_sweeps.size(), 3u);
       EXPECT_TRUE(std::any_of(distant_sweeps.begin(), distant_sweeps.end(), [&](Point p) {
         return distance(p, distant_sweeps.front()) > 2.0;

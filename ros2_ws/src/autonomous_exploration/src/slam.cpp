@@ -48,7 +48,7 @@ void Explorer::invalidateRoute(bool correction) {
   view_arrival_stamp_ = -1;
   if (correction) {
     ++corrections_;
-    if (motion_ != Motion::None && scan_.local) {
+    if (motion_ != Motion::None && scan_.local && !(motion_ == Motion::Visual && visual_turning_)) {
       // 任何目标都不能仅凭坐标跳变跨过到达容差圆。
       double gap = distance(scan_.base.p,target_) - cfg_.goal_position_tolerance;
       if (gap > 0)
@@ -61,9 +61,11 @@ void Explorer::invalidateRoute(bool correction) {
     frontier_after_return_.reset();
     first_visit_.clear();
     visual_surfaces_.clear();
-    visual_turning_ = false;
-    visual_swept_ = 0;
     last_branch_check_ = scan_.base.p;
+    // 原地环视没有平移路线。先撤销速度引导，等待校正后地图与扫描复核站位。
+    // 已实测的局部转角与 map → odom 修正无关，重新进入 reached 会把它清零。
+    if (motion_ == Motion::Visual && visual_turning_)
+      return;
     if (motion_ == Motion::Frontier && active_path_ < 0) {
       motion_ = Motion::None;
       if (state_ == State::Paused || state_ == State::EmergencyStop)
@@ -99,6 +101,7 @@ void Explorer::setSlamMap(std::shared_ptr<Grid> map, const Anchors& vertices) {
     };
     auto point = [&](Point p) { return pose({p,0}).p; };
     if (shift >= cfg_.correction_distance) {
+      visual_ordered_ = false;
       correction_stamp_ = grid_->stamp();
       invalidateRoute(true);
     }

@@ -2,10 +2,13 @@
 """Low-bandwidth ROS 2 observer. No actuator publishers, action clients or service calls."""
 
 import argparse
+import base64
 import collections
 import json
 import math
 import os
+import re
+import struct
 import sys
 import tempfile
 import time
@@ -29,6 +32,7 @@ VISUAL = {"/vision/performance", "/robot_vision/results", "/exploration/semantic
 TYPES = {
     "/scan": "sensor_msgs/msg/LaserScan",
     "/odom": "nav_msgs/msg/Odometry",
+    "/pose": "geometry_msgs/msg/PoseWithCovarianceStamped",
     "/exploration/imu_odom": "nav_msgs/msg/Odometry",
     "/imu": "sensor_msgs/msg/Imu",
     "/clock": "rosgraph_msgs/msg/Clock",
@@ -46,8 +50,83 @@ BUSINESS_TYPES = {
     "/sim/cmd_vel_safe": "geometry_msgs/msg/Twist",
     "/exploration/target": "geometry_msgs/msg/PoseStamped",
     "/exploration/global_path": "nav_msgs/msg/Path",
+    "/exploration/trajectory": "nav_msgs/msg/Path",
+    "/exploration/map": "nav_msgs/msg/OccupancyGrid",
     "/joint_states": "sensor_msgs/msg/JointState",
 }
+
+
+# 每字节高两位是未知、空闲或占据，低六位存连续格数减一。仅作显示，禁止回送规划。
+_CELL_COLORS = bytes(1 if x == 0 else 2 if x == 100 else 0 for x in range(256))
+_RUNS = re.compile(rb"(.)\1{0,63}", re.DOTALL)
+
+
+def grid_preview(msg):
+    info, frame = msg.info, msg.header.frame_id
+    w, h = info.width, info.height
+    p, q = info.origin.position, info.origin.orientation
+    if (not frame or min(w, h) < 1 or w * h != len(msg.data)
+            or not all(map(math.isfinite, (p.x, p.y, info.resolution))) or info.resolution <= 0
+            or not abs(q.x) + abs(q.y) < 1e-4 or not abs(q.z*q.z + q.w*q.w - 1) < .001):
+        raise ValueError("invalid occupancy grid geometry")
+    # 限定单帧内存、运行时间和带宽。大地图仍有轨迹、规划和原始 RViz 接口。
+    if w > 512 or h > 512:
+        return None
+    runs = bytearray()
+    for run in _RUNS.finditer(bytes(msg.data).translate(_CELL_COLORS)):
+        if len(runs) >= 12 * 1024:
+            return None
+        runs.append((run[1][0] << 6) | (run.end() - run.start() - 1))
+    return dict(frame=frame, width=w, height=h, resolution=info.resolution,
+                origin=[p.x, p.y, math.atan2(2*q.w*q.z, 1-2*q.z*q.z)],
+                rle=base64.b64encode(runs).decode("ascii"))
+
+
+def trajectory_preview(raw):
+    """Decode the Humble Fast DDS CDR1 nav_msgs/Path for display only."""
+    # rclpy normally constructs every nested PoseStamped before the callback.
+    # The observer needs at most 97 points, even for an hour-long mission.
+    if len(raw) < 24 or len(raw) > 16 * 1024 * 1024 or raw[:2] not in (b"\0\0", b"\0\1"):
+        raise ValueError("invalid trajectory size or CDR encoding")
+    endian = "<" if raw[1] else ">"
+    header, length, coords = (struct.Struct(endian + fmt) for fmt in ("iII", "I", "dd"))
+    data = memoryview(raw)[4:]  # CDR alignment starts after the encapsulation.
+
+    def read_header(pos):
+        if pos + header.size > len(data):
+            raise ValueError("truncated path header")
+        sec, ns, size = header.unpack_from(data, pos)
+        pos += header.size
+        end = pos + size
+        if not 1 <= size <= 1024 or ns >= 10**9 or end > len(data) or data[end - 1]:
+            raise ValueError("invalid path header")
+        return end, data[pos:end - 1], sec * 10**9 + ns
+
+    pos, name, stamp_ns = read_header(0)
+    frame = bytes(name).decode("utf-8")
+    pos = (pos + 3) & ~3
+    if not frame or "\0" in frame or pos + length.size > len(data):
+        raise ValueError("invalid path frame")
+    count, = length.unpack_from(data, pos)
+    pos += length.size
+    if count > 100_000 or count * 69 > len(data) - pos:
+        raise ValueError("invalid path size")
+    xy = []
+    stride = max(1, math.ceil(count / 96))
+    for i in range(count):
+        pos, child, _ = read_header(pos)
+        pos = (pos + 7) & ~7
+        if pos + 7 * 8 > len(data) or (child and child != name):
+            raise ValueError("invalid path pose or frame")
+        x, y = coords.unpack_from(data, pos)
+        if not math.isfinite(x) or not math.isfinite(y):
+            raise ValueError("invalid path coordinates")
+        if i % stride == 0 or i == count - 1:
+            xy.append([x, y])
+        pos += 7 * 8
+    if pos != len(data):
+        raise ValueError("trailing path data")
+    return stamp_ns, dict(frame=frame, count=count, xy=xy)
 
 
 class Observer:
@@ -270,8 +349,17 @@ class Observer:
                 )
                 if source != self.vision_sources.get(topic):
                     self.vision_sources[topic] = source
+                    times = self.arrivals[topic]
+                    if times:
+                        self.arrivals[topic] = collections.deque([times[-1]], maxlen=32)
                     self.headers.pop(topic, None)
                     self.latencies.pop(topic, None)
+                if topic == "/exploration/semantic_detections" and "detection_fps" not in metrics:
+                    # 老版相机未上报完成率。只估计本地收到的结果频率，并显式记录来源。
+                    times = self.arrivals[topic]
+                    if len(times) > 1 and times[-1] > times[0]:
+                        fields["detection_fps"] = (len(times) - 1) / (times[-1] - times[0])
+                        fields["fps_source"] = "observer"
                 self.header(topic, d.get("stamp_ns"), d.get("frame_id") or d.get("optical_frame"))
                 for key in ("image_topic", "frame_id", "model", "backend", "session", "mission_id"):
                     if isinstance(d.get(key), str):
@@ -306,6 +394,20 @@ class Observer:
                     "active_path_id",
                     "last_scan_pose_x",
                     "last_scan_pose_y",
+                    "last_scan_pose_yaw",
+                    "last_scan_stamp",
+                    "fixed_frame",
+                    "current_motion",
+                    "archive_state",
+                    "visual_stations_completed",
+                    "visual_stations_skipped",
+                    "visual_stations_queued",
+                    "visual_turning",
+                    "visual_turn_percent",
+                    "map_source",
+                    "map_revision",
+                    "slam_corrections",
+                    "transition_epoch",
                     "completed_paths",
                     "elapsed_sim_s",
                     "plans",
@@ -388,21 +490,30 @@ class Observer:
                 positions=list(msg.position[:24]),
                 velocities=list(msg.velocity[:24]),
             )
-        elif topic == "/exploration/global_path":
+        elif topic == "/exploration/map":
+            preview = grid_preview(msg)
+            if preview is None:
+                self.values.pop(topic, None)
+            else:
+                self.values[topic] = preview
+        elif topic == "/exploration/trajectory" and isinstance(msg, bytes):
+            stamp_ns, preview = trajectory_preview(msg)
+            self.header(topic, stamp_ns, preview["frame"])
+            self.values[topic] = preview
+        elif topic in ("/exploration/global_path", "/exploration/trajectory"):
             poses = msg.poses
             stride = max(1, math.ceil(len(poses) / 96))
             selected = list(poses[::stride])
             if poses and (len(poses) - 1) % stride:
                 selected.append(poses[-1])
-            self.values[topic] = dict(
-                frame=msg.header.frame_id,
-                count=len(poses),
-                xy=[
-                    [p.pose.position.x, p.pose.position.y]
-                    for p in selected
-                    if p.header.frame_id in ("", msg.header.frame_id)
-                ],
-            )
+            xy = []
+            for p in selected:
+                x, y = p.pose.position.x, p.pose.position.y
+                if (not msg.header.frame_id or p.header.frame_id not in ("", msg.header.frame_id)
+                        or not math.isfinite(x) or not math.isfinite(y)):
+                    raise ValueError("invalid path frame or coordinates")
+                xy.append([x, y])
+            self.values[topic] = dict(frame=msg.header.frame_id, count=len(poses), xy=xy)
         elif topic == "/exploration/target":
             self.values[topic] = dict(
                 frame=msg.header.frame_id, x=msg.pose.position.x, y=msg.pose.position.y
@@ -414,6 +525,18 @@ class Observer:
             if ns < self.values.get(topic, ns):
                 self.log("clock_rewind", "WARN", str(ns))
             self.values[topic] = ns
+        elif topic == "/pose":
+            # SLAM Toolbox 的成功匹配位姿，不含速度，不能伪装成轮式里程计。
+            p, q = msg.pose.pose.position, msg.pose.pose.orientation
+            stamp = msg.header.stamp
+            cov = msg.pose.covariance
+            if (msg.header.frame_id != "map" or stamp.sec < 0 or not 0 <= stamp.nanosec < 10**9
+                    or not (stamp.sec or stamp.nanosec) or not all(map(math.isfinite, (p.x, p.y, p.z)))
+                    or not abs(q.x) + abs(q.y) < 1e-4 or not abs(q.z*q.z + q.w*q.w - 1) < .001
+                    or len(cov) != 36 or any(not 0 <= cov[i] <= 1 for i in (0, 7, 35))):
+                raise ValueError("invalid SLAM pose, frame, stamp or covariance")
+            self.values[topic] = dict(frame=msg.header.frame_id, x=p.x, y=p.y,
+                                      yaw=math.atan2(2*q.w*q.z, 1-2*q.z*q.z))
         elif topic in ("/odom", "/exploration/imu_odom"):
             p, v = msg.pose.pose.position, msg.twist.twist
             pose = dict(x=p.x, y=p.y, linear=v.linear.x, angular=v.angular.z)
@@ -454,13 +577,13 @@ class Observer:
             age = now - (times[-1] if times else start)
             continuous = (
                 topic in self.camera_topics
-                or topic in SENSORS
+                or topic in SENSORS or topic == "/pose"
                 or (topic in ("/robot_vision/results", "/vision/performance") and bool(times))
             )
             if continuous and age > self.timeout and topic not in self.timed_out:
                 self.log(
                     "sensor_timeout"
-                    if topic in SENSORS or topic in self.camera_topics
+                    if topic in SENSORS or topic == "/pose" or topic in self.camera_topics
                     else "vision_result_timeout",
                     "WARN",
                     topic,
@@ -727,17 +850,21 @@ def main():
                     observer.lost(topic, event)
 
                 msg_type = get_message(message_type)
+                raw_path = (name == "/exploration/trajectory"
+                            and os.getenv("ROS_DISTRO") == "humble"
+                            and os.getenv("RMW_IMPLEMENTATION") == "rmw_fastrtps_cpp")
                 try:
                     subs[name] = node.create_subscription(
                         msg_type,
                         name,
                         receive,
                         qos,
+                        raw=raw_path,
                         event_callbacks=SubscriptionEventCallbacks(message_lost=lost),
                     )
                     observer.dds_lost[name] = 0
                 except UnsupportedEventTypeError:
-                    subs[name] = node.create_subscription(msg_type, name, receive, qos)
+                    subs[name] = node.create_subscription(msg_type, name, receive, qos, raw=raw_path)
                 observer.watched[name] = time.monotonic()
         for name in previous.keys() - topics.keys():
             observer.log("endpoints_changed", "INFO", name + " removed")
@@ -811,6 +938,10 @@ def main():
                 next_write = now + policy.interval / 1000
     except (KeyboardInterrupt, ExternalShutdownException):
         pass
+    except RuntimeError:
+        # Humble 退出时可能在 take_message 与 context 关闭之间抛出 RuntimeError。
+        if rclpy.ok():
+            raise
     finally:
         executor.shutdown()
         try:

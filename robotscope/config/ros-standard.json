@@ -2,6 +2,9 @@
   "graph_seconds": 10, "snapshot_ms": 1000, "selected_graph": false,
   "deny": [],
   "topics": {
+    "/exploration/map": {"essential": false, "depth": 1, "reliability": "best_effort"},
+    "/pose": {"essential": true, "depth": 1, "reliability": "best_effort"},
+    "/exploration/trajectory": {"essential": true, "depth": 1, "reliability": "best_effort"},
     "/vision/status": {"essential": true},
     "/vision/performance": {"essential": true},
     "/exploration/semantic_detections": {"essential": true, "depth": 2},

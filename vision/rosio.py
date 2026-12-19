@@ -85,12 +85,15 @@ class Latest:
         self.dropped = 0
         self.arrivals = deque(maxlen=32)
 
-    def put(self, item):
+    def put(self, item, *, reset_arrivals=False):
         with self.cv:
             if self.closed:
                 return
             self.dropped += int(self.item is not None)
-            self.arrivals.append(time.monotonic())
+            if reset_arrivals:
+                self.arrivals.clear()  # 任务切换通知不计入相机输入。
+            else:
+                self.arrivals.append(time.monotonic())
             self.item = item
             self.cv.notify()
 

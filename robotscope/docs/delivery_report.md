@@ -294,13 +294,13 @@ export ROBOTSCOPE_BIN="$PWD/robotscope/build-edge"
 export ROS_DOMAIN_ID=20 ROS_LOCALHOST_ONLY=0 RMW_IMPLEMENTATION=rmw_fastrtps_cpp
 export ROBOTSCOPE_TRACE="rs-$(id -u)-exploration-$ROS_DOMAIN_ID"
 robotscope/scripts/run check --port 19411
-robotscope/scripts/run start remote --profile lite --ros --port 19411 --device rk3576
+robotscope/scripts/run start remote --profile lite --ros --npu --port 19411 --device rk3576
 sleep 3
 robotscope/scripts/run status remote
 cat /proc/sys/kernel/random/boot_id
 ```
 
-检查 state、level、heartbeats、samples_sent 和 trace_bound。state 正常时为 RUNNING，trace_bound 应为 true。只测系统时可移除 --ros。用已有 NPU 分核只读授权时可追加 --npu。没有授权时保留未知。若首次回显失败，先检查 P1、P2 与板端 `ss -ltnp | grep 19411`。
+检查 state、level、heartbeats、samples_sent 和 trace_bound。state 正常时为 RUNNING，trace_bound 应为 true。只测系统时可移除 --ros。示例中的 --npu 需要已有 NPU 分核只读授权。没有授权时省略该选项，负载保留未知。若首次回显失败，先检查 P1、P2 与板端 `ss -ltnp | grep 19411`。
 
 ## 第 7 步　原业务终端 P3、B2，按需启动原仿真和探索
 
@@ -354,7 +354,7 @@ PC 浏览器打开 [http://127.0.0.1:9410/#latency](http://127.0.0.1:9410/#laten
 ```bash
 cd ~/robot_vision
 robotscope/scripts/run stop remote
-robotscope/scripts/run start remote --profile standard --device rk3576 --ros --port 19411
+robotscope/scripts/run start remote --profile standard --device rk3576 --ros --npu --port 19411
 robotscope/scripts/run status remote
 ```
 
@@ -364,7 +364,7 @@ robotscope/scripts/run status remote
 cd ~/robot_vision
 robotscope/scripts/run stop remote
 robotscope/scripts/run diagnostic --ros --port 19411 --device rk3576 --seconds 30
-robotscope/scripts/run start remote --profile lite --device rk3576 --ros --port 19411
+robotscope/scripts/run start remote --profile lite --device rk3576 --ros --npu --port 19411
 ```
 
 PC P4 预览原始相机，在该终端保持运行。确认 ros2 topic list 能显示 /camera/image_raw。切换实例后重新启动预览。网页视觉页选择原图，关闭时在 P4 按 Ctrl+C。

@@ -1,6 +1,8 @@
 #include "autonomous_exploration/ros_node.hpp"
 #include <tf2_geometry_msgs/tf2_geometry_msgs.hpp>
 #include <tf2/utils.h>
+#include <iomanip>
+#include <sstream>
 
 namespace ae {
 namespace {
@@ -13,6 +15,8 @@ bool planar(const geometry_msgs::msg::Pose& pose) {
 }  // namespace
 
 void ExplorationNode::subscribeSlam() {
+  if (semantic_pub_)
+    anchors_pub_ = create_publisher<std_msgs::msg::String>("/exploration/slam_anchors", 1);
   mapping_group_ = create_callback_group(rclcpp::CallbackGroupType::MutuallyExclusive);
   rclcpp::SubscriptionOptions options;
   options.callback_group = mapping_group_;
@@ -77,12 +81,32 @@ void ExplorationNode::onGraph(visualization_msgs::msg::MarkerArray::ConstSharedP
   const auto& time = msg->markers.front().header.stamp;
   if (time.sec < 0 || time.nanosec >= 1000000000u) return;
   const double stamp = rclcpp::Time(time).seconds();
-  std::lock_guard<std::mutex> lock(sensor_mutex_);
-  if (stamp <= 0 || stamp < graph_stamp_) return;
-  pending_anchors_ = std::move(anchors);
-  graph_stamp_ = stamp;
-  anchors_wall_ = Steady::now();
+  {
+    std::lock_guard<std::mutex> lock(sensor_mutex_);
+    if (stamp <= 0 || stamp < graph_stamp_) return;
+    pending_anchors_ = anchors;
+    graph_stamp_ = stamp;
+    anchors_wall_ = Steady::now();
+  }
   wake_.notify_one();
+  // 两个 Python 节点仅需要顶点。避免各自反序列化不断增长的整张 RViz MarkerArray。
+  // 在地图回调组里执行，既不持传感器锁，也不借用控制线程。
+  if (anchors_pub_ && anchors_pub_->get_subscription_count()) {
+    std::ostringstream data;
+    data.imbue(std::locale::classic());
+    data << R"({"frame":"map","stamp_ns":)" << rclcpp::Time(time).nanoseconds()
+         << R"(,"vertices":[)" << std::setprecision(17);
+    bool first = true;
+    for (const auto& [id, p] : *anchors) {
+      if (!first) data << ',';
+      data << '[' << id << ',' << p.x << ',' << p.y << ']';
+      first = false;
+    }
+    data << "]}";
+    std_msgs::msg::String summary;
+    summary.data = data.str();
+    anchors_pub_->publish(summary);
+  }
 }
 
 void ExplorationNode::onSlamPose(geometry_msgs::msg::PoseWithCovarianceStamped::ConstSharedPtr msg) {

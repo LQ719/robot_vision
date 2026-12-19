@@ -1,5 +1,6 @@
 """Tie each exposure to nearby Karto vertices. Never use a current map/odom TF for past images."""
 import csv
+import json
 import math
 
 import numpy as np
@@ -9,6 +10,25 @@ def vertices(message):
     return {m.id: (m.pose.position.x, m.pose.position.y) for m in message.markers
             if m.ns == "slam_toolbox" and m.action == m.ADD and m.header.frame_id == "map"
             and math.isfinite(m.pose.position.x) and math.isfinite(m.pose.position.y)}
+
+
+def decode_anchors(data):
+    """Validate the compact C++ projection of one complete map-frame vertex set."""
+    try:
+        packet = json.loads(data)
+        stamp = packet["stamp_ns"]
+        if packet["frame"] != "map" or type(stamp) is not int or stamp <= 0:
+            return None
+        result = {}
+        for key, x, y in packet["vertices"]:
+            if (type(key) is not int or not 0 <= key <= 10000000 or key in result
+                    or type(x) not in (int, float) or type(y) not in (int, float)
+                    or not math.isfinite(x) or not math.isfinite(y)):
+                return None
+            result[key] = (x, y)
+        return (stamp, result) if result else None
+    except (KeyError, TypeError, ValueError, OverflowError):
+        return None
 
 
 def read_vertices(path):
