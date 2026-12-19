@@ -89,16 +89,25 @@ cd ~/robot_vision/ros2_ws
 
 source ../robotscope/build-v31/trace-env.bash
 
-ros2 launch autonomous_exploration exploration.launch.py
+source /tmp/ae-work/env
+
+source /tmp/ae-final/install/local_setup.bash
+
+export ROS_DOMAIN_ID=20
+export ROS_LOCALHOST_ONLY=0
+export RMW_IMPLEMENTATION=rmw_fastrtps_cpp
+export VISION_PYTHON="$HOME/robot_vision/.venv/bin/python"
+unset ROS_LOG_DIR
+
+ros2 launch autonomous_exploration exploration.launch.py localization:=slam
 ```
 终端 2 让小车开始按算法行动。
 ```bash
 source /opt/ros/humble/setup.bash
 
 export ROS_DOMAIN_ID=20
-
-ros2 service call /exploration/start \
-  std_srvs/srv/Trigger '{}'
+export ROS_LOCALHOST_ONLY=0
+export RMW_IMPLEMENTATION=rmw_fastrtps_cpp
 ```
 
 最后更新图像，wsl终端
