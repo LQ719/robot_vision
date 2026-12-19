@@ -89,6 +89,10 @@ cd ~/robot_vision/ros2_ws
 
 source ../robotscope/build-v31/trace-env.bash
 
+export ROS_DOMAIN_ID=20 ROS_LOCALHOST_ONLY=0 RMW_IMPLEMENTATION=rmw_fastrtps_cpp
+export VISION_PYTHON="$HOME/robot_vision/.venv/bin/python"
+unset ROS_LOG_DIR
+
 ros2 launch autonomous_exploration exploration.launch.py localization:=slam
 ```
 终端 2 先检查状态。确认 `map_source: slam_toolbox`、`fixed_frame: map`、`state: IDLE`、`input_ready: true`，仿真在运行且控制链安全后，再单独执行启动服务。
@@ -105,6 +109,8 @@ ros2 service call /exploration/start \
 ```
 
 在 [RobotScope 自主探索](http://127.0.0.1:9410/#exploration) 选择“自动跟随最新任务”。物体位置和实走轨迹可分别下载。已启用同步时无需再次操作。见 [SLAM 安装与恢复](ros2_ws/src/autonomous_exploration/docs/slam.md) 和 [归档复核](ros2_ws/src/autonomous_exploration/docs/room-semantics.md)。
+
+Git 中的运行记录可用于查看地图、轨迹和语义结果。恢复 SLAM 任务还需要板端原始快照中的 `slam.data` 和 `slam.posegraph`，这两个大文件只保存在本地。迁移任务时请单独复制完整快照。
 
 首次配置归档同步时，在 WSL 终端执行以下命令。
 ```bash
