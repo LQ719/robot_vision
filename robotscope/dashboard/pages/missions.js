@@ -36,6 +36,8 @@ export function saveJson(name, doc) {
   a.click();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
+const ended = (nav) => ["COMPLETED", "INCOMPLETE", "ERROR"].includes(nav.state);
+
 export function liveSpace(c) {
   const ros = c.data.ros || {},
     v = ros.values || {};
@@ -60,7 +62,12 @@ export function liveSpace(c) {
       (!expected || p.frame === expected) &&
       (k !== "/pose" || (p.frame === "map" && nav.map_source !== "ray_integration"));
   });
-  const pose = t ? v[t] : null,
+  // 已停车的任务可展示与轨迹一起保存的末帧。它不是当前定位，不能冒充实时里程计。
+  const finalPose = !t && ended(nav) && nav.stopped_verified === true &&
+    nav.archive_state === "SAVED" && nav.fixed_frame && grid?.frame === nav.fixed_frame &&
+    history?.frame === nav.fixed_frame && valid(nav.last_scan_pose_x) && valid(nav.last_scan_pose_y);
+  const pose = t ? v[t] : finalPose ? { x: nav.last_scan_pose_x, y: nav.last_scan_pose_y,
+    yaw: nav.last_scan_pose_yaw, frame: nav.fixed_frame } : null,
     frame = expected || pose?.frame;
   const track = [];
   // 采用同一版探索轨迹，保留闭环后重投影的历史点，不能拼接各版地图。
@@ -94,6 +101,7 @@ export function liveSpace(c) {
     id: "telemetry/" + S.session + "/" + S.instance + "/" + frame + "/" + nav.transition_epoch,
     frame,
     pose,
+    finalPose: Boolean(finalPose),
     map: frame && grid?.frame === frame ? grid : null,
     trajectory: track,
     path:
@@ -106,7 +114,7 @@ export function liveSpace(c) {
         : null,
     scan: frame && ros.scan?.frame === frame ? ros.scan.points : [],
     label: c.last
-      ? (!current && history ? "上次轨迹 " : "接收 ") + clock(c.last.received_ms)
+      ? (finalPose ? "归档末帧 · 接收 " : !current && history ? "上次轨迹 " : "接收 ") + clock(c.last.received_ms)
       : "等待位姿",
     nav,
     previousTask: previous?.state,
@@ -137,6 +145,10 @@ export function taskProgress(nav, previous = false) {
   const archive = new Map([["SAVING", "正在保存，请等待导出结束"],
     ["SAVED", "已保存"], ["FAILED", "保存失败，请检查节点日志"]]).get(nav.archive_state);
   if (archive) rows.push([prefix + "任务归档", archive]);
+  if (ended(nav) && valid(nav.home_error_m) && nav.home_error_m >= 0)
+    rows.push([prefix + "返航位置误差", fmt(nav.home_error_m * 100, 2) + " cm"]);
+  if (ended(nav) && count(nav.plans) && count(nav.planning_failures))
+    rows.push([prefix + "路径规划", "共 " + nav.plans + " 次 · 失败 " + nav.planning_failures + " 次"]);
   return rows;
 }
 
@@ -179,6 +191,9 @@ export function overviewBusiness(root, actions) {
       const d = liveSpace(c),
         v = vision(c);
       const idle = d.nav.state === "IDLE";
+      const finished = ended(d.nav);
+      const noVision = finished && !v.topic;
+      const result = {COMPLETED: "已完成", INCOMPLETE: "未完成", ERROR: "异常结束"}[d.nav.state];
       const hasSpace = Boolean(d.pose || d.map || d.trajectory.length || d.path?.length || d.scan?.length);
       p.querySelector(".mapbox").hidden = !hasSpace;
       p.hidden = !hasSpace;
@@ -198,18 +213,20 @@ export function overviewBusiness(root, actions) {
             : "此设备没有可用的定位快照。接入里程计观察器后可在这里查看实际轨迹。",
         );
       vals([
-        ["当前任务", d.nav.state || (d.previousTask
+        ["当前任务", finished ? result + " · " + d.nav.state : d.nav.state || (d.previousTask
           ? "状态已过期，等待更新" : "缺少当前任务状态")],
         ...(d.previousTask ? [["上次任务状态", d.previousTask + " · 接收 " +
           clock(c.last.received_ms)]] : []),
         ...(d.previousTask ? d.previousProgress : taskProgress(d.nav)),
         ...reportInterval(c.last?.data?.agent),
-        ["运动阶段", idle ? "待命" : d.nav.current_motion || d.nav.reason || d.nav.state],
+        ["运动阶段", idle ? "待命" : finished && d.nav.current_motion === "NONE"
+          ? (d.nav.stopped_verified === true ? "已停车" : "等待停车确认")
+          : d.nav.current_motion || d.nav.reason || d.nav.state],
         ["定位坐标系", d.nav.map_source === "slam_toolbox" && d.frame === "map"
           ? "SLAM Toolbox · map" : d.frame || "等待有效定位"],
         ["停车或等待原因", d.nav.reason || d.nav.input_reason || "—"],
         [
-          "当前位置",
+          d.finalPose ? "归档末帧位置" : "当前位置",
           d.pose
             ? fmt(d.pose.x, 2) + ", " + fmt(d.pose.y, 2) + " m"
             : "缺少同帧位姿",
@@ -218,7 +235,7 @@ export function overviewBusiness(root, actions) {
           "探索距离",
           valid(d.nav.distance_m) ? fmt(d.nav.distance_m, 2) + " m" : null,
         ],
-        [
+        ...(noVision ? [["视觉采集", "任务已结束，暂无实时视觉数据"]] : [[
           v.fps_source === "observer" ? "视觉输入 / 结果接收" : "视觉输入 / 输出",
           idle && !v.topic ? "等待任务启动"
             : fmt(v.input_fps) + " / " + fmt(v.detection_fps) + " FPS",
@@ -229,7 +246,7 @@ export function overviewBusiness(root, actions) {
             " / " +
             fmt(v.local_arrival_to_result_ms) +
             " ms",
-        ],
+        ]]),
       ]);
     },
     dispose: () => m.dispose(),

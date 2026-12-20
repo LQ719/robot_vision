@@ -52,6 +52,12 @@ void ExplorationNode::beginSemanticSession(bool recovered) {
   final_export_ = {};
   export_launch_failed_ = false;
   if (decision_tap_) decision_tap_->begin();
+  if (manager_->stationaryReview()) {
+    // 原地复核沿用任务采集记录，不为几秒的停车检查创建空相机会话。
+    semantic_id_.clear();
+    semantic_start_ns_ = semantic_end_ns_ = 0;
+    return;
+  }
   if (!semantic_pub_)
     return;
   semantic_start_ns_ = get_clock()->now().nanoseconds();
@@ -318,7 +324,7 @@ void ExplorationNode::controlTick() {
   // 控制周期不等待规划锁，拿不到一致的地图时先发零速。
   std::unique_lock<std::mutex> manager_lock(manager_mutex_, std::try_to_lock);
   cycle.add("lock_busy",!manager_lock);
-  if (!manager_lock || !manager_ || !manager_->grid()) {
+  if (!manager_lock || !manager_ || manager_->stationaryReview() || !manager_->grid()) {
     publishZero();
     return;
   }
@@ -497,7 +503,7 @@ void ExplorationNode::work() {
         last_tick = wall;
         {
           std::lock_guard<std::mutex> sensor_lock(sensor_mutex_);
-          guidance_ = manager_->guidance();
+          guidance_ = manager_->stationaryReview() ? Guidance{} : manager_->guidance();
           guidance_wall_ = Steady::now();
         }
       }
@@ -621,7 +627,7 @@ void ExplorationNode::start(const std::shared_ptr<Trigger::Request>,
   claimed_ = true;
   inhibited_ = false;
   response->success = true;
-  response->message = "探索启动";
+  response->message = manager_->stationaryReview() ? "已开始原地复核，保持停车" : "探索启动";
   staged_recovery_ = false;
   beginSemanticSession(recovered);
 }
@@ -734,7 +740,9 @@ void ExplorationNode::recover(const std::shared_ptr<Trigger::Request>,
     staged_recovery_ = true;
     inhibited_ = true;
     response->success = true;
-    response->message = "现场和 DFS 栈复核通过，仍停车，调用 /exploration/start 后重规划";
+    response->message = manager_->stationaryReview()
+        ? "已验证返航现场，调用 /exploration/start 后只在原地复核地图"
+        : "现场和 DFS 栈复核通过，仍停车，调用 /exploration/start 后重规划";
   } catch (const std::exception& e) {
     response->message = e.what();
   }
@@ -831,7 +839,35 @@ std::filesystem::path ExplorationNode::saveSnapshot(const Explorer& explorer,
     summary["fixed_frame"] = fixed_frame_;
     summary["base_frame"] = base_frame_;
     summary["odom_frame"] = odom_frame_;
-    if (!session.empty()) {
+    if (explorer.stationaryReview()) {
+      // 复制已归档的原始观测，重投影只读副本，不修改相机会话和上次报告。
+      const auto source = std::filesystem::path(loaded_snapshot_);
+      const auto prior = YAML::LoadFile((source / "summary.yaml").string());
+      if (prior["semantic_session_id"]) {
+        for (const auto* name : {"semantic_session_id", "semantic_start_ns",
+                                "semantic_recovered_segment", "semantic_cutoff_ns"})
+          summary[name] = prior[name];
+        auto copy = [&](const auto& file) {
+          if (std::filesystem::is_regular_file(std::filesystem::symlink_status(source / file)))
+            std::filesystem::copy_file(source / file, staging / file);
+        };
+        for (const auto* file : {"detections.jsonl", "semantic-capture.json", "first-lidar-scan.json"})
+          copy(file);
+        if (std::filesystem::is_directory(std::filesystem::symlink_status(source / "objects"))) {
+          std::filesystem::create_directory(staging / "objects");
+          for (const auto& image : std::filesystem::directory_iterator(source / "objects"))
+            if (image.path().extension() == ".jpg")
+              copy(std::filesystem::path("objects") / image.path().filename());
+        }
+        std::ofstream review(staging / "review.json");
+        review.exceptions(std::ios::failbit | std::ios::badbit);
+        YAML::Emitter marker;
+        marker << YAML::Flow << YAML::DoubleQuoted << YAML::BeginMap << YAML::Key << "review_of"
+               << YAML::Value << summary["stationary_review_of"].as<std::string>() << YAML::EndMap;
+        review << marker.c_str() << '\n';
+        review.close();
+      }
+    } else if (!session.empty()) {
       summary["semantic_session_id"] = session;
       summary["semantic_start_ns"] = started;
       summary["semantic_recovered_segment"] = recovered;

@@ -93,6 +93,16 @@ void Explorer::setSlamMap(std::shared_ptr<Grid> map, const Anchors& vertices) {
       throw std::invalid_argument("SLAM 历史顶点丢失，拒绝跨图使用 DFS 栈");
     shift = std::max(shift, distance(p, vertices.at(id)));
   }
+  // 地图缩小或旧自由空间变成未知时，前沿的消失并不代表其已经被验证。
+  if (stationaryReview() && !terminal(state_)) {
+    for (int i = 0; i < grid_->count(); ++i) {
+      const auto cell = grid_->cell(i);
+      if (grid_->at(cell) == Space::Free && map->at(map->cell(grid_->point(cell))) == Space::Unknown) {
+        finish(State::Incomplete, "原地复核时完整地图覆盖范围缩小，保持停车");
+        return;
+      }
+    }
+  }
   grid_ = std::move(map);
   fronts_.clear();
   if (shift > 1e-5 && home_pose_ && !terminal(state_)) {

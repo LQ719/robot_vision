@@ -1,0 +1,131 @@
+{
+  "segments": [
+    {
+      "id": "1797752870344161229-88581",
+      "directory": "/home/cat/robot_vision/ros2_ws/exploration_runs/.semantic-sessions/1797752870344161229-88581",
+      "frame": "map",
+      "start_ns": 5595012112000,
+      "active": true,
+      "segment": "13edad510592",
+      "model": {
+        "profile": "indoor",
+        "backend": "npu",
+        "classes": [
+          "table",
+          "chair",
+          "cardboard_box",
+          "cabinet",
+          "bottle"
+        ],
+        "confidence_threshold": 0.35,
+        "min_confidence_by_class": {
+          "chair": 0.75,
+          "table": 0.7,
+          "cabinet": 0.6
+        },
+        "detail_classes": [
+          "bottle"
+        ],
+        "name": "Gazebo indoor YOLOv8n INT8",
+        "sha256": "52eb55bf79371f390b352bf893d9000e8f3cad85f9f0edbc6c04fb948cf94821",
+        "runtime": "==============================================\nRKNN VERSION:\n  API: 2.1.0 (967d001cc8@2024-08-07T19:28:19)\n  DRV: 0.9.8\n=============================================="
+      },
+      "error": null
+    }
+  ],
+  "errors": {},
+  "identities": {
+    "next": 7,
+    "stamp": 6089500990000,
+    "entries": {
+      "OBJ-0001": {
+        "class": "table",
+        "xy": [
+          4.72,
+          -3.66
+        ],
+        "tracks": [
+          "13edad510592/37",
+          "13edad510592/12",
+          "13edad510592/1",
+          "13edad510592/87",
+          "13edad510592/58",
+          "13edad510592/17",
+          "13edad510592/34"
+        ]
+      },
+      "OBJ-0002": {
+        "class": "chair",
+        "xy": [
+          3.32,
+          -3.77
+        ],
+        "tracks": [
+          "13edad510592/38",
+          "13edad510592/36",
+          "13edad510592/83",
+          "13edad510592/52",
+          "13edad510592/2",
+          "13edad510592/14",
+          "13edad510592/11",
+          "13edad510592/27",
+          "13edad510592/33",
+          "13edad510592/59"
+        ]
+      },
+      "OBJ-0003": {
+        "class": "cardboard_box",
+        "xy": [
+          0.31,
+          -3.08
+        ],
+        "tracks": [
+          "13edad510592/10",
+          "13edad510592/49",
+          "13edad510592/60",
+          "13edad510592/61",
+          "13edad510592/24",
+          "13edad510592/32"
+        ]
+      },
+      "OBJ-0004": {
+        "class": "table",
+        "xy": [
+          1.01,
+          3.62
+        ],
+        "tracks": [
+          "13edad510592/62",
+          "13edad510592/68",
+          "13edad510592/65"
+        ]
+      },
+      "OBJ-0005": {
+        "class": "chair",
+        "xy": [
+          1.01,
+          2.77
+        ],
+        "tracks": [
+          "13edad510592/63"
+        ]
+      },
+      "OBJ-0006": {
+        "class": "bottle",
+        "xy": [
+          6.19,
+          -0.79
+        ],
+        "tracks": [
+          "13edad510592/6",
+          "13edad510592/89",
+          "13edad510592/93",
+          "13edad510592/7",
+          "13edad510592/90",
+          "13edad510592/91"
+        ]
+      }
+    }
+  },
+  "laser_height_m": 0.23799999999999996
+}

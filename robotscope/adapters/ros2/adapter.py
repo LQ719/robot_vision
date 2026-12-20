@@ -4,6 +4,7 @@
 import argparse
 import base64
 import collections
+import heapq
 import json
 import math
 import os
@@ -82,10 +83,58 @@ def grid_preview(msg):
                 rle=base64.b64encode(runs).decode("ascii"))
 
 
-def trajectory_preview(raw):
+# Keep the wire limit unchanged. Bound the geometry pass separately from CDR validation.
+_PREVIEW_SEGMENTS = 96
+_CANDIDATES = 16 * _PREVIEW_SEGMENTS
+
+
+def path_points(xy):
+    """Split the segment with the largest deviation first, preserving turns and reversals."""
+    if len(xy) <= _PREVIEW_SEGMENTS + 1:
+        return xy
+    pending = []
+
+    def split(a, b):
+        x, y = xy[a]
+        dx, dy = xy[b][0]-x, xy[b][1]-y
+        span = dx*dx + dy*dy
+        # Sub-millimetre deviations are immaterial to the display. Measure to
+        # the finite segment so travelling out and back on one line is retained.
+        largest = 1e-6
+        pivot = None
+        for i in range(a+1, b):
+            u, v = xy[i][0]-x, xy[i][1]-y
+            dot = u*dx + v*dy
+            if dot >= span:
+                u, v = u-dx, v-dy
+            elif dot > 0:
+                scale = dot/span
+                u, v = u-scale*dx, v-scale*dy
+            error = u*u + v*v
+            if error > largest:
+                largest, pivot = error, i
+        if pivot is not None:
+            heapq.heappush(pending, (-largest, pivot, a, b))
+
+    last = len(xy)-1
+    split(0, last)
+    if not pending:
+        # Keep the existing regular spacing for straight segments.
+        stride = math.ceil(len(xy) / _PREVIEW_SEGMENTS)
+        return xy[::stride] + ([xy[-1]] if last % stride else [])
+    keep = [0, last]
+    while pending and len(keep) <= _PREVIEW_SEGMENTS:
+        _, i, a, b = heapq.heappop(pending)
+        keep.append(i)
+        split(a, i)
+        split(i, b)
+    return [xy[i] for i in sorted(keep)]
+
+
+def trajectory_preview(raw, cache=None):
     """Decode the Humble Fast DDS CDR1 nav_msgs/Path for display only."""
     # rclpy normally constructs every nested PoseStamped before the callback.
-    # The observer needs at most 97 points, even for an hour-long mission.
+    # Retain a bounded set of candidates while validating every pose.
     if len(raw) < 24 or len(raw) > 16 * 1024 * 1024 or raw[:2] not in (b"\0\0", b"\0\1"):
         raise ValueError("invalid trajectory size or CDR encoding")
     endian = "<" if raw[1] else ">"
@@ -112,7 +161,7 @@ def trajectory_preview(raw):
     if count > 100_000 or count * 69 > len(data) - pos:
         raise ValueError("invalid path size")
     xy = []
-    stride = max(1, math.ceil(count / 96))
+    stride = max(1, math.ceil(count / _CANDIDATES))
     for i in range(count):
         pos, child, _ = read_header(pos)
         pos = (pos + 7) & ~7
@@ -126,7 +175,15 @@ def trajectory_preview(raw):
         pos += 7 * 8
     if pos != len(data):
         raise ValueError("trailing path data")
-    return stamp_ns, dict(frame=frame, count=count, xy=xy)
+    # A parked controller republishes the same path with fresh headers. Reuse
+    # only the geometry, after verifying every header and coordinate above.
+    if cache and xy == cache[0]:
+        points = cache[1]
+    else:
+        points = path_points(xy)
+        if cache is not None:
+            cache[:] = [xy, points]
+    return stamp_ns, dict(frame=frame, count=count, xy=points)
 
 
 class Observer:
@@ -150,6 +207,7 @@ class Observer:
         self.scan = None
         self.timed_out = set()
         self.values = {}
+        self.trajectory_cache = []
         self.vision = {}
         self.vision_sources = {}
         self.latencies = collections.defaultdict(lambda: collections.deque(maxlen=120))
@@ -497,12 +555,12 @@ class Observer:
             else:
                 self.values[topic] = preview
         elif topic == "/exploration/trajectory" and isinstance(msg, bytes):
-            stamp_ns, preview = trajectory_preview(msg)
+            stamp_ns, preview = trajectory_preview(msg, self.trajectory_cache)
             self.header(topic, stamp_ns, preview["frame"])
             self.values[topic] = preview
         elif topic in ("/exploration/global_path", "/exploration/trajectory"):
             poses = msg.poses
-            stride = max(1, math.ceil(len(poses) / 96))
+            stride = max(1, math.ceil(len(poses) / _CANDIDATES))
             selected = list(poses[::stride])
             if poses and (len(poses) - 1) % stride:
                 selected.append(poses[-1])
@@ -513,7 +571,7 @@ class Observer:
                         or not math.isfinite(x) or not math.isfinite(y)):
                     raise ValueError("invalid path frame or coordinates")
                 xy.append([x, y])
-            self.values[topic] = dict(frame=msg.header.frame_id, count=len(poses), xy=xy)
+            self.values[topic] = dict(frame=msg.header.frame_id, count=len(poses), xy=path_points(xy))
         elif topic == "/exploration/target":
             self.values[topic] = dict(
                 frame=msg.header.frame_id, x=msg.pose.position.x, y=msg.pose.position.y

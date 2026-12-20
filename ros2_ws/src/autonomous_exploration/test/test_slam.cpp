@@ -467,6 +467,92 @@ TEST(SlamMission, RechecksYawWhenTheFinalMapChangesAfterDocking) {
   EXPECT_EQ(e.state(),State::Completed) << e.reason();
 }
 
+TEST(SlamMission, DockedReviewNeedsFreshCompleteMapsAndNeverMoves) {
+  Config cfg;
+  cfg.use_slam = true;
+  cfg.observation_range = .04;
+  cfg.frontier_confirmations = 3;
+  Cells wall(6400,0);
+  std::fill_n(wall.begin(),100,-1);
+  std::fill_n(wall.begin()+100,200,100);
+  std::fill_n(wall.begin()+130,5,0);
+  auto roomy = wall;
+  for (int y=1; y<=7; ++y)
+    for (int x=76; x<=91; ++x)
+      roomy[100*y+x]=(x==76 || x==91 || y==7) ? 100 : -1;
+  auto map = [](const Cells& data, unsigned rev) {
+    return makeMap(data,100,64,{{-2.5,-1.6},0},rev);
+  };
+  Explorer e(cfg,body);
+  Anchors graph{{0,{0,0}}};
+  std::string why;
+  bool docked = false;
+  for (unsigned k=1; k<75 && !terminal(e.state()); ++k) {
+    if (e.previousState()==State::ReturningHome && e.state()==State::CheckingFrontier)
+      docked = true;
+    const double t = k+1.1;
+    e.setSlamMap(map(docked ? roomy : Cells(6400),k),graph);
+    e.ingest(observation(t,{0,0},0,0));
+    if (k==1) { ASSERT_TRUE(e.start(t,why)) << why; }
+    e.tick(t);
+  }
+  ASSERT_TRUE(docked);
+  ASSERT_EQ(e.state(),State::Incomplete) << e.reason();
+  const auto dir=std::filesystem::temp_directory_path()/("review-home-"+std::to_string(getpid()));
+  e.save(dir);
+  const auto file=dir/"summary.yaml";
+  auto meta=YAML::LoadFile(file.string());
+  meta["fixed_frame"]="map";
+  meta["base_frame"]="base_link";
+  meta["odom_frame"]="odom";
+  std::ofstream(file) << meta;
+  auto load=[&] {
+    auto current=observation(101.1,{0,0},0,0);
+    auto mission=Explorer::recover(cfg,body,dir,current,current.stamp,map(roomy,100),graph);
+    EXPECT_TRUE(mission->stationaryReview());
+    EXPECT_TRUE(mission->pause(why));
+    EXPECT_TRUE(mission->resume(why));
+    return mission;
+  };
+  auto check=[&](Explorer& mission,const Cells& data,unsigned rev) {
+    mission.setSlamMap(map(data,rev),graph);
+    mission.ingest(observation(rev+1.1,{0,0},0,0));
+    mission.tick(rev+1.1);
+    EXPECT_FALSE(mission.guidance().active);
+    EXPECT_STREQ(mission.currentMotion(),"NONE");
+  };
+  auto verified=load();
+  check(*verified,wall,101);
+  for (int i=0; i<5; ++i) verified->tick(102.1);
+  check(*verified,wall,102);
+  ASSERT_EQ(verified->state(),State::CheckingFrontier);
+  check(*verified,wall,103);
+  EXPECT_EQ(verified->state(),State::Completed) << verified->reason();
+  EXPECT_EQ(verified->statistics().plans,e.statistics().plans);
+  auto unresolved=load();
+  check(*unresolved,roomy,101);
+  EXPECT_EQ(unresolved->state(),State::Incomplete);
+  auto window=wall;
+  window[232]=0;
+  auto visible=load();
+  check(*visible,window,101);
+  EXPECT_EQ(visible->state(),State::Incomplete);
+  auto cropped=load();
+  auto lost=wall;
+  lost[132]=-1;
+  check(*cropped,lost,101);
+  EXPECT_EQ(cropped->state(),State::Incomplete);
+  auto moved=load();
+  moved->ingest(observation(101.2,{.03,0},.03,.03));
+  EXPECT_EQ(moved->state(),State::Error);
+  EXPECT_FALSE(moved->guidance().active);
+  EXPECT_EQ(YAML::LoadFile(file.string())["state"].as<std::string>(),"INCOMPLETE");
+  meta["reason"]="用户停止";
+  std::ofstream(file) << meta;
+  EXPECT_THROW(load(),std::invalid_argument);
+  std::filesystem::remove_all(dir);
+}
+
 TEST(SlamMission, YawFeedbackCanSettleInsideHomeTolerance) {
   Config cfg;
   cfg.use_slam = true;

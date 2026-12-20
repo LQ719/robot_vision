@@ -157,6 +157,25 @@ class SlamOverview(unittest.TestCase):
             expect(cards).to_contain_text("缺少同帧位姿")
             expect(cards).not_to_contain_text("123")
             expect(page.locator("canvas.spatial").first).to_be_visible()
+            # 原始里程计仍在发布，结束后失去定位时只能回退到同一地图的归档末帧。
+            nav.data = json.dumps(dict(state="INCOMPLETE", current_motion="NONE",
+                fixed_frame="map", map_source="slam_toolbox", stopped_verified=True,
+                archive_state="SAVED", distance_m=116.06, home_error_m=.0726,
+                last_scan_pose_x=-.02, last_scan_pose_y=.07, last_scan_pose_yaw=0.,
+                reason="尚有 1 处不可接近或无进展前沿。", plans=199, planning_failures=0))
+            expect(cards).to_contain_text("未完成 · INCOMPLETE", timeout=12000)
+            expect(cards).to_contain_text("归档末帧位置")
+            expect(cards).to_contain_text("-0.02, 0.07 m")
+            expect(cards).to_contain_text("7.26 cm")
+            expect(cards).to_contain_text("暂无实时视觉数据")
+            expect(insights).to_contain_text("任务已结束，暂无实时视觉数据")
+            expect(cards).not_to_contain_text("— / — FPS")
+            expect(cards).not_to_contain_text("123")
+            nav.data = json.dumps(dict(json.loads(nav.data), state="COMPLETED",
+                stopped_verified=False, reason="已到达返航位姿"))
+            expect(cards).to_contain_text("已完成 · COMPLETED", timeout=12000)
+            expect(cards).to_contain_text("等待停车确认")
+            expect(cards).to_contain_text("缺少同帧位姿")
             self.assertFalse(errors, errors)
             browser.close()
 

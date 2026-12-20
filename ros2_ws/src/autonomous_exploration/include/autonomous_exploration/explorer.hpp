@@ -142,6 +142,7 @@ class Explorer {
   const std::optional<FailureContext>& lastFailure() const { return last_failure_; }
   Guidance guidance() const { return guidance_; }
   Point target() const { return target_; }
+  bool stationaryReview() const { return !review_source_.empty(); }
   bool reobserving() const { return reobserving_; }
   int reobservationAttempts() const { return reobservation_attempts_; }
   const std::optional<Point>& reobservationView() const { return reobservation_view_; }
@@ -160,6 +161,10 @@ class Explorer {
   int frontier_confirmed_{}, active_visit_{-1};
   double frontier_check_stamp_{-1};
   bool final_home_check_{};
+  // 只复核已停靠的未决边界，不恢复任何运动目标。
+  std::string review_source_;
+  double review_map_stamp_{};
+  std::optional<LocalMotion> review_origin_;
   std::optional<Point> frontier_after_return_;
   void dispatch(Point, Motion, double);
   void planTick(double);

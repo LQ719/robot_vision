@@ -154,7 +154,9 @@ export function interpret(c) {
         " ms"
       : navs.length && nav.state === "IDLE"
         ? "探索待命，暂无任务视觉结果"
-        : "未收到新鲜的视觉结果",
+        : navs.length && ["COMPLETED", "INCOMPLETE", "ERROR"].includes(nav.state)
+          ? "任务已结束，暂无实时视觉数据"
+          : "未收到新鲜的视觉结果",
     accelerator: !valid(d.hardware?.npu?.load_pct)
       ? "未取得可信 NPU 分核负载"
       : fmt(d.hardware.npu.load_pct) +

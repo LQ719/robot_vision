@@ -87,6 +87,21 @@ class AdapterTests(unittest.TestCase):
         o.accept("/exploration/trajectory", route, 6)
         self.assertNotIn("/exploration/trajectory", o.values)
 
+    def test_path_preview_preserves_corners_and_return_on_same_line(self):
+        from adapter import path_points
+        line = [[i, 0] for i in range(201)]
+        vertical = [[200, i] for i in range(1, 120)]
+        route = line + vertical
+        self.assertEqual(path_points(route), [line[0], line[-1], vertical[-1]])
+        self.assertEqual(path_points(route + route[-2::-1]),
+                         [line[0], line[-1], vertical[-1], line[-1], line[0]])
+        zigzag = [[i, i % 2] for i in range(1000)]
+        preview = path_points(zigzag)
+        self.assertLessEqual(len(preview), 97)
+        self.assertEqual(preview[0], zigzag[0])
+        self.assertEqual(preview[-1], zigzag[-1])
+        self.assertEqual(preview, sorted(preview))
+
     def test_trajectory_cdr_preview_and_rejection(self):
         import struct
         from adapter import trajectory_preview
@@ -119,6 +134,15 @@ class AdapterTests(unittest.TestCase):
                 self.assertEqual(result["count"], 501)
                 self.assertEqual(result["xy"], [[i, -i] for i in range(0, 501, 6)] + [[500, -500]])
         self.assertEqual(trajectory_preview(cdr(count=0))[1]["xy"], [])
+        cache = []
+        _, first = trajectory_preview(raw, cache)
+        _, duplicate = trajectory_preview(raw, cache)
+        self.assertIs(first["xy"], duplicate["xy"])
+        changed = bytearray(raw)
+        struct.pack_into("<d", changed, len(changed)-56, 99.)
+        self.assertEqual(trajectory_preview(changed, cache)[1]["xy"][-1], [99., -500.])
+        with self.assertRaises(ValueError):
+            trajectory_preview(cdr(bad=1), cache)
         for malformed in (raw[:20], raw[:-1], raw+b"!", b"\0\3"+raw[2:], cdr(bad=1),
                           cdr(nan=1), cdr(frame=b""), raw[:12]+b"\xff"*4+raw[16:]):
             observer.accept(topic, malformed, 2.)

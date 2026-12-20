@@ -208,6 +208,13 @@ void Explorer::ingest(const Scan& scan) {
       (grid_ && scan.stamp <= scan_.stamp))
     return;
   if (cfg_.use_slam) {
+    if (stationaryReview() && (!scan.local || scan.near_return ||
+        !(std::abs(scan.local->distance - review_origin_->distance) <= .01) ||
+        !(distance(scan.local->pose.p, review_origin_->pose.p) <= .01) ||
+        !(std::abs(wrap(scan.local->pose.yaw - review_origin_->pose.yaw)) <= .02))) {
+      finish(State::Error, "原地复核期间检测到移动或近距离障碍，保持停车");
+      return;
+    }
     if (!grid_ || !grid_->external() || !scan.local || !std::isfinite(scan.local->distance) ||
         (scan_.local && scan.local->distance < scan_.local->distance))
       return;
@@ -674,7 +681,7 @@ void Explorer::finishHome() {
   if (distance(scan_.base.p, home.p) > cfg_.goal_position_tolerance ||
       (cfg_.require_home_yaw && std::abs(wrap(scan_.base.yaw - home.yaw)) > cfg_.goal_yaw_tolerance) ||
       !grid_->clearFootprint(scan_.base.p)) {
-    if (cfg_.use_slam && final_home_check_ && grid_->clearFootprint(scan_.base.p) &&
+    if (cfg_.use_slam && final_home_check_ && !stationaryReview() && grid_->clearFootprint(scan_.base.p) &&
         grid_->clearFootprint(home.p) && plan_attempts_ < cfg_.max_path_retry) {
       motion_ = Motion::Home;
       target_ = home.p;
@@ -1009,6 +1016,24 @@ void Explorer::checkFrontiers(double now) {
   if (scan_.stamp <= frontier_check_stamp_)
     return;
   if (cfg_.use_slam && checked_revision_ == grid_->revision()) return;
+  if (stationaryReview()) {
+    if (grid_->stamp() <= review_map_stamp_ || scan_.stamp < grid_->stamp()) return;
+    review_map_stamp_ = grid_->stamp();
+    const auto home = returnPose();
+    const auto& expected = cfg_.return_to_initial_node ? graph_.nodes.front().feature : *home_signature_;
+    if (!scan_.local || scan_.near_return || !scan_.reliable ||
+        !(distance(scan_.base.p, home.p) <= cfg_.goal_position_tolerance) ||
+        (cfg_.require_home_yaw && !(std::abs(wrap(scan_.base.yaw - home.yaw)) <= cfg_.goal_yaw_tolerance)) ||
+        !(signatureDifference(expected, signature(scan_, *grid_, cfg_)) <= cfg_.feature_tolerance) ||
+        !grid_->clearFootprint(scan_.base.p) || !grid_->clearFootprint(home.p) ||
+        grid_->clipped() || !grid_->external() || now - grid_->stamp() > cfg_.slam_map_timeout ||
+        std::any_of(graph_.nodes.begin(), graph_.nodes.end(), [&](const auto& node) {
+          return !grid_->contains(grid_->cell(node.pose.p));
+        })) {
+      finish(State::Error, "原地复核期间停靠位置、激光特征或地图失效，保持停车");
+      return;
+    }
+  }
   checked_revision_ = grid_->revision();
   frontier_check_stamp_ = scan_.stamp;
   auto costs = travelCosts(*grid_, scan_.base.p);
@@ -1025,6 +1050,19 @@ void Explorer::checkFrontiers(double now) {
       tried.push_back(visit.view);
   }
   fronts_ = frontiers(*grid_, scan_.base.p, cfg_, costs, tried);
+  if (stationaryReview()) {
+    // 这里绝不派发补查或返航运动。每个独立地图版本均须通过完整的前沿检查。
+    if (std::none_of(costs.begin(), costs.end(), [](double cost) { return std::isfinite(cost); })) {
+      finish(State::Error, "原地复核未找到连通的安全区域，保持停车");
+    } else if (std::any_of(fronts_.begin(), fronts_.end(), [](const Frontier& f) {
+          return f.reachable || !f.occluded_pocket;
+        })) {
+      finish(State::Incomplete, "原地复核仍有未决前沿，保持停车");
+    } else if (++frontier_confirmed_ >= cfg_.frontier_confirmations) {
+      finishHome();
+    }
+    return;
+  }
   for (auto& f : fronts_) {
     int failures = 0;
     for (const auto& v : frontier_visits_)

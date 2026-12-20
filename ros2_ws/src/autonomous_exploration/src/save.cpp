@@ -67,6 +67,10 @@ void Explorer::save(const std::filesystem::path& dir) const {
     report["graph_vertices"] = anchors_.size();
     report["active_path"] = active_path_;
     report["resume_state"] = stateName(saved_state_);
+    if (stationaryReview()) {
+      report["stationary_review_of"] = review_source_;
+      report["stationary_review_confirmations"] = frontier_confirmed_;
+    }
     std::ofstream points(dir / "anchors.csv");
     points.exceptions(std::ios::badbit | std::ios::failbit);
     points << "id,x_m,y_m\n" << std::setprecision(17);
