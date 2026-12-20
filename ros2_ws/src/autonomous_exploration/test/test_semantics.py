@@ -79,6 +79,19 @@ class MeasuredFurniture(unittest.TestCase):
 
 
 class SlamSemantics(unittest.TestCase):
+    def test_reexport_does_not_reject_a_corrected_short_baseline(self):
+        from vision.slam_anchors import reproject
+        frame = exposures([[2., .1, .2]], [.1])[0]
+        frame["slam_anchors"] = [[1, 0., 0.], [2, .21, 0.]]
+        graph = {1: (.1, .2), 2: (.1, .399)}
+        reproject([frame], graph)
+        self.assertEqual(frame["geometry"], "ok")
+        stored = json.dumps(frame)
+        reproject([frame], graph)
+        self.assertEqual(json.dumps(frame), stored)
+        reproject([frame], {1: (.1, .2), 2: (.1, .31)})
+        self.assertIsNone(frame["origin"])
+
     def test_compact_vertices_validate_before_reprojection(self):
         from vision.slam_anchors import decode_anchors
         valid = dict(stamp_ns=12654321000, frame="map", vertices=[[0, -.5, 3.25], [7, 1, 2]])
@@ -280,6 +293,32 @@ class Consistency(unittest.TestCase):
         est["point"][2] = .95
         self.assertIsNone(carton_contour(est, parts, grid))
 
+    def test_carton_centre_requires_closed_contour_and_independent_agreement(self):
+        from vision.semantic_fusion import Track, _verify_groups
+        grid = OccupancySupport(np.zeros((80, 100)), [-.025, -2.025, 0.], .05, .24)
+        edge = np.linspace(-.2, .2, 9)
+        side = np.ones_like(edge) * .2
+        loop = np.vstack([np.c_[edge, side], np.c_[edge, -side], np.c_[side, edge],
+                          np.c_[-side, edge]]) + [2., 0.]
+        tr = Track(("abc", 1), "cardboard_box")
+        for f in exposures([[2., .0, .22]], np.linspace(-1., 1., 13)):
+            tr.add(f, f["detections"][0])
+        est = dict(point=np.array([2.07, 0., .22]), width=.45, height=.44, views=12,
+                   parallax=.9, uncertainty=.07, method="multiview_bearings")
+        group = dict(tracks=[tr], estimate=est)
+        tr.hits = [(np.array([0., y, .2]), [1.1, 0., .24]) for y in edge]
+        _verify_groups([group], [], [loop], grid)
+        self.assertEqual(est["method"], "multiview_bearings")
+        tr.hits = [(np.array([0., 5*y, .2]), [1.8, y, .24]) for y in edge]
+        with patch("vision.semantic_fusion._supported_bottles", return_value=set()) as support:
+            _verify_groups([group], [], [loop[loop[:, 1] > -.2]], grid)
+            self.assertEqual(support.call_args.args[2], [group])
+            self.assertEqual(est["point"][0], 2.07)
+        tr.hits.clear()
+        _verify_groups([group], [], [loop], grid)
+        self.assertEqual(est["method"], "multiview_lidar_contour")
+        np.testing.assert_allclose(est["point"][:2], [2., 0.])
+
     def test_shared_support_preserves_simultaneous_bottles(self):
         from vision.semantic_fusion import Track, _supported_bottles, _relative_position
         grid = OccupancySupport(np.zeros((50, 50)), [-1., -1., 0.], .05, .25)
@@ -306,7 +345,10 @@ class Consistency(unittest.TestCase):
         # 固定在一个视点重复观测时不得计算平面偏移。
         self.assertIsNone(_relative_position([(np.zeros(3), [1, 0], [1, .1])] * 15, np.ones(2), .5))
 
-    def test_summary_occupancy_layer_keeps_route_in_separate_image(self):
+    def test_room_map_projects_route_and_inventory_together(self):
+        from render_trajectory import PHASE_COLORS
+        from vision.semantic_report import render_summary
+        from PIL import ImageColor
         with tempfile.TemporaryDirectory() as root:
             path = Path(root)
             (path / "map.yaml").write_text(yaml.safe_dump(dict(
@@ -319,9 +361,75 @@ class Consistency(unittest.TestCase):
             self.assertEqual(project(.5, .0), project2(.5, .0))
             self.assertEqual(len(clean.getcolors()), 1)
             self.assertGreater(len(route.getcolors()), 1)
+            data = dict(objects=[], per_class={}, frames=0, map_frame="map",
+                        vision_status="no_frames", confirmed_classes=0)
+            report = render_summary(path, data)
+            layer, project, *_ = room_layer(path, 12., 960)
+            x, y = project(.5, .0)
+            self.assertEqual(report.getpixel((78 + (1010-layer.width)//2 + int(x),
+                                               127 + (960-layer.height)//2 + int(y))),
+                             ImageColor.getrgb(PHASE_COLORS["VISUAL"]))
 
 
 class Report(unittest.TestCase):
+    def test_verified_recovery_is_portable_and_rejects_different_histories(self):
+        import slam_snapshot
+        from vision.semantic_history import prior_table_views, verified_capture
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            old = root / "manual-1797226327325544288-7"
+            new = root / "completed-1797226347325544288-8"
+            for step, snapshot in enumerate((old, new)):
+                snapshot.mkdir()
+                for name in slam_snapshot.FILES:
+                    (snapshot / name).write_text("test\n")
+                start = 1 + step * 20
+                sid, segment = f"100-{step}", f"seg{step}"
+                meta = dict(state="COMPLETED" if step else "PAUSED", snapshot_version=2,
+                            semantic_session_id=sid, semantic_start_ns=start, semantic_cutoff_ns=start + 8,
+                            semantic_recovered_segment=bool(step), fixed_frame="map", base_frame="base_link",
+                            odom_frame="odom", map_revision=1, correction_pending=False,
+                            map_source="slam_toolbox", robot_pose=dict(x=0., y=0., yaw=0.))
+                if step:
+                    meta["semantic_parent_snapshot"] = old.name
+                (snapshot / "summary.yaml").write_text(yaml.safe_dump(meta))
+                (snapshot / "map.yaml").write_text(yaml.safe_dump(dict(
+                    image="map.pgm", origin=[-1., -2., 0.], resolution=.05)))
+                Image.new("L", (100, 80), 254).save(snapshot / "map.pgm")
+                (snapshot / "anchors.csv").write_text("id,x_m,y_m\n1,0,0\n2,1,0\n")
+                (snapshot / "trajectory_modes.csv").write_text("x_m,y_m,phase\n0,0,DFS\n1,0,HOME\n")
+                for key in ("trajectory_time.csv", "anchor_epochs.csv"):
+                    (snapshot / key).write_text("id,t\n0,1\n" + ("1,21\n" if step else ""))
+                (snapshot / "slam_manifest.json").write_text(json.dumps(slam_snapshot.manifest(snapshot)))
+                session = root / ".semantic-sessions" / sid
+                session.mkdir(parents=True)
+                (session / "segment-abc.json").write_text(json.dumps(dict(
+                    id=sid, frame="map", segment=segment, model={"classes": ["table"]})))
+                (session / "closed-abc.json").write_text("{}")
+                frames = exposures([(2., 0., .5)], np.linspace(-1, 1, 10), start=start)
+                for f in frames:
+                    f.update(segment=segment, slam_anchors=[[1, 0., 0.], [2, 1., 0.]])
+                    f["detections"][0]["class"] = "table"
+                (session / "frames-abc.jsonl").write_text("".join(json.dumps(f) + "\n" for f in frames))
+                export_report(snapshot)
+            data = json.loads((new / "objects.json").read_text())
+            self.assertEqual((data["frames"], data["confirmed_total"], data["scope"]),
+                             (18, 1, "current_exploration"))
+            event = dict(frame="map", id="100-1", start_ns=21, parent_snapshot=old.name)
+            self.assertEqual(len(prior_table_views(root, event)), 9)
+            with self.assertRaises(ValueError):
+                prior_table_views(root, dict(event, start_ns=9))
+            with self.assertRaises(ValueError):
+                verified_capture(root, "../" + old.name)
+            (new / "anchor_epochs.csv").write_text("id,t\n0,91\n")
+            with self.assertRaisesRegex(ValueError, "前缀"):
+                verified_capture(root, old.name, child=new)
+            (new / "anchor_epochs.csv").write_text("id,t\n0,1\n1,21\n")
+            (root / ".semantic-sessions").rename(root / "unavailable")
+            old.rename(root / "unavailable-parent")
+            export_report(new)
+            self.assertEqual(json.loads((new / "objects.json").read_text()), data)
+
     def test_slam_review_publishes_a_verified_copy_only(self):
         import render_semantic
         import slam_snapshot

@@ -1,0 +1,528 @@
+{
+  "sessions": [
+    {
+      "id": "1797745845722453133-2635",
+      "start_ns": 89194502000,
+      "cutoff_ns": 2433529942000,
+      "recovered": false
+    },
+    {
+      "id": "1797748963710340408-20686",
+      "start_ns": 2836573868000,
+      "cutoff_ns": 3071410826000,
+      "recovered": true
+    },
+    {
+      "id": "1797749591346780119-32169",
+      "start_ns": 3395062210000,
+      "cutoff_ns": 3458144824000,
+      "recovered": true
+    },
+    {
+      "id": "1797749960790095914-38575",
+      "start_ns": 3651600174000,
+      "cutoff_ns": 3704797478000,
+      "recovered": true
+    },
+    {
+      "id": "1797750780164567566-49805",
+      "start_ns": 4223434518000,
+      "cutoff_ns": 4554800778000,
+      "recovered": true
+    },
+    {
+      "id": "1797751331604892945-63323",
+      "start_ns": 4628138776000,
+      "cutoff_ns": 4887527310000,
+      "recovered": true
+    },
+    {
+      "id": "1797752145363445626-77854",
+      "start_ns": 5235840292000,
+      "cutoff_ns": 5502900360000,
+      "recovered": true
+    },
+    {
+      "id": "1797752870344161229-88581",
+      "start_ns": 5595012112000,
+      "cutoff_ns": 6089597676000,
+      "recovered": true
+    }
+  ],
+  "segments": [
+    {
+      "id": "1797745845722453133-2635",
+      "directory": "/home/cat/robot_vision/ros2_ws/exploration_runs/.semantic-sessions/1797745845722453133-2635",
+      "frame": "map",
+      "start_ns": 89194502000,
+      "active": true,
+      "segment": "ecf2f72cf84d",
+      "model": {
+        "profile": "indoor",
+        "backend": "npu",
+        "classes": [
+          "table",
+          "chair",
+          "cardboard_box",
+          "cabinet",
+          "bottle"
+        ],
+        "confidence_threshold": 0.35,
+        "min_confidence_by_class": {
+          "chair": 0.75,
+          "table": 0.7,
+          "cabinet": 0.6
+        },
+        "detail_classes": [
+          "bottle"
+        ],
+        "name": "Gazebo indoor YOLOv8n INT8",
+        "sha256": "52eb55bf79371f390b352bf893d9000e8f3cad85f9f0edbc6c04fb948cf94821",
+        "runtime": "==============================================\nRKNN VERSION:\n  API: 2.1.0 (967d001cc8@2024-08-07T19:28:19)\n  DRV: 0.9.8\n=============================================="
+      },
+      "error": null
+    },
+    {
+      "id": "1797748963710340408-20686",
+      "directory": "/home/cat/robot_vision/ros2_ws/exploration_runs/.semantic-sessions/1797748963710340408-20686",
+      "frame": "map",
+      "start_ns": 2836573868000,
+      "active": true,
+      "segment": "ad45f896393a",
+      "model": {
+        "profile": "indoor",
+        "backend": "npu",
+        "classes": [
+          "table",
+          "chair",
+          "cardboard_box",
+          "cabinet",
+          "bottle"
+        ],
+        "confidence_threshold": 0.35,
+        "min_confidence_by_class": {
+          "chair": 0.75,
+          "table": 0.7,
+          "cabinet": 0.6
+        },
+        "detail_classes": [
+          "bottle"
+        ],
+        "name": "Gazebo indoor YOLOv8n INT8",
+        "sha256": "52eb55bf79371f390b352bf893d9000e8f3cad85f9f0edbc6c04fb948cf94821",
+        "runtime": "==============================================\nRKNN VERSION:\n  API: 2.1.0 (967d001cc8@2024-08-07T19:28:19)\n  DRV: 0.9.8\n=============================================="
+      },
+      "error": null
+    },
+    {
+      "id": "1797749591346780119-32169",
+      "directory": "/home/cat/robot_vision/ros2_ws/exploration_runs/.semantic-sessions/1797749591346780119-32169",
+      "frame": "map",
+      "start_ns": 3395062210000,
+      "active": true,
+      "segment": "fe7fa516b72d",
+      "model": {
+        "profile": "indoor",
+        "backend": "npu",
+        "classes": [
+          "table",
+          "chair",
+          "cardboard_box",
+          "cabinet",
+          "bottle"
+        ],
+        "confidence_threshold": 0.35,
+        "min_confidence_by_class": {
+          "chair": 0.75,
+          "table": 0.7,
+          "cabinet": 0.6
+        },
+        "detail_classes": [
+          "bottle"
+        ],
+        "name": "Gazebo indoor YOLOv8n INT8",
+        "sha256": "52eb55bf79371f390b352bf893d9000e8f3cad85f9f0edbc6c04fb948cf94821",
+        "runtime": "==============================================\nRKNN VERSION:\n  API: 2.1.0 (967d001cc8@2024-08-07T19:28:19)\n  DRV: 0.9.8\n=============================================="
+      },
+      "error": null
+    },
+    {
+      "id": "1797749960790095914-38575",
+      "directory": "/home/cat/robot_vision/ros2_ws/exploration_runs/.semantic-sessions/1797749960790095914-38575",
+      "frame": "map",
+      "start_ns": 3651600174000,
+      "active": true,
+      "segment": "a3ff9a9a6430",
+      "model": {
+        "profile": "indoor",
+        "backend": "npu",
+        "classes": [
+          "table",
+          "chair",
+          "cardboard_box",
+          "cabinet",
+          "bottle"
+        ],
+        "confidence_threshold": 0.35,
+        "min_confidence_by_class": {
+          "chair": 0.75,
+          "table": 0.7,
+          "cabinet": 0.6
+        },
+        "detail_classes": [
+          "bottle"
+        ],
+        "name": "Gazebo indoor YOLOv8n INT8",
+        "sha256": "52eb55bf79371f390b352bf893d9000e8f3cad85f9f0edbc6c04fb948cf94821",
+        "runtime": "==============================================\nRKNN VERSION:\n  API: 2.1.0 (967d001cc8@2024-08-07T19:28:19)\n  DRV: 0.9.8\n=============================================="
+      },
+      "error": null
+    },
+    {
+      "id": "1797750780164567566-49805",
+      "directory": "/home/cat/robot_vision/ros2_ws/exploration_runs/.semantic-sessions/1797750780164567566-49805",
+      "frame": "map",
+      "start_ns": 4223434518000,
+      "active": true,
+      "segment": "9b3f8854b220",
+      "model": {
+        "profile": "indoor",
+        "backend": "npu",
+        "classes": [
+          "table",
+          "chair",
+          "cardboard_box",
+          "cabinet",
+          "bottle"
+        ],
+        "confidence_threshold": 0.35,
+        "min_confidence_by_class": {
+          "chair": 0.75,
+          "table": 0.7,
+          "cabinet": 0.6
+        },
+        "detail_classes": [
+          "bottle"
+        ],
+        "name": "Gazebo indoor YOLOv8n INT8",
+        "sha256": "52eb55bf79371f390b352bf893d9000e8f3cad85f9f0edbc6c04fb948cf94821",
+        "runtime": "==============================================\nRKNN VERSION:\n  API: 2.1.0 (967d001cc8@2024-08-07T19:28:19)\n  DRV: 0.9.8\n=============================================="
+      },
+      "error": null
+    },
+    {
+      "id": "1797751331604892945-63323",
+      "directory": "/home/cat/robot_vision/ros2_ws/exploration_runs/.semantic-sessions/1797751331604892945-63323",
+      "frame": "map",
+      "start_ns": 4628138776000,
+      "active": true,
+      "segment": "bebb86b5ee0a",
+      "model": {
+        "profile": "indoor",
+        "backend": "npu",
+        "classes": [
+          "table",
+          "chair",
+          "cardboard_box",
+          "cabinet",
+          "bottle"
+        ],
+        "confidence_threshold": 0.35,
+        "min_confidence_by_class": {
+          "chair": 0.75,
+          "table": 0.7,
+          "cabinet": 0.6
+        },
+        "detail_classes": [
+          "bottle"
+        ],
+        "name": "Gazebo indoor YOLOv8n INT8",
+        "sha256": "52eb55bf79371f390b352bf893d9000e8f3cad85f9f0edbc6c04fb948cf94821",
+        "runtime": "==============================================\nRKNN VERSION:\n  API: 2.1.0 (967d001cc8@2024-08-07T19:28:19)\n  DRV: 0.9.8\n=============================================="
+      },
+      "error": null
+    },
+    {
+      "id": "1797752145363445626-77854",
+      "directory": "/home/cat/robot_vision/ros2_ws/exploration_runs/.semantic-sessions/1797752145363445626-77854",
+      "frame": "map",
+      "start_ns": 5235840292000,
+      "active": true,
+      "segment": "1e32db95b5ef",
+      "model": {
+        "profile": "indoor",
+        "backend": "npu",
+        "classes": [
+          "table",
+          "chair",
+          "cardboard_box",
+          "cabinet",
+          "bottle"
+        ],
+        "confidence_threshold": 0.35,
+        "min_confidence_by_class": {
+          "chair": 0.75,
+          "table": 0.7,
+          "cabinet": 0.6
+        },
+        "detail_classes": [
+          "bottle"
+        ],
+        "name": "Gazebo indoor YOLOv8n INT8",
+        "sha256": "52eb55bf79371f390b352bf893d9000e8f3cad85f9f0edbc6c04fb948cf94821",
+        "runtime": "==============================================\nRKNN VERSION:\n  API: 2.1.0 (967d001cc8@2024-08-07T19:28:19)\n  DRV: 0.9.8\n=============================================="
+      },
+      "error": null
+    },
+    {
+      "id": "1797752870344161229-88581",
+      "directory": "/home/cat/robot_vision/ros2_ws/exploration_runs/.semantic-sessions/1797752870344161229-88581",
+      "frame": "map",
+      "start_ns": 5595012112000,
+      "active": true,
+      "segment": "13edad510592",
+      "model": {
+        "profile": "indoor",
+        "backend": "npu",
+        "classes": [
+          "table",
+          "chair",
+          "cardboard_box",
+          "cabinet",
+          "bottle"
+        ],
+        "confidence_threshold": 0.35,
+        "min_confidence_by_class": {
+          "chair": 0.75,
+          "table": 0.7,
+          "cabinet": 0.6
+        },
+        "detail_classes": [
+          "bottle"
+        ],
+        "name": "Gazebo indoor YOLOv8n INT8",
+        "sha256": "52eb55bf79371f390b352bf893d9000e8f3cad85f9f0edbc6c04fb948cf94821",
+        "runtime": "==============================================\nRKNN VERSION:\n  API: 2.1.0 (967d001cc8@2024-08-07T19:28:19)\n  DRV: 0.9.8\n=============================================="
+      },
+      "error": null
+    }
+  ],
+  "errors": {},
+  "identities": {
+    "next": 10,
+    "stamp": 6089500990000,
+    "entries": {
+      "OBJ-0001": {
+        "class": "table",
+        "xy": [
+          4.72,
+          -3.66
+        ],
+        "tracks": [
+          "9b3f8854b220/8",
+          "ecf2f72cf84d/50",
+          "13edad510592/37",
+          "ad45f896393a/10",
+          "13edad510592/12",
+          "13edad510592/1",
+          "13edad510592/87",
+          "13edad510592/58",
+          "13edad510592/17",
+          "ecf2f72cf84d/58",
+          "ad45f896393a/16",
+          "13edad510592/34"
+        ]
+      },
+      "OBJ-0002": {
+        "class": "chair",
+        "xy": [
+          3.32,
+          -3.77
+        ],
+        "tracks": [
+          "1e32db95b5ef/57",
+          "9b3f8854b220/7",
+          "13edad510592/38",
+          "ecf2f72cf84d/13",
+          "13edad510592/36",
+          "ecf2f72cf84d/18",
+          "ecf2f72cf84d/49",
+          "ecf2f72cf84d/51",
+          "13edad510592/83",
+          "ad45f896393a/13",
+          "ad45f896393a/15",
+          "13edad510592/52",
+          "ecf2f72cf84d/57",
+          "ad45f896393a/11",
+          "13edad510592/2",
+          "ecf2f72cf84d/39",
+          "13edad510592/14",
+          "ecf2f72cf84d/26",
+          "13edad510592/11",
+          "13edad510592/27",
+          "13edad510592/33",
+          "13edad510592/59"
+        ]
+      },
+      "OBJ-0003": {
+        "class": "cardboard_box",
+        "xy": [
+          0.31,
+          -3.08
+        ],
+        "tracks": [
+          "ecf2f72cf84d/40",
+          "ecf2f72cf84d/56",
+          "a3ff9a9a6430/2",
+          "ad45f896393a/22",
+          "9b3f8854b220/19",
+          "ecf2f72cf84d/27",
+          "ecf2f72cf84d/60",
+          "1e32db95b5ef/41",
+          "1e32db95b5ef/56",
+          "13edad510592/10",
+          "13edad510592/49",
+          "13edad510592/60",
+          "13edad510592/61",
+          "ad45f896393a/21",
+          "13edad510592/24",
+          "13edad510592/32",
+          "ecf2f72cf84d/53",
+          "ad45f896393a/1"
+        ]
+      },
+      "OBJ-0004": {
+        "class": "table",
+        "xy": [
+          1.01,
+          3.62
+        ],
+        "tracks": [
+          "ecf2f72cf84d/8",
+          "13edad510592/62",
+          "9b3f8854b220/3",
+          "9b3f8854b220/6",
+          "ecf2f72cf84d/28",
+          "ecf2f72cf84d/7",
+          "13edad510592/68",
+          "13edad510592/65"
+        ]
+      },
+      "OBJ-0005": {
+        "class": "chair",
+        "xy": [
+          1.01,
+          2.77
+        ],
+        "tracks": [
+          "13edad510592/63",
+          "ecf2f72cf84d/10",
+          "9b3f8854b220/4",
+          "ecf2f72cf84d/29",
+          "ecf2f72cf84d/6"
+        ]
+      },
+      "OBJ-0006": {
+        "class": "bottle",
+        "xy": [
+          6.18,
+          -0.63
+        ],
+        "tracks": [
+          "9b3f8854b220/40",
+          "ecf2f72cf84d/33",
+          "9b3f8854b220/30",
+          "ecf2f72cf84d/23",
+          "9b3f8854b220/11",
+          "9b3f8854b220/16",
+          "1e32db95b5ef/20",
+          "ecf2f72cf84d/2",
+          "9b3f8854b220/23",
+          "ecf2f72cf84d/24",
+          "ecf2f72cf84d/34",
+          "9b3f8854b220/24",
+          "13edad510592/92",
+          "13edad510592/94",
+          "9b3f8854b220/10",
+          "9b3f8854b220/38",
+          "9b3f8854b220/39",
+          "1e32db95b5ef/8",
+          "13edad510592/93",
+          "ecf2f72cf84d/3",
+          "ecf2f72cf84d/36",
+          "ecf2f72cf84d/37",
+          "9b3f8854b220/12",
+          "9b3f8854b220/17",
+          "9b3f8854b220/29",
+          "1e32db95b5ef/3",
+          "1e32db95b5ef/47",
+          "1e32db95b5ef/48",
+          "1e32db95b5ef/52",
+          "13edad510592/91"
+        ]
+      },
+      "OBJ-0007": {
+        "class": "cardboard_box",
+        "xy": [
+          6.2,
+          -0.64
+        ],
+        "tracks": [
+          "9b3f8854b220/37",
+          "ecf2f72cf84d/31",
+          "9b3f8854b220/27",
+          "ecf2f72cf84d/21",
+          "9b3f8854b220/9",
+          "9b3f8854b220/13",
+          "1e32db95b5ef/18",
+          "ecf2f72cf84d/1",
+          "bebb86b5ee0a/1",
+          "1e32db95b5ef/4",
+          "13edad510592/4",
+          "9b3f8854b220/21",
+          "1e32db95b5ef/1",
+          "1e32db95b5ef/26",
+          "1e32db95b5ef/35",
+          "13edad510592/88",
+          "ecf2f72cf84d/19"
+        ]
+      },
+      "OBJ-0008": {
+        "class": "cabinet",
+        "xy": [
+          7.93,
+          3.5
+        ],
+        "tracks": [
+          "9b3f8854b220/34",
+          "bebb86b5ee0a/7",
+          "bebb86b5ee0a/10",
+          "1e32db95b5ef/14",
+          "bebb86b5ee0a/11",
+          "1e32db95b5ef/12",
+          "bebb86b5ee0a/5",
+          "1e32db95b5ef/32",
+          "1e32db95b5ef/31"
+        ]
+      },
+      "OBJ-0009": {
+        "class": "cardboard_box",
+        "xy": [
+          6.73,
+          2.12
+        ],
+        "tracks": [
+          "bebb86b5ee0a/17",
+          "9b3f8854b220/36",
+          "bebb86b5ee0a/4",
+          "bebb86b5ee0a/12",
+          "bebb86b5ee0a/21",
+          "1e32db95b5ef/30",
+          "1e32db95b5ef/33",
+          "1e32db95b5ef/13"
+        ]
+      }
+    }
+  },
+  "laser_height_m": 0.23799999999999996
+}

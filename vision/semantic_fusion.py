@@ -426,14 +426,34 @@ def _supported_bottles(groups, frames, cartons, grid):
     return deferred
 
 
+def _contour_views(tracks, estimate, centre):
+    """Cross-check the lidar centre against independent, unclipped image bearings and scale."""
+    samples = view_arrays(tracks)
+    if not samples or estimate["views"] < 8 or estimate["parallax"] < math.radians(30):
+        return False
+    _, origins, rays, widths, _ = samples
+    horizontal = rays[:, :2]
+    norm = np.linalg.norm(horizontal, axis=1)
+    direction = horizontal / np.maximum(norm[:, None], 1.e-6)
+    offset = centre - origins[:, :2]
+    depth = np.sum(direction * offset, axis=1)
+    residual = np.linalg.norm(offset - direction * depth[:, None], axis=1)
+    scale = widths * depth / estimate["width"]
+    votes = (norm > .1) & (residual < .22 * estimate["width"]) & (.65 < scale) & (scale < 1.4)
+    return np.count_nonzero(votes) >= max(8, .75 * len(votes))
+
+
 def _verify_groups(groups, frames, parts, grid):
     """Resolve competing claims before assigning unmatched tracks or publishing landmarks."""
-    cartons, deferred = [], set()
+    cartons, open_supports, deferred = [], [], set()
     for g in groups:
         ts, est = g["tracks"], g["estimate"]
         if ts[0].label != "cardboard_box" or est["method"] != "multiview_bearings":
             continue
         contour = carton_contour(est, parts, grid)
+        closed = contour is not None
+        if not closed and est["views"] >= 8 and est["parallax"] >= math.radians(30):
+            contour = carton_contour(est, parts, grid, allow_open=True)
         if contour is None:
             weak = len(ts) == 1 and est["views"] < 5 and est["parallax"] < math.radians(12)
             if not any(t.hits for t in ts) and (weak or grid.wall_tip_only(
@@ -441,13 +461,22 @@ def _verify_groups(groups, frames, parts, grid):
                 deferred.update(ts)
             continue
         centre, component = contour
-        hits = [p for t in ts for _, p in t.hits]
-        if len(hits) < 3:
-            continue
-        # 要求检测框内的独立测距也命中此轮廓，不将物体随意吸附到最近的占据格。
-        samples = np.asarray(hits)[::max(1, len(hits) // 64), :2]
-        residual = np.min(np.linalg.norm(samples[:, None] - component, axis=2), axis=1)
-        if np.count_nonzero(residual <= 2.5 * grid.resolution) < max(3, .5 * len(samples)):
+        hits = [hit for t in ts for hit in t.hits]
+        if hits:
+            # 已有独立测距时，图像投票不能推翻与轮廓矛盾的实测数据。
+            sampled = hits[::max(1, len(hits) // 64)]
+            samples = np.asarray([p for _, p in sampled])[:, :2]
+            residual = np.min(np.linalg.norm(samples[:, None] - component, axis=2), axis=1)
+            agree = residual <= 2.5 * grid.resolution
+            if np.count_nonzero(agree) < max(3, .5 * len(samples)):
+                continue
+            if not closed:
+                # 缺边纸箱只为同帧瓶子提供支撑证据，保留三角测量的箱心。
+                sites = {tuple(np.round(o[:2] / .16)) for (o, _), ok in zip(sampled, agree) if ok}
+                if len(sites) >= 5 and _contour_views(ts, est, est["point"][:2]):
+                    open_supports.append(g)
+                continue
+        elif not closed or not _contour_views(ts, est, centre):
             continue
         est["point"][:2] = centre
         est["method"] = "multiview_lidar_contour"
@@ -474,7 +503,7 @@ def _verify_groups(groups, frames, parts, grid):
                         .5 * anchor["width"] + est["uncertainty"]):
                     deferred.update(ts)
                     break
-    deferred.update(_supported_bottles(groups, frames, cartons, grid))
+    deferred.update(_supported_bottles(groups, frames, cartons + open_supports, grid))
     return [g for g in groups if not deferred.intersection(g["tracks"])], deferred
 
 

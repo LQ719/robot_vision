@@ -261,8 +261,8 @@ def locate_footprints(pool, parts, grid):
     return groups, taken | possible
 
 
-def carton_contour(estimate, parts, grid):
-    """Only an isolated, enclosing lidar contour can replace a visual box centre."""
+def carton_contour(estimate, parts, grid, *, allow_open=False):
+    """An open contour may corroborate a support but cannot replace a visual centre."""
     centre, w, h = estimate["point"], estimate["width"], estimate.get("height", 0.)
     if h <= 0 or abs(centre[2] - grid.z) > .5 * h:
         return None
@@ -279,7 +279,8 @@ def carton_contour(estimate, parts, grid):
         # 单边墙面、门框、残缺的 L 形轮廓不能提供箱体中心。
         delta = component - measured
         angles = np.sort(np.arctan2(delta[:, 1], delta[:, 0]))
-        if np.max(np.diff(np.r_[angles, angles[0] + 2 * np.pi])) > np.pi / 2 + np.arctan2(grid.resolution, .5 * w):
+        limit = np.pi if allow_open else np.pi / 2
+        if np.max(np.diff(np.r_[angles, angles[0] + 2 * np.pi])) >= limit:
             continue
         if np.percentile(np.linalg.norm(delta, axis=1), 10) < .20 * w:
             continue

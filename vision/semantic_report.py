@@ -13,11 +13,11 @@ from collections import Counter
 from pathlib import Path
 
 import numpy as np
-import yaml
 from PIL import Image, ImageDraw, ImageFont
 
 from .semantic_fusion import fuse, stable_ids
 from .semantic_grid import from_snapshot
+from .semantic_history import Capture, combine, load_frames, load_yaml, session_window
 from .slam_anchors import read_vertices, reproject
 from .settings import atomic_json
 
@@ -67,37 +67,11 @@ COLORS = [
 INK, MUTED, RULE = "#20313d", "#526572", "#d4dce0"
 
 
-def load_yaml(path):
-    with path.open(encoding="utf-8") as f:
-        return yaml.load(f, Loader=getattr(yaml, "CSafeLoader", yaml.SafeLoader))
-
-
 # 只对实际采到的值求分位数，缺测时让报告保留空值。
 def percentiles(values):
     if not values:
         return None
     return dict(zip(("median", "p95", "max"), np.round(np.percentile(values, [50, 95, 100]), 2).tolist()))
-
-
-# 视觉进程可能在一趟任务中重启。按时间窗合并分段文件并去掉相同曝光戳。
-def load_frames(files, start, end):
-    frames, errors = {}, Counter()
-    for path in files:
-        with path.open() as f:
-            for line in f:
-                try:
-                    row = json.loads(line)
-                except json.JSONDecodeError:
-                    errors["incomplete_json_line"] += 1
-                    continue
-                if not start <= row["stamp_ns"] <= end:
-                    continue
-                if "error" in row:
-                    errors[row["error"]] += 1
-                else:
-                    # 订阅者重启后可能再次收到同一曝光帧，按时间戳消重。
-                    frames.setdefault(row["stamp_ns"], row)
-    return sorted(frames.values(), key=lambda r: r["stamp_ns"]), errors
 
 
 # 将逐帧检测、已定位实例、未决轨迹和硬件计时分开汇总，各自的分母不同。
@@ -189,7 +163,7 @@ def summarize(frames, segments, errors, summary, grid):
 
 # 把导航快照、轨迹与语义坐标投在同一张房间图上，标签布局另行计算以减少遮挡。
 def render_summary(snapshot, data):
-    from render_trajectory import completion_label, room_layer
+    from render_trajectory import PHASE_COLORS, completion_label, labels, room_layer
 
     try:
         font = next(name for name in ("wqy-zenhei.ttc", "NotoSansCJK-Regular.ttc") if _font_available(name))
@@ -206,8 +180,8 @@ def render_summary(snapshot, data):
     fonts = {s: ImageFont.truetype(font, s) for s in (19, 21, 23, 26, 29, 36, 44)}
     objects, classes = data["objects"], list(data["per_class"])
     color = {k: COLORS[i % len(COLORS)] for i, k in enumerate(classes)}
-    room, project, axes, yaw, resolution, _, meta = room_layer(
-        snapshot, 12.0, 960, [o["map_xy_m"] for o in objects], show_route=False
+    room, project, axes, yaw, resolution, phases, meta = room_layer(
+        snapshot, 12.0, 960, [o["map_xy_m"] for o in objects], route_width=4
     )
     body_h = max(1110, 480 + 56 * len(objects) + 45 * math.ceil(len(classes) / 3))
     im = Image.new("RGB", (1950, body_h + 245), "white")
@@ -216,18 +190,19 @@ def render_summary(snapshot, data):
     def label(x, y, val, size=23, fill=INK, anchor="lt"):
         canvas.text((x, y), str(val), font=fonts[size], fill=fill, anchor=anchor)
 
-    title = tr("房间物体定位", "Room inventory")
-    if meta.get("map_source") == "slam_toolbox":
-        title += "   /   SLAM Toolbox"
+    title = tr("物体定位与行驶轨迹", "Objects and route")
+    details = ["SLAM Toolbox"] if meta.get("map_source") == "slam_toolbox" else []
     archived = data.get("review_of")
     if archived:
-        title += tr("   ·   离线复核", "   ·   Reviewed")
+        details.append(tr("离线复核", "Reviewed"))
     label(50, 27, title, 44)
+    if details:
+        label(86 + canvas.textlength(title, font=fonts[44]), 39, "  ·  ".join(details), 26, MUTED)
     stamp = completion_label(Path(archived) if archived else snapshot, meta["state"], cn)
     if stamp:
-        label(1668, 47, stamp, 29, MUTED, "rt")
-        canvas.line((1695, 40, 1695, 77), fill=RULE, width=2)
-    label(1900, 49, meta["state"], 29, "#18624f" if meta["state"] == "COMPLETED" else INK, "rt")
+        label(1668, 38, stamp, 26, MUTED, "rt")
+        canvas.line((1695, 31, 1695, 68), fill=RULE, width=2)
+    label(1900, 38, meta["state"], 29, "#18624f" if meta["state"] == "COMPLETED" else INK, "rt")
     canvas.line((48, 92, 1902, 92), fill=RULE, width=2)
     ox = 78 + (1010 - room.width) // 2
     oy = 127 + (960 - room.height) // 2
@@ -248,8 +223,10 @@ def render_summary(snapshot, data):
     # 在相邻物体旁错开标签，再用引线连回实测位置。
     points = [tuple(np.array(project(*o["map_xy_m"])) + [ox, oy]) for o in objects]
     reserved = [(x - 14, y - 14, x + 14, y + 14) for x, y in points]
-    # 放置标签时对遮住实测障碍的候选位置加罚，避免覆盖桌脚或墙体。
-    solid = np.asarray(room)[:, :, 0] < 90
+    # 标签避开轨迹和障碍，引线可跨越轨迹但尽量避开墙体。
+    pixels = np.asarray(room)
+    solid = np.all(pixels == (39, 44, 49), axis=2)
+    ink = ~np.all(pixels == (250, 250, 245), axis=2)
     leaders = []
     for obj, (x, y) in zip(objects, points):
         text = f"{name(obj['class'])}  {obj['map_label']}"
@@ -265,7 +242,7 @@ def render_summary(snapshot, data):
                 top = min(max(y + dy, oy + 2), oy + room.height - 41)
                 rect = (left, top, left + w, top + 38)
                 u, v = int(left - ox), int(top - oy)
-                hidden = np.count_nonzero(solid[v:v + 38, u:u + w])
+                hidden = np.count_nonzero(ink[v:v + 38, u:u + w])
                 lx = min(max(x, rect[0]), rect[2])
                 ly = min(max(y, rect[1]), rect[3])
                 lead = (min(x, lx) - 2, min(y, ly) - 2, max(x, lx) + 2, max(y, ly) + 2)
@@ -284,7 +261,7 @@ def render_summary(snapshot, data):
                     )
                 )
         rect, leader = min(boxes)[2:]
-        reserved.append(rect)
+        reserved.append((rect[0] - 6, rect[1] - 6, rect[2] + 6, rect[3] + 6))
         leaders.append(leader)
         c = color[obj["class"]]
         canvas.line((x, y, min(max(x, rect[0]), rect[2]), min(max(y, rect[1]), rect[3])), fill=c, width=3)
@@ -331,11 +308,29 @@ def render_summary(snapshot, data):
         label(x + 30, row, name(cls), 23 if cn else 19)
         label(x + 212, row, data["per_class"][cls]["confirmed"], 26, INK, "rt")
     y += 45 * math.ceil(len(classes) / 3) + 12
-    label(x0, y, tr(f"相机处理 {data['frames']:,} 帧，未确认的检测不计入数量。",
-                     f"{data['frames']:,} frames processed. Unconfirmed detections excluded."), 21, MUTED)
-    label(x0, y + 38, tr("不同高度的物体可能共享平面位置。", "Objects at different heights can share XY."), 21, MUTED)
+    n = len(data.get("capture_sessions", [])) or 1
+    scope = (tr("仅恢复后", "After recovery only") if data.get("scope") == "since_recovery"
+             else tr("本次任务", "Mission"))
+    label(x0, y, tr(f"{scope} · {n} 段相机记录，共 {data['frames']:,} 帧。仅统计已定位物体。",
+                     f"{scope} · {n} sessions · {data['frames']:,} frames. Located objects only."), 21, MUTED)
+    label(x0, y + 38, tr("同心圆表示不同高度的物体在平面上重叠。", "Concentric dots mark objects sharing XY."), 21, MUTED)
     y = body_h + 24
-    label(78, y, tr("完整行驶路线见 trajectory-map.png", "Full route in trajectory-map.png"), 23, MUTED)
+    route_names = labels(snapshot, meta["state"], resolution, None)[3]
+    x = 78
+    for phase, c in PHASE_COLORS.items():
+        if phase in phases:
+            canvas.line((x, y + 11, x + 35, y + 11), fill=c, width=5)
+            label(x + 44, y, route_names[phase], 21)
+            x += 65 + canvas.textlength(route_names[phase], font=fonts[21])
+    if phases:
+        canvas.ellipse((x, y + 2, x + 18, y + 20), outline="#1b4837", width=3)
+        label(x + 26, y, tr("起点", "Start"), 21)
+        x += 97
+        for d in (-7, 7):
+            canvas.line((x - 7, y + 11 - d, x + 7, y + 11 + d), fill="#bd4437", width=4)
+        label(x + 17, y, tr("终点", "End"), 21)
+    else:
+        label(x, y, tr("无轨迹采样", "No route samples"), 21, MUTED)
     x = 1160
     for k, c in (
         (tr("自由", "Free"), "#fafaf5"),
@@ -376,7 +371,7 @@ def _font_available(name):
 
 
 # 重新导出时先锁住快照，核对任务 ID 与坐标系，再从分段或归档副本重建结果。
-def export_report(snapshot, latest=False):
+def export_report(snapshot, latest=False, *, previous=()):
     snapshot = Path(snapshot).resolve()
     summary = load_yaml(snapshot / "summary.yaml")
     sid = summary.get("semantic_session_id", "")
@@ -403,30 +398,43 @@ def export_report(snapshot, latest=False):
         portable = snapshot / "semantic-capture.json"
         archived = json.loads(portable.read_text()) if portable.is_file() else {}
         segments = [json.loads(p.read_text()) for p in segfiles] or archived.get("segments", [])
-        if any(s["id"] != sid or s["frame"] != summary["fixed_frame"] for s in segments):
-            raise ValueError("视觉日志与探索任务或坐标系不符")
         paths = sorted(source.glob("frames-*.jsonl"))
+        sessions = [session_window(summary)]
         if not paths and (snapshot / "detections.jsonl").exists():
             paths = [snapshot / "detections.jsonl"]
-        frames, errors = load_frames(paths, summary["semantic_start_ns"], summary["semantic_cutoff_ns"])
-        for frame in frames:
-            if (
-                frame.setdefault("mission_id", sid) != sid
-                or frame.setdefault("map_frame", summary["fixed_frame"]) != summary["fixed_frame"]
-            ):
-                raise ValueError("逐帧记录属于其他任务或地图坐标系")
+            sessions = archived.get("sessions", sessions)
+        frames, errors = load_frames(paths, sessions[0]["start_ns"], summary["semantic_cutoff_ns"])
         if not segfiles:
             errors.update(archived.get("errors", {}))
         scans = sorted(source.glob("scan-*.json"))
+        if not scans and (snapshot / "first-lidar-scan.json").is_file():
+            scans = [snapshot / "first-lidar-scan.json"]
         scan = min((json.loads(p.read_text()) for p in scans), key=lambda s: s["stamp_ns"], default=None)
+        capture = Capture(sessions, segments, frames, errors, scan).validate(summary)
+        sources = {}
+        parent = summary.get("semantic_parent_snapshot")
+        if previous:
+            capture, sources = combine(snapshot, summary, capture, previous)
+        elif parent and len(sessions) == 1:
+            # 旧快照被迁走或验证失败时仍导出本段，但明确标注覆盖范围。
+            try:
+                if not isinstance(parent, str) or Path(parent).name != parent:
+                    raise ValueError("恢复来源路径无效")
+                capture, sources = combine(snapshot, summary, capture, [snapshot.parent / parent])
+            except (OSError, KeyError, TypeError, ValueError) as error:
+                errors["history_unavailable"] += 1
+                print(f"历史观测未通过校验，保留当前时段。{error}", flush=True)
+        frames, segments, errors, scan = capture.frames, capture.segments, capture.errors, capture.scan
+        first = capture.sessions[0]
+        summary.update(semantic_start_ns=first["start_ns"], semantic_recovered_segment=first["recovered"])
         if scan:
             atomic_json(tmp / "first-lidar-scan.json", scan)
-            os.replace(tmp / "first-lidar-scan.json", snapshot / "first-lidar-scan.json")
         z = scan["origin"][2] if scan else archived.get("laser_height_m")
         grid = from_snapshot(snapshot, load_yaml(snapshot / "map.yaml"), z) if z is not None else None
         if summary.get("map_source") == "slam_toolbox":
             reproject(frames, read_vertices(snapshot / "anchors.csv"))
         data = summarize(frames, segments, errors, summary, grid)
+        data["capture_sessions"] = capture.sessions
         if review.exists():
             data["review_of"] = json.loads(review.read_text())["review_of"]
         registry = stable_ids(
@@ -448,17 +456,22 @@ def export_report(snapshot, latest=False):
                 if raw.parent != Path("images") or raw.suffix != ".jpg":
                     raise ValueError("图像来源路径无效")
                 dest = Path("objects") / raw.name
-                if (source / raw).is_file():
+                parent = sources.get(raw.name.split("-")[0])
+                evidence = parent / dest if parent else source / raw
+                if evidence.is_file() and not evidence.is_symlink():
                     (snapshot / "objects").mkdir(exist_ok=True)
-                    shutil.copyfile(source / raw, tmp / raw.name)
+                    shutil.copyfile(evidence, tmp / raw.name)
                     os.replace(tmp / raw.name, snapshot / dest)
                 view["image"] = str(dest) if (snapshot / dest).is_file() else None
         atomic_json(
             tmp / "semantic-capture.json",
-            {"segments": segments, "errors": dict(errors), "identities": registry, "laser_height_m": z},
+            {"sessions": capture.sessions, "segments": segments, "errors": dict(errors),
+             "identities": registry, "laser_height_m": z},
         )
         atomic_json(tmp / "objects.json", data)
         render_summary(snapshot, data).save(tmp / "room-summary.png", dpi=(160, 160))
+        if scan:
+            os.replace(tmp / "first-lidar-scan.json", snapshot / "first-lidar-scan.json")
         for name in ("detections.jsonl", "semantic-capture.json", "objects.json", "room-summary.png"):
             os.replace(tmp / name, snapshot / name)
         gallery = {o["best_view"]["image"] for o in data["objects"] if o["best_view"]}

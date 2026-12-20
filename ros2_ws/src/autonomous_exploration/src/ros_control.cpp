@@ -19,6 +19,15 @@ double age(std::chrono::steady_clock::time_point point) {
   return std::chrono::duration<double>(std::chrono::steady_clock::now() - point).count();
 }
 
+// 仅关联这次恢复实际加载的同目录快照。不能用“最新”链接推断前一段。
+std::string semanticParent(const std::string& loaded, const std::string& root) {
+  if (loaded.empty()) return {};
+  std::error_code ec;
+  const auto parent = std::filesystem::canonical(loaded, ec);
+  if (ec || !std::filesystem::equivalent(parent.parent_path(), root, ec)) return {};
+  return parent.filename().string();
+}
+
 void runExporter(const std::filesystem::path& dir, std::string action = "--latest") {
   const bool render = action == "--latest";
   auto script = ament_index_cpp::get_package_prefix("autonomous_exploration") +
@@ -79,6 +88,10 @@ void ExplorationNode::publishSemanticSession(bool active) {
         std::filesystem::path(save_dir_) / ".semantic-sessions" / semantic_id_).string();
     event["frame"] = fixed_frame_;
     event["start_ns"] = semantic_start_ns_;
+    if (cfg_.use_slam && semantic_recovered_) {
+      const auto parent = semanticParent(loaded_snapshot_, save_dir_);
+      if (!parent.empty()) event["parent_snapshot"] = parent;
+    }
     if (!active)
       event["end_ns"] = semantic_end_ns_;
     event["active"] = active;
@@ -847,6 +860,8 @@ std::filesystem::path ExplorationNode::saveSnapshot(const Explorer& explorer,
         for (const auto* name : {"semantic_session_id", "semantic_start_ns",
                                 "semantic_recovered_segment", "semantic_cutoff_ns"})
           summary[name] = prior[name];
+        if (prior["semantic_parent_snapshot"])
+          summary["semantic_parent_snapshot"] = prior["semantic_parent_snapshot"];
         auto copy = [&](const auto& file) {
           if (std::filesystem::is_regular_file(std::filesystem::symlink_status(source / file)))
             std::filesystem::copy_file(source / file, staging / file);
@@ -872,6 +887,10 @@ std::filesystem::path ExplorationNode::saveSnapshot(const Explorer& explorer,
       summary["semantic_start_ns"] = started;
       summary["semantic_recovered_segment"] = recovered;
       summary["semantic_cutoff_ns"] = cutoff;
+      if (cfg_.use_slam && recovered) {
+        const auto parent = semanticParent(loaded_snapshot_, save_dir_);
+        if (!parent.empty()) summary["semantic_parent_snapshot"] = parent;
+      }
     }
     // 附加诊断传感器各自的时间戳；它们是保存时最新值，未声称与故障扫描同步。
     YAML::Node sensors;

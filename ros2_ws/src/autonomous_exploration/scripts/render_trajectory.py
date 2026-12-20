@@ -57,7 +57,7 @@ def labels(snapshot, state, resolution, distance):
 
 
 # 用地图 YAML 的原点、朝向和分辨率把世界坐标转成图像坐标，统一裁剪地图和轨迹。
-def room_layer(snapshot, max_scale=3., max_edge=930, extra_xy=(), *, show_route=True):
+def room_layer(snapshot, max_scale=3., max_edge=930, extra_xy=(), *, show_route=True, route_width=2):
     loader = getattr(yaml, "CSafeLoader", yaml.SafeLoader)
     meta = yaml.load((snapshot / "map.yaml").read_text(encoding="utf-8"), Loader=loader)
     report = yaml.load((snapshot / "summary.yaml").read_text(encoding="utf-8"), Loader=loader)
@@ -102,13 +102,16 @@ def room_layer(snapshot, max_scale=3., max_edge=930, extra_xy=(), *, show_route=
     if show_route:
         # 每个采样点记录的是通向该点的上一段行程所属阶段。
         for i in range(1, len(track)):
-            draw.line((track[i - 1], track[i]), fill=PHASE_COLORS[phases[i]], width=2)
+            draw.line((track[i - 1], track[i]), fill=PHASE_COLORS[phases[i]], width=route_width)
         if track:
             x, y = track[0]
-            draw.ellipse((x - 8, y - 8, x + 8, y + 8), outline="#1b4837", width=3)
+            r = 4 * route_width
+            draw.ellipse((x - r, y - r, x + r, y + r), outline="#1b4837", width=route_width + 1)
             x, y = track[-1]
-            draw.line((x - 4, y - 4, x + 4, y + 4), fill="#bd4437", width=3)
-            draw.line((x - 4, y + 4, x + 4, y - 4), fill="#bd4437", width=3)
+            r = 2 * route_width
+            for sign in (-1, 1):
+                draw.line((x - r, y - sign * r, x + r, y + sign * r),
+                          fill="#bd4437", width=route_width + 1)
 
     px, py = room.width / (crop.width * resolution), room.height / (crop.height * resolution)
     def project(x, y):

@@ -64,6 +64,9 @@ def reproject(frames, graph):
         if not anchors or any(i not in graph for i, _, _ in anchors):
             frame.update(origin=None, geometry="unverified_slam_anchor")
             continue
+        # 已位于这版图上的观测无需再求旋转。上次校正后基线可能略短于选锚阈值。
+        if all((x, y) == tuple(graph[k]) for k, x, y in anchors):
+            continue
         i, x, y = anchors[0]
         a, b = np.array([x, y]), np.asarray(graph[i])
         angle = 0.

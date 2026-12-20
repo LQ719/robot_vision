@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Publish confirmed passive landmarks in the active exploration frame for RViz."""
 
+import copy
 import json
 import math
 import os
@@ -19,6 +20,7 @@ from visualization_msgs.msg import Marker, MarkerArray
 from robotscope.tracing import publisher, new_id
 from vision.semantic_fusion import fuse, stable_ids
 from vision.semantic_grid import OccupancySupport
+from vision.semantic_history import prior_table_views
 from vision.semantic_report import COLORS, load_frames
 from vision.slam_anchors import reproject, decode_anchors
 
@@ -31,6 +33,7 @@ class SemanticMap(Node):
         self.markers = self.create_publisher(MarkerArray, "/exploration/semantic_markers", qos)
         self.objects = self.create_publisher(String, "/exploration/semantic_objects", qos)
         self.event = None
+        self.table_views = None
         self.vertices = {}
         self.graph_stamp = 0
         self.create_subscription(String, "/exploration/slam_anchors", self.graph, 1)
@@ -57,6 +60,7 @@ class SemanticMap(Node):
         event = yaml.safe_load(msg.data)
         if not self.event or event["id"] != self.event["id"]:
             self.publish(event, [], [])
+            self.table_views = None
         self.event = event
         self.final = False
 
@@ -104,6 +108,18 @@ class SemanticMap(Node):
                 sorted(directory.glob("frames-*.jsonl")), event["start_ns"], event.get("end_ns", 2**63 - 1)
             )
             if event["frame"] == "map":
+                # 仅缓存已加载快照里的桌面观测。每次从原始锚点投到当前地图，
+                # 避免恢复后规划器等到再次拍到桌子才有机会选择远处的补拍站位。
+                if self.table_views is None:
+                    try:
+                        self.table_views = prior_table_views(directory.parent.parent, event)
+                    except (OSError, KeyError, ValueError, TypeError) as error:
+                        self.get_logger().warning(f"仅使用本段视觉观测。{error}")
+                        self.table_views = []
+                if self.table_views and self.vertices:
+                    previous = copy.deepcopy(self.table_views)
+                    frames = previous + frames
+                    classes.extend(sorted({d["class"] for f in previous for d in f["detections"]} - set(classes)))
                 reproject(frames, self.vertices)
             grid = None
             scans = sorted(directory.glob("scan-*.json"))
