@@ -79,7 +79,7 @@ class Modes(fixture.RosSafety):
             self.imu_pub.publish(imu)
         if self.mode != "mock":
             return
-        if self.have_tf:
+        if self.have_tf and getattr(self, "map_tf_on", True):
             tr = TransformStamped()
             tr.header.stamp, tr.header.frame_id, tr.child_frame_id = stamp, "map", "odom"
             tr.transform.translation.x, tr.transform.rotation.w = 3., 1.
@@ -104,6 +104,16 @@ class Modes(fixture.RosSafety):
 
     def ready(self):
         self.wait_for(lambda: self.status.get("input_ready") and self.map, timeout=18)
+
+    def resume_mock_after_update(self):
+        # 模拟地图每 32 个 tick 提交。避开刚发布地图而顶点尚未提交的窗口，
+        # 此时拒绝恢复是正确的。仍要求一次显式请求成功，且此前一直是急停。
+        self.wait_for(lambda: self.status.get("input_ready") and
+                      self.status.get("state") == "EMERGENCY_STOP" and
+                      8 <= self.seq % 32 <= 20)
+        self.assertEqual(self.commands[-1], (0., 0.))
+        self.call("resume")
+        self.wait_for(lambda: self.status.get("state") != "EMERGENCY_STOP")
 
     def test_pending_tf_mock(self):
         # 构造有效帧已老于 400 ms、队首却仍在 TF 插值期限内的短暂积压。
@@ -158,6 +168,119 @@ class Modes(fixture.RosSafety):
         self.have_tf = True
         self.ready()
         self.assertEqual(self.status["state"], "EMERGENCY_STOP")
+        self.zero()
+
+    def test_loop_closure_mock(self):
+        # 连续回环计算阻塞 map → odom 一秒，轮速、局部 TF、队尾激光仍新鲜。
+        self.sim_rate = .7
+        self.map_on = self.pose_on = True
+        self.ready()
+        self.call("start")
+        self.wait_for(lambda: self.seq % 4 == 1 and self.commands and
+                      self.commands[-1] != (0., 0.))
+        self.map_tf_on = False
+        mark = self.seq
+        self.wait_for(lambda: self.seq >= mark + 21)
+        self.commands.clear()
+        self.wait_for(lambda: self.seq >= mark + 41)
+        self.assertGreaterEqual(len(self.commands), 5)
+        self.assertTrue(all(v == (0., 0.) for v in self.commands))
+        self.call("resume", False)
+        self.map_tf_on = True
+        self.wait_for(lambda: any(v != (0., 0.) for v in self.commands) or
+                      self.status.get("state") == "EMERGENCY_STOP")
+        self.assertNotEqual(self.status["state"], "EMERGENCY_STOP", self.status.get("reason"))
+        self.map_tf_on = False
+        self.state("EMERGENCY_STOP")
+        self.assertIn("TF", self.status["reason"])
+        self.zero()
+        self.map_tf_on = True
+        self.ready()
+        self.assertEqual(self.status["state"], "EMERGENCY_STOP")
+        self.zero()
+
+    def test_delayed_odom_mock(self):
+        # 仿真端和链路短暂停顿，墙钟已超过 300 ms，传感器时间只走了约 40 ms。
+        self.sim_rate = .1
+        self.map_on = self.pose_on = True
+        self.ready()
+        self.call("start")
+        self.wait_for(lambda: self.seq % 4 == 1 and self.commands and
+                      self.commands[-1] != (0., 0.))
+        self.odom_on = False
+        mark = self.seq
+        self.wait_for(lambda: self.seq >= mark + 15)
+        self.assertEqual(self.commands[-1], (0., 0.))
+        self.commands.clear()
+        self.odom_on = True
+        self.wait_for(lambda: any(v != (0., 0.) for v in self.commands) or
+                      self.status.get("state") == "EMERGENCY_STOP")
+        self.assertNotEqual(self.status["state"], "EMERGENCY_STOP", self.status.get("reason"))
+        # 同样的慢时钟下持续断流仍应锁存，不能随新帧自行解锁。
+        self.odom_on = False
+        self.state("EMERGENCY_STOP")
+        self.assertIn("里程计", self.status["reason"])
+        self.assertIn("wall_age_s=", self.status["reason"])
+        self.zero()
+        self.call("resume", False)
+        self.odom_on = True
+        self.ready()
+        self.assertEqual(self.status["state"], "EMERGENCY_STOP")
+        self.zero()
+        self.resume_mock_after_update()
+        self.wait_for(lambda: any(v != (0., 0.) for v in self.commands))
+
+    def test_delayed_scan_mock(self):
+        # 上一帧有效。仿真只走过约 0.15 s，接收端已经等待了约 0.6 s。
+        self.sim_rate = .25
+        self.map_on = self.pose_on = True
+        self.ready()
+        self.call("start")
+        self.wait_for(lambda: self.seq % 4 == 1 and self.commands and
+                      self.commands[-1] != (0., 0.))
+        mark = self.seq
+        self.scan_on = False
+        self.wait_for(lambda: self.seq >= mark + 20)
+        self.commands.clear()
+        self.wait_for(lambda: self.seq >= mark + 23)
+        self.assertTrue(self.commands)
+        self.assertTrue(all(v == (0., 0.) for v in self.commands))
+        self.scan_on = True
+        self.wait_for(lambda: any(v != (0., 0.) for v in self.commands) or
+                      self.status.get("state") == "EMERGENCY_STOP")
+        self.assertNotEqual(self.status["state"], "EMERGENCY_STOP", self.status.get("reason"))
+        self.scan_on = False
+        self.state("EMERGENCY_STOP")
+        self.assertIn("激光雷达断流", self.status["reason"])
+        self.zero()
+        self.call("resume", False)
+        self.scan_on = True
+        self.ready()
+        self.assertEqual(self.status["state"], "EMERGENCY_STOP")
+        self.zero()
+
+    def test_ordered_odom_mock(self):
+        self.map_on = self.pose_on = True
+        self.ready()
+        self.call("start")
+        self.wait_for(lambda: any(v != (0., 0.) for v in self.commands))
+        odom = Odometry()
+        odom.header.frame_id, odom.child_frame_id = "odom", "base_link"
+        odom.pose.pose.orientation.w = 1.
+        for _ in range(40):
+            before = self.seq
+            self.wait_for(lambda: self.seq > before)
+            for offset in range(1, 9):
+                odom.header.stamp = rclpy.time.Time(nanoseconds=int(self.t*1e9)+offset).to_msg()
+                self.odom_pub.publish(odom)
+        current = self.status
+        self.wait_for(lambda: self.status is not current)
+        self.assertNotEqual(self.status["state"], "EMERGENCY_STOP", self.status.get("reason"))
+        # 真正的倒退消息仍须触发保护，不可静默跳过。
+        odom.header.stamp = rclpy.time.Time(nanoseconds=int(self.t*1e9)-10000000).to_msg()
+        self.odom_pub.publish(odom)
+        self.state("EMERGENCY_STOP")
+        self.assertIn("里程计", self.status["reason"])
         self.zero()
 
     def test_delayed_pose_mock(self):
@@ -246,8 +369,7 @@ class Modes(fixture.RosSafety):
             self.call("resume", False)
             setattr(self, flag, True)
             self.ready()
-            self.call("resume")
-            self.wait_for(lambda: self.status.get("state") != "EMERGENCY_STOP")
+            self.resume_mock_after_update()
         # 一个异常样本后紧接着收到合法数据，20 Hz 定时器仍应锁存停车。
         invalid = Odometry()
         invalid.header.frame_id, invalid.child_frame_id = "odom", "base_link"
@@ -258,8 +380,7 @@ class Modes(fixture.RosSafety):
         self.state("EMERGENCY_STOP")
         self.zero()
         self.ready()
-        self.call("resume")
-        self.wait_for(lambda: self.status.get("state") != "EMERGENCY_STOP")
+        self.resume_mock_after_update()
         invalid.header.stamp = rclpy.time.Time(nanoseconds=int(self.t*1e9)+1).to_msg()
         invalid.twist.twist.linear.x = 0.
         invalid.pose.pose.position.x = .16
@@ -267,8 +388,7 @@ class Modes(fixture.RosSafety):
         self.state("EMERGENCY_STOP")
         self.zero()
         self.ready()
-        self.call("resume")
-        self.wait_for(lambda: self.status.get("state") != "EMERGENCY_STOP")
+        self.resume_mock_after_update()
         # Merely discovering a competing safe velocity publisher must inhibit the robot.
         self.fake.create_publisher(Twist, "/sim/cmd_vel_safe", 1)
         self.state("EMERGENCY_STOP")
@@ -290,6 +410,10 @@ class Modes(fixture.RosSafety):
         print(f"IDLE {self.mode} {elapsed:.2f}s CPU {(usage()-cpu)*100/elapsed:.2f}% RSS {rss:.2f}MiB")
 
     def finish_launch(self):
+        # 停止服务返回后，等终态和归档结果发布再关闭进程。
+        self.wait_for(lambda: self.status.get("archive_state") in ("SAVED", "FAILED"))
+        self.assertEqual(self.status["archive_state"], "SAVED")
+        self.assertEqual(self.status["state"], "INCOMPLETE")
         self.proc.send_signal(signal.SIGINT)
         # Relaunch uses the same isolated guard. Drain parameter requests while the old client exits.
         deadline = time.monotonic()+12
@@ -297,6 +421,9 @@ class Modes(fixture.RosSafety):
             self.executor.spin_once(timeout_sec=.03)
         self.proc.wait(timeout=1)
         timing = Path(self.temp.name) / "control.csv"
+        if not timing.exists():
+            self.log.seek(0)
+            self.fail(f"控制周期记录未写出，进程日志 {self.log.read()[-2000:]}")
         rows = [int(line.split(",")[0]) for line in timing.read_text().splitlines()[2:]]
         periods = [(b-a)*1e-6 for a,b in zip(rows, rows[1:])]
         median = statistics.median(periods)

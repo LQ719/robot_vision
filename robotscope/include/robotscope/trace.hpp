@@ -13,7 +13,6 @@
 #include <cmath>
 #include <cstdlib>
 #include <cstring>
-#include <mutex>
 #include <nlohmann/json.hpp>
 #include <thread>
 
@@ -47,33 +46,45 @@ struct Event {
 template <size_t N>
 class Buffer {
   static_assert(N > 0);
-  std::array<Event, N> items{};
-  // Only producers contend with one another. A single background consumer
-  // copies published slots before releasing them for reuse.
-  std::atomic<size_t> published{0}, consumed{0};
-  std::mutex producers;
+  struct Slot {
+    Event event{};
+    std::atomic<bool> ready{false};
+  };
+  std::array<Slot, N> items{};
+  // Claim capacity before taking a ticket so overflow cannot leave a hole.
+  // Producers never wait for a preempted callback to finish copying its event.
+  std::atomic<size_t> occupied{0}, reserved{0};
+  size_t head = 0;  // Single consumer only.
 
  public:
   std::atomic<uint64_t> dropped{0};
   bool push(const Event& e) noexcept {
-    std::unique_lock<std::mutex> guard(producers, std::try_to_lock);
-    const auto tail = published.load(std::memory_order_relaxed);
-    if (!guard || tail - consumed.load(std::memory_order_acquire) == N) {
+    if (occupied.fetch_add(1, std::memory_order_acquire) >= N) {
+      occupied.fetch_sub(1, std::memory_order_relaxed);
       ++dropped;
       return false;
     }
-    items[tail % N] = e;
-    published.store(tail + 1, std::memory_order_release);
+    // Capacity and ticket order can differ. Chain the acquires so this slot's
+    // previous drain happens before reuse even if another writer got its credit.
+    auto& slot = items[reserved.fetch_add(1, std::memory_order_acq_rel) % N];
+    slot.event = e;
+    slot.ready.store(true, std::memory_order_release);
     return true;
   }
   size_t drain(Event* out, size_t n, size_t& left) {
-    const auto head = consumed.load(std::memory_order_relaxed);
-    const auto ready = published.load(std::memory_order_acquire) - head;
-    n = std::min(n, ready);
-    for (size_t i = 0; i < n; i++) out[i] = items[(head + i) % N];
-    consumed.store(head + n, std::memory_order_release);
-    left = ready - n;
-    return n;
+    const auto pending = reserved.load(std::memory_order_relaxed) - head;
+    size_t count = 0;
+    while (count < n && count < pending) {
+      auto& slot = items[(head + count) % N];
+      // Preserve FIFO when callbacks finish out of order. Try again next poll.
+      if (!slot.ready.load(std::memory_order_acquire)) break;
+      out[count++] = slot.event;
+      slot.ready.store(false, std::memory_order_relaxed);
+    }
+    head += count;
+    if (count) occupied.fetch_sub(count, std::memory_order_release);
+    left = pending - count;
+    return count;
   }
 };
 class Publisher {

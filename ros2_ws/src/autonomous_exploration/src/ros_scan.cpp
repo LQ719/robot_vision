@@ -52,6 +52,7 @@ void ExplorationNode::processScan() {
     reject("雷达扫描元数据无效或扫描角度不足 360 度");
     return;
   }
+  bool reading_map_tf = false;
   try {
     rclcpp::Time t0(msg->header.stamp, get_clock()->get_clock_type());
     if (t0.nanoseconds() <= 0) {
@@ -77,6 +78,7 @@ void ExplorationNode::processScan() {
       first = poseAt(odometry_, t0.seconds(), cfg_.odom_timeout);
       last = poseAt(odometry_, t1.seconds(), cfg_.odom_timeout);
       if (!first || !last) {
+        waiting_map_tf_ = false;
         alignment_wait_ = "等待首末束里程计插值";
         return;
       }
@@ -97,7 +99,11 @@ void ExplorationNode::processScan() {
         const auto wheel = read(odom_frame_);
         if (distance(wheel.p,odom.p) > .05 || std::abs(wrap(wheel.yaw-odom.yaw)) > .08)
           throw tf2::TransformException("odom TF 与里程计不一致");
-        return read(fixed_frame_);
+        // 区分回环期间迟到的全局变换与本地里程计、雷达变换缺失。
+        reading_map_tf = true;
+        const auto global = read(fixed_frame_);
+        reading_map_tf = false;
+        return global;
       };
       first = at(t0,*first);
       last = t1 == t0 ? *first : at(t1,*last);
@@ -185,14 +191,17 @@ void ExplorationNode::processScan() {
       if (features) decision_scan_ = std::move(features);
       pending_core_scan_ = std::move(scan);
       alignment_wait_.clear();
+      waiting_map_tf_ = false;
       scan_tf_wall_ = Steady::now();
     }
     wake_.notify_one();
   } catch (const tf2::ExtrapolationException& e) {
     {
       std::lock_guard<std::mutex> lock(sensor_mutex_);
-      if (epoch == epoch_ && !scans_.empty() && scans_.front() == msg)
+      if (epoch == epoch_ && !scans_.empty() && scans_.front() == msg) {
         alignment_wait_ = e.what();
+        waiting_map_tf_ = reading_map_tf;
+      }
     }
     RCLCPP_DEBUG_THROTTLE(get_logger(), *get_clock(), 2000, "等待历史 TF: %s", e.what());
   } catch (const tf2::TransformException& e) {

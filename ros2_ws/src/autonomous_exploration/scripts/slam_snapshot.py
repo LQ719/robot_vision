@@ -35,7 +35,9 @@ def serialize(directory):
     node = rclpy.create_node("exploration_graph_export")
     try:
         client = node.create_client(SerializePoseGraph, "/slam_toolbox/serialize_map")
-        if not client.wait_for_service(timeout_sec=2.5):
+        # Each export starts a new DDS participant. Discovery can take several
+        # seconds on a busy board. Wait here, before issuing the only write.
+        if not client.wait_for_service(timeout_sec=5.0):
             raise RuntimeError("SLAM 序列化服务不可用")
         future = client.call_async(SerializePoseGraph.Request(filename=str(directory / "slam")))
         rclpy.spin_until_future_complete(node, future, timeout_sec=10.)

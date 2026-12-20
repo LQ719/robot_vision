@@ -16,7 +16,9 @@ mkdir "$2"
 cd "$2"
 out="$PWD"
 mkdir lib
-# The sole call site changes. The upstream source and installed headers stay intact.
+# Patch only local copies. Keep upstream sources and installed headers intact.
+patch --batch --fuzz=0 -o slam_toolbox_common.cpp "$src/slam_toolbox_common.cpp" \
+  < "$here/sim_heartbeat.patch"
 sed -e '/^#include "slam_toolbox\/slam_mapper.hpp"/a#include "parallel_grid.hpp"' \
     -e 's/return karto::OccupancyGrid::CreateFromScans(/return ae_humble::ParallelGrid::build(/' \
     "$src/slam_mapper.cpp" >slam_mapper.cpp
@@ -30,7 +32,7 @@ for ros in "$prefix" /opt/ros/humble; do
   done
 done
 objects=()
-for unit in "$src"/{slam_toolbox_common,laser_utils,loop_closure_assistant,map_saver}.cpp slam_mapper.cpp; do
+for unit in slam_toolbox_common.cpp "$src"/{laser_utils,loop_closure_assistant,map_saver}.cpp slam_mapper.cpp; do
   obj=$(basename "$unit" .cpp).o
   echo "Compiling $unit"
   g++ "${flags[@]}" -c "$unit" -o "$obj"

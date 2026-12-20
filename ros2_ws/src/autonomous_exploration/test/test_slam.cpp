@@ -76,6 +76,54 @@ TEST(SlamMap, ExpansionAndObstacleChangeAStarAndDijkstra) {
   ASSERT_FALSE(f.empty());
   EXPECT_TRUE(f.front().touches_map_border);
 }
+TEST(SlamMap, ExteriorStripRequiresIsolationFootprintExclusionAndNoView) {
+  Config cfg;
+  cfg.use_slam = true;
+  Cells cells(100*64, 0);
+  // 图边未知，外墙的另一侧留下两组自由格，二者通过未知格相连。
+  std::fill_n(cells.begin(), 100, -1);
+  std::fill_n(cells.begin()+100, 200, 100);
+  for (int x : {30,60}) std::fill_n(cells.begin()+100+x, 5, 0);
+  const auto inspect = [&](const Cells& data, Footprint footprint, bool connected = true) {
+    auto grid = Grid::fromOccupancy(cfg, footprint, 100, 64, .05, {}, data, 1, 1.);
+    const Point start = grid->point({32,10});
+    auto costs = travelCosts(*grid,start);
+    if (!connected) std::fill(costs.begin(), costs.end(), infinity);
+    auto found = frontiers(*grid,start,cfg,costs);
+    EXPECT_EQ(grid->at({32,0}), Space::Unknown);
+    EXPECT_EQ(grid->at({32,2}), data[232] ? Space::Occupied : Space::Free);
+    return found;
+  };
+  const auto strips = inspect(cells,body);
+  ASSERT_EQ(strips.size(), 2u);
+  for (const auto& f : strips) {
+    EXPECT_EQ(f.cells,5);
+    EXPECT_TRUE(f.touches_map_border);
+    EXPECT_FALSE(f.reachable);
+    EXPECT_TRUE(f.occluded_pocket);
+    EXPECT_EQ(f.reason,"occluded_footprint_blocked_border");
+  }
+  const auto no_view = inspect(cells,body,false);
+  ASSERT_EQ(no_view.size(),2u);
+  EXPECT_FALSE(no_view.front().occluded_pocket);
+  auto window = cells;
+  window[232] = 0;
+  const auto visible = inspect(window,body);
+  ASSERT_FALSE(visible.empty());
+  EXPECT_TRUE(visible.front().reachable);
+  EXPECT_FALSE(visible.front().occluded_pocket);
+  // 仅对角相连的远端缺口也会使隔离证明失效。不可依据局部墙片忽略整个未知域。
+  auto corner = cells;
+  corner[105] = corner[206] = -1;
+  auto roomy = cells;
+  for (int y=1; y<=7; ++y)
+    for (int x=76; x<=91; ++x)
+      roomy[100*y+x] = (x==76 || x==91 || y==7) ? 100 : -1;
+  for (const auto& found : {inspect(corner,body),inspect(roomy,body),inspect(cells,{.08,.06})}) {
+    ASSERT_GE(found.size(),2u);
+    for (const auto& f : found) EXPECT_FALSE(f.occluded_pocket);
+  }
+}
 }  // namespace
 
 namespace {

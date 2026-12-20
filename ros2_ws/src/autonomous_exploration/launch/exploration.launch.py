@@ -114,7 +114,9 @@ def nodes(context, share):
         actions.append(Node(package="slam_toolbox", executable="async_slam_toolbox_node",
                             name="slam_toolbox", output="screen", parameters=slam_params,
                             **affinity("4-7"),
-                            additional_env={"OMP_NUM_THREADS": "1", "OPENBLAS_NUM_THREADS": "1"}))
+                            additional_env={"OMP_NUM_THREADS": "1", "OPENBLAS_NUM_THREADS": "1",
+                                            # 仅本地 Humble 加速库识别。慢仿真仍须成功匹配新激光。
+                                            "AE_SLAM_SIM_HEARTBEAT": "1"}))
 
     if use_imu:
         # 只传递融合节点支持且在 YAML 中出现的参数，缺省项沿用 imu_odometry.py 的默认值。

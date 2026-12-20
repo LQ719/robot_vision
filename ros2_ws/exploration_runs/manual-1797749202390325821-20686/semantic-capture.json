@@ -1,0 +1,68 @@
+{
+  "segments": [
+    {
+      "id": "1797748963710340408-20686",
+      "directory": "/home/cat/robot_vision/ros2_ws/exploration_runs/.semantic-sessions/1797748963710340408-20686",
+      "frame": "map",
+      "start_ns": 2836573868000,
+      "active": true,
+      "segment": "ad45f896393a",
+      "model": {
+        "profile": "indoor",
+        "backend": "npu",
+        "classes": [
+          "table",
+          "chair",
+          "cardboard_box",
+          "cabinet",
+          "bottle"
+        ],
+        "confidence_threshold": 0.35,
+        "min_confidence_by_class": {
+          "chair": 0.75,
+          "table": 0.7,
+          "cabinet": 0.6
+        },
+        "detail_classes": [
+          "bottle"
+        ],
+        "name": "Gazebo indoor YOLOv8n INT8",
+        "sha256": "52eb55bf79371f390b352bf893d9000e8f3cad85f9f0edbc6c04fb948cf94821",
+        "runtime": "==============================================\nRKNN VERSION:\n  API: 2.1.0 (967d001cc8@2024-08-07T19:28:19)\n  DRV: 0.9.8\n=============================================="
+      },
+      "error": null
+    }
+  ],
+  "errors": {},
+  "identities": {
+    "next": 3,
+    "stamp": 3071400824000,
+    "entries": {
+      "OBJ-0001": {
+        "class": "cardboard_box",
+        "xy": [
+          0.37,
+          -3.07
+        ],
+        "tracks": [
+          "ad45f896393a/22",
+          "ad45f896393a/1",
+          "ad45f896393a/21"
+        ]
+      },
+      "OBJ-0002": {
+        "class": "chair",
+        "xy": [
+          3.34,
+          -3.76
+        ],
+        "tracks": [
+          "ad45f896393a/13",
+          "ad45f896393a/15",
+          "ad45f896393a/11"
+        ]
+      }
+    }
+  },
+  "laser_height_m": 0.23800000000000002
+}

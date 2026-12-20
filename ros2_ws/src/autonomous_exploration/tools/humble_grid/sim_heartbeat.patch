@@ -1,0 +1,75 @@
+--- a/slam_toolbox_common.cpp
++++ b/slam_toolbox_common.cpp
+@@ -21,4 +21,5 @@
+ #include <string>
+ #include <chrono>
++#include <cstdlib>
+ #include "slam_toolbox/slam_toolbox_common.hpp"
+ #include "slam_toolbox/serialization.hpp"
+@@ -27,4 +28,13 @@
+ {
+
++static bool useSimulationHeartbeat()
++{
++  static const bool enabled = [] {
++    const char * value = std::getenv("AE_SLAM_SIM_HEARTBEAT");
++    return value && std::string(value) == "1";
++  }();
++  return enabled;
++}
++
+ /*****************************************************************************/
+ SlamToolbox::SlamToolbox()
+@@ -231,7 +241,13 @@
+     std::placeholders::_1, std::placeholders::_2, std::placeholders::_3));
+
++  // Match the input history to the async transform filter. With a depth
++  // of one a busy solver takes the latest scan instead of replaying a backlog.
++  auto scan_qos = rmw_qos_profile_sensor_data;
++  if (useSimulationHeartbeat() && scan_queue_size_ == 1) {
++    scan_qos.depth = 1;
++  }
+   scan_filter_sub_ =
+     std::make_unique<message_filters::Subscriber<sensor_msgs::msg::LaserScan>>(
+-    shared_from_this().get(), scan_topic_, rmw_qos_profile_sensor_data);
++    shared_from_this().get(), scan_topic_, scan_qos);
+   scan_filter_ =
+     std::make_unique<tf2_ros::MessageFilter<sensor_msgs::msg::LaserScan>>(
+@@ -505,4 +521,9 @@
+ /*****************************************************************************/
+ {
++  // During slow simulation a 0.5 s sensor interval can take several seconds
++  // of wall time. Only the exploration launch opts into earlier real matches.
++  using Steady = std::chrono::steady_clock;
++  static Steady::time_point last_accepted;
++  const auto now = Steady::now();
+   static Pose2 last_pose;
+   static rclcpp::Time last_scan_time = rclcpp::Time(0.);
+@@ -515,4 +536,5 @@
+   // we give it a pass on the first measurement to get the ball rolling
+   if (first_measurement_) {
++    last_accepted = now;
+     last_scan_time = scan->header.stamp;
+     last_pose = pose;
+@@ -531,6 +553,15 @@
+   }
+
+-  // not enough time
+-  if (rclcpp::Time(scan->header.stamp) - last_scan_time < minimum_time_interval_) {
++  const auto stamp = rclcpp::Time(scan->header.stamp);
++  const bool bound_wait = useSimulationHeartbeat() && get_clock()->ros_time_is_active();
++  // A delayed TF callback can still deliver an old measurement. Skip it
++  // before matching; never advance the accepted stamp or synthesize a pose.
++  if (bound_wait && get_clock()->now() - stamp > transform_timeout_) {
++    return false;
++  }
++  const auto elapsed = stamp - last_scan_time;
++  const bool due = bound_wait && elapsed.nanoseconds() > 0 &&
++    now - last_accepted >= std::chrono::milliseconds(700);
++  if (elapsed < minimum_time_interval_ && !due) {
+     return false;
+   }
+@@ -544,2 +575,3 @@
+   last_pose = pose;
++  last_accepted = now;
+   last_scan_time = scan->header.stamp;

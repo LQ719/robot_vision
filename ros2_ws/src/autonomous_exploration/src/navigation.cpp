@@ -353,6 +353,35 @@ static bool cannotFitInCell(const Grid& grid, Cell cell) {
   return false;
 }
 
+// SLAM 外墙的背面可能有一排孤立的自由格，邻接一直延伸到图边的未知格。
+// 将未知也当作可能的通路，连对角相邻都算连通。仅当整片区域与车体隔开，
+// 且每一格都因已测障碍无法容纳车体时，才排除该边界。图外不提供障碍证据。
+static bool blockedBorderComponent(const Grid& g, Cell start, int seed,
+                                   std::vector<std::int8_t>& labels, std::vector<int>& work) {
+  if (labels.empty())
+    labels.resize(g.count());
+  if (labels[seed])
+    return labels[seed] > 0;
+  // 只在同一版地图的本次检查内复用结果。-1 同时用作访问标记和未通过判定。
+  work.assign(1, seed);
+  labels[seed] = -1;
+  bool blocked = true;
+  for (std::size_t i = 0; i < work.size(); ++i) {
+    const Cell cell = g.cell(work[i]);
+    blocked = blocked && !(cell == start) && cannotFitInCell(g, cell);
+    for (Cell d : neighbors) {
+      const Cell n{cell.x + d.x, cell.y + d.y};
+      if (g.contains(n) && !labels[g.index(n)] && g.at(n) != Space::Occupied) {
+        labels[g.index(n)] = -1;
+        work.push_back(g.index(n));
+      }
+    }
+  }
+  if (blocked)
+    for (int id : work) labels[id] = 1;
+  return blocked;
+}
+
 // 先标记未知连通域，再把相邻自由边界聚成簇。一个前沿包含边界位置和实际可驶达的观测位置。
 std::vector<Frontier> frontiers(const Grid& g, Point start, const Config& cfg,
                                 const std::vector<double>& costs,
@@ -408,6 +437,7 @@ std::vector<Frontier> frontiers(const Grid& g, Point start, const Config& cfg,
     }
   }
   std::vector<Frontier> result;
+  std::vector<std::int8_t> border_labels;
   const int radius = static_cast<int>(std::ceil(cfg.frontier_view_range / r));
   for (int i = 0; i < count; ++i) {
     if (!boundary[i])
@@ -530,8 +560,12 @@ std::vector<Frontier> frontiers(const Grid& g, Point start, const Config& cfg,
     if ((!f.reachable || !best_fresh) && cfg.lidar_max_range > cfg.frontier_view_range)
       for (int id : queue) evaluate(g.cell(id), 1, cfg.lidar_max_range);
     if (!f.reachable) {
-      f.occluded_pocket = confined && connected_view && !g.clipped();
-      f.reason = f.occluded_pocket ? "occluded_footprint_blocked_pocket" :
+      // 前沿簇本身按八邻域连接，故只需从其中一个边界格计算整片非占据区。
+      const bool isolated_border = g.external() && f.touches_map_border && connected_view &&
+          !g.clipped() && blockedBorderComponent(g, g.cell(start), i, border_labels, queue);
+      f.occluded_pocket = isolated_border || (confined && connected_view && !g.clipped());
+      f.reason = isolated_border ? "occluded_footprint_blocked_border" :
+                 f.occluded_pocket ? "occluded_footprint_blocked_pocket" :
                  connected_view ? "occluded_from_connected_viewpoints" : "no_connected_safe_viewpoint";
     }
     result.push_back(f);

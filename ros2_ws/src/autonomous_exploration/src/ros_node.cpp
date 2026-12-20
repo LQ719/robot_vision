@@ -46,6 +46,9 @@ ExplorationNode::ExplorationNode(const rclcpp::NodeOptions& options)
     throw std::invalid_argument("该版本只允许运行在 use_sim_time=true 的仿真中");
   control_group_ = create_callback_group(rclcpp::CallbackGroupType::MutuallyExclusive);
   io_group_ = create_callback_group(rclcpp::CallbackGroupType::Reentrant);
+  // 按接收顺序处理传感器。可重入回调在取出消息后可能逆序获取 sensor_mutex_，
+  // 令正常的里程计消息触发时间倒退保护。对时、语义、文件和服务仍独立运行。
+  sensor_group_ = create_callback_group(rclcpp::CallbackGroupType::MutuallyExclusive);
   admin_group_ = create_callback_group(rclcpp::CallbackGroupType::MutuallyExclusive);
   save_group_ = create_callback_group(rclcpp::CallbackGroupType::MutuallyExclusive);
   tf_ = std::make_shared<tf2_ros::Buffer>(get_clock());
@@ -78,6 +81,8 @@ ExplorationNode::ExplorationNode(const rclcpp::NodeOptions& options)
         "/exploration/semantic_objects", rclcpp::QoS(1).reliable().transient_local(),
         std::bind(&ExplorationNode::onSemanticObjects, this, std::placeholders::_1), io);
   if (cfg_.use_slam) subscribeSlam();
+  rclcpp::SubscriptionOptions sensor;
+  sensor.callback_group = sensor_group_;
   scan_sub_ = create_subscription<sensor_msgs::msg::LaserScan>(
       scan_topic_, rclcpp::SensorDataQoS(),
       [this](sensor_msgs::msg::LaserScan::SharedPtr msg) {
@@ -87,24 +92,24 @@ ExplorationNode::ExplorationNode(const rclcpp::NodeOptions& options)
         scans_.push_back(std::move(msg));
         scan_arrival_ = Steady::now();
       },
-      io);
+      sensor);
   odom_sub_ = create_subscription<nav_msgs::msg::Odometry>(
       use_imu_odometry ? "/exploration/imu_odom" : odom_topic_, rclcpp::SensorDataQoS(),
-      std::bind(&ExplorationNode::onOdom, this, std::placeholders::_1), io);
+      std::bind(&ExplorationNode::onOdom, this, std::placeholders::_1), sensor);
   imu_sub_ = create_subscription<sensor_msgs::msg::Imu>(
       imu_topic, rclcpp::SensorDataQoS(),
       [this](sensor_msgs::msg::Imu::SharedPtr msg) {
         std::lock_guard<std::mutex> lock(sensor_mutex_);
         imu_ = std::move(msg);
       },
-      io);
+      sensor);
   joint_sub_ = create_subscription<sensor_msgs::msg::JointState>(
       joints_topic, rclcpp::SensorDataQoS(),
       [this](sensor_msgs::msg::JointState::SharedPtr msg) {
         std::lock_guard<std::mutex> lock(sensor_mutex_);
         joints_ = std::move(msg);
       },
-      io);
+      sensor);
   description_sub_ = create_subscription<std_msgs::msg::String>(
       description_topic, rclcpp::QoS(1).reliable().transient_local(),
       std::bind(&ExplorationNode::onDescription, this, std::placeholders::_1), io);

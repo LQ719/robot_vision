@@ -1,0 +1,14 @@
+{
+  "slam.posegraph": "bde857fbc52f6a74e967c60abf09d1dd2e2842505ec882a265c624c77f84b7e9",
+  "slam.data": "79c5936624f3ae9bf5ed79c5195a0e86789cfbd1ba41f3cf9d4d38fbb2e4fac1",
+  "map.pgm": "05374874d5efadfb6d6186f7bcffc5e8fc38ba8b855f0fd00e02aca8dc48f804",
+  "map.yaml": "34ab24a21c7cfd339124e04111766dc50ea486efcc4f82403fcd39e19c8470bd",
+  "anchors.csv": "261ebcb562b5eb930862c2bac5390a53ad65fe7b962a1661783dfbb2beb474b8",
+  "anchor_epochs.csv": "68fc8b9b39e84b974d79bff37248777a9bf4902fac1eb4fbf89cc0b8c533bc5a",
+  "summary.yaml": "4b83e36c2ee2b2b121636b32a229742cd652ec0bd2d29380f47e3c84a3080b85",
+  "topology.yaml": "8d8e51410fabe3c024bd34b4c2ec0f6939df51ff27aaa40bcb61ae0898a4c38a",
+  "trajectory.csv": "6d6eb26cd0de2b6524a432fd25169de4fdb8c6b9d413fceb52db60f944f9f019",
+  "trajectory_time.csv": "b03640907b66f1c79c205208ac900ff45a827a72ab90b3cfd532063f247a1051",
+  "trajectory_modes.csv": "1b1eb664232ea8b77371177ce75a6789b8bb77dab4a963e0630e84de7215f90a",
+  "algorithm_parameters.yaml": "e714a769be828b88fb3ab30283e90150e737a08f1f53b6fd3b1ea5e20cdc4455"
+}

@@ -67,8 +67,9 @@ void collect(const Config& cfg, BoundedQueue<Frame>& output, LinkStats& link) {
   std::deque<Json> faults;
   std::string ros_id;
   int64_t ros_seq = 0;
-  auto cpu_at = std::clock();
-  int64_t last = mono_ms(), start = last;
+  const auto start = mono_ms();
+  std::clock_t cpu_at = 0;
+  int64_t last = 0;
   int64_t collected_at = 0;
   ProcessCollector processes(cfg);
   NetworkCollector network;
@@ -79,6 +80,14 @@ void collect(const Config& cfg, BoundedQueue<Frame>& output, LinkStats& link) {
   for (uint64_t seq = 1; !interrupted; ++seq) {
     const auto begin = Clock::now();
     auto now = mono_ms();
+    // Compare two collection starts. A first sample has no observation
+    // interval, and its collection cost must not be divided by startup time.
+    const auto current_cpu = std::clock();
+    std::optional<double> own;
+    if (seq > 1 && now > last && cpu_at >= 0 && current_cpu >= cpu_at)
+      own = 100000. * (current_cpu - cpu_at) / CLOCKS_PER_SEC / (now - last);
+    last = now;
+    cpu_at = current_cpu;
     if (cfg.diagnostic_seconds && now - start >= cfg.diagnostic_seconds * 1000LL) break;
     auto tick = [&](int period) { return period && (seq - 1) % period == 0; };
     Json sample = {{"mono_ms", now}, {"wall_ms", wall_ms()}, {"events", Json::array()}};
@@ -156,10 +165,6 @@ void collect(const Config& cfg, BoundedQueue<Frame>& output, LinkStats& link) {
       alerted = false;
     }
     auto [depth, dropped] = output.stats();
-    auto current_cpu = std::clock();
-    auto own = now > last ? 100000. * (current_cpu - cpu_at) / CLOCKS_PER_SEC / (now - last) : 0.;
-    last = now;
-    cpu_at = current_cpu;
     if (cfg.adaptive) {
       pressure.reason.clear();
       pressure.clear = true;
@@ -203,7 +208,7 @@ void collect(const Config& cfg, BoundedQueue<Frame>& output, LinkStats& link) {
                                                 : "RUNNING"},
         {"level", protection.name()},
         {"pressure", pressure.reason},
-        {"cpu_single_pct", own},
+        {"cpu_single_pct", own ? Json(*own) : Json(nullptr)},
         {"alert_dropped", output.priority_dropped()},
         {"expired", link.expired.load()},
         {"samples_sent", link.samples_sent.load()},

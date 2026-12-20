@@ -54,7 +54,7 @@ class ExplorationNode : public rclcpp::Node {
   void beginSemanticSession(bool recovered);
   void publishSemanticSession(bool active);
   void signalFault(const std::string&);
-  bool inputReady(std::string& why, bool* waiting_for_scan = nullptr);
+  bool inputReady(std::string& why, bool* waiting_for_input = nullptr);
   void start(const std::shared_ptr<Trigger::Request>, std::shared_ptr<Trigger::Response>);
   void pause(const std::shared_ptr<Trigger::Request>, std::shared_ptr<Trigger::Response>);
   void resume(const std::shared_ptr<Trigger::Request>, std::shared_ptr<Trigger::Response>);
@@ -80,7 +80,7 @@ class ExplorationNode : public rclcpp::Node {
       guard_node_, bridge_node_, save_dir_;
   std::shared_ptr<tf2_ros::Buffer> tf_;
   std::shared_ptr<tf2_ros::TransformListener> listener_;
-  rclcpp::CallbackGroup::SharedPtr control_group_, io_group_, admin_group_, save_group_;
+  rclcpp::CallbackGroup::SharedPtr control_group_, io_group_, sensor_group_, admin_group_, save_group_;
   rclcpp::Publisher<geometry_msgs::msg::Twist>::SharedPtr command_pub_;
   rclcpp::Publisher<nav_msgs::msg::OccupancyGrid>::SharedPtr map_pub_;
   rclcpp::Publisher<nav_msgs::msg::Path>::SharedPtr path_pub_, trajectory_pub_;
@@ -127,7 +127,7 @@ class ExplorationNode : public rclcpp::Node {
   std::shared_ptr<const Anchors> pending_anchors_, live_anchors_;
   std::atomic<uint64_t> received_map_{0}, applied_map_{0};
   std::atomic<bool> correction_pending_{false};
-  bool valid_pose_{}, slam_reset_{}, staged_recovery_{};
+  bool valid_pose_{}, slam_reset_{}, staged_recovery_{}, waiting_map_tf_{};
   std::string map_error_, alignment_wait_;
   double jump_stamp_{};
   double odom_stamp_{}, odom_speed_{}, clock_time_{};

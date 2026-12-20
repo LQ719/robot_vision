@@ -119,8 +119,11 @@ void forward_trace(std::string name, const Config& cfg, Json identity,
           auto until = batch.front().queued + cfg.batch_ms;
           while (running && batch.size() < size_t(cfg.batch_frames) &&
                  bytes < size_t(cfg.batch_bytes)) {
-            auto ms = until - mono_ms();
-            if (ms <= 0 || poll(fds, 2, ms) <= 0) break;
+            // batch_ms limits waiting for new packets, not draining queued
+            // ones. After a slow ACK or a throttle pause, waiting one RTT per
+            // queued datagram would keep the socket permanently backlogged.
+            const auto ms = until - mono_ms();
+            if (ms > 0 && poll(fds, 2, ms) <= 0) break;
             auto next = receive();
             if (!next) break;
             bytes += next->body.size() + 20;
@@ -147,12 +150,18 @@ void forward_trace(std::string name, const Config& cfg, Json identity,
         batch.push_back({Kind::Ping, last, {}});
         send_frames(peer.get(), batch.data(), batch.size(), 500);
         pong(last);
+        const auto first_queued = batch.front().queued;
         stats.trace_frames += batch.size() - 1;
         ++stats.trace_batches;
         batch.clear();
         encoded = false;
-        if (delay > 100 || stats.level >= 2)
-          wait_stop(std::min(250, cfg.retry_ms * (1 + stats.level.load())));
+        const int level = stats.level.load();
+        const int pace = std::min(250, cfg.retry_ms * (1 + level));
+        if (delay > 100)
+          wait_stop(pace);
+        else if (level >= 2 && !carry)
+          // Batching and the ACK already consume part of the throttle interval.
+          wait_stop(pace - (mono_ms() - first_queued));
         delay = 100;
       }
       send_frame(peer.get(), {Kind::Bye, 0, {}}, 300);

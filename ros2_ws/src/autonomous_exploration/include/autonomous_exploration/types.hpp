@@ -109,7 +109,7 @@ struct Frontier {
   std::string reason;
   std::optional<double> normal;
   bool touches_map_border{};  // 所邻接的未知连通域是否延伸至当前地图边界
-  bool occluded_pocket{};  // 已穷尽可达观察格，整个封闭未知域都无法容纳车体转动包络
+  bool occluded_pocket{};  // 已穷尽可达观察格，封闭未知域或与车体隔绝的图边区域均受实测障碍限制
   std::vector<Point> boundary_points;
   double score{};
 };

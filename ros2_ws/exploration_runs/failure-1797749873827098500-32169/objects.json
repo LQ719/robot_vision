@@ -1,0 +1,165 @@
+{
+  "schema_version": 1,
+  "mission_id": "1797749591346780119-32169",
+  "map_frame": "map",
+  "units": "metres",
+  "position_reference": "visible box centre, isolated lidar surface, or centre of measured furniture supports according to method",
+  "uncertainty_basis": "geometric error scale in metres. Occlusion, calibration bias and odometry drift can add error.",
+  "scope": "since_recovery",
+  "navigation": {
+    "state": "INCOMPLETE",
+    "returned_home": false,
+    "distance_m": 36.569084548377695,
+    "elapsed_sim_s": 2439.9345559999997,
+    "home_error_m": null,
+    "reason": "用户停止任务",
+    "visual_stations_completed": 0,
+    "visual_stations_skipped": 0,
+    "visual_distance_m": 0
+  },
+  "vision_status": "observed",
+  "models": [
+    {
+      "profile": "indoor",
+      "backend": "npu",
+      "classes": [
+        "table",
+        "chair",
+        "cardboard_box",
+        "cabinet",
+        "bottle"
+      ],
+      "confidence_threshold": 0.35,
+      "min_confidence_by_class": {
+        "chair": 0.75,
+        "table": 0.7,
+        "cabinet": 0.6
+      },
+      "detail_classes": [
+        "bottle"
+      ],
+      "name": "Gazebo indoor YOLOv8n INT8",
+      "sha256": "52eb55bf79371f390b352bf893d9000e8f3cad85f9f0edbc6c04fb948cf94821",
+      "runtime": "==============================================\nRKNN VERSION:\n  API: 2.1.0 (967d001cc8@2024-08-07T19:28:19)\n  DRV: 0.9.8\n=============================================="
+    }
+  ],
+  "frames": 1162,
+  "sensor_stamp_ns": [
+    3395102218000,
+    3599603110000
+  ],
+  "sampling_gaps_s": {
+    "start_to_first": 0.04,
+    "last_to_end": 0.263,
+    "largest_between_frames": 0.5
+  },
+  "geometry_frames": {
+    "ok": 1002,
+    "no_camera_tf_at_image_stamp": 54,
+    "no_synchronized_laser_tf": 91,
+    "unverified_slam_anchor": 15
+  },
+  "errors": {},
+  "detector_errors": [],
+  "performance": {
+    "inference_ms": {
+      "median": 63.91,
+      "p95": 125.3,
+      "max": 338.19
+    },
+    "full_inference_ms": {
+      "median": 32.14,
+      "p95": 76.87,
+      "max": 307.28
+    },
+    "detail_inference_ms": {
+      "median": 29.62,
+      "p95": 55.81,
+      "max": 132.74
+    },
+    "detection_ms": {
+      "median": 114.71,
+      "p95": 209.21,
+      "max": 531.38
+    },
+    "cpu_percent": {
+      "median": 86.0,
+      "p95": 109.3,
+      "max": 121.5
+    },
+    "rss_mib": {
+      "median": 165.1,
+      "p95": 169.17,
+      "max": 174.02
+    },
+    "npu_load_percent": {
+      "median": 5.0,
+      "p95": 6.5,
+      "max": 7.0
+    },
+    "processed_wall_fps": 4.11
+  },
+  "confirmed_total": 0,
+  "confirmed_classes": 0,
+  "per_class": {
+    "table": {
+      "detections_2d": 34,
+      "confirmed": 0
+    },
+    "chair": {
+      "detections_2d": 1,
+      "confirmed": 0
+    },
+    "cardboard_box": {
+      "detections_2d": 33,
+      "confirmed": 0
+    },
+    "cabinet": {
+      "detections_2d": 0,
+      "confirmed": 0
+    },
+    "bottle": {
+      "detections_2d": 0,
+      "confirmed": 0
+    }
+  },
+  "objects": [],
+  "unlocalized_tracks": [
+    {
+      "track": "fe7fa516b72d/1",
+      "class": "cardboard_box",
+      "observations": 9,
+      "confidence": 0.9398,
+      "map_xy_m": null
+    },
+    {
+      "track": "fe7fa516b72d/2",
+      "class": "cardboard_box",
+      "observations": 24,
+      "confidence": 0.9864,
+      "map_xy_m": null
+    },
+    {
+      "track": "fe7fa516b72d/3",
+      "class": "table",
+      "observations": 7,
+      "confidence": 0.96707,
+      "map_xy_m": null
+    },
+    {
+      "track": "fe7fa516b72d/4",
+      "class": "table",
+      "observations": 27,
+      "confidence": 0.96318,
+      "map_xy_m": null
+    },
+    {
+      "track": "fe7fa516b72d/5",
+      "class": "chair",
+      "observations": 1,
+      "confidence": 0.85048,
+      "map_xy_m": null
+    }
+  ],
+  "detections_file": "detections.jsonl"
+}

@@ -1,5 +1,6 @@
 #pragma once
 
+#include <cmath>
 #include <map>
 #include "common.hpp"
 
@@ -43,19 +44,24 @@ struct Pressure {
     if (low ? x < limit * 1.1 : x >= limit * .9) clear = false;
     if ((low ? x < limit : x >= limit) && reason.empty()) reason = key;
   }
-  void inspect(Json& sample, const Config& c, size_t depth, double own_cpu, bool control) {
+  void inspect(Json& sample, const Config& c, size_t depth, std::optional<double> own_cpu, bool control) {
+    const auto now = sample.at("mono_ms").get<int64_t>();
     threshold(100.0 * depth / c.queue, 75, "queue");
-    threshold(own_cpu, c.agent_warn, "agent_cpu");
+    // Account for the periodic collectors and the cost of sending each batch
+    // over several Lite collection cycles, including on a downclocked CPU.
+    if (own_cpu) threshold(agent_.update(*own_cpu, now, 5000.), c.agent_warn, "agent_cpu");
     if (control) threshold(1, 1, "control");
     auto& sys = sample["system"];
     if (sys.is_object()) {
       threshold(sys["cpu_pct"], c.cpu_warn, "cpu");
       threshold(sys["mem_pct"], c.mem_warn, "memory");
+      const auto cpu_at = sys.value("cpu_mono_ms", now);
       for (auto& core : sys["cores"]) {
-        threshold(core["pct"], c.core_warn, "core");
+        const auto& id = core.at("name").get_ref<const std::string&>();
+        if (core["pct"].is_number())
+          threshold(cores_[id].update(core["pct"].get<double>(), cpu_at, 2000.), c.core_warn, "core");
         auto& count = core["throttle_count"];
         if (count.is_number_integer()) {
-          auto id = core["name"].get<std::string>();
           auto n = count.get<int64_t>();
           if (throttle_.count(id) && n > throttle_[id]) threshold(1, 1, "throttling");
           throttle_[id] = n;
@@ -99,6 +105,23 @@ struct Pressure {
   }
 
  private:
+  // Track each CPU separately. Bursts migrating between cores must not
+  // look like one continuously saturated CPU. Use elapsed time so cached
+  // samples and changes to the collection interval do not distort the mean.
+  struct Utilization {
+    int64_t at = -1;
+    double mean = 0;
+    double update(double pct, int64_t now, double time_constant_ms) {
+      if (at < 0)
+        mean = pct;
+      else if (now > at)
+        mean += -std::expm1(-(now - at) / time_constant_ms) * (pct - mean);
+      at = now;
+      return mean;
+    }
+  };
+  Utilization agent_;
+  std::map<std::string, Utilization> cores_;
   std::map<std::string, int64_t> throttle_;
 };
 }  // namespace scope

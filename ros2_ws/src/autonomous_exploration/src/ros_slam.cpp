@@ -26,7 +26,7 @@ void ExplorationNode::subscribeSlam() {
   graph_sub_ = create_subscription<visualization_msgs::msg::MarkerArray>(
       "/slam_toolbox/graph_visualization", 1,
       std::bind(&ExplorationNode::onGraph,this,std::placeholders::_1), options);
-  options.callback_group = io_group_;
+  options.callback_group = sensor_group_;
   slam_pose_sub_ = create_subscription<geometry_msgs::msg::PoseWithCovarianceStamped>(
       "/pose", 5, std::bind(&ExplorationNode::onSlamPose,this,std::placeholders::_1), options);
 }

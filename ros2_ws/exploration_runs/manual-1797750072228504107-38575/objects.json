@@ -1,0 +1,177 @@
+{
+  "schema_version": 1,
+  "mission_id": "1797749960790095914-38575",
+  "map_frame": "map",
+  "units": "metres",
+  "position_reference": "visible box centre, isolated lidar surface, or centre of measured furniture supports according to method",
+  "uncertainty_basis": "geometric error scale in metres. Occlusion, calibration bias and odometry drift can add error.",
+  "scope": "since_recovery",
+  "navigation": {
+    "state": "PAUSED",
+    "returned_home": false,
+    "distance_m": 38.26356916537955,
+    "elapsed_sim_s": 2470.91075,
+    "home_error_m": null,
+    "reason": "",
+    "visual_stations_completed": 0,
+    "visual_stations_skipped": 0,
+    "visual_distance_m": 0
+  },
+  "vision_status": "observed",
+  "models": [
+    {
+      "profile": "indoor",
+      "backend": "npu",
+      "classes": [
+        "table",
+        "chair",
+        "cardboard_box",
+        "cabinet",
+        "bottle"
+      ],
+      "confidence_threshold": 0.35,
+      "min_confidence_by_class": {
+        "chair": 0.75,
+        "table": 0.7,
+        "cabinet": 0.6
+      },
+      "detail_classes": [
+        "bottle"
+      ],
+      "name": "Gazebo indoor YOLOv8n INT8",
+      "sha256": "52eb55bf79371f390b352bf893d9000e8f3cad85f9f0edbc6c04fb948cf94821",
+      "runtime": "==============================================\nRKNN VERSION:\n  API: 2.1.0 (967d001cc8@2024-08-07T19:28:19)\n  DRV: 0.9.8\n=============================================="
+    }
+  ],
+  "frames": 421,
+  "sensor_stamp_ns": [
+    3651600174000,
+    3704600772000
+  ],
+  "sampling_gaps_s": {
+    "start_to_first": 0.0,
+    "last_to_end": 0.197,
+    "largest_between_frames": 0.3
+  },
+  "geometry_frames": {
+    "ok": 334,
+    "no_synchronized_laser_tf": 78,
+    "no_camera_tf_at_image_stamp": 9
+  },
+  "errors": {},
+  "detector_errors": [],
+  "performance": {
+    "inference_ms": {
+      "median": 65.01,
+      "p95": 112.34,
+      "max": 297.11
+    },
+    "full_inference_ms": {
+      "median": 33.08,
+      "p95": 61.42,
+      "max": 158.51
+    },
+    "detail_inference_ms": {
+      "median": 29.42,
+      "p95": 49.25,
+      "max": 267.1
+    },
+    "detection_ms": {
+      "median": 115.53,
+      "p95": 202.67,
+      "max": 397.82
+    },
+    "cpu_percent": {
+      "median": 77.4,
+      "p95": 102.8,
+      "max": 120.1
+    },
+    "rss_mib": {
+      "median": 164.68,
+      "p95": 174.57,
+      "max": 174.57
+    },
+    "npu_load_percent": {
+      "median": 5.0,
+      "p95": 6.0,
+      "max": 6.0
+    },
+    "processed_wall_fps": 3.78
+  },
+  "confirmed_total": 1,
+  "confirmed_classes": 1,
+  "per_class": {
+    "table": {
+      "detections_2d": 236,
+      "confirmed": 0
+    },
+    "chair": {
+      "detections_2d": 1,
+      "confirmed": 0
+    },
+    "cardboard_box": {
+      "detections_2d": 57,
+      "confirmed": 1
+    },
+    "cabinet": {
+      "detections_2d": 0,
+      "confirmed": 0
+    },
+    "bottle": {
+      "detections_2d": 0,
+      "confirmed": 0
+    }
+  },
+  "objects": [
+    {
+      "id": "OBJ-0001",
+      "class": "cardboard_box",
+      "confidence": 0.99029,
+      "mean_confidence": 0.9773,
+      "map_xy_m": [
+        0.48,
+        -2.99
+      ],
+      "method": "laser_surface",
+      "uncertainty_m": 0.12,
+      "geometric_views": 9,
+      "parallax_deg": null,
+      "observations": 57,
+      "first_seen_ns": 3664402734000,
+      "last_seen_ns": 3672701060000,
+      "track_ids": [
+        "a3ff9a9a6430/2"
+      ],
+      "best_view": {
+        "source": "images/a3ff9a9a6430-2-3665502954000.jpg",
+        "stamp_ns": 3665502954000,
+        "confidence": 0.98252,
+        "bbox_xyxy": [
+          8.81,
+          120.17,
+          223.12,
+          333.33
+        ],
+        "image": "objects/a3ff9a9a6430-2-3665502954000.jpg"
+      },
+      "map_label": "0001"
+    }
+  ],
+  "unlocalized_tracks": [
+    {
+      "track": "a3ff9a9a6430/1",
+      "class": "chair",
+      "observations": 1,
+      "confidence": 0.78446,
+      "map_xy_m": null
+    },
+    {
+      "track": "a3ff9a9a6430/3",
+      "class": "table",
+      "observations": 236,
+      "confidence": 0.97095,
+      "map_xy_m": null
+    }
+  ],
+  "detections_file": "detections.jsonl"
+}

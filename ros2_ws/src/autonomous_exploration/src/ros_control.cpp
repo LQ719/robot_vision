@@ -111,14 +111,33 @@ void ExplorationNode::signalFault(const std::string& why) {
   wake_.notify_one();
 }
 // 同时核对传感器时间戳和本机收包间隔。仿真时钟暂停时，仅看消息戳会漏掉断流。
-bool ExplorationNode::inputReady(std::string& why, bool* waiting_for_scan) {
-  if (waiting_for_scan) *waiting_for_scan = false;
+bool ExplorationNode::inputReady(std::string& why, bool* waiting_for_input) {
+  if (waiting_for_input) *waiting_for_input = false;
   std::lock_guard<std::mutex> lock(sensor_mutex_);
   const double sim = get_clock()->now().seconds();
+  const double odom_age = age(odom_wall_);
+  const double odom_sim_age = sim - odom_stamp_;
+  // 只允许 SLAM 在制动状态下等一小段墙钟时间。重复戳不会更新 odom_wall_。
+  const bool odom_late = odom_age > cfg_.odom_timeout;
+  const bool odom_wait = cfg_.use_slam && odom_late &&
+      odom_age < std::min(cfg_.scan_timeout, 2 * cfg_.odom_timeout);
+  auto odom_reason = [&](const char* message) {
+    std::ostringstream details;
+    details << message << " (valid=" << odom_valid_ << ", wall_age_s=" << odom_age
+            << ", sensor_age_s=" << odom_sim_age << ")";
+    return details.str();
+  };
   const double raw_age = age(scan_arrival_);
   const double aligned_age = age(scan_tf_wall_);
   const double stamp_age = live_scan_ ? sim - live_scan_->stamp : infinity;
   const double deadline = std::min(cfg_.tf_timeout, cfg_.scan_timeout);
+  // 慢仿真下 10 Hz 的雷达可能相隔半秒才到。仅在上一帧已正确对时且
+  // 仿真戳仍有效时允许零速等待。收包、对时各自计时，重复帧不续期。
+  const double gap_limit = std::max(cfg_.scan_timeout, 2 * deadline);
+  const bool gap = cfg_.use_slam && stamp_age <= deadline && aligned_age < gap_limit &&
+      raw_age < gap_limit && alignment_wait_.empty() &&
+      (scan_arrival_ <= scan_tf_wall_ ||
+       (scans_.size() == 1 && raw_age < 1. / cfg_.control_frequency));
   auto queuedAge = [sim](const auto& msg) {
     if (!msg) return infinity;
     const auto& t = msg->header.stamp;
@@ -142,13 +161,9 @@ bool ExplorationNode::inputReady(std::string& why, bool* waiting_for_scan) {
     why = graph_reason_.empty() ? "等待 DDS 保护链发现" : graph_reason_;
   else if (!guard_ok_ || age(guard_wall_) > 2.5)
     why = "无法确认控制保护节点的超时和仿真时间参数";
-  else if (!odom_valid_ || age(odom_wall_) > cfg_.odom_timeout ||
-           sim - odom_stamp_ > cfg_.odom_timeout || odom_stamp_ - sim > cfg_.odom_timeout) {
-    std::ostringstream details;
-    details << "里程计缺失、超时或坐标系不符 (valid=" << odom_valid_ << ", wall_age_s="
-            << age(odom_wall_) << ", sensor_age_s=" << sim - odom_stamp_ << ")";
-    why = details.str();
-  } else if (raw_age > cfg_.scan_timeout)
+  else if (!odom_valid_ || std::abs(odom_sim_age) > cfg_.odom_timeout || (odom_late && !odom_wait))
+    why = odom_reason("里程计缺失、超时或坐标系不符");
+  else if (raw_age > cfg_.scan_timeout && !gap)
     why = scan_reason("激光雷达断流");
   else if (!live_scan_ || stamp_age < -cfg_.tf_timeout ||
            (!cfg_.use_slam && aligned_age > cfg_.scan_timeout))
@@ -170,26 +185,33 @@ bool ExplorationNode::inputReady(std::string& why, bool* waiting_for_scan) {
     why = map_error_.empty() ? "SLAM 地图或位姿图尚未就绪或已超时" : map_error_;
   else if (!live_scan_->reliable || live_scan_->near_return)
     why = "雷达数据异常或机器人过于接近障碍物";
-  else if (stamp_age > deadline || aligned_age > cfg_.tf_timeout) {
-    // 过期立即制动，不能在等待历史 TF 时继续规划或运动。仅当雷达仍有新样本
-    // 时允许多等一个对时周期。两种时钟均从上次有效样本计，排队、丢帧不续期。
+  else if (stamp_age > deadline || aligned_age > cfg_.tf_timeout || raw_age > cfg_.scan_timeout) {
+    // 过期立即制动，不能在等待历史 TF 时继续规划或运动。
     // /clock 可能比队尾激光晚到。只统计已进入仿真时间轴的帧。
-    const bool pending = cfg_.use_slam && stamp_age < 2 * deadline && aligned_age < 2 * deadline &&
+    // 连续回环求解可能延后 map → odom。只有本地变换已核对，且发零后
+    // 收到新鲜的静止反馈，才允许停着等全局变换。有效帧时间不随入队更新。
+    const auto zero_ms = zero_since_ms_.load(std::memory_order_relaxed);
+    const auto feedback_ms = std::chrono::duration_cast<std::chrono::milliseconds>(
+        odom_wall_.time_since_epoch()).count();
+    const bool parked = waiting_map_tf_ && zero_ms && feedback_ms > zero_ms && !odom_late &&
+        std::abs(odom_speed_) < .025 && std::abs(observed_yaw_rate_) < .045;
+    const double tf_limit = parked ? std::min(cfg_.slam_pose_timeout, 4 * deadline) : 2 * deadline;
+    const bool pending = cfg_.use_slam && stamp_age < tf_limit && aligned_age < tf_limit &&
         raw_age < deadline && std::any_of(scans_.begin(), scans_.end(), [&](const auto& msg) {
           const double elapsed = queuedAge(msg);
           return elapsed >= 0 && elapsed < deadline;
         });
-    const bool gap = cfg_.use_slam && stamp_age <= deadline && aligned_age <= cfg_.scan_timeout &&
-        alignment_wait_.empty() &&
-        (scan_arrival_ <= scan_tf_wall_ ||
-         (scans_.size() == 1 && raw_age < 1. / cfg_.control_frequency));
-    if (waiting_for_scan) *waiting_for_scan = pending || gap;
+    if (waiting_for_input) *waiting_for_input = pending || gap;
     why = scan_reason(pending ? "等待激光历史对时，已制动" :
         gap ? "等待下一帧激光，已制动" : "采集时刻的定位或 TF 缺失或超时");
+  } else if (odom_wait) {
+    // 先检查其余故障。这里仍返回 false，控制发零、决策暂停，服务也不能启动运动。
+    if (waiting_for_input) *waiting_for_input = true;
+    why = odom_reason("等待新里程计，已制动");
   } else if (cfg_.use_slam && age(pose_wall_) > cfg_.slam_pose_timeout) {
     // 慢仿真可能只超墙钟门限。此时同样拒绝运动，最多等一个对时周期。
     // 仿真戳过期、失配或协方差异常已经在上方独立锁存。
-    if (waiting_for_scan) *waiting_for_scan = true;
+    if (waiting_for_input) *waiting_for_input = true;
     why = "等待 SLAM 匹配心跳，已制动";
   } else {
     why.clear();
@@ -238,6 +260,7 @@ void ExplorationNode::controlTick() {
       valid_pose_ = false;
       scans_.clear();
       alignment_wait_.clear();
+      waiting_map_tf_ = false;
       pending_core_scan_.reset();
       live_scan_.reset();
       guidance_ = {};

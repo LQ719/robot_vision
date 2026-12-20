@@ -148,6 +148,26 @@ void protection() {
     CHECK(!p.update(cfg, 2006 + i * 1000, false, true));
     CHECK(p.update(cfg, 2007 + i * 1000, false, true) && p.level == 3 - i);
   }
+  Pressure pressure;
+  auto inspect = [&](int64_t at, int one, int two, double own, bool control = false) {
+    Json sample = {{"mono_ms", at},
+                   {"system", {{"cpu_pct", 50}, {"cpu_mono_ms", at},
+                               {"cores", {{{"name", "cpu0"}, {"pct", one}},
+                                          {{"name", "cpu1"}, {"pct", two}}}}}}};
+    pressure.reason.clear();
+    pressure.clear = true;
+    pressure.inspect(sample, cfg, 0, own, control);
+    return pressure.reason;
+  };
+  CHECK(inspect(0, 40, 40, 1).empty());
+  for (int i = 1; i <= 20; ++i)
+    CHECK(inspect(i * 500, i % 2 ? 100 : 40, i % 2 ? 40 : 100, i == 7 ? 10 : 1).empty());
+  CHECK(inspect(10500, 40, 40, 1, true) == "control");
+  for (int i = 0; i < 20; ++i) inspect(11000 + 500 * i, 100, 40, 1);
+  CHECK(pressure.reason == "core");
+  CHECK(inspect(25000, 40, 40, 1).empty() && pressure.clear);
+  for (int i = 1; i <= 6; ++i) CHECK(inspect(25000 + 500 * i, 40, 40, 7.8).empty());
+  CHECK(inspect(30000, 40, 40, 10) == "agent_cpu");
   bool refused = false;
   try {
     configure({{"batch_bytes", 2048}});

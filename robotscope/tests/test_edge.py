@@ -353,6 +353,73 @@ class Edge(unittest.TestCase):
             agent.terminate()
             self.assertEqual(agent.wait(5), 0)
 
+    def test_queued_trace_still_batches_after_wait_window(self):
+        # A short outage outlasts batch_ms but not the frame TTL. No extra
+        # wait is needed on reconnect, and one ACK should drain the backlog.
+        name = "backlog-" + uuid.uuid4().hex
+        status = Path(self.temp) / "status"
+        cfg = Path(self.temp) / "cfg.json"
+        cfg.write_text(json.dumps(dict(interval_ms=150, batch_ms=40, batch_frames=8,
+                                       status_file=str(status), threads_every=0, sockets_every=0)))
+        agent = subprocess.Popen(
+            [base.BIN / "robotscope-agent", "--config", cfg, "--port", str(self.port)],
+            env=dict(os.environ, ROBOTSCOPE_TRACE=name), stderr=subprocess.DEVNULL,
+        )
+        self.children.append(agent)
+
+        def stats():
+            return json.loads(status.read_text())["agent"]
+
+        wait_for(lambda: status.exists() and stats()["trace_bound"])
+        with socket.socket(socket.AF_UNIX, socket.SOCK_DGRAM) as sender:
+            sender.settimeout(2)
+            for i in range(8):
+                sender.sendto(json.dumps(packet(1000, i + 1)["data"]).encode(), "\0" + name)
+        time.sleep(.12)
+        self.start_server()
+        wait_for(lambda: stats()["trace_frames"] == 8)
+        self.assertEqual(stats()["trace_discarded"], 0)
+        self.assertEqual(stats()["trace_batches"], 1)
+        agent.terminate()
+        self.assertEqual(agent.wait(5), 0)
+
+    def test_throttled_trace_drain(self):
+        # Force pressure without loading the machine. All protection tiers
+        # must leave enough throughput for several 20 Hz publishers.
+        name = "throttle-" + uuid.uuid4().hex
+        status = Path(self.temp) / "status"
+        cfg = Path(self.temp) / "cfg.json"
+        # The 100 ms test cadence can itself use >5% CPU on a busy board.
+        # Isolate the forced memory signal from higher-priority CPU thresholds.
+        cfg.write_text(json.dumps(dict(interval_ms=100, batch_ms=50, max_age_ms=1200,
+                                       adaptive=True, mem_warn=1, agent_warn=800, cpu_warn=100,
+                                       trigger=1, dwell_ms=100,
+                                       threads_every=0, sockets_every=0, status_file=str(status))))
+        self.start_server()
+        agent = subprocess.Popen(
+            [base.BIN / "robotscope-agent", "--config", cfg, "--port", str(self.port)],
+            env=dict(os.environ, ROBOTSCOPE_TRACE=name),
+        )
+        self.children.append(agent)
+
+        def stats():
+            return json.loads(status.read_text())["agent"]
+
+        wait_for(lambda: status.exists() and stats()["level"] == "MINIMAL")
+        self.assertEqual(stats()["pressure"], "memory")
+        wait_for(lambda: self.get("records?kind=sample"))
+        first = min(self.get("records?kind=sample"), key=lambda row: row["seq"])
+        self.assertIsNone(first["data"]["agent"]["cpu_single_pct"])
+        with socket.socket(socket.AF_UNIX, socket.SOCK_DGRAM) as sender:
+            sender.settimeout(1)
+            for i in range(60):
+                sender.sendto(json.dumps(packet(1000, i + 1)["data"]).encode(), "\0" + name)
+                time.sleep(.025)
+        wait_for(lambda: stats()["trace_frames"] + stats()["trace_discarded"] >= 60)
+        self.assertEqual(stats()["trace_discarded"], 0)
+        self.assertEqual(stats()["trace_frames"], 60)
+        self.assertEqual(stats()["level"], "MINIMAL")
+
     def test_trace_batch_statistics(self):
         name = "edge-" + uuid.uuid4().hex
         cfg = Path(self.temp) / "cfg.json"
